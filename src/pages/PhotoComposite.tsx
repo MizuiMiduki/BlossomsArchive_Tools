@@ -40,8 +40,6 @@ import {
     estimateLocalEnvironmentLighting,
     segmentDepthIntoObjectLayers,
     recommendInsertSlotForDepth,
-    recommendInsertSlotForDistance,
-    estimateOcclusionThresholdForDistance,
     buildDownscaledPreviewCanvas,
 } from "../utils/photoComposite";
 
@@ -478,7 +476,15 @@ export default function PhotoComposite() {
         setLayerSliceCount(count);
         const map = aiDepthMap();
         if (!map) return;
-        const sliced = segmentDepthIntoObjectLayers(map.data, map.width, map.height, count);
+        const sliced = segmentDepthIntoObjectLayers(
+            map.data,
+            map.width,
+            map.height,
+            count,
+            map.guideRgba,
+            map.guideWidth,
+            map.guideHeight,
+        );
         setSegmentedLayers(sliced);
         setCharacters((list) =>
             list.map((c) => {
@@ -579,6 +585,9 @@ export default function PhotoComposite() {
                 estimated.width,
                 estimated.height,
                 layerSliceCount(),
+                guideRgba,
+                srcCanvas.width,
+                srcCanvas.height,
             );
             setSegmentedLayers(sliced);
 
@@ -1204,23 +1213,19 @@ export default function PhotoComposite() {
 
         if (wasSingle && aiDepthMap()) {
             const sel = selectedCharacter();
-            if (sel) {
-                syncCharacterWithDepth(sel.id);
-                if (autoFocusSelected()) {
-                    const map = aiDepthMap()!;
-                    const fd = estimateCharacterGroundDepth(
-                        map.data,
-                        map.width,
-                        map.height,
-                        clampFinite(sel.posXPercent / 100, 0.05, 0.95, 0.5),
-                        clampFinite(sel.posYPercent / 100, 0.05, 0.95, 0.78),
-                    );
-                    setDofFocusDepth(Math.round(fd * 100) / 100);
-                    cachedDofKey = "";
-                }
-                cachedMaskKey = "";
-                renderPreview();
+            if (sel && autoFocusSelected()) {
+                const map = aiDepthMap()!;
+                const fd = estimateCharacterGroundDepth(
+                    map.data,
+                    map.width,
+                    map.height,
+                    clampFinite(sel.posXPercent / 100, 0.05, 0.95, 0.5),
+                    clampFinite(sel.posYPercent / 100, 0.05, 0.95, 0.78),
+                );
+                setDofFocusDepth(Math.round(fd * 100) / 100);
+                cachedDofKey = "";
             }
+            renderPreview();
         }
     };
 
@@ -1488,7 +1493,7 @@ export default function PhotoComposite() {
                                                             }}
                                                         >
                                                             <span class="ba-text-xs ba-font-bold">
-                                                                {c.asset.name} ({c.cameraDistanceM}m / {c.characterHeightCm}cm)
+                                                                {c.asset.name} ({Math.round(c.scale * 100)}%)
                                                             </span>
                                                         </button>
                                                         <button
@@ -1595,99 +1600,42 @@ export default function PhotoComposite() {
                                     </div>
                                 </div>
 
-                                <div class="ba-grid ba-grid-cols-2 ba-gap-2">
-                                    <div>
-                                        <label for="pc-height-input" class="ba-label">
-                                            <span>身長 (cm)</span>
-                                        </label>
-                                        <input
-                                            id="pc-height-input"
-                                            type="number"
-                                            min="1"
-                                            max="500"
-                                            step="1"
-                                            class="ba-input ba-input--sm"
-                                            value={sel().characterHeightCm}
-                                            onInput={(e) => {
-                                                const rawText = e.currentTarget.value.trim();
-                                                if (!rawText) return;
-                                                const raw = Number(rawText);
-                                                if (!Number.isFinite(raw) || raw <= 0) return;
-                                                const v = Math.min(500, raw);
-                                                updateSelectedCharacter((c) => ({
-                                                    ...c,
-                                                    characterHeightCm: v,
-                                                    scale: computeScaleForLayer(c.asset, v, c.cameraDistanceM),
-                                                }));
-                                                renderPreview();
-                                            }}
-                                            onBlur={(e) => {
-                                                const v = clampFinite(Number(e.currentTarget.value), 1, 500, 160);
-                                                updateSelectedCharacter((c) => ({
-                                                    ...c,
-                                                    characterHeightCm: v,
-                                                    scale: computeScaleForLayer(c.asset, v, c.cameraDistanceM),
-                                                }));
-                                                e.currentTarget.value = String(v);
-                                                renderPreview();
-                                            }}
-                                        />
-                                    </div>
-                                    <div>
-                                        <label for="pc-distance-input" class="ba-label">
-                                            <span>距離 (m)</span>
-                                        </label>
-                                        <input
-                                            id="pc-distance-input"
-                                            type="number"
-                                            min="0.05"
-                                            max="100"
-                                            step="0.1"
-                                            class="ba-input ba-input--sm"
-                                            value={sel().cameraDistanceM}
-                                            onInput={(e) => {
-                                                const rawText = e.currentTarget.value.trim();
-                                                if (!rawText) return;
-                                                const raw = Number(rawText);
-                                                if (!Number.isFinite(raw) || raw <= 0) return;
-                                                const v = Math.min(100, raw);
-                                                const bgLayers = segmentedLayers();
-                                                updateSelectedCharacter((c) => ({
-                                                    ...c,
-                                                    cameraDistanceM: v,
-                                                    scale: computeScaleForLayer(c.asset, c.characterHeightCm, v),
-                                                    insertLayerIndex:
-                                                        bgLayers.length > 0
-                                                            ? recommendInsertSlotForDistance(bgLayers, v)
-                                                            : c.insertLayerIndex,
-                                                    occlusionThreshold: c.useOcclusion
-                                                        ? estimateOcclusionThresholdForDistance(v)
-                                                        : c.occlusionThreshold,
-                                                }));
-                                                cachedMaskKey = "";
-                                                renderPreview();
-                                            }}
-                                            onBlur={(e) => {
-                                                const v = clampFinite(Number(e.currentTarget.value), 0.05, 100, 2.5);
-                                                const bgLayers = segmentedLayers();
-                                                updateSelectedCharacter((c) => ({
-                                                    ...c,
-                                                    cameraDistanceM: v,
-                                                    scale: computeScaleForLayer(c.asset, c.characterHeightCm, v),
-                                                    insertLayerIndex:
-                                                        bgLayers.length > 0
-                                                            ? recommendInsertSlotForDistance(bgLayers, v)
-                                                            : c.insertLayerIndex,
-                                                    occlusionThreshold: c.useOcclusion
-                                                        ? estimateOcclusionThresholdForDistance(v)
-                                                        : c.occlusionThreshold,
-                                                }));
-                                                cachedMaskKey = "";
-                                                e.currentTarget.value = String(v);
-                                                renderPreview();
-                                            }}
-                                        />
-                                    </div>
+                                <div>
+                                    <label for="pc-height-input" class="ba-label">
+                                        <span>身長基準 (cm)</span>
+                                    </label>
+                                    <input
+                                        id="pc-height-input"
+                                        type="number"
+                                        min="1"
+                                        max="500"
+                                        step="1"
+                                        class="ba-input ba-input--sm"
+                                        value={sel().characterHeightCm}
+                                        onInput={(e) => {
+                                            const rawText = e.currentTarget.value.trim();
+                                            if (!rawText) return;
+                                            const raw = Number(rawText);
+                                            if (!Number.isFinite(raw) || raw <= 0) return;
+                                            const v = Math.min(500, raw);
+                                            updateSelectedCharacter((c) => ({
+                                                ...c,
+                                                characterHeightCm: v,
+                                                scale: computeScaleForLayer(c.asset, v, c.cameraDistanceM),
+                                            }));
+                                            renderPreview();
+                                        }}
+                                        onBlur={(e) => {
+                                            const v = clampFinite(Number(e.currentTarget.value), 1, 500, 160);
+                                            updateSelectedCharacter((c) => ({
+                                                ...c,
+                                                characterHeightCm: v,
+                                                scale: computeScaleForLayer(c.asset, v, c.cameraDistanceM),
+                                            }));
+                                            e.currentTarget.value = String(v);
+                                            renderPreview();
+                                        }}
+                                    />
                                 </div>
 
                                 <div>
@@ -2050,11 +1998,30 @@ export default function PhotoComposite() {
                                                     border: "1px solid var(--ba-border)",
                                                 }}
                                             >
-                                                <span class="ba-text-xs ba-font-bold">
-                                                    {idx() + 1}. {layer.label}
-                                                </span>
+                                                <div class="ba-flex ba-items-center ba-gap-2" style={{ "min-width": "0" }}>
+                                                    <Show when={layer.thumbnailDataUrl}>
+                                                        <img
+                                                            src={layer.thumbnailDataUrl}
+                                                            alt=""
+                                                            width={40}
+                                                            height={28}
+                                                            style={{
+                                                                width: "40px",
+                                                                height: "28px",
+                                                                "object-fit": "cover",
+                                                                "border-radius": "4px",
+                                                                "background-color": "#0f172a",
+                                                                border: "1px solid var(--ba-border)",
+                                                                "flex-shrink": "0",
+                                                            }}
+                                                        />
+                                                    </Show>
+                                                    <span class="ba-text-xs ba-font-bold">
+                                                        {idx() + 1}. {layer.label}
+                                                    </span>
+                                                </div>
                                                 <span class="ba-text-xs ba-text-subtle">
-                                                    約{layer.estimatedDistanceM}m ({Math.round(layer.pixelRatio * 100)}%)
+                                                    約{layer.estimatedDistanceM}m
                                                 </span>
                                             </div>
                                             <Show when={selectedCharacter()}>
@@ -2075,8 +2042,8 @@ export default function PhotoComposite() {
                                                     }}
                                                 >
                                                     {selectedCharacter()?.insertLayerIndex === idx() + 1
-                                                        ? `★ 選択中キャラ位置：レイヤー${idx() + 1}の後ろ`
-                                                        : `＋ レイヤー${idx() + 1}の後ろに挟む`}
+                                                        ? `★ 選択中キャラ位置：「${idx() + 1}. ${layer.label}」の後ろ`
+                                                        : `＋ 「${idx() + 1}. ${layer.label}」の後ろに挟む`}
                                                 </button>
                                             </Show>
                                         </div>

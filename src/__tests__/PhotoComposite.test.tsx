@@ -78,7 +78,7 @@ describe("PhotoComposite", () => {
         expect(screen.getByText("背景写真は PNG / JPEG / WebP などの画像ファイルを選択してください。")).toBeInTheDocument();
     });
 
-    it("身長と距離の数値入力が入力途中で最低値に強制クランプされず自由に編集できること", () => {
+    it("身長数値入力が入力途中で最低値に強制クランプされず自由に編集でき、距離欄が非表示であること", () => {
         const OriginalImage = window.Image;
         class MockImage {
             width = 400;
@@ -103,24 +103,25 @@ describe("PhotoComposite", () => {
         fireEvent.change(charInput, { target: { files: [pngFile] } });
 
         fireEvent.click(screen.getByRole("tab", { name: "キャラ" }));
-        const heightInput = screen.getByLabelText("身長 (cm)") as HTMLInputElement;
-        const distInput = screen.getByLabelText("距離 (m)") as HTMLInputElement;
+        expect(screen.queryByLabelText("距離 (m)")).not.toBeInTheDocument();
 
-        // 途中の小さな値 (15cm, 0.1m) でも最低値20/0.3に強制リセットされないこと
+        const heightInput = screen.getByLabelText("身長基準 (cm)") as HTMLInputElement;
+
+        // 途中の小さな値 (15cm) でも最低値20に強制リセットされないこと
         fireEvent.input(heightInput, { target: { value: "15" } });
         expect(heightInput.value).toBe("15");
         fireEvent.blur(heightInput);
         expect(heightInput.value).toBe("15");
 
-        fireEvent.input(distInput, { target: { value: "0.1" } });
-        expect(distInput.value).toBe("0.1");
-        fireEvent.blur(distInput);
-        expect(distInput.value).toBe("0.1");
-
         // 範囲外 (0) は blur 時のみ最小値へ正規化される
         fireEvent.input(heightInput, { target: { value: "0" } });
         fireEvent.blur(heightInput);
         expect(heightInput.value).toBe("1");
+
+        // サイズスライダーを変更してもエラーなく状態が更新されること
+        const scaleSlider = screen.getByLabelText(/サイズ/) as HTMLInputElement;
+        fireEvent.input(scaleSlider, { target: { value: "1.5" } });
+        expect(screen.getByText("150%")).toBeInTheDocument();
 
         vi.stubGlobal("Image", OriginalImage);
     });

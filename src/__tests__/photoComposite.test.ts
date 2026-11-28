@@ -94,8 +94,10 @@ describe("photoComposite utilities", () => {
         const layers = segmentDepthIntoObjectLayers(depth, w, h, 4);
         expect(layers).toHaveLength(4);
         expect(layers[0].index).toBe(0);
-        expect(layers[0].label).toBe("最前面オブジェクト");
-        expect(layers[3].label).toBe("遠景・背景");
+        expect(layers[0].label).toContain("最前面");
+        expect(layers[0].label).toContain("下部");
+        expect(layers[3].label).toContain("遠景・背景");
+        expect(layers[3].label).toContain("上部");
         // 最手前レイヤーは奥よりも meanDepth が大きく、推定距離が近い
         expect(layers[0].meanDepth).toBeGreaterThan(layers[3].meanDepth);
         expect(layers[0].estimatedDistanceM).toBeLessThan(layers[3].estimatedDistanceM);

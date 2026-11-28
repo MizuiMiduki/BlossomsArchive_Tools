@@ -138,39 +138,107 @@ export interface DepthSegmentedLayer {
     /** 0 = 最前面（手前）、大きいほど奥 */
     index: number;
     label: string;
+    regionSummary: string;
     minDepth: number;
     maxDepth: number;
     meanDepth: number;
     pixelRatio: number;
     estimatedDistanceM: number;
     maskRgba: Uint8ClampedArray;
+    thumbnailDataUrl?: string;
 }
 
-const DEFAULT_LAYER_LABELS_4 = [
-    "最前面オブジェクト",
-    "近景オブジェクト",
-    "中景オブジェクト",
-    "遠景・背景",
-] as const;
+const DEPTH_BAND_NAMES_4 = ["最前面", "近景", "中景", "遠景・背景"] as const;
 
-function buildLayerLabel(index: number, count: number): string {
-    if (count === 4 && index >= 0 && index < DEFAULT_LAYER_LABELS_4.length) {
-        return DEFAULT_LAYER_LABELS_4[index];
+function describeRegionHint(avgX: number, avgY: number, coverage: number): string {
+    if (coverage >= 0.6) return "全体";
+    const vPart = avgY < 0.36 ? "上部" : avgY > 0.64 ? "下部" : "中央";
+    const hPart = avgX < 0.36 ? "左" : avgX > 0.64 ? "右" : "";
+    return hPart ? `${hPart}${vPart}` : vPart;
+}
+
+function describeColorToneHint(avgR: number, avgG: number, avgB: number): string {
+    const lum = (0.2126 * avgR + 0.7152 * avgG + 0.0722 * avgB) / 255;
+    const maxC = Math.max(avgR, avgG, avgB);
+    const minC = Math.min(avgR, avgG, avgB);
+    const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
+    if (sat >= 0.16) {
+        if (avgB > avgR + 18 && avgB >= avgG) return "青・空系";
+        if (avgG > avgR + 14 && avgG > avgB + 10) return "緑系";
+        if (avgR > avgB + 20) return "暖色系";
     }
-    if (index === 0) return "最前面オブジェクト";
-    if (index === count - 1) return "遠景・背景";
-    return `中間オブジェクト ${index}`;
+    if (lum >= 0.72) return "明るめ";
+    if (lum <= 0.28) return "暗め";
+    return "";
+}
+
+function buildLayerLabel(index: number, count: number, regionSummary: string): string {
+    const band =
+        count === 4 && index >= 0 && index < DEPTH_BAND_NAMES_4.length
+            ? DEPTH_BAND_NAMES_4[index]
+            : index === 0
+              ? "最前面"
+              : index === count - 1
+                ? "遠景・背景"
+                : `中間層${index}`;
+    return regionSummary ? `${band}（${regionSummary}）` : band;
+}
+
+function buildLayerThumbnailDataUrl(
+    maskRgba: Uint8ClampedArray,
+    maskW: number,
+    maskH: number,
+    guideRgba?: Uint8ClampedArray,
+    guideW?: number,
+    guideH?: number,
+): string | undefined {
+    if (!guideRgba || !guideW || !guideH || guideW < 2 || guideH < 2) return undefined;
+    if (typeof document === "undefined") return undefined;
+    try {
+        const maxThumb = 64;
+        const ratio = Math.min(1, maxThumb / Math.max(maskW, maskH));
+        const tw = Math.max(8, Math.round(maskW * ratio));
+        const th = Math.max(8, Math.round(maskH * ratio));
+        const canvas = document.createElement("canvas");
+        canvas.width = tw;
+        canvas.height = th;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return undefined;
+        const out = new Uint8ClampedArray(tw * th * 4);
+        for (let ty = 0; ty < th; ty++) {
+            const my = Math.min(maskH - 1, Math.floor((ty / th) * maskH));
+            const gy = Math.min(guideH - 1, Math.floor((ty / th) * guideH));
+            for (let tx = 0; tx < tw; tx++) {
+                const mx = Math.min(maskW - 1, Math.floor((tx / tw) * maskW));
+                const gx = Math.min(guideW - 1, Math.floor((tx / tw) * guideW));
+                const a = maskRgba[(my * maskW + mx) * 4 + 3];
+                const go = (gy * guideW + gx) * 4;
+                const to = (ty * tw + tx) * 4;
+                out[to] = guideRgba[go];
+                out[to + 1] = guideRgba[go + 1];
+                out[to + 2] = guideRgba[go + 2];
+                out[to + 3] = a;
+            }
+        }
+        ctx.putImageData(new ImageData(out, tw, th), 0, 0);
+        return canvas.toDataURL("image/png");
+    } catch {
+        return undefined;
+    }
 }
 
 /**
  * AI深度マップから写真を「手前→奥」の複数オブジェクトレイヤーに分割し、
- * 各レイヤーのアルファマスク RGBA を生成する。
+ * 各レイヤーの位置・色傾向ラベル、サムネイル、アルファマスク RGBA を生成する。
  */
 export function segmentDepthIntoObjectLayers(
     normalizedDepth: Float32Array,
     width: number,
     height: number,
     layerCount = 4,
+    guideRgba?: Uint8ClampedArray,
+    guideWidth?: number,
+    guideHeight?: number,
 ): DepthSegmentedLayer[] {
     const safeW = Math.max(1, Math.floor(clampFinite(width, 1, 2048, 1)));
     const safeH = Math.max(1, Math.floor(clampFinite(height, 1, 2048, 1)));
@@ -198,6 +266,11 @@ export function segmentDepthIntoObjectLayers(
     boundaries.push(0.0);
 
     const feather = 0.025;
+    const hasGuide =
+        guideRgba &&
+        guideWidth &&
+        guideHeight &&
+        guideRgba.length >= guideWidth * guideHeight * 4;
     const layers: DepthSegmentedLayer[] = [];
 
     for (let i = 0; i < count; i++) {
@@ -206,32 +279,50 @@ export function segmentDepthIntoObjectLayers(
         const maskRgba = new Uint8ClampedArray(total * 4);
         let depthSum = 0;
         let activePixels = 0;
+        let sumX = 0;
+        let sumY = 0;
+        let sumR = 0;
+        let sumG = 0;
+        let sumB = 0;
+        let colorCount = 0;
 
-        for (let p = 0; p < total; p++) {
-            const raw = normalizedDepth[p];
-            const d = Number.isFinite(raw) ? Math.max(0, Math.min(1, raw)) : 0.5;
-            let alpha = 0;
-            if (i === count - 1) {
-                // 最奥レイヤーは全背景の土台として完全に不透明
-                alpha = 255;
-                if (d <= maxDepth) {
+        for (let py = 0; py < safeH; py++) {
+            const ny = (py + 0.5) / safeH;
+            const gy = hasGuide
+                ? Math.min(guideHeight! - 1, Math.floor((py / safeH) * guideHeight!))
+                : 0;
+            for (let px = 0; px < safeW; px++) {
+                const p = py * safeW + px;
+                const raw = normalizedDepth[p];
+                const d = Number.isFinite(raw) ? Math.max(0, Math.min(1, raw)) : 0.5;
+                let alpha = 0;
+                const inBand = i === count - 1 ? d <= maxDepth : d >= minDepth && d <= maxDepth;
+                if (i === count - 1) {
+                    alpha = 255;
+                } else if (d >= minDepth - feather) {
+                    const t = d >= minDepth ? 1 : (d - (minDepth - feather)) / feather;
+                    alpha = Math.round(Math.max(0, Math.min(1, t)) * 255);
+                }
+                if (inBand) {
                     depthSum += d;
                     activePixels++;
+                    sumX += (px + 0.5) / safeW;
+                    sumY += ny;
+                    if (hasGuide) {
+                        const gx = Math.min(guideWidth! - 1, Math.floor((px / safeW) * guideWidth!));
+                        const go = (gy * guideWidth! + gx) * 4;
+                        sumR += guideRgba![go];
+                        sumG += guideRgba![go + 1];
+                        sumB += guideRgba![go + 2];
+                        colorCount++;
+                    }
                 }
-            } else if (d >= minDepth - feather) {
-                // minDepth 境界のみフェザリングし、手前側の境界は重なりを許容して隙間を防ぐ
-                const t = d >= minDepth ? 1 : (d - (minDepth - feather)) / feather;
-                alpha = Math.round(Math.max(0, Math.min(1, t)) * 255);
-                if (d >= minDepth && d <= maxDepth) {
-                    depthSum += d;
-                    activePixels++;
-                }
+                const o = p * 4;
+                maskRgba[o] = 255;
+                maskRgba[o + 1] = 255;
+                maskRgba[o + 2] = 255;
+                maskRgba[o + 3] = alpha;
             }
-            const o = p * 4;
-            maskRgba[o] = 255;
-            maskRgba[o + 1] = 255;
-            maskRgba[o + 2] = 255;
-            maskRgba[o + 3] = alpha;
         }
 
         const meanDepth =
@@ -242,15 +333,33 @@ export function segmentDepthIntoObjectLayers(
         const estimatedDistanceM =
             Math.round(clampFinite(0.6 + (1 - meanDepth) * 14, 0.5, 25, 3) * 10) / 10;
 
+        const avgX = activePixels > 0 ? sumX / activePixels : 0.5;
+        const avgY = activePixels > 0 ? sumY / activePixels : 0.5;
+        const regionHint = describeRegionHint(avgX, avgY, pixelRatio);
+        const toneHint =
+            colorCount > 0
+                ? describeColorToneHint(sumR / colorCount, sumG / colorCount, sumB / colorCount)
+                : "";
+        const regionSummary = toneHint ? `${regionHint}・${toneHint}` : regionHint;
+
         layers.push({
             index: i,
-            label: buildLayerLabel(i, count),
+            label: buildLayerLabel(i, count, regionSummary),
+            regionSummary,
             minDepth: Math.round(minDepth * 1000) / 1000,
             maxDepth: Math.round(maxDepth * 1000) / 1000,
             meanDepth: Math.round(meanDepth * 1000) / 1000,
             pixelRatio: Math.round(pixelRatio * 1000) / 1000,
             estimatedDistanceM,
             maskRgba,
+            thumbnailDataUrl: buildLayerThumbnailDataUrl(
+                maskRgba,
+                safeW,
+                safeH,
+                guideRgba,
+                guideWidth,
+                guideHeight,
+            ),
         });
     }
 
