@@ -55,14 +55,6 @@ interface OverlayImageAsset {
     silhouetteCanvas: HTMLCanvasElement;
 }
 
-interface BackgroundImageAsset {
-    name: string;
-    previewUrl: string;
-    width: number;
-    height: number;
-    imgElement: HTMLImageElement;
-}
-
 export default function ArCameraOverlay() {
     const { title: pageTitle, description } = usePageI18n("/ar-camera", {
         defaultTitle: "ARカメラ・立ち絵重ね撮影",
@@ -75,7 +67,6 @@ export default function ArCameraOverlay() {
     let videoRef: HTMLVideoElement | undefined;
     let previewCanvasRef: HTMLCanvasElement | undefined;
     let overlayInputRef: HTMLInputElement | undefined;
-    let bgInputRef: HTMLInputElement | undefined;
     let lightSampleCanvas: HTMLCanvasElement | undefined;
 
     let mediaStream: MediaStream | null = null;
@@ -96,7 +87,6 @@ export default function ArCameraOverlay() {
 
     // 画像アセット
     const [overlayAsset, setOverlayAsset] = createSignal<OverlayImageAsset | null>(null);
-    const [bgAsset, setBgAsset] = createSignal<BackgroundImageAsset | null>(null);
 
     // 共通配置パラメータ
     const [posXPercent, setPosXPercent] = createSignal<number>(50);
@@ -463,33 +453,6 @@ export default function ArCameraOverlay() {
         img.src = previewUrl;
     };
 
-    const handleBgFile = (file: File) => {
-        if (!isSupportedImageFile(file.name, file.type)) return;
-        const prev = bgAsset();
-        if (prev?.previewUrl) {
-            URL.revokeObjectURL(prev.previewUrl);
-        }
-        const previewUrl = createSafeObjectUrl(file);
-        const img = new Image();
-        img.onload = () => {
-            const w = img.naturalWidth || img.width || 1280;
-            const h = img.naturalHeight || img.height || 720;
-            setBgAsset({
-                name: file.name,
-                previewUrl,
-                width: w,
-                height: h,
-                imgElement: img,
-            });
-            clearOcclusion();
-            visualOffsetRatioX = 0;
-            visualOffsetRatioY = 0;
-            visualZoomScale = 1;
-            prevGrayFrame = null;
-        };
-        img.src = previewUrl;
-    };
-
     const startCamera = async (facingOverride?: CameraFacing) => {
         const targetFacing = facingOverride ?? cameraFacing();
         setCameraError(null);
@@ -502,7 +465,7 @@ export default function ArCameraOverlay() {
         ) {
             shouldResumeCamera = false;
             setCameraError(
-                "お使いのブラウザまたは端末はカメラアクセスAPI（getUserMedia）に対応していません。背景画像を選択してテストできます。",
+                "お使いのブラウザまたは端末はカメラアクセスAPI（getUserMedia）に対応していません。",
             );
             return;
         }
@@ -612,7 +575,6 @@ export default function ArCameraOverlay() {
         ctx.clearRect(0, 0, width, height);
 
         const activeCam = isCameraActive() && videoRef && videoRef.readyState >= 2;
-        const bg = bgAsset();
 
         if (activeCam && videoRef) {
             const vw = videoRef.videoWidth || width;
@@ -707,11 +669,6 @@ export default function ArCameraOverlay() {
                     }
                 }
             }
-        } else if (bg) {
-            const coverRatio = Math.max(width / bg.width, height / bg.height);
-            const drawW = bg.width * coverRatio;
-            const drawH = bg.height * coverRatio;
-            ctx.drawImage(bg.imgElement, (width - drawW) / 2, (height - drawH) / 2, drawW, drawH);
         } else {
             const grad = ctx.createLinearGradient(0, 0, 0, height);
             grad.addColorStop(0, "#1e293b");
@@ -1327,9 +1284,8 @@ export default function ArCameraOverlay() {
     const runAiDepthOcclusion = async () => {
         if (aiDepthBusy()) return;
         const activeCam = isCameraActive() && videoRef && videoRef.readyState >= 2;
-        const bg = bgAsset();
-        if (!activeCam && !bg) {
-            setAiDepthStatus("カメラを起動するか背景画像を選択してから実行してください。");
+        if (!activeCam || !videoRef) {
+            setAiDepthStatus("カメラを起動してから実行してください。");
             return;
         }
 
@@ -1343,33 +1299,20 @@ export default function ArCameraOverlay() {
         const sctx = srcCanvas.getContext("2d", { willReadFrequently: true });
         if (!sctx) return;
 
-        if (activeCam && videoRef) {
-            const vw = videoRef.videoWidth || srcCanvas.width;
-            const vh = videoRef.videoHeight || srcCanvas.height;
-            const coverRatio = Math.max(srcCanvas.width / vw, srcCanvas.height / vh);
-            const drawW = vw * coverRatio;
-            const drawH = vh * coverRatio;
-            const drawX = (srcCanvas.width - drawW) / 2;
-            const drawY = (srcCanvas.height - drawH) / 2;
-            sctx.save();
-            if (cameraFacing() === "user" && mirrorSelfie()) {
-                sctx.translate(srcCanvas.width, 0);
-                sctx.scale(-1, 1);
-            }
-            sctx.drawImage(videoRef, drawX, drawY, drawW, drawH);
-            sctx.restore();
-        } else if (bg) {
-            const coverRatio = Math.max(srcCanvas.width / bg.width, srcCanvas.height / bg.height);
-            const drawW = bg.width * coverRatio;
-            const drawH = bg.height * coverRatio;
-            sctx.drawImage(
-                bg.imgElement,
-                (srcCanvas.width - drawW) / 2,
-                (srcCanvas.height - drawH) / 2,
-                drawW,
-                drawH,
-            );
+        const vw = videoRef.videoWidth || srcCanvas.width;
+        const vh = videoRef.videoHeight || srcCanvas.height;
+        const coverRatio = Math.max(srcCanvas.width / vw, srcCanvas.height / vh);
+        const drawW = vw * coverRatio;
+        const drawH = vh * coverRatio;
+        const drawX = (srcCanvas.width - drawW) / 2;
+        const drawY = (srcCanvas.height - drawH) / 2;
+        sctx.save();
+        if (cameraFacing() === "user" && mirrorSelfie()) {
+            sctx.translate(srcCanvas.width, 0);
+            sctx.scale(-1, 1);
         }
+        sctx.drawImage(videoRef, drawX, drawY, drawW, drawH);
+        sctx.restore();
 
         setAiDepthBusy(true);
         try {
@@ -1513,11 +1456,11 @@ export default function ArCameraOverlay() {
         const srcW =
             isCameraActive() && videoRef && videoRef.videoWidth > 0
                 ? videoRef.videoWidth
-                : bgAsset()?.width ?? 0;
+                : 0;
         const srcH =
             isCameraActive() && videoRef && videoRef.videoHeight > 0
                 ? videoRef.videoHeight
-                : bgAsset()?.height ?? 0;
+                : 0;
         const dims = resolveExportDimensions(
             frameOrientation(),
             previewCanvasRef?.width ?? 1280,
@@ -1787,8 +1730,6 @@ export default function ArCameraOverlay() {
             disableGyro();
             const o = overlayAsset();
             if (o?.previewUrl) URL.revokeObjectURL(o.previewUrl);
-            const b = bgAsset();
-            if (b?.previewUrl) URL.revokeObjectURL(b.previewUrl);
             const c = capturedUrl();
             if (c) URL.revokeObjectURL(c);
             const cv = capturedVideoUrl();
@@ -2194,14 +2135,6 @@ export default function ArCameraOverlay() {
                             </button>
                             <button
                                 type="button"
-                                class="ba-btn ba-btn--outline ba-btn--xs"
-                                style={{ color: "#f8fafc", "border-color": "rgba(255,255,255,0.4)" }}
-                                onClick={() => bgInputRef?.click()}
-                            >
-                                背景画像
-                            </button>
-                            <button
-                                type="button"
                                 class={`ba-btn ba-btn--xs ${occlusionPaintMode() ? "ba-btn--primary" : "ba-btn--secondary"}`}
                                 aria-pressed={occlusionPaintMode() ? "true" : "false"}
                                 onClick={() => setOcclusionPaintMode((v) => !v)}
@@ -2331,17 +2264,6 @@ export default function ArCameraOverlay() {
                         onChange={(e) => {
                             const file = e.currentTarget.files?.[0];
                             if (file) handleOverlayFile(file);
-                            e.currentTarget.value = "";
-                        }}
-                    />
-                    <input
-                        ref={bgInputRef}
-                        type="file"
-                        class="ba-sr-only"
-                        aria-label="テスト用背景画像を選択"
-                        onChange={(e) => {
-                            const file = e.currentTarget.files?.[0];
-                            if (file) handleBgFile(file);
                             e.currentTarget.value = "";
                         }}
                     />

@@ -324,5 +324,7 @@ describe("ArCameraOverlay Page", () => {
         expect(screen.getByRole("button", { name: "縦撮り (9:16)" })).toBeInTheDocument();
 
         expect(screen.getByRole("button", { name: "動画録画" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "背景画像" })).not.toBeInTheDocument();
+        expect(screen.queryByLabelText("テスト用背景画像を選択")).not.toBeInTheDocument();
     });
 });
