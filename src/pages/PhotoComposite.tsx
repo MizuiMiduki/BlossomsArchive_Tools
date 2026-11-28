@@ -40,6 +40,8 @@ import {
     estimateLocalEnvironmentLighting,
     segmentDepthIntoObjectLayers,
     recommendInsertSlotForDepth,
+    recommendInsertSlotForDistance,
+    estimateOcclusionThresholdForDistance,
 } from "../utils/photoComposite";
 
 interface CharacterAsset {
@@ -623,7 +625,7 @@ export default function PhotoComposite() {
             }
 
             setAiDepthStatus(
-                `端末内(${estimated.backend === "webgpu" ? "WebGPU" : "WASM"})で解析完了: 地面${groundPct}%・壁${wallPct}%・各立ち絵の距離と遮蔽を自動最適化しました`,
+                `元背景写真のみを解析完了(${estimated.backend === "webgpu" ? "WebGPU" : "WASM"}・立ち絵除外): ${sliced.length}層分割 / 地面${groundPct}%・壁${wallPct}%`,
             );
             renderPreview();
         } catch (err: unknown) {
@@ -754,7 +756,7 @@ export default function PhotoComposite() {
         const layers = orderedCharacters();
 
         const drawCharacterLayer = (layer: CharacterLayer) => {
-            const drawH = height * 0.62 * clampFinite(layer.scale, 0.1, 4.0, 0.65);
+            const drawH = height * 0.62 * clampFinite(layer.scale, 0.03, 5.0, 0.65);
             const aspect = layer.asset.width / Math.max(1, layer.asset.height);
             const drawW = drawH * aspect;
             const footX = (clampFinite(layer.posXPercent, -100, 200, 50) / 100) * width;
@@ -903,9 +905,10 @@ export default function PhotoComposite() {
                         const xStart = dir >= 0 ? drawWInt : 0;
                         const xEnd = dir >= 0 ? 0 : drawWInt;
                         const shadeGrad = lCtx.createLinearGradient(xStart, 0, xEnd, 0);
-                        shadeGrad.addColorStop(0, "rgba(255, 252, 242, 0.08)");
-                        shadeGrad.addColorStop(0.45, "rgba(0, 0, 0, 0)");
-                        shadeGrad.addColorStop(1, `rgba(10, 16, 30, ${clampFinite(adapt.shadeAlpha * strength, 0, 0.3, 0.12).toFixed(3)})`);
+                        shadeGrad.addColorStop(0, "rgba(255, 253, 246, 0.11)");
+                        shadeGrad.addColorStop(0.16, "rgba(0, 0, 0, 0)");
+                        shadeGrad.addColorStop(0.84, "rgba(0, 0, 0, 0)");
+                        shadeGrad.addColorStop(1, `rgba(10, 16, 30, ${clampFinite(adapt.shadeAlpha * strength, 0, 0.12, 0.04).toFixed(3)})`);
                         lCtx.fillStyle = shadeGrad;
                         lCtx.fillRect(0, 0, drawWInt, drawHInt);
                         lCtx.restore();
@@ -1169,19 +1172,23 @@ export default function PhotoComposite() {
 
         if (wasSingle && aiDepthMap()) {
             const sel = selectedCharacter();
-            if (sel && autoFocusSelected()) {
-                const map = aiDepthMap()!;
-                const fd = estimateCharacterGroundDepth(
-                    map.data,
-                    map.width,
-                    map.height,
-                    clampFinite(sel.posXPercent / 100, 0.05, 0.95, 0.5),
-                    clampFinite(sel.posYPercent / 100, 0.05, 0.95, 0.78),
-                );
-                setDofFocusDepth(Math.round(fd * 100) / 100);
-                cachedDofKey = "";
+            if (sel) {
+                syncCharacterWithDepth(sel.id);
+                if (autoFocusSelected()) {
+                    const map = aiDepthMap()!;
+                    const fd = estimateCharacterGroundDepth(
+                        map.data,
+                        map.width,
+                        map.height,
+                        clampFinite(sel.posXPercent / 100, 0.05, 0.95, 0.5),
+                        clampFinite(sel.posYPercent / 100, 0.05, 0.95, 0.78),
+                    );
+                    setDofFocusDepth(Math.round(fd * 100) / 100);
+                    cachedDofKey = "";
+                }
+                cachedMaskKey = "";
+                renderPreview();
             }
-            renderPreview();
         }
     };
 
@@ -1546,20 +1553,38 @@ export default function PhotoComposite() {
                                                 const raw = Number(rawText);
                                                 if (!Number.isFinite(raw) || raw <= 0) return;
                                                 const v = Math.min(100, raw);
+                                                const bgLayers = segmentedLayers();
                                                 updateSelectedCharacter((c) => ({
                                                     ...c,
                                                     cameraDistanceM: v,
                                                     scale: computeScaleForLayer(c.asset, c.characterHeightCm, v),
+                                                    insertLayerIndex:
+                                                        bgLayers.length > 0
+                                                            ? recommendInsertSlotForDistance(bgLayers, v)
+                                                            : c.insertLayerIndex,
+                                                    occlusionThreshold: c.useOcclusion
+                                                        ? estimateOcclusionThresholdForDistance(v)
+                                                        : c.occlusionThreshold,
                                                 }));
+                                                cachedMaskKey = "";
                                                 renderPreview();
                                             }}
                                             onBlur={(e) => {
                                                 const v = clampFinite(Number(e.currentTarget.value), 0.05, 100, 2.5);
+                                                const bgLayers = segmentedLayers();
                                                 updateSelectedCharacter((c) => ({
                                                     ...c,
                                                     cameraDistanceM: v,
                                                     scale: computeScaleForLayer(c.asset, c.characterHeightCm, v),
+                                                    insertLayerIndex:
+                                                        bgLayers.length > 0
+                                                            ? recommendInsertSlotForDistance(bgLayers, v)
+                                                            : c.insertLayerIndex,
+                                                    occlusionThreshold: c.useOcclusion
+                                                        ? estimateOcclusionThresholdForDistance(v)
+                                                        : c.occlusionThreshold,
                                                 }));
+                                                cachedMaskKey = "";
                                                 e.currentTarget.value = String(v);
                                                 renderPreview();
                                             }}

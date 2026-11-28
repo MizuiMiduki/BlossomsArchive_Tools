@@ -5,7 +5,10 @@ import {
     estimateLocalEnvironmentLighting,
     segmentDepthIntoObjectLayers,
     recommendInsertSlotForDepth,
+    recommendInsertSlotForDistance,
+    estimateOcclusionThresholdForDistance,
 } from "../utils/photoComposite";
+import { calculateCharacterColorAdaptation } from "../utils/arCameraOverlay";
 
 describe("photoComposite utilities", () => {
     it("sortCharacterLayersByDepth: orders farther characters behind nearer ones", () => {
@@ -107,5 +110,30 @@ describe("photoComposite utilities", () => {
         expect(midSlot).toBeGreaterThanOrEqual(1);
         expect(midSlot).toBeLessThanOrEqual(3);
         expect(recommendInsertSlotForDepth(layers, 0.05)).toBeGreaterThanOrEqual(3);
+
+        // 距離(m)指定による挟み込みスロット＆遮蔽しきい値の連動
+        expect(recommendInsertSlotForDistance(layers, 0.5)).toBe(0);
+        expect(recommendInsertSlotForDistance(layers, 20)).toBe(layers.length);
+        expect(estimateOcclusionThresholdForDistance(0.8)).toBeGreaterThan(
+            estimateOcclusionThresholdForDistance(10),
+        );
+    });
+
+    it("natural lighting & color adaptation: keeps normal scenes bright without heavy body shadow", () => {
+        const w = 8;
+        const h = 8;
+        const grayRgba = new Uint8ClampedArray(w * h * 4);
+        for (let i = 0; i < w * h; i++) {
+            grayRgba[i * 4] = 115;
+            grayRgba[i * 4 + 1] = 115;
+            grayRgba[i * 4 + 2] = 115;
+            grayRgba[i * 4 + 3] = 255;
+        }
+        const lighting = estimateLocalEnvironmentLighting(grayRgba, w, h, 0.5, 0.5);
+        expect(lighting.brightnessMultiplier).toBeGreaterThanOrEqual(0.95);
+
+        const adapt = calculateCharacterColorAdaptation(lighting, 315);
+        expect(adapt.shadeAlpha).toBeLessThanOrEqual(0.08);
+        expect(adapt.tintAlpha).toBeLessThanOrEqual(0.14);
     });
 });

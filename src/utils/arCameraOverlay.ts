@@ -291,9 +291,9 @@ export function estimateEnvironmentLighting(
     );
 
     const brightnessMultiplier = clampFinite(
-        0.65 + avgLum * 0.55,
-        0.6,
-        1.18,
+        0.8 + avgLum * 0.44,
+        0.78,
+        1.14,
         1,
     );
 
@@ -1104,26 +1104,26 @@ export function calculateCharacterColorAdaptation(
     azimuthDeg: number,
 ): CharacterColorAdaptation {
     const lum = clampFinite(lighting.luminance, 0, 1, 0.5);
-    const brightness = clampFinite(lighting.brightnessMultiplier, 0.55, 1.18, 1.0);
-    // 暗い環境ほど少し彩度を落として馴染ませる
-    const saturate = clampFinite(0.74 + lum * 0.30, 0.72, 1.05, 0.95);
+    const brightness = clampFinite(lighting.brightnessMultiplier, 0.75, 1.15, 1.0);
+    // 暗い環境でもイラストがくすみすぎないよう彩度低下を抑える
+    const saturate = clampFinite(0.88 + lum * 0.16, 0.86, 1.06, 0.98);
 
     const ar = clampFinite(lighting.ambientColor?.r ?? 128, 0, 255, 128);
     const ag = clampFinite(lighting.ambientColor?.g ?? 128, 0, 255, 128);
     const ab = clampFinite(lighting.ambientColor?.b ?? 128, 0, 255, 128);
 
-    // 極端な原色被りを防ぐため、背景色とニュートラル寄りを適度にブレンド
+    // 明るさを保ちながら色温度だけを移すため白基準とブレンド
     const tintRgb = {
-        r: Math.round(ar * 0.78 + 255 * 0.22 * lum),
-        g: Math.round(ag * 0.78 + 255 * 0.22 * lum),
-        b: Math.round(ab * 0.78 + 255 * 0.22 * lum),
+        r: Math.round(ar * 0.45 + 255 * 0.55),
+        g: Math.round(ag * 0.45 + 255 * 0.55),
+        b: Math.round(ab * 0.45 + 255 * 0.55),
     };
 
-    // 暗い・色被りの強い環境ほど馴染ませ強度を強める
-    const tintAlpha = clampFinite(0.14 + (1 - lum) * 0.18, 0.10, 0.34, 0.20);
+    // 過度な黒ずみ・色被りを防ぐ繊細な環境光馴染ませ
+    const tintAlpha = clampFinite(0.05 + (1 - lum) * 0.08, 0.04, 0.14, 0.08);
     const azRad = (normalizeAngleDeg(azimuthDeg) * Math.PI) / 180;
     const rimDirX = Math.sin(azRad); // 90°=右(+1), 270°=左(-1)
-    const shadeAlpha = clampFinite(0.08 + (1 - lum) * 0.12, 0.06, 0.22, 0.12);
+    const shadeAlpha = clampFinite(0.02 + (1 - lum) * 0.05, 0.02, 0.08, 0.04);
 
     return {
         brightness,

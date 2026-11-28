@@ -1003,8 +1003,9 @@ export default function ArCameraOverlay() {
                 const xStart = dir >= 0 ? drawWInt : 0;
                 const xEnd = dir >= 0 ? 0 : drawWInt;
                 const shadeGrad = lCtx.createLinearGradient(xStart, 0, xEnd, 0);
-                shadeGrad.addColorStop(0, "rgba(255, 252, 242, 0.08)");
-                shadeGrad.addColorStop(0.45, "rgba(0, 0, 0, 0)");
+                shadeGrad.addColorStop(0, "rgba(255, 253, 246, 0.11)");
+                shadeGrad.addColorStop(0.16, "rgba(0, 0, 0, 0)");
+                shadeGrad.addColorStop(0.84, "rgba(0, 0, 0, 0)");
                 shadeGrad.addColorStop(1, `rgba(10, 16, 30, ${adapt.shadeAlpha.toFixed(3)})`);
                 lCtx.fillStyle = shadeGrad;
                 lCtx.fillRect(0, 0, drawWInt, drawHInt);
@@ -2580,12 +2581,26 @@ export default function ArCameraOverlay() {
                                                     const next = Math.min(100, raw);
                                                     setCameraDistanceM(next);
                                                     applyHeightScale(characterHeightCm(), next);
+                                                    const mapData = aiDepthMap();
+                                                    if (hasOcclusion() && mapData) {
+                                                        const estDepth = clampFinite(1 - (next - 0.6) / 14, 0.02, 0.96, 0.55);
+                                                        const thresh = Math.round(clampFinite(estDepth + 0.06, 0.08, 0.94, 0.55) * 100) / 100;
+                                                        setAiDepthThreshold(thresh);
+                                                        applyDepthMaskToOcclusion(mapData, thresh);
+                                                    }
                                                 }}
                                                 onBlur={(e) => {
                                                     const raw = Number(e.currentTarget.value);
                                                     const next = clampFinite(raw, 0.05, 100, 2.5);
                                                     setCameraDistanceM(next);
                                                     applyHeightScale(characterHeightCm(), next);
+                                                    const mapData = aiDepthMap();
+                                                    if (hasOcclusion() && mapData) {
+                                                        const estDepth = clampFinite(1 - (next - 0.6) / 14, 0.02, 0.96, 0.55);
+                                                        const thresh = Math.round(clampFinite(estDepth + 0.06, 0.08, 0.94, 0.55) * 100) / 100;
+                                                        setAiDepthThreshold(thresh);
+                                                        applyDepthMaskToOcclusion(mapData, thresh);
+                                                    }
                                                     e.currentTarget.value = String(next);
                                                 }}
                                             />

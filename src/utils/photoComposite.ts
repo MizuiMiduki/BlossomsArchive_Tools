@@ -130,7 +130,7 @@ export function estimateLocalEnvironmentLighting(
         },
         suggestedAzimuthDeg: globalLighting.suggestedAzimuthDeg,
         suggestedShadowOpacity: clampFinite(0.2 + lum * 0.42, 0.15, 0.75, 0.45),
-        brightnessMultiplier: clampFinite(0.62 + lum * 0.52, 0.55, 1.2, 1.0),
+        brightnessMultiplier: clampFinite(0.8 + lum * 0.44, 0.78, 1.14, 1.0),
     };
 }
 
@@ -276,4 +276,34 @@ export function recommendInsertSlotForDepth(
         }
     }
     return Math.max(0, Math.min(layers.length, slot));
+}
+
+/**
+ * 指定距離 (m) から、分割済み背景レイヤーのどこに挟み込むべきかを算出する。
+ * 距離を小さくすると手前へ、大きくすると奥のオブジェクト後ろへ移動する。
+ */
+export function recommendInsertSlotForDistance(
+    layers: readonly DepthSegmentedLayer[],
+    distanceM: number,
+): number {
+    if (layers.length === 0) return 0;
+    const safeDist = clampFinite(distanceM, 0.05, 100, 2.5);
+    let slot = 0;
+    for (let i = 0; i < layers.length; i++) {
+        if (layers[i].estimatedDistanceM < safeDist - 0.1) {
+            slot = i + 1;
+        } else {
+            break;
+        }
+    }
+    return Math.max(0, Math.min(layers.length, slot));
+}
+
+/**
+ * 距離 (m) に対応する手前遮蔽しきい値 (0.08..0.94) を概算する。
+ */
+export function estimateOcclusionThresholdForDistance(distanceM: number): number {
+    const safeDist = clampFinite(distanceM, 0.05, 100, 2.5);
+    const estDepth = clampFinite(1 - (safeDist - 0.6) / 14, 0.02, 0.96, 0.55);
+    return Math.round(clampFinite(estDepth + 0.06, 0.08, 0.94, 0.55) * 100) / 100;
 }
