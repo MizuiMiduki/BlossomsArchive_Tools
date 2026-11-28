@@ -472,11 +472,13 @@ export default function ArCameraOverlay() {
         const previewUrl = createSafeObjectUrl(file);
         const img = new Image();
         img.onload = () => {
+            const w = img.naturalWidth || img.width || 1280;
+            const h = img.naturalHeight || img.height || 720;
             setBgAsset({
                 name: file.name,
                 previewUrl,
-                width: img.naturalWidth || img.width,
-                height: img.naturalHeight || img.height,
+                width: w,
+                height: h,
                 imgElement: img,
             });
             clearOcclusion();

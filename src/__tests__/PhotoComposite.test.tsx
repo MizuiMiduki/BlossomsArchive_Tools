@@ -21,8 +21,10 @@ describe("PhotoComposite", () => {
         expect(screen.getByText("立ち絵レイヤー (0体)")).toBeInTheDocument();
     });
 
-    it("光源・影・被写界深度設定を操作できること", () => {
+    it("光源・影・被写界深度設定をタブ切り替えで操作できること", () => {
         render(() => <PhotoComposite />);
+        fireEvent.click(screen.getByRole("tab", { name: "ボケ・層" }));
+
         const dofBtn = screen.getByRole("button", { name: "ボケOFF" });
         fireEvent.click(dofBtn);
         expect(screen.getByRole("button", { name: "ボケON" })).toBeInTheDocument();
@@ -31,6 +33,7 @@ describe("PhotoComposite", () => {
         fireEvent.input(fSlider, { target: { value: "1.8" } });
         expect(screen.getByText("f/1.8")).toBeInTheDocument();
 
+        fireEvent.click(screen.getByRole("tab", { name: "写真・層" }));
         const sortCheck = screen.getByLabelText("奥行き順に自動整列") as HTMLInputElement;
         expect(sortCheck.checked).toBe(true);
         fireEvent.click(sortCheck);
@@ -94,6 +97,7 @@ describe("PhotoComposite", () => {
         const pngFile = new File([new Uint8Array([137, 80, 78, 71])], "chara.png", { type: "image/png" });
         fireEvent.change(charInput, { target: { files: [pngFile] } });
 
+        fireEvent.click(screen.getByRole("tab", { name: "キャラ" }));
         const heightInput = screen.getByLabelText("身長 (cm)") as HTMLInputElement;
         const distInput = screen.getByLabelText("距離 (m)") as HTMLInputElement;
 

@@ -300,6 +300,36 @@ export function recommendInsertSlotForDistance(
 }
 
 /**
+ * 高解像度の背景写真・立ち絵をプレビュー用の適正サイズキャンバスへ1度だけ縮小キャッシュする。
+ * プレビュー描画やドラッグ時のメインスレッド負荷を大幅に削減する。
+ */
+export function buildDownscaledPreviewCanvas(
+    source: CanvasImageSource,
+    srcW: number,
+    srcH: number,
+    maxDim = 1280,
+): HTMLCanvasElement {
+    const safeW = Math.max(1, Math.round(clampFinite(srcW, 1, 16384, 1)));
+    const safeH = Math.max(1, Math.round(clampFinite(srcH, 1, 16384, 1)));
+    const safeMax = Math.max(64, Math.round(clampFinite(maxDim, 64, 4096, 1280)));
+    const ratio = Math.min(1, safeMax / Math.max(safeW, safeH));
+    const dstW = Math.max(1, Math.round(safeW * ratio));
+    const dstH = Math.max(1, Math.round(safeH * ratio));
+    const canvas = document.createElement("canvas");
+    canvas.width = dstW;
+    canvas.height = dstH;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+        ctx.imageSmoothingEnabled = true;
+        if ("imageSmoothingQuality" in ctx) {
+            ctx.imageSmoothingQuality = "medium";
+        }
+        ctx.drawImage(source, 0, 0, dstW, dstH);
+    }
+    return canvas;
+}
+
+/**
  * 距離 (m) に対応する手前遮蔽しきい値 (0.08..0.94) を概算する。
  */
 export function estimateOcclusionThresholdForDistance(distanceM: number): number {

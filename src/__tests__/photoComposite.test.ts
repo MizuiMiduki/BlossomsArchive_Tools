@@ -7,6 +7,7 @@ import {
     recommendInsertSlotForDepth,
     recommendInsertSlotForDistance,
     estimateOcclusionThresholdForDistance,
+    buildDownscaledPreviewCanvas,
 } from "../utils/photoComposite";
 import { calculateCharacterColorAdaptation } from "../utils/arCameraOverlay";
 
@@ -135,5 +136,18 @@ describe("photoComposite utilities", () => {
         const adapt = calculateCharacterColorAdaptation(lighting, 315);
         expect(adapt.shadeAlpha).toBeLessThanOrEqual(0.08);
         expect(adapt.tintAlpha).toBeLessThanOrEqual(0.14);
+    });
+
+    it("buildDownscaledPreviewCanvas: caps preview canvas dimensions while preserving aspect ratio", () => {
+        const src = document.createElement("canvas");
+        src.width = 4000;
+        src.height = 3000;
+        const preview = buildDownscaledPreviewCanvas(src, 4000, 3000, 1280);
+        expect(preview.width).toBe(1280);
+        expect(preview.height).toBe(960);
+
+        const small = buildDownscaledPreviewCanvas(src, 640, 480, 1280);
+        expect(small.width).toBe(640);
+        expect(small.height).toBe(480);
     });
 });

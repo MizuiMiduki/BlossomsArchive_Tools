@@ -42,6 +42,7 @@ import {
     recommendInsertSlotForDepth,
     recommendInsertSlotForDistance,
     estimateOcclusionThresholdForDistance,
+    buildDownscaledPreviewCanvas,
 } from "../utils/photoComposite";
 
 interface CharacterAsset {
@@ -50,6 +51,7 @@ interface CharacterAsset {
     width: number;
     height: number;
     imgElement: HTMLImageElement;
+    previewCanvas: HTMLCanvasElement;
     alphaBounds: AlphaBounds;
     silhouetteCanvas: HTMLCanvasElement;
 }
@@ -79,6 +81,7 @@ interface BackgroundPhotoAsset {
     width: number;
     height: number;
     imgElement: HTMLImageElement;
+    previewCanvas: HTMLCanvasElement;
 }
 
 export default function PhotoComposite() {
@@ -94,6 +97,7 @@ export default function PhotoComposite() {
     let charInputRef: HTMLInputElement | undefined;
 
     const [bgAsset, setBgAsset] = createSignal<BackgroundPhotoAsset | null>(null);
+    const [activeTab, setActiveTab] = createSignal<"photo" | "character" | "lighting" | "depth">("photo");
     const [characters, setCharacters] = createSignal<CharacterLayer[]>([]);
     const [selectedId, setSelectedId] = createSignal<string | null>(null);
     const [sortByDepth, setSortByDepth] = createSignal<boolean>(true);
@@ -194,7 +198,8 @@ export default function PhotoComposite() {
     ): CharacterAsset => {
         const w = Math.max(1, img.naturalWidth || img.width || 300);
         const h = Math.max(1, img.naturalHeight || img.height || 400);
-        const maxAnalysisDim = 512;
+        const previewCanvas = buildDownscaledPreviewCanvas(img, w, h, 1024);
+        const maxAnalysisDim = 256;
         const ratio = Math.min(1, maxAnalysisDim / Math.max(w, h));
         const aw = Math.max(1, Math.round(w * ratio));
         const ah = Math.max(1, Math.round(h * ratio));
@@ -250,6 +255,7 @@ export default function PhotoComposite() {
             width: w,
             height: h,
             imgElement: img,
+            previewCanvas,
             alphaBounds: bounds,
             silhouetteCanvas,
         };
@@ -284,6 +290,7 @@ export default function PhotoComposite() {
             setAiDepthStatus("背景写真は PNG / JPEG / WebP などの画像ファイルを選択してください。");
             return;
         }
+        setAiDepthStatus("背景写真を読み込み中...");
         const prev = bgAsset();
         if (prev?.previewUrl) URL.revokeObjectURL(prev.previewUrl);
         const previewUrl = createSafeObjectUrl(file);
@@ -291,15 +298,16 @@ export default function PhotoComposite() {
         img.onload = () => {
             const w = Math.max(1, img.naturalWidth || img.width || 1280);
             const h = Math.max(1, img.naturalHeight || img.height || 720);
-            setBgAsset({ name: file.name, previewUrl, width: w, height: h, imgElement: img });
+            const previewCanvas = buildDownscaledPreviewCanvas(img, w, h, 1280);
+            setBgAsset({ name: file.name, previewUrl, width: w, height: h, imgElement: img, previewCanvas });
 
-            // 背景の環境光サンプルを取得
+            // 縮小済みプレビューから背景の環境光サンプルを高速取得
             const sc = document.createElement("canvas");
             sc.width = 48;
             sc.height = Math.max(24, Math.round(48 * (h / w)));
             const sctx = sc.getContext("2d", { willReadFrequently: true });
             if (sctx) {
-                sctx.drawImage(img, 0, 0, sc.width, sc.height);
+                sctx.drawImage(previewCanvas, 0, 0, sc.width, sc.height);
                 try {
                     const data = new Uint8ClampedArray(sctx.getImageData(0, 0, sc.width, sc.height).data);
                     const globalLighting = estimateEnvironmentLighting(data, sc.width, sc.height);
@@ -645,12 +653,13 @@ export default function PhotoComposite() {
         ctx.clearRect(0, 0, width, height);
         const bg = bgAsset();
 
-        // 1. 背景写真
+        // 1. 背景写真（プレビュー時は事前縮小キャンバスを高速描画）
         if (bg) {
+            const bgSrc: CanvasImageSource = isExport ? bg.imgElement : bg.previewCanvas;
             const coverRatio = Math.max(width / bg.width, height / bg.height);
             const drawW = bg.width * coverRatio;
             const drawH = bg.height * coverRatio;
-            ctx.drawImage(bg.imgElement, (width - drawW) / 2, (height - drawH) / 2, drawW, drawH);
+            ctx.drawImage(bgSrc, (width - drawW) / 2, (height - drawH) / 2, drawW, drawH);
         } else {
             const grad = ctx.createLinearGradient(0, 0, 0, height);
             grad.addColorStop(0, "#1e293b");
@@ -854,10 +863,19 @@ export default function PhotoComposite() {
                     drawProjShadow(targetCtx);
                 }
 
-                // キャラクター本体（局所環境光馴染ませ + エッジ馴染ませ + 2.5D透視パース）
+                // キャラクター本体（プレビュー時は事前縮小キャンバスを使用＋局所環境光馴染ませ）
                 const drawWInt = Math.max(1, Math.min(2048, Math.round(drawW)));
                 const drawHInt = Math.max(1, Math.min(2048, Math.round(drawH)));
-                let charSource: CanvasImageSource = layer.asset.imgElement;
+                const charBase: CanvasImageSource = isExport
+                    ? layer.asset.imgElement
+                    : layer.asset.previewCanvas;
+                const charBaseW = isExport
+                    ? layer.asset.width
+                    : layer.asset.previewCanvas.width || layer.asset.width;
+                const charBaseH = isExport
+                    ? layer.asset.height
+                    : layer.asset.previewCanvas.height || layer.asset.height;
+                let charSource: CanvasImageSource = charBase;
 
                 if (autoAmbientMatch() && layer.ambientStrength > 0.02) {
                     const localLight = sample
@@ -893,7 +911,7 @@ export default function PhotoComposite() {
                         if ("filter" in lCtx) {
                             lCtx.filter = `brightness(${bVal.toFixed(2)}) saturate(${sVal.toFixed(2)})${edgeBlur > 0.05 ? ` blur(${edgeBlur.toFixed(2)}px)` : ""}`;
                         }
-                        lCtx.drawImage(layer.asset.imgElement, 0, 0, drawWInt, drawHInt);
+                        lCtx.drawImage(charBase, 0, 0, drawWInt, drawHInt);
                         lCtx.restore();
 
                         lCtx.save();
@@ -925,8 +943,8 @@ export default function PhotoComposite() {
 
                 const renderH = drawH * pitchParams.heightCompression;
                 const renderTop = -renderH * footAnchorYRatio;
-                const srcW = charSource === litCharCanvas && litCharCanvas ? litCharCanvas.width : layer.asset.width;
-                const srcH = charSource === litCharCanvas && litCharCanvas ? litCharCanvas.height : layer.asset.height;
+                const srcW = charSource === litCharCanvas && litCharCanvas ? litCharCanvas.width : charBaseW;
+                const srcH = charSource === litCharCanvas && litCharCanvas ? litCharCanvas.height : charBaseH;
 
                 if (Math.abs(pitchParams.perspectiveK) < 0.015) {
                     targetCtx.drawImage(charSource, -drawW * footAnchorXRatio, -drawH * footAnchorYRatio, drawW, drawH);
@@ -1076,6 +1094,8 @@ export default function PhotoComposite() {
         }
     };
 
+    let previewRafId = 0;
+
     const renderPreview = () => {
         if (!previewCanvasRef) return;
         const bg = bgAsset();
@@ -1089,6 +1109,18 @@ export default function PhotoComposite() {
         if (ctx) {
             drawScene(ctx, targetW, targetH, false);
         }
+    };
+
+    const scheduleRenderPreview = () => {
+        if (typeof requestAnimationFrame !== "function") {
+            renderPreview();
+            return;
+        }
+        if (previewRafId) return;
+        previewRafId = requestAnimationFrame(() => {
+            previewRafId = 0;
+            renderPreview();
+        });
     };
 
     const handlePointerDown = (e: PointerEvent) => {
@@ -1147,7 +1179,7 @@ export default function PhotoComposite() {
             const curDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
             const nextScale = clampFinite(pinchStartScale * (curDist / pinchStartDist), 0.1, 4.0, 0.65);
             updateSelectedCharacter((c) => ({ ...c, scale: Math.round(nextScale * 100) / 100 }));
-            renderPreview();
+            scheduleRenderPreview();
             return;
         }
 
@@ -1160,7 +1192,7 @@ export default function PhotoComposite() {
             posXPercent: Math.round(clampFinite(dragInitPosX + dxPct, -100, 200, 50) * 10) / 10,
             posYPercent: Math.round(clampFinite(dragInitPosY + dyPct, -100, 200, 78) * 10) / 10,
         }));
-        renderPreview();
+        scheduleRenderPreview();
     };
 
     const handlePointerUp = (e: PointerEvent) => {
@@ -1232,6 +1264,10 @@ export default function PhotoComposite() {
         if (containerRef) playPageEntrance(containerRef, ".ba-card");
         renderPreview();
         return () => {
+            if (previewRafId && typeof cancelAnimationFrame === "function") {
+                cancelAnimationFrame(previewRafId);
+                previewRafId = 0;
+            }
             const b = bgAsset();
             if (b?.previewUrl) URL.revokeObjectURL(b.previewUrl);
             const seen = new Set<string>();
@@ -1247,228 +1283,288 @@ export default function PhotoComposite() {
     });
 
     return (
-        <div ref={containerRef} class="ba-stack-4" style={{ "max-width": "1240px", margin: "0 auto" }}>
-            <header class="ba-stack-2">
-                <div class="ba-flex ba-items-center ba-gap-2">
-                    <ToolIcon name="image" />
-                    <h1 class="ba-h1">{pageTitle()}</h1>
-                </div>
-                <p class="ba-text-sm ba-text-subtle">{description()}</p>
-            </header>
+        <div ref={containerRef} class="ba-page ba-page--wide">
+            <div class="ba-card ba-stack-3">
+                <h1 class="ba-title ba-flex ba-items-center ba-gap-2">
+                    <span class="ba-icon-box" aria-hidden="true">
+                        <ToolIcon name="image" class="ba-icon-md" />
+                    </span>
+                    <span>{pageTitle()}</span>
+                </h1>
+                <p class="ba-text-sm ba-text-muted" style={{ margin: 0, "line-height": 1.65 }}>
+                    {description()}
+                </p>
+            </div>
 
-            <form
-                {...({
-                    toolname: "photo_composite_studio",
-                    tooldescription:
-                        "Composite multiple transparent character illustrations onto a background photograph with AI depth occlusion, local ambient lighting, shadows, and Depth of Field.",
-                } as Record<string, string>)}
-                onSubmit={(e) => e.preventDefault()}
-                class="ba-grid ba-grid-cols-1 lg:ba-grid-cols-[1.4fr_1fr] ba-gap-4"
-            >
-                {/* 左：合成プレビューキャンバス */}
-                <section class="ba-card ba-stack-3">
-                    <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2">
-                        <div class="ba-flex ba-flex-wrap ba-gap-2">
-                            <input
-                                ref={bgInputRef}
-                                type="file"
-                                class="ba-sr-only"
-                                aria-label="写真ライブラリやドライブから背景写真を選択"
-                                onChange={(e) => {
-                                    const file = e.currentTarget.files?.[0];
-                                    if (file) handleBackgroundFile(file);
-                                    e.currentTarget.value = "";
-                                }}
-                            />
-                            <button
-                                type="button"
-                                class="ba-btn ba-btn--primary ba-btn--sm"
-                                onClick={() => bgInputRef?.click()}
+            <div class="ba-card ba-w-full">
+                <form
+                    {...({
+                        toolname: "photo_composite_studio",
+                        tooldescription:
+                            "Composite multiple transparent character illustrations onto a background photograph with AI depth occlusion, local ambient lighting, shadows, and Depth of Field.",
+                    } as Record<string, string>)}
+                    onSubmit={(e) => e.preventDefault()}
+                    class="ba-exif-layout"
+                >
+                    <div class="ba-exif-sidebar">
+                        <div class="ba-exif-settings">
+                            <div
+                                role="tablist"
+                                aria-label="合成設定カテゴリ"
+                                class="ba-exif-dock"
                             >
-                                背景写真を選択
-                            </button>
+                                <div class="ba-exif-dock-inner">
+                                    <button
+                                        type="button"
+                                        role="tab"
+                                        id="pc-tab-photo"
+                                        aria-controls="pc-panel-photo"
+                                        aria-selected={activeTab() === "photo" ? "true" : "false"}
+                                        class={`ba-exif-dock-btn ${activeTab() === "photo" ? "is-active" : ""}`}
+                                        onClick={() => setActiveTab("photo")}
+                                    >
+                                        <ToolIcon name="image" class="ba-icon-sm ba-shrink-0" />
+                                        <span class="ba-truncate">写真・層</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        role="tab"
+                                        id="pc-tab-character"
+                                        aria-controls="pc-panel-character"
+                                        aria-selected={activeTab() === "character" ? "true" : "false"}
+                                        class={`ba-exif-dock-btn ${activeTab() === "character" ? "is-active" : ""}`}
+                                        onClick={() => setActiveTab("character")}
+                                    >
+                                        <ToolIcon name="sliders" class="ba-icon-sm ba-shrink-0" />
+                                        <span class="ba-truncate">キャラ</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        role="tab"
+                                        id="pc-tab-lighting"
+                                        aria-controls="pc-panel-lighting"
+                                        aria-selected={activeTab() === "lighting" ? "true" : "false"}
+                                        class={`ba-exif-dock-btn ${activeTab() === "lighting" ? "is-active" : ""}`}
+                                        onClick={() => setActiveTab("lighting")}
+                                    >
+                                        <ToolIcon name="sun" class="ba-icon-sm ba-shrink-0" />
+                                        <span class="ba-truncate">光・影</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        role="tab"
+                                        id="pc-tab-depth"
+                                        aria-controls="pc-panel-depth"
+                                        aria-selected={activeTab() === "depth" ? "true" : "false"}
+                                        class={`ba-exif-dock-btn ${activeTab() === "depth" ? "is-active" : ""}`}
+                                        onClick={() => setActiveTab("depth")}
+                                    >
+                                        <ToolIcon name="layers" class="ba-icon-sm ba-shrink-0" />
+                                        <span class="ba-truncate">ボケ・層</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={exportCompositeImage}
+                                        class="ba-exif-dock-gen"
+                                    >
+                                        <ToolIcon name="download" class="ba-icon-sm ba-shrink-0" />
+                                        <span class="ba-truncate">生成</span>
+                                    </button>
+                                </div>
+                            </div>
 
-                            <input
-                                ref={charInputRef}
-                                type="file"
-                                multiple
-                                class="ba-sr-only"
-                                aria-label="写真ライブラリやドライブから立ち絵を追加（複数選択可）"
-                                onChange={(e) => {
-                                    if (e.currentTarget.files?.length) {
-                                        addCharacterFiles(e.currentTarget.files);
-                                    }
-                                    e.currentTarget.value = "";
-                                }}
-                            />
-                            <button
-                                type="button"
-                                class="ba-btn ba-btn--secondary ba-btn--sm"
-                                onClick={() => charInputRef?.click()}
+                            {/* タブ1: 写真・立ち絵・書き出し */}
+                            <div
+                                role="tabpanel"
+                                id="pc-panel-photo"
+                                aria-labelledby="pc-tab-photo"
+                                hidden={activeTab() !== "photo"}
+                                class="ba-stack-3"
                             >
-                                立ち絵を追加（複数可）
-                            </button>
-                        </div>
+                                <div class="ba-panel ba-stack-2">
+                                    <span class="ba-text-xs ba-font-bold">1. 素材の読み込み & AI解析</span>
+                                    <input
+                                        ref={bgInputRef}
+                                        type="file"
+                                        class="ba-sr-only"
+                                        aria-label="写真ライブラリやドライブから背景写真を選択"
+                                        onChange={(e) => {
+                                            const file = e.currentTarget.files?.[0];
+                                            if (file) handleBackgroundFile(file);
+                                            e.currentTarget.value = "";
+                                        }}
+                                    />
+                                    <button
+                                        type="button"
+                                        class="ba-btn ba-btn--primary ba-btn--sm ba-btn--block"
+                                        onClick={() => bgInputRef?.click()}
+                                    >
+                                        背景写真を選択
+                                    </button>
 
-                        <button
-                            type="button"
-                            class="ba-btn ba-btn--accent ba-btn--sm"
-                            disabled={aiDepthBusy() || !bgAsset()}
-                            onClick={() => void runAiDepthAnalysis()}
-                        >
-                            {aiDepthBusy() ? "AI奥行き解析中..." : "AI自動馴染ませ（奥行き・地面壁・距離）"}
-                        </button>
-                    </div>
+                                    <input
+                                        ref={charInputRef}
+                                        type="file"
+                                        multiple
+                                        class="ba-sr-only"
+                                        aria-label="写真ライブラリやドライブから立ち絵を追加（複数選択可）"
+                                        onChange={(e) => {
+                                            if (e.currentTarget.files?.length) {
+                                                addCharacterFiles(e.currentTarget.files);
+                                            }
+                                            e.currentTarget.value = "";
+                                        }}
+                                    />
+                                    <button
+                                        type="button"
+                                        class="ba-btn ba-btn--secondary ba-btn--sm ba-btn--block"
+                                        onClick={() => charInputRef?.click()}
+                                    >
+                                        立ち絵を追加（複数可）
+                                    </button>
 
-                    <Show when={aiDepthStatus()}>
-                        <p class="ba-text-xs ba-text-subtle">{aiDepthStatus()}</p>
-                    </Show>
+                                    <button
+                                        type="button"
+                                        class="ba-btn ba-btn--accent ba-btn--sm ba-btn--block"
+                                        disabled={aiDepthBusy() || !bgAsset()}
+                                        onClick={() => void runAiDepthAnalysis()}
+                                    >
+                                        {aiDepthBusy() ? "AI奥行き解析中..." : "AI自動馴染ませ（奥行き・地面壁・距離）"}
+                                    </button>
 
-                    <div
-                        style={{
-                            position: "relative",
-                            width: "100%",
-                            "background-color": "#0b0f19",
-                            "border-radius": "var(--ba-radius)",
-                            overflow: "hidden",
-                            border: "1px solid var(--ba-border)",
-                        }}
-                    >
-                        <canvas
-                            ref={previewCanvasRef}
-                            width={1280}
-                            height={720}
-                            style={{
-                                width: "100%",
-                                height: "auto",
-                                "max-height": "72dvh",
-                                display: "block",
-                                "object-fit": "contain",
-                                "touch-action": "none",
-                                cursor: "grab",
-                            }}
-                            aria-label="写真と複数立ち絵の合成プレビュー"
-                            onPointerDown={handlePointerDown}
-                            onPointerMove={handlePointerMove}
-                            onPointerUp={handlePointerUp}
-                            onPointerCancel={handlePointerUp}
-                        />
-                    </div>
+                                    <Show when={aiDepthStatus()}>
+                                        <p class="ba-text-xs ba-text-subtle">{aiDepthStatus()}</p>
+                                    </Show>
+                                </div>
 
-                    <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2">
-                        <p class="ba-text-xs ba-text-subtle">
-                            ※ 処理はすべて端末内（WebGPU/ブラウザ）で完結し、画像が外部送信・AI学習に使われることはありません。
-                        </p>
-                        <div class="ba-flex ba-items-center ba-gap-2">
-                            <select
-                                aria-label="書き出し画像形式"
-                                class="ba-select ba-select--sm"
-                                value={exportFormat()}
-                                onChange={(e) =>
-                                    setExportFormat(
-                                        e.currentTarget.value as "image/png" | "image/jpeg" | "image/webp",
-                                    )
-                                }
-                            >
-                                <option value="image/png">PNG</option>
-                                <option value="image/jpeg">JPEG</option>
-                                <option value="image/webp">WebP</option>
-                            </select>
-                            <button
-                                type="button"
-                                class="ba-btn ba-btn--success ba-btn--sm"
-                                onClick={exportCompositeImage}
-                            >
-                                合成画像を保存
-                            </button>
-                        </div>
-                    </div>
-                </section>
-
-                {/* 右：レイヤー管理 & 個別・空間調整 */}
-                <aside class="ba-stack-3">
-                    {/* 立ち絵レイヤー一覧 */}
-                    <section class="ba-card ba-stack-2" aria-label="立ち絵レイヤー管理">
-                        <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
-                            <h2 class="ba-h3">立ち絵レイヤー ({characters().length}体)</h2>
-                            <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs ba-cursor-pointer">
-                                <input
-                                    type="checkbox"
-                                    class="ba-checkbox"
-                                    checked={sortByDepth()}
-                                    onChange={(e) => {
-                                        setSortByDepth(e.currentTarget.checked);
-                                        renderPreview();
-                                    }}
-                                />
-                                <span>奥行き順に自動整列</span>
-                            </label>
-                        </div>
-
-                        <Show
-                            when={characters().length > 0}
-                            fallback={
-                                <p class="ba-text-xs ba-text-subtle">
-                                    「立ち絵を追加（複数可）」から透過PNG画像を追加してください。
-                                </p>
-                            }
-                        >
-                            <div class="ba-stack-1">
-                                <For each={characters()}>
-                                    {(c) => (
-                                        <div
-                                            class="ba-flex ba-items-center ba-justify-between ba-gap-2"
-                                            style={{
-                                                padding: "0.4rem 0.6rem",
-                                                "border-radius": "var(--ba-radius)",
-                                                border:
-                                                    selectedCharacter()?.id === c.id
-                                                        ? "1.5px solid var(--ba-primary, #38bdf8)"
-                                                        : "1px solid var(--ba-border)",
-                                            }}
-                                        >
-                                            <button
-                                                type="button"
-                                                class="ba-btn ba-btn--ghost ba-btn--xs"
-                                                style={{ "text-align": "left", flex: "1", "justify-content": "flex-start" }}
-                                                onClick={() => {
-                                                    setSelectedId(c.id);
+                                <section class="ba-panel ba-stack-2" aria-label="立ち絵レイヤー管理">
+                                    <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
+                                        <h2 class="ba-h3">立ち絵レイヤー ({characters().length}体)</h2>
+                                        <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs ba-cursor-pointer">
+                                            <input
+                                                type="checkbox"
+                                                class="ba-checkbox"
+                                                checked={sortByDepth()}
+                                                onChange={(e) => {
+                                                    setSortByDepth(e.currentTarget.checked);
                                                     renderPreview();
                                                 }}
-                                            >
-                                                <span class="ba-text-xs ba-font-bold">
-                                                    {c.asset.name} ({c.cameraDistanceM}m / {c.characterHeightCm}cm)
-                                                </span>
-                                            </button>
-                                            <button
-                                                type="button"
-                                                class="ba-btn ba-btn--secondary ba-btn--xs"
-                                                onClick={() => {
-                                                    setSelectedId(c.id);
-                                                    duplicateSelectedCharacter();
-                                                }}
-                                            >
-                                                複製
-                                            </button>
-                                            <button
-                                                type="button"
-                                                class="ba-btn ba-btn--danger ba-btn--xs"
-                                                aria-label={`${c.asset.name}を削除`}
-                                                onClick={() => removeCharacter(c.id)}
-                                            >
-                                                削除
-                                            </button>
-                                        </div>
-                                    )}
-                                </For>
-                            </div>
-                        </Show>
-                    </section>
+                                            />
+                                            <span>奥行き順に自動整列</span>
+                                        </label>
+                                    </div>
 
-                    {/* 選択中キャラ個別設定 */}
-                    <Show when={selectedCharacter()}>
+                                    <Show
+                                        when={characters().length > 0}
+                                        fallback={
+                                            <p class="ba-text-xs ba-text-subtle">
+                                                「立ち絵を追加（複数可）」から透過PNG画像を追加してください。
+                                            </p>
+                                        }
+                                    >
+                                        <div class="ba-stack-1">
+                                            <For each={characters()}>
+                                                {(c) => (
+                                                    <div
+                                                        class="ba-flex ba-items-center ba-justify-between ba-gap-2"
+                                                        style={{
+                                                            padding: "0.4rem 0.6rem",
+                                                            "border-radius": "var(--ba-radius)",
+                                                            border:
+                                                                selectedCharacter()?.id === c.id
+                                                                    ? "1.5px solid var(--ba-primary, #38bdf8)"
+                                                                    : "1px solid var(--ba-border)",
+                                                        }}
+                                                    >
+                                                        <button
+                                                            type="button"
+                                                            class="ba-btn ba-btn--ghost ba-btn--xs"
+                                                            style={{ "text-align": "left", flex: "1", "justify-content": "flex-start" }}
+                                                            onClick={() => {
+                                                                setSelectedId(c.id);
+                                                                renderPreview();
+                                                            }}
+                                                        >
+                                                            <span class="ba-text-xs ba-font-bold">
+                                                                {c.asset.name} ({c.cameraDistanceM}m / {c.characterHeightCm}cm)
+                                                            </span>
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            class="ba-btn ba-btn--secondary ba-btn--xs"
+                                                            onClick={() => {
+                                                                setSelectedId(c.id);
+                                                                duplicateSelectedCharacter();
+                                                            }}
+                                                        >
+                                                            複製
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            class="ba-btn ba-btn--danger ba-btn--xs"
+                                                            aria-label={`${c.asset.name}を削除`}
+                                                            onClick={() => removeCharacter(c.id)}
+                                                        >
+                                                            削除
+                                                        </button>
+                                                    </div>
+                                                )}
+                                            </For>
+                                        </div>
+                                    </Show>
+                                </section>
+
+                                <div class="ba-panel ba-stack-2">
+                                    <span class="ba-text-xs ba-font-bold">2. 書き出し・保存</span>
+                                    <div class="ba-flex ba-items-center ba-gap-2">
+                                        <select
+                                            aria-label="書き出し画像形式"
+                                            class="ba-select ba-select--sm"
+                                            value={exportFormat()}
+                                            onChange={(e) =>
+                                                setExportFormat(
+                                                    e.currentTarget.value as "image/png" | "image/jpeg" | "image/webp",
+                                                )
+                                            }
+                                        >
+                                            <option value="image/png">PNG</option>
+                                            <option value="image/jpeg">JPEG</option>
+                                            <option value="image/webp">WebP</option>
+                                        </select>
+                                        <button
+                                            type="button"
+                                            class="ba-btn ba-btn--success ba-btn--sm ba-flex-1"
+                                            onClick={exportCompositeImage}
+                                        >
+                                            合成画像を保存
+                                        </button>
+                                    </div>
+                                    <p class="ba-text-xs ba-text-subtle">
+                                        ※ 処理はすべて端末内で完結し、画像が外部送信・AI学習に使われることはありません。
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* タブ2: 選択中キャラ調整 */}
+                            <div
+                                role="tabpanel"
+                                id="pc-panel-character"
+                                aria-labelledby="pc-tab-character"
+                                hidden={activeTab() !== "character"}
+                                class="ba-stack-3"
+                            >
+                                <Show
+                                    when={selectedCharacter()}
+                                    fallback={
+                                        <div class="ba-panel ba-stack-2">
+                                            <p class="ba-text-xs ba-text-subtle">
+                                                「写真・層」タブから立ち絵を追加または選択すると、身長・距離・角度・挟み込み位置を調整できます。
+                                            </p>
+                                        </div>
+                                    }
+                                >
                         {(sel) => (
-                            <section class="ba-card ba-stack-2" aria-label="選択中の立ち絵調整">
+                            <section class="ba-panel ba-stack-2" aria-label="選択中の立ち絵調整">
                                 <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
                                     <h2 class="ba-h3">選択中: {sel().asset.name}</h2>
                                     <div class="ba-flex ba-gap-1">
@@ -1767,9 +1863,137 @@ export default function PhotoComposite() {
                             </section>
                         )}
                     </Show>
+                </div>
+
+                {/* タブ3: 光源・影 */}
+                <div
+                    role="tabpanel"
+                    id="pc-panel-lighting"
+                    aria-labelledby="pc-tab-lighting"
+                    hidden={activeTab() !== "lighting"}
+                    class="ba-stack-3"
+                >
+                    <section class="ba-panel ba-stack-2" aria-label="光源・影設定">
+                        <h2 class="ba-h3">光源・影</h2>
+                        <div class="ba-flex ba-flex-wrap ba-gap-3">
+                            <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs ba-cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    class="ba-checkbox"
+                                    checked={autoAmbientMatch()}
+                                    onChange={(e) => {
+                                        setAutoAmbientMatch(e.currentTarget.checked);
+                                        renderPreview();
+                                    }}
+                                />
+                                <span>環境光・背景色馴染ませ</span>
+                            </label>
+                            <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs ba-cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    class="ba-checkbox"
+                                    checked={showSurfaceGuides()}
+                                    onChange={(e) => {
+                                        setShowSurfaceGuides(e.currentTarget.checked);
+                                        renderPreview();
+                                    }}
+                                />
+                                <span>地面・壁ガイド表示</span>
+                            </label>
+                        </div>
+
+                        <div class="ba-grid ba-grid-cols-2 ba-gap-2">
+                            <div>
+                                <label for="pc-light-az-range" class="ba-label">
+                                    <span>光源方位</span>
+                                    <span>{Math.round(lightAzimuthDeg())}°</span>
+                                </label>
+                                <input
+                                    id="pc-light-az-range"
+                                    type="range"
+                                    min="0"
+                                    max="360"
+                                    step="5"
+                                    class="ba-range"
+                                    value={lightAzimuthDeg()}
+                                    onInput={(e) => {
+                                        setAutoLightDirection(false);
+                                        setLightAzimuthDeg(clampFinite(Number(e.currentTarget.value), 0, 360, 315));
+                                        scheduleRenderPreview();
+                                    }}
+                                />
+                            </div>
+                            <div>
+                                <label for="pc-shadow-op-range" class="ba-label">
+                                    <span>影の濃さ</span>
+                                    <span>{Math.round(shadowOpacity() * 100)}%</span>
+                                </label>
+                                <input
+                                    id="pc-shadow-op-range"
+                                    type="range"
+                                    min="0"
+                                    max="0.95"
+                                    step="0.05"
+                                    class="ba-range"
+                                    value={shadowOpacity()}
+                                    onInput={(e) => {
+                                        setShadowOpacity(clampFinite(Number(e.currentTarget.value), 0, 0.95, 0.52));
+                                        scheduleRenderPreview();
+                                    }}
+                                />
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                {/* タブ4: 被写界深度・AIレイヤー分割 */}
+                <div
+                    role="tabpanel"
+                    id="pc-panel-depth"
+                    aria-labelledby="pc-tab-depth"
+                    hidden={activeTab() !== "depth"}
+                    class="ba-stack-3"
+                >
+                    <section class="ba-panel ba-stack-2" aria-label="被写界深度設定">
+                        <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
+                            <span class="ba-text-xs ba-font-bold">被写界深度 (背景ボケ)</span>
+                            <button
+                                type="button"
+                                class={`ba-btn ba-btn--xs ${dofEnabled() ? "ba-btn--primary" : "ba-btn--secondary"}`}
+                                aria-pressed={dofEnabled() ? "true" : "false"}
+                                onClick={() => {
+                                    setDofEnabled((v) => !v);
+                                    renderPreview();
+                                }}
+                            >
+                                {dofEnabled() ? "ボケON" : "ボケOFF"}
+                            </button>
+                        </div>
+                        <div>
+                            <label for="pc-dof-f-range" class="ba-label">
+                                <span>絞り (F値)</span>
+                                <span>f/{dofApertureF().toFixed(1)}</span>
+                            </label>
+                            <input
+                                id="pc-dof-f-range"
+                                type="range"
+                                min="1.4"
+                                max="16"
+                                step="0.2"
+                                class="ba-range"
+                                value={dofApertureF()}
+                                onInput={(e) => {
+                                    setDofApertureF(clampFinite(Number(e.currentTarget.value), 1.4, 16, 2.4));
+                                    if (!dofEnabled()) setDofEnabled(true);
+                                    cachedDofKey = "";
+                                    scheduleRenderPreview();
+                                }}
+                            />
+                        </div>
+                    </section>
 
                     <Show when={segmentedLayers().length > 0}>
-                        <section class="ba-card ba-stack-2" aria-label="AI深度オブジェクトレイヤー構成">
+                        <section class="ba-panel ba-stack-2" aria-label="AI深度オブジェクトレイヤー構成">
                             <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
                                 <h2 class="ba-h3">AI背景レイヤー分割 ({segmentedLayers().length}層)</h2>
                                 <label for="pc-layer-slice-count" class="ba-sr-only">
@@ -1859,117 +2083,38 @@ export default function PhotoComposite() {
                             </div>
                         </section>
                     </Show>
+                </div>
+            </div>
+        </div>
 
-                    {/* 全体ライティング & 被写界深度 */}
-                    <section class="ba-card ba-stack-2" aria-label="光源・影・被写界深度設定">
-                        <h2 class="ba-h3">光源・影・被写界深度</h2>
-                        <div class="ba-flex ba-flex-wrap ba-gap-3">
-                            <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs ba-cursor-pointer">
-                                <input
-                                    type="checkbox"
-                                    class="ba-checkbox"
-                                    checked={autoAmbientMatch()}
-                                    onChange={(e) => {
-                                        setAutoAmbientMatch(e.currentTarget.checked);
-                                        renderPreview();
-                                    }}
-                                />
-                                <span>環境光・背景色馴染ませ</span>
-                            </label>
-                            <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs ba-cursor-pointer">
-                                <input
-                                    type="checkbox"
-                                    class="ba-checkbox"
-                                    checked={showSurfaceGuides()}
-                                    onChange={(e) => {
-                                        setShowSurfaceGuides(e.currentTarget.checked);
-                                        renderPreview();
-                                    }}
-                                />
-                                <span>地面・壁ガイド表示</span>
-                            </label>
-                        </div>
+        {/* ライブ合成プレビュー */}
+        <div class="ba-exif-preview">
+            <canvas
+                ref={previewCanvasRef}
+                width={1280}
+                height={720}
+                style={{
+                    "max-width": "100%",
+                    "max-height": "100%",
+                    width: "auto",
+                    height: "auto",
+                    display: "block",
+                    "object-fit": "contain",
+                    "touch-action": "none",
+                    cursor: "grab",
+                    "border-radius": "var(--ba-radius-sm)",
+                }}
+                aria-label="写真と複数立ち絵の合成プレビュー"
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onPointerCancel={handlePointerUp}
+            />
+        </div>
+    </form>
+</div>
 
-                        <div class="ba-grid ba-grid-cols-2 ba-gap-2">
-                            <div>
-                                <label for="pc-light-az-range" class="ba-label">
-                                    <span>光源方位</span>
-                                    <span>{Math.round(lightAzimuthDeg())}°</span>
-                                </label>
-                                <input
-                                    id="pc-light-az-range"
-                                    type="range"
-                                    min="0"
-                                    max="360"
-                                    step="5"
-                                    class="ba-range"
-                                    value={lightAzimuthDeg()}
-                                    onInput={(e) => {
-                                        setAutoLightDirection(false);
-                                        setLightAzimuthDeg(clampFinite(Number(e.currentTarget.value), 0, 360, 315));
-                                        renderPreview();
-                                    }}
-                                />
-                            </div>
-                            <div>
-                                <label for="pc-shadow-op-range" class="ba-label">
-                                    <span>影の濃さ</span>
-                                    <span>{Math.round(shadowOpacity() * 100)}%</span>
-                                </label>
-                                <input
-                                    id="pc-shadow-op-range"
-                                    type="range"
-                                    min="0"
-                                    max="0.95"
-                                    step="0.05"
-                                    class="ba-range"
-                                    value={shadowOpacity()}
-                                    onInput={(e) => {
-                                        setShadowOpacity(clampFinite(Number(e.currentTarget.value), 0, 0.95, 0.52));
-                                        renderPreview();
-                                    }}
-                                />
-                            </div>
-                        </div>
-
-                        <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
-                            <span class="ba-text-xs ba-font-bold">被写界深度 (背景ボケ)</span>
-                            <button
-                                type="button"
-                                class={`ba-btn ba-btn--xs ${dofEnabled() ? "ba-btn--primary" : "ba-btn--secondary"}`}
-                                aria-pressed={dofEnabled() ? "true" : "false"}
-                                onClick={() => {
-                                    setDofEnabled((v) => !v);
-                                    renderPreview();
-                                }}
-                            >
-                                {dofEnabled() ? "ボケON" : "ボケOFF"}
-                            </button>
-                        </div>
-                        <div>
-                            <label for="pc-dof-f-range" class="ba-label">
-                                <span>絞り (F値)</span>
-                                <span>f/{dofApertureF().toFixed(1)}</span>
-                            </label>
-                            <input
-                                id="pc-dof-f-range"
-                                type="range"
-                                min="1.4"
-                                max="16"
-                                step="0.2"
-                                class="ba-range"
-                                value={dofApertureF()}
-                                onInput={(e) => {
-                                    setDofApertureF(clampFinite(Number(e.currentTarget.value), 1.4, 16, 2.4));
-                                    if (!dofEnabled()) setDofEnabled(true);
-                                    cachedDofKey = "";
-                                    renderPreview();
-                                }}
-                            />
-                        </div>
-                    </section>
-                </aside>
-            </form>
+<div class="ba-exif-dock-spacer" aria-hidden="true" />
 
             {/* 書き出しプレビューモーダル */}
             <Show when={showExportModal() && exportedUrl()}>
