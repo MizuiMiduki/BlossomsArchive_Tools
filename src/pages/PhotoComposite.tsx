@@ -1,6 +1,7 @@
 import {
     createSignal,
     createMemo,
+    createEffect,
     onSettled,
     For,
     Show,
@@ -293,7 +294,14 @@ export default function PhotoComposite() {
         if (prev?.previewUrl) URL.revokeObjectURL(prev.previewUrl);
         const previewUrl = createSafeObjectUrl(file);
         const img = new Image();
-        img.onload = () => {
+        img.onload = async () => {
+            if (typeof img.decode === "function") {
+                try {
+                    await img.decode();
+                } catch {
+                    // 一部ブラウザ・モック環境では decode() が失敗する場合があるため続行
+                }
+            }
             const w = Math.max(1, img.naturalWidth || img.width || 1280);
             const h = Math.max(1, img.naturalHeight || img.height || 720);
             const previewCanvas = buildDownscaledPreviewCanvas(img, w, h, 1280);
@@ -334,6 +342,7 @@ export default function PhotoComposite() {
                 })),
             );
             renderPreview();
+            scheduleRenderPreview();
         };
         img.src = previewUrl;
     };
@@ -347,7 +356,14 @@ export default function PhotoComposite() {
         arr.forEach((file, idx) => {
             const previewUrl = createSafeObjectUrl(file);
             const img = new Image();
-            img.onload = () => {
+            img.onload = async () => {
+                if (typeof img.decode === "function") {
+                    try {
+                        await img.decode();
+                    } catch {
+                        // decode未対応・モック時は続行
+                    }
+                }
                 const asset = buildCharacterAsset(file.name, previewUrl, img);
                 const existingCount = characters().length;
                 const offsetStep = ((existingCount + idx) % 5) - 2;
@@ -403,6 +419,7 @@ export default function PhotoComposite() {
                 setCharacters((prev) => [...prev, newChar]);
                 setSelectedId(newChar.id);
                 renderPreview();
+                scheduleRenderPreview();
             };
             img.src = previewUrl;
         });
@@ -1265,10 +1282,35 @@ export default function PhotoComposite() {
         a.click();
     };
 
+    createEffect(
+        () => [
+            bgAsset(),
+            characters(),
+            selectedId(),
+            activeTab(),
+            segmentedLayers(),
+            aiDepthMap(),
+        ],
+        () => {
+            scheduleRenderPreview();
+        },
+    );
+
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef, ".ba-card");
         scheduleRenderPreview();
+        const handleVisibilityChange = () => {
+            if (typeof document !== "undefined" && document.visibilityState === "visible") {
+                scheduleRenderPreview();
+            }
+        };
+        if (typeof document !== "undefined") {
+            document.addEventListener("visibilitychange", handleVisibilityChange);
+        }
         return () => {
+            if (typeof document !== "undefined") {
+                document.removeEventListener("visibilitychange", handleVisibilityChange);
+            }
             if (previewRafId && typeof cancelAnimationFrame === "function") {
                 cancelAnimationFrame(previewRafId);
                 previewRafId = 0;
