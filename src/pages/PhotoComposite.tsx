@@ -1262,7 +1262,7 @@ export default function PhotoComposite() {
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef, ".ba-card");
-        renderPreview();
+        scheduleRenderPreview();
         return () => {
             if (previewRafId && typeof cancelAnimationFrame === "function") {
                 cancelAnimationFrame(previewRafId);
@@ -1308,60 +1308,62 @@ export default function PhotoComposite() {
                 >
                     <div class="ba-exif-sidebar">
                         <div class="ba-exif-settings">
-                            <div
-                                role="tablist"
-                                aria-label="合成設定カテゴリ"
-                                class="ba-exif-dock"
-                            >
+                            <div class="ba-exif-dock">
                                 <div class="ba-exif-dock-inner">
-                                    <button
-                                        type="button"
-                                        role="tab"
-                                        id="pc-tab-photo"
-                                        aria-controls="pc-panel-photo"
-                                        aria-selected={activeTab() === "photo" ? "true" : "false"}
-                                        class={`ba-exif-dock-btn ${activeTab() === "photo" ? "is-active" : ""}`}
-                                        onClick={() => setActiveTab("photo")}
+                                    <div
+                                        role="tablist"
+                                        aria-label="合成設定カテゴリ"
+                                        style={{ display: "contents" }}
                                     >
-                                        <ToolIcon name="image" class="ba-icon-sm ba-shrink-0" />
-                                        <span class="ba-truncate">写真・層</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        role="tab"
-                                        id="pc-tab-character"
-                                        aria-controls="pc-panel-character"
-                                        aria-selected={activeTab() === "character" ? "true" : "false"}
-                                        class={`ba-exif-dock-btn ${activeTab() === "character" ? "is-active" : ""}`}
-                                        onClick={() => setActiveTab("character")}
-                                    >
-                                        <ToolIcon name="sliders" class="ba-icon-sm ba-shrink-0" />
-                                        <span class="ba-truncate">キャラ</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        role="tab"
-                                        id="pc-tab-lighting"
-                                        aria-controls="pc-panel-lighting"
-                                        aria-selected={activeTab() === "lighting" ? "true" : "false"}
-                                        class={`ba-exif-dock-btn ${activeTab() === "lighting" ? "is-active" : ""}`}
-                                        onClick={() => setActiveTab("lighting")}
-                                    >
-                                        <ToolIcon name="sun" class="ba-icon-sm ba-shrink-0" />
-                                        <span class="ba-truncate">光・影</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        role="tab"
-                                        id="pc-tab-depth"
-                                        aria-controls="pc-panel-depth"
-                                        aria-selected={activeTab() === "depth" ? "true" : "false"}
-                                        class={`ba-exif-dock-btn ${activeTab() === "depth" ? "is-active" : ""}`}
-                                        onClick={() => setActiveTab("depth")}
-                                    >
-                                        <ToolIcon name="layers" class="ba-icon-sm ba-shrink-0" />
-                                        <span class="ba-truncate">ボケ・層</span>
-                                    </button>
+                                        <button
+                                            type="button"
+                                            role="tab"
+                                            id="pc-tab-photo"
+                                            aria-controls="pc-panel-photo"
+                                            aria-selected={activeTab() === "photo" ? "true" : "false"}
+                                            class={`ba-exif-dock-btn ${activeTab() === "photo" ? "is-active" : ""}`}
+                                            onClick={() => setActiveTab("photo")}
+                                        >
+                                            <ToolIcon name="image" class="ba-icon-sm ba-shrink-0" />
+                                            <span class="ba-truncate">写真・層</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            role="tab"
+                                            id="pc-tab-character"
+                                            aria-controls="pc-panel-character"
+                                            aria-selected={activeTab() === "character" ? "true" : "false"}
+                                            class={`ba-exif-dock-btn ${activeTab() === "character" ? "is-active" : ""}`}
+                                            onClick={() => setActiveTab("character")}
+                                        >
+                                            <ToolIcon name="sliders" class="ba-icon-sm ba-shrink-0" />
+                                            <span class="ba-truncate">キャラ</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            role="tab"
+                                            id="pc-tab-lighting"
+                                            aria-controls="pc-panel-lighting"
+                                            aria-selected={activeTab() === "lighting" ? "true" : "false"}
+                                            class={`ba-exif-dock-btn ${activeTab() === "lighting" ? "is-active" : ""}`}
+                                            onClick={() => setActiveTab("lighting")}
+                                        >
+                                            <ToolIcon name="sun" class="ba-icon-sm ba-shrink-0" />
+                                            <span class="ba-truncate">光・影</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            role="tab"
+                                            id="pc-tab-depth"
+                                            aria-controls="pc-panel-depth"
+                                            aria-selected={activeTab() === "depth" ? "true" : "false"}
+                                            class={`ba-exif-dock-btn ${activeTab() === "depth" ? "is-active" : ""}`}
+                                            onClick={() => setActiveTab("depth")}
+                                        >
+                                            <ToolIcon name="layers" class="ba-icon-sm ba-shrink-0" />
+                                            <span class="ba-truncate">ボケ・層</span>
+                                        </button>
+                                    </div>
                                     <button
                                         type="button"
                                         onClick={exportCompositeImage}

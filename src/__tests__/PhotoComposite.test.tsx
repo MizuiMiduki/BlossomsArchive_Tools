@@ -19,6 +19,11 @@ describe("PhotoComposite", () => {
         expect(screen.getByRole("button", { name: "合成画像を保存" })).toBeInTheDocument();
         expect(screen.getByRole("region", { name: "立ち絵レイヤー管理" })).toBeInTheDocument();
         expect(screen.getByText("立ち絵レイヤー (0体)")).toBeInTheDocument();
+        const tablist = screen.getByRole("tablist", { name: "合成設定カテゴリ" });
+        const nonTabChildren = Array.from(tablist.children).filter(
+            (el) => el.getAttribute("role") !== "tab",
+        );
+        expect(nonTabChildren).toHaveLength(0);
     });
 
     it("光源・影・被写界深度設定をタブ切り替えで操作できること", () => {
