@@ -44,6 +44,10 @@ import {
     estimateBackgroundScaleAndShift,
     calculateCharacterColorAdaptation,
 } from "../utils/arCameraOverlay";
+import {
+    buildDownscaledPreviewCanvas,
+    computeOpticalBlendParams,
+} from "../utils/photoComposite";
 
 interface OverlayImageAsset {
     name: string;
@@ -51,6 +55,7 @@ interface OverlayImageAsset {
     width: number;
     height: number;
     imgElement: HTMLImageElement;
+    previewCanvas: HTMLCanvasElement;
     alphaBounds: AlphaBounds;
     silhouetteCanvas: HTMLCanvasElement;
 }
@@ -109,7 +114,7 @@ export default function ArCameraOverlay() {
     const [aiDepthStatus, setAiDepthStatus] = createSignal<string>("");
     const [characterHeightCm, setCharacterHeightCm] = createSignal<number>(160);
     const [cameraDistanceM, setCameraDistanceM] = createSignal<number>(2.5);
-    const [autoDistanceFromAr, setAutoDistanceFromAr] = createSignal<boolean>(true);
+    const [autoDistanceFromAr, setAutoDistanceFromAr] = createSignal<boolean>(false);
     const [visualTrackingEnabled, setVisualTrackingEnabled] = createSignal<boolean>(true);
     const [hasShadowCatcher, setHasShadowCatcher] = createSignal<boolean>(false);
     const [surfaceInfo, setSurfaceInfo] = createSignal<{
@@ -121,6 +126,8 @@ export default function ArCameraOverlay() {
     let shadowCatcherCanvas: HTMLCanvasElement | undefined;
     let shadowLayerCanvas: HTMLCanvasElement | undefined;
     let litCharCanvas: HTMLCanvasElement | undefined;
+    let bgFrameCanvas: HTMLCanvasElement | undefined;
+    let lightWrapCanvas: HTMLCanvasElement | undefined;
     let trackCanvas: HTMLCanvasElement | undefined;
     let prevGrayFrame: Uint8Array | null = null;
     let visualOffsetRatioX = 0;
@@ -374,8 +381,9 @@ export default function ArCameraOverlay() {
     ): OverlayImageAsset => {
         const w = Math.max(1, img.naturalWidth || img.width || 300);
         const h = Math.max(1, img.naturalHeight || img.height || 400);
+        const previewCanvas = buildDownscaledPreviewCanvas(img, w, h, 1024);
 
-        const maxAnalysisDim = 512;
+        const maxAnalysisDim = 256;
         const ratio = Math.min(1, maxAnalysisDim / Math.max(w, h));
         const aw = Math.max(1, Math.round(w * ratio));
         const ah = Math.max(1, Math.round(h * ratio));
@@ -433,6 +441,7 @@ export default function ArCameraOverlay() {
             width: w,
             height: h,
             imgElement: img,
+            previewCanvas,
             alphaBounds: bounds,
             silhouetteCanvas,
         };
@@ -446,7 +455,14 @@ export default function ArCameraOverlay() {
         }
         const previewUrl = createSafeObjectUrl(file);
         const img = new Image();
-        img.onload = () => {
+        img.onload = async () => {
+            if (typeof img.decode === "function") {
+                try {
+                    await img.decode();
+                } catch {
+                    // モック・非対応環境では続行
+                }
+            }
             setOverlayAsset(buildOverlayAsset(file.name, previewUrl, img));
             applyHeightScale(characterHeightCm(), cameraDistanceM());
         };
@@ -747,6 +763,20 @@ export default function ArCameraOverlay() {
             }
         }
 
+        // 回り込み光 (Light Wrap) 用に背景＋DoF フレームをスナップショット
+        if (autoAmbientMatch() && width > 0 && height > 0) {
+            if (!bgFrameCanvas) bgFrameCanvas = document.createElement("canvas");
+            if (bgFrameCanvas.width !== width || bgFrameCanvas.height !== height) {
+                bgFrameCanvas.width = width;
+                bgFrameCanvas.height = height;
+            }
+            const bfCtx = bgFrameCanvas.getContext("2d");
+            if (bfCtx) {
+                bfCtx.clearRect(0, 0, width, height);
+                bfCtx.drawImage(ctx.canvas, 0, 0, width, height);
+            }
+        }
+
         if (!isExport && mode() === "ar" && showArGrid()) {
             const detectedSurface = surfaceInfo();
             if (detectedSurface && surfaceOverlayCanvas) {
@@ -927,13 +957,19 @@ export default function ArCameraOverlay() {
             drawProjectedShadow(ctx);
         }
 
-        // キャラクター本体（環境光・背景色・光源方向に合わせた色馴染ませ）
+        // キャラクター本体（プレビュー時縮小キャッシュ + 環境光・回り込み光・光源方向に合わせた馴染ませ）
         const drawWInt = Math.max(1, Math.min(2048, Math.round(drawW)));
         const drawHInt = Math.max(1, Math.min(2048, Math.round(drawH)));
-        let charSource: CanvasImageSource = asset.imgElement;
+        const usePreview = Math.max(width, height) <= 1280;
+        const charBase: CanvasImageSource = usePreview ? asset.previewCanvas : asset.imgElement;
+        const charBaseW = usePreview ? asset.previewCanvas.width || asset.width : asset.width;
+        const charBaseH = usePreview ? asset.previewCanvas.height || asset.height : asset.height;
+        let charSource: CanvasImageSource = charBase;
 
         if (autoAmbientMatch()) {
-            const adapt = calculateCharacterColorAdaptation(envLighting(), lightAzimuthDeg());
+            const lighting = envLighting();
+            const adapt = calculateCharacterColorAdaptation(lighting, lightAzimuthDeg());
+            const optical = computeOpticalBlendParams(lighting.luminance, 1.0, 0.4, drawHInt);
             if (!litCharCanvas) {
                 litCharCanvas = document.createElement("canvas");
             }
@@ -946,9 +982,9 @@ export default function ArCameraOverlay() {
                 lCtx.clearRect(0, 0, drawWInt, drawHInt);
                 lCtx.save();
                 if ("filter" in lCtx) {
-                    lCtx.filter = `brightness(${adapt.brightness.toFixed(2)}) saturate(${adapt.saturate.toFixed(2)})`;
+                    lCtx.filter = `brightness(${optical.brightness.toFixed(2)}) saturate(${optical.saturate.toFixed(2)})${optical.edgeBlurPx > 0.05 ? ` blur(${optical.edgeBlurPx.toFixed(2)}px)` : ""}`;
                 }
-                lCtx.drawImage(asset.imgElement, 0, 0, drawWInt, drawHInt);
+                lCtx.drawImage(charBase, 0, 0, drawWInt, drawHInt);
                 lCtx.restore();
 
                 // 1. 背景の環境光色（色温度）を立ち絵のピクセルへ馴染ませる
@@ -970,6 +1006,69 @@ export default function ArCameraOverlay() {
                 lCtx.fillRect(0, 0, drawWInt, drawHInt);
                 lCtx.restore();
 
+                // 3. 光学的回り込み光 (Light Wrap): 背景の明るい光やボケを輪郭へ自然に滲ませる
+                if (bgFrameCanvas && optical.lightWrapAlpha > 0.02) {
+                    if (!lightWrapCanvas) lightWrapCanvas = document.createElement("canvas");
+                    if (lightWrapCanvas.width !== drawWInt || lightWrapCanvas.height !== drawHInt) {
+                        lightWrapCanvas.width = drawWInt;
+                        lightWrapCanvas.height = drawHInt;
+                    }
+                    const lwCtx = lightWrapCanvas.getContext("2d");
+                    if (lwCtx) {
+                        const bgPatchX = footX - drawW * footAnchorXRatio;
+                        const bgPatchY = footY - drawH * footAnchorYRatio;
+                        lwCtx.clearRect(0, 0, drawWInt, drawHInt);
+                        lwCtx.save();
+                        if ("filter" in lwCtx) {
+                            lwCtx.filter = `blur(${optical.lightWrapBlurPx.toFixed(1)}px)`;
+                        }
+                        if (flipHorizontal()) {
+                            lwCtx.translate(drawWInt, 0);
+                            lwCtx.scale(-1, 1);
+                        }
+                        lwCtx.drawImage(
+                            bgFrameCanvas,
+                            bgPatchX,
+                            bgPatchY,
+                            drawW,
+                            drawH,
+                            0,
+                            0,
+                            drawWInt,
+                            drawHInt,
+                        );
+                        lwCtx.restore();
+
+                        lwCtx.save();
+                        lwCtx.globalCompositeOperation = "destination-out";
+                        lwCtx.globalAlpha = 0.88;
+                        const insetW = drawWInt * 0.94;
+                        const insetH = drawHInt * 0.94;
+                        lwCtx.drawImage(
+                            charBase,
+                            (drawWInt - insetW) * 0.5,
+                            (drawHInt - insetH) * 0.5,
+                            insetW,
+                            insetH,
+                        );
+                        lwCtx.restore();
+
+                        lwCtx.save();
+                        lwCtx.globalCompositeOperation = "destination-in";
+                        lwCtx.drawImage(charBase, 0, 0, drawWInt, drawHInt);
+                        lwCtx.restore();
+
+                        lCtx.save();
+                        lCtx.globalCompositeOperation = "screen";
+                        lCtx.globalAlpha = optical.lightWrapAlpha;
+                        lCtx.drawImage(lightWrapCanvas, 0, 0, drawWInt, drawHInt);
+                        lCtx.globalCompositeOperation = "source-atop";
+                        lCtx.globalAlpha = optical.lightWrapAlpha * 0.42;
+                        lCtx.drawImage(lightWrapCanvas, 0, 0, drawWInt, drawHInt);
+                        lCtx.restore();
+                    }
+                }
+
                 charSource = litCharCanvas;
             }
         }
@@ -984,9 +1083,9 @@ export default function ArCameraOverlay() {
         const renderHeight = drawH * pitchParams.heightCompression;
         const renderTopOffset = -renderHeight * footAnchorYRatio;
         const srcW =
-            charSource === litCharCanvas && litCharCanvas ? litCharCanvas.width : asset.width;
+            charSource === litCharCanvas && litCharCanvas ? litCharCanvas.width : charBaseW;
         const srcH =
-            charSource === litCharCanvas && litCharCanvas ? litCharCanvas.height : asset.height;
+            charSource === litCharCanvas && litCharCanvas ? litCharCanvas.height : charBaseH;
 
         const drawCharacterProjected = () => {
             if (Math.abs(pitchParams.perspectiveK) < 0.015) {

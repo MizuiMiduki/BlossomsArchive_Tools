@@ -275,9 +275,9 @@ describe("ArCameraOverlay Page", () => {
         fireEvent.click(screen.getByRole("button", { name: "影・配置調整" }));
         expect(screen.getByRole("button", { name: "ARから距離合わせ" })).toBeInTheDocument();
         const autoDistToggle = screen.getByLabelText("AR奥行き解析・位置移動に合わせて距離と身長を自動調整") as HTMLInputElement;
-        expect(autoDistToggle.checked).toBe(true);
-        fireEvent.click(autoDistToggle);
         expect(autoDistToggle.checked).toBe(false);
+        fireEvent.click(autoDistToggle);
+        expect(autoDistToggle.checked).toBe(true);
     });
 
     it("被写界深度・フォーカス操作（ボケON/OFF・絞りF値・オートフォーカス追従）を操作できること", () => {
