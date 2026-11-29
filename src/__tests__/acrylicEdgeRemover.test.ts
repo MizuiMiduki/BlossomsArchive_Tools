@@ -201,5 +201,47 @@ describe("acrylicEdgeRemover utilities", () => {
         // Character interior line and distant background pole must NOT be detected
         expect(mask[40 * w + 40]).toBe(0);
         expect(mask[40 * w + 5]).toBe(0);
+
+        // 4) Character near-edge highlight (2px inside foreground at x = 27) must NOT be eroded
+        for (let y = 28; y <= 52; y++) {
+            const idx = (y * w + 27) * 4;
+            rgba[idx] = 248;
+            rgba[idx + 1] = 248;
+            rgba[idx + 2] = 252;
+        }
+        const nearEdgeMask = detectAcrylicEdgeWithAiDepth(rgba, depth, w, h, w, h, 0.7);
+        expect(nearEdgeMask[40 * w + 27]).toBe(0);
+    });
+
+    it("detectAcrylicEdgeMaskPixels: detects bipolar bright+dark double-band acrylic refraction rim", () => {
+        const w = 24;
+        const h = 24;
+        const rgba = new Uint8ClampedArray(w * h * 4);
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                const o = (y * w + x) * 4;
+                if (x === 10 || x === 11) {
+                    // Bright inner specular band
+                    rgba[o] = 245;
+                    rgba[o + 1] = 245;
+                    rgba[o + 2] = 248;
+                } else if (x === 12 || x === 13) {
+                    // Dark outer refraction band
+                    rgba[o] = 28;
+                    rgba[o + 1] = 30;
+                    rgba[o + 2] = 34;
+                } else {
+                    // Neutral pavement
+                    rgba[o] = 135;
+                    rgba[o + 1] = 138;
+                    rgba[o + 2] = 132;
+                }
+                rgba[o + 3] = 255;
+            }
+        }
+        const mask = detectAcrylicEdgeMaskPixels(rgba, w, h, 0.6);
+        expect(mask[12 * w + 10]).toBeGreaterThan(0);
+        expect(mask[12 * w + 12]).toBeGreaterThan(0);
+        expect(mask[12 * w + 2]).toBe(0);
     });
 });

@@ -32,19 +32,23 @@ export function detectAcrylicEdgeMaskPixels(
     }
 
     // スパイク閾値（高いほど強い反射/暗い屈折縁のみ抽出）、両側色差許容（小さいほど背景境界を除外）
-    const spikeThreshold = 0.16 - sens * 0.09; // 0.07..0.151
-    const maxSameSideDiff = 0.11 + sens * 0.07; // 0.117..0.18
+    const spikeThreshold = 0.15 - sens * 0.085; // 0.065..0.1415
+    const maxSameSideDiff = 0.12 + sens * 0.08; // 0.128..0.20
     const rawMask = new Uint8Array(total);
 
     const axes: ReadonlyArray<readonly [number, number]> = [
-        [4, 0],
-        [0, 4],
-        [3, 3],
-        [3, -3],
+        [3, 0],
+        [0, 3],
+        [2, 2],
+        [2, -2],
+        [6, 0],
+        [0, 6],
+        [4, 4],
+        [4, -4],
     ];
 
-    for (let y = 4; y < safeH - 4; y++) {
-        for (let x = 4; x < safeW - 4; x++) {
+    for (let y = 2; y < safeH - 2; y++) {
+        for (let x = 2; x < safeW - 2; x++) {
             const p = y * safeW + x;
             const c = lum[p];
 
@@ -52,17 +56,37 @@ export function detectAcrylicEdgeMaskPixels(
             const maxC = Math.max(rgba[co], rgba[co + 1], rgba[co + 2]);
             const minC = Math.min(rgba[co], rgba[co + 1], rgba[co + 2]);
             const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
-            // 透明アクリルの反射・屈折線は無彩色寄り（鮮烈な色のイラスト線は除外）
-            if (sat > 0.42) continue;
+            // 透明アクリルの反射・屈折線は無彩色〜低彩度寄り（鮮烈な色のイラスト線は除外）
+            if (sat > 0.55) continue;
 
             let bestSpike = 0;
             for (let a = 0; a < axes.length; a++) {
                 const dx = axes[a][0];
                 const dy = axes[a][1];
-                const pA = (y - dy) * safeW + (x - dx);
-                const pB = (y + dy) * safeW + (x + dx);
+                const xA = x - dx;
+                const yA = y - dy;
+                const xB = x + dx;
+                const yB = y + dy;
+                if (xA < 0 || xA >= safeW || yA < 0 || yA >= safeH || xB < 0 || xB >= safeW || yB < 0 || yB >= safeH) {
+                    continue;
+                }
+                const pA = yA * safeW + xA;
+                const pB = yB * safeW + xB;
                 const lumA = lum[pA];
                 const lumB = lum[pB];
+
+                // 広い白服・ボケ（幅7px以上の平坦領域）を除外するため、中間点が同輝度で平坦ならスキップ
+                if (Math.abs(dx) >= 4 || Math.abs(dy) >= 4) {
+                    const midX1 = x - Math.round(dx * 0.5);
+                    const midY1 = y - Math.round(dy * 0.5);
+                    const midX2 = x + Math.round(dx * 0.5);
+                    const midY2 = y + Math.round(dy * 0.5);
+                    const lumM1 = lum[midY1 * safeW + midX1];
+                    const lumM2 = lum[midY2 * safeW + midX2];
+                    if (Math.abs(c - lumM1) < 0.04 && Math.abs(c - lumM2) < 0.04) {
+                        continue;
+                    }
+                }
 
                 // 中心画素が両側より共に明るい（白反射）または共に暗い（暗屈折線）細線であること
                 const diffA = c - lumA;
@@ -90,7 +114,7 @@ export function detectAcrylicEdgeMaskPixels(
         }
     }
 
-    // 孤立ノイズを除去（2近傍以上の連結細線のみ残す）し、1px だけ柔らかく広げる
+    // 孤立ノイズを除去（2近傍以上の連結細線のみ残す）し、1pxの外向き膨張によるキャラ削りを防ぐ
     for (let y = 2; y < safeH - 2; y++) {
         for (let x = 2; x < safeW - 2; x++) {
             const p = y * safeW + x;
@@ -103,12 +127,18 @@ export function detectAcrylicEdgeMaskPixels(
                 }
             }
             if (neighbors < 2) continue;
-
             mask[p] = 255;
-            if (mask[p - 1] < 185) mask[p - 1] = 185;
-            if (mask[p + 1] < 185) mask[p + 1] = 185;
-            if (mask[p - safeW] < 185) mask[p - safeW] = 185;
-            if (mask[p + safeW] < 185) mask[p + safeW] = 185;
+        }
+    }
+
+    // 白反射と暗屈折の間の1px隙間のみを橋渡し（外周方向へは広げない）
+    for (let y = 2; y < safeH - 2; y++) {
+        for (let x = 2; x < safeW - 2; x++) {
+            const p = y * safeW + x;
+            if (mask[p] > 0) continue;
+            if ((mask[p - 1] > 0 && mask[p + 1] > 0) || (mask[p - safeW] > 0 && mask[p + safeW] > 0)) {
+                mask[p] = 200;
+            }
         }
     }
 
@@ -184,14 +214,14 @@ export function buildForegroundHaloFromDepthMap(
     }
 
     // マルチソースBFSで外向き(fg=0)と内向き(fg=1)の距離をそれぞれ展開
+    const maxRadius = Math.max(innerR, outerR);
     while (head < tail) {
         const cx = queueX[head];
         const cy = queueY[head];
         head++;
         const cp = cy * sw + cx;
         const cd = dist[cp];
-        const limit = fg[cp] === 1 ? innerR : outerR;
-        if (cd >= limit) continue;
+        if (cd >= maxRadius) continue;
 
         const nextD = cd + 1;
         const dirs: ReadonlyArray<readonly [number, number]> = [
@@ -243,8 +273,8 @@ export function detectAcrylicEdgeWithAiDepth(
         depthH,
         width,
         height,
-        Math.max(16, Math.round(Math.max(width, height) * 0.032)),
-        3,
+        Math.max(8, Math.round(Math.max(width, height) * 0.048)),
+        0,
     );
     const out = new Uint8Array(rawEdgeMask.length);
     for (let i = 0; i < out.length; i++) {
