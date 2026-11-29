@@ -483,6 +483,138 @@ export function detectAcrylicEdgeWithAiDepth(
 }
 
 /**
+ * ローカルAIセグメンテーション（ISNet-ONNX）の前景アルファマット (0..1) を用い、
+ * 不透明なキャラ印刷面 (alpha >= 0.90) を厳格に保護しつつ、
+ * キャラ外周の透明アクリル縁リング領域だけからアクリル縁を抽出する。
+ */
+export function detectAcrylicEdgeWithAiSegmentation(
+    rgba: Uint8ClampedArray,
+    foregroundAlpha: Float32Array,
+    alphaW: number,
+    alphaH: number,
+    width: number,
+    height: number,
+    sensitivity = 0.55,
+): Uint8Array {
+    const sw = Math.max(1, Math.floor(clampFinite(width, 1, 4096, 1)));
+    const sh = Math.max(1, Math.floor(clampFinite(height, 1, 4096, 1)));
+    const aw = Math.max(1, Math.floor(clampFinite(alphaW, 1, 2048, 1)));
+    const ah = Math.max(1, Math.floor(clampFinite(alphaH, 1, 2048, 1)));
+    const rawEdgeMask = detectAcrylicEdgeMaskPixels(rgba, sw, sh, sensitivity);
+    if (foregroundAlpha.length < aw * ah) return rawEdgeMask;
+
+    // 1) alpha >= 0.20 の領域（キャラ本体＋透明アクリル縁を含む）の周囲に外向き/内向きリングを構築
+    const total = sw * sh;
+    const fg = new Uint8Array(total);
+    const opaqueChar = new Uint8Array(total);
+    for (let y = 0; y < sh; y++) {
+        const ay = Math.min(ah - 1, Math.floor((y / sh) * ah));
+        for (let x = 0; x < sw; x++) {
+            const ax = Math.min(aw - 1, Math.floor((x / sw) * aw));
+            const a = foregroundAlpha[ay * aw + ax];
+            const p = y * sw + x;
+            if (Number.isFinite(a)) {
+                if (a >= 0.2) fg[p] = 1;
+                if (a >= 0.9) opaqueChar[p] = 1;
+            }
+        }
+    }
+
+    // 不透明キャラ領域を1px収縮して、輪郭ギリギリのアクリル反射は消せるようにする
+    const protectedChar = new Uint8Array(total);
+    for (let y = 1; y < sh - 1; y++) {
+        for (let x = 1; x < sw - 1; x++) {
+            const p = y * sw + x;
+            if (
+                opaqueChar[p] === 1 &&
+                opaqueChar[p - 1] === 1 &&
+                opaqueChar[p + 1] === 1 &&
+                opaqueChar[p - sw] === 1 &&
+                opaqueChar[p + sw] === 1
+            ) {
+                protectedChar[p] = 1;
+            }
+        }
+    }
+
+    const outerR = Math.max(8, Math.round(Math.max(sw, sh) * 0.036));
+    const innerR = Math.max(4, Math.round(Math.max(sw, sh) * 0.042));
+    const maxR = Math.max(outerR, innerR);
+    const dist = new Int16Array(total);
+    dist.fill(-1);
+    const qx = new Int32Array(total);
+    const qy = new Int32Array(total);
+    let head = 0;
+    let tail = 0;
+
+    for (let y = 1; y < sh - 1; y++) {
+        for (let x = 1; x < sw - 1; x++) {
+            const p = y * sw + x;
+            if (fg[p] === 0) continue;
+            if (fg[p - 1] === 0 || fg[p + 1] === 0 || fg[p - sw] === 0 || fg[p + sw] === 0) {
+                dist[p] = 0;
+                qx[tail] = x;
+                qy[tail] = y;
+                tail++;
+            }
+        }
+    }
+
+    const dirs: ReadonlyArray<readonly [number, number]> = [
+        [-1, 0],
+        [1, 0],
+        [0, -1],
+        [0, 1],
+    ];
+    while (head < tail) {
+        const cx = qx[head];
+        const cy = qy[head];
+        head++;
+        const cp = cy * sw + cx;
+        const cd = dist[cp];
+        if (cd >= maxR) continue;
+        const nextD = cd + 1;
+        for (let k = 0; k < 4; k++) {
+            const nx = cx + dirs[k][0];
+            const ny = cy + dirs[k][1];
+            if (nx < 0 || nx >= sw || ny < 0 || ny >= sh) continue;
+            const np = ny * sw + nx;
+            if (dist[np] !== -1) continue;
+            const limit = fg[np] === 1 ? innerR : outerR;
+            if (nextD > limit) continue;
+            dist[np] = nextD;
+            qx[tail] = nx;
+            qy[tail] = ny;
+            tail++;
+        }
+    }
+
+    const out = new Uint8Array(total);
+    for (let i = 0; i < total; i++) {
+        if (rawEdgeMask[i] > 0 && dist[i] !== -1 && protectedChar[i] === 0) {
+            out[i] = rawEdgeMask[i];
+        }
+    }
+
+    // 検出された縁の周囲1px（保護キャラ外のみ）へ広げてフリンジを綺麗に消去する
+    const expanded = new Uint8Array(out);
+    for (let y = 1; y < sh - 1; y++) {
+        for (let x = 1; x < sw - 1; x++) {
+            const p = y * sw + x;
+            if (out[p] < 200) continue;
+            const nbs = [p - 1, p + 1, p - sw, p + sw];
+            for (let k = 0; k < 4; k++) {
+                const np = nbs[k];
+                if (expanded[np] < 190 && protectedChar[np] === 0) {
+                    expanded[np] = 190;
+                }
+            }
+        }
+    }
+    return expanded;
+}
+
+/**
  * ブラシストロークを補間してマスク (0..255) に描画または消去する。
  */
 export function paintMaskBrushStroke(

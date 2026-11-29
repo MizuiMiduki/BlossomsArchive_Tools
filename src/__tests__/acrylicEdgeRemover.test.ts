@@ -3,6 +3,7 @@ import {
     detectAcrylicEdgeMaskPixels,
     buildForegroundHaloFromDepthMap,
     detectAcrylicEdgeWithAiDepth,
+    detectAcrylicEdgeWithAiSegmentation,
     paintMaskBrushStroke,
     inpaintAcrylicEdgeRegion,
     buildMaskOverlayPixels,
@@ -243,5 +244,58 @@ describe("acrylicEdgeRemover utilities", () => {
         expect(mask[12 * w + 10]).toBeGreaterThan(0);
         expect(mask[12 * w + 12]).toBeGreaterThan(0);
         expect(mask[12 * w + 2]).toBe(0);
+    });
+
+    it("detectAcrylicEdgeWithAiSegmentation: detects rim outside opaque character while protecting character interior and distant background", () => {
+        const w = 80;
+        const h = 80;
+        const rgba = new Uint8ClampedArray(w * h * 4);
+        const alpha = new Float32Array(w * h);
+
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                const idx = (y * w + x) * 4;
+                rgba[idx] = 80;
+                rgba[idx + 1] = 85;
+                rgba[idx + 2] = 95;
+                rgba[idx + 3] = 255;
+
+                // Opaque printed character [28..52, 28..52] = 0.98, clear acrylic [22..58, 22..58] = 0.45
+                if (x >= 28 && x <= 52 && y >= 28 && y <= 52) {
+                    alpha[y * w + x] = 0.98;
+                } else if (x >= 22 && x <= 58 && y >= 22 && y <= 58) {
+                    alpha[y * w + x] = 0.45;
+                } else {
+                    alpha[y * w + x] = 0.02;
+                }
+            }
+        }
+
+        // 1) Acrylic rim at x = 22 (y = 24..56)
+        for (let y = 24; y <= 56; y++) {
+            const idx = (y * w + 22) * 4;
+            rgba[idx] = 248;
+            rgba[idx + 1] = 248;
+            rgba[idx + 2] = 252;
+        }
+        // 2) Character eye/bangs line inside opaque character at x = 40
+        for (let y = 32; y <= 48; y++) {
+            const idx = (y * w + 40) * 4;
+            rgba[idx] = 248;
+            rgba[idx + 1] = 248;
+            rgba[idx + 2] = 252;
+        }
+        // 3) Distant background pole at x = 6
+        for (let y = 10; y <= 70; y++) {
+            const idx = (y * w + 6) * 4;
+            rgba[idx] = 248;
+            rgba[idx + 1] = 248;
+            rgba[idx + 2] = 252;
+        }
+
+        const mask = detectAcrylicEdgeWithAiSegmentation(rgba, alpha, w, h, w, h, 0.65);
+        expect(mask[40 * w + 22]).toBeGreaterThan(0);
+        expect(mask[40 * w + 40]).toBe(0);
+        expect(mask[40 * w + 6]).toBe(0);
     });
 });

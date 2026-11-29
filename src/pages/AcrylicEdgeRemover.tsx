@@ -16,7 +16,7 @@ import {
 import { buildDownscaledPreviewCanvas } from "../utils/photoComposite";
 import {
     detectAcrylicEdgeMaskPixels,
-    detectAcrylicEdgeWithAiDepth,
+    detectAcrylicEdgeWithAiSegmentation,
     paintMaskBrushStroke,
     inpaintAcrylicEdgeRegion,
     buildMaskOverlayPixels,
@@ -235,11 +235,11 @@ export default function AcrylicEdgeRemover() {
             setStatusMsg("ローカルAIでアクスタ本体と背景の境界を解析中...");
             let detected: Uint8Array;
             try {
-                const { estimateDepthMapFromCanvas } = await import("../utils/arDepthEstimator");
-                const estimated = await estimateDepthMapFromCanvas(asset.workCanvas, (msg) =>
+                const { estimateForegroundAlphaFromCanvas } = await import("../utils/acrylicSegmentation");
+                const estimated = await estimateForegroundAlphaFromCanvas(asset.workCanvas, (msg) =>
                     setStatusMsg(msg),
                 );
-                detected = detectAcrylicEdgeWithAiDepth(
+                detected = detectAcrylicEdgeWithAiSegmentation(
                     asset.workRgba,
                     estimated.data,
                     estimated.width,
