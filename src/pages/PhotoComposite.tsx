@@ -2164,7 +2164,13 @@ export default function PhotoComposite() {
         </div>
 
         {/* ライブ合成プレビュー */}
-        <div class="ba-exif-preview">
+        <div
+            class="ba-exif-preview"
+            style={{
+                height: "clamp(360px, 58dvh, 760px)",
+                padding: "0.25rem",
+            }}
+        >
             <canvas
                 ref={previewCanvasRef}
                 width={1280}
