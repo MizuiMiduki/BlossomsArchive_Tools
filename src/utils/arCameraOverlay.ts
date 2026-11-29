@@ -275,9 +275,10 @@ export function estimateEnvironmentLighting(
     const avgBottom = bottomCount > 0 ? bottomLum / bottomCount : avgLum;
 
     const dx = avgRight - avgLeft;
-    const dy = avgTop - avgBottom;
+    // 上部(空・逆光)が明るいときは 180° (奥からの逆光→影が手前へ落ちる) になるよう下-上で算出
+    const dy = avgBottom - avgTop;
 
-    let suggestedAzimuthDeg = 315;
+    let suggestedAzimuthDeg = 180;
     if (Math.hypot(dx, dy) > 0.025) {
         const rad = Math.atan2(dx, dy);
         suggestedAzimuthDeg = Math.round(normalizeAngleDeg((rad * 180) / Math.PI));
@@ -331,10 +332,10 @@ export function calculateProjectedShadowTransform(
     const perspectiveY = Math.sin(tiltRad);
 
     const rawScaleY = dirY * clampedLengthFactor * perspectiveY;
-    const minAbsScaleY = 0.14 * perspectiveY;
+    const minAbsScaleY = 0.08 * perspectiveY;
     const scaleYRatio =
         Math.abs(rawScaleY) < minAbsScaleY
-            ? (rawScaleY >= 0 ? 1 : -1) * minAbsScaleY
+            ? (Math.abs(rawScaleY) < 0.01 || rawScaleY < 0 ? -1 : 1) * minAbsScaleY
             : clampFinite(rawScaleY, -1.8, 1.8, -0.35);
 
     const skewXRatio = clampFinite(-dirX * clampedLengthFactor, -2.5, 2.5, 0.3);

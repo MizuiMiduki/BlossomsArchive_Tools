@@ -98,6 +98,37 @@ describe("arCameraOverlay utilities", () => {
         expect(lighting.suggestedAzimuthDeg).toBe(90);
         expect(lighting.brightnessMultiplier).toBeGreaterThanOrEqual(0.6);
         expect(lighting.brightnessMultiplier).toBeLessThanOrEqual(1.18);
+
+        // 上側(空・逆光)が明るい写真では 180°(奥からの逆光)となり影が手前側(scaleYRatio < 0)へ伸びること
+        const topBrightData = new Uint8ClampedArray([
+            240, 240, 240, 255,   240, 240, 240, 255,
+            30, 30, 30, 255,      30, 30, 30, 255,
+        ]);
+        const topBrightLighting = estimateEnvironmentLighting(topBrightData, 2, 2);
+        expect(topBrightLighting.suggestedAzimuthDeg).toBe(180);
+        const topBrightShadow = calculateProjectedShadowTransform({
+            azimuthDeg: topBrightLighting.suggestedAzimuthDeg,
+            elevationDeg: 40,
+            groundTiltDeg: 35,
+            shadowOpacity: 0.5,
+            shadowSoftness: 0.4,
+            characterHeightPx: 400,
+            characterWidthPx: 200,
+        });
+        expect(topBrightShadow.scaleYRatio).toBeLessThan(0);
+
+        // 真横(90°)の光では上向き(+y方向)へ跳ね上がらず手前寄り・左向きへ落ちること
+        const sideShadow = calculateProjectedShadowTransform({
+            azimuthDeg: 90,
+            elevationDeg: 40,
+            groundTiltDeg: 35,
+            shadowOpacity: 0.5,
+            shadowSoftness: 0.4,
+            characterHeightPx: 400,
+            characterWidthPx: 200,
+        });
+        expect(sideShadow.scaleYRatio).toBeLessThan(0);
+        expect(sideShadow.skewXRatio).toBeGreaterThan(0);
     });
 
     it("calculateProjectedShadowTransform: projects longer shadows at lower sun elevations and respects azimuth direction", () => {
