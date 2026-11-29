@@ -64,7 +64,7 @@ export default function ArCameraOverlay() {
     const { title: pageTitle, description } = usePageI18n("/ar-camera", {
         defaultTitle: "ARカメラ・立ち絵重ね撮影",
         defaultDescription:
-            "カメラ映像に立ち絵などの透過画像を重ねて撮影できる無料Webツールです。リアルな接地・投影影を計算するARモードと、画面上の自由な位置に固定できるオーバーレイモードの両方に対応しています。",
+            "カメラ映像に立ち絵などの透過画像を重ねて写真や動画を撮影できる無料Webツールです。位置やサイズの調整・縦横向き切り替えに対応。",
     });
 
     let containerRef: HTMLDivElement | undefined;

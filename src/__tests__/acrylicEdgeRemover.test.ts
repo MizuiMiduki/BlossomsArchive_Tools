@@ -28,6 +28,21 @@ describe("acrylicEdgeRemover utilities", () => {
         expect(mask[8 * w + 7]).toBe(255);
         expect(mask[8 * w + 0]).toBe(0);
         expect(mask[8 * w + 15]).toBe(0);
+
+        // 広い白領域（キャラクターの白い服や背景の大きなボケ）は誤選択されないこと
+        const wideRgba = new Uint8ClampedArray(w * h * 4);
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                const o = (y * w + x) * 4;
+                const isWideWhite = x >= 4 && x <= 12 && y >= 4 && y <= 12;
+                wideRgba[o] = isWideWhite ? 245 : 30;
+                wideRgba[o + 1] = isWideWhite ? 245 : 35;
+                wideRgba[o + 2] = isWideWhite ? 245 : 40;
+                wideRgba[o + 3] = 255;
+            }
+        }
+        const wideMask = detectAcrylicEdgeMaskPixels(wideRgba, w, h, 0.6);
+        expect(wideMask[8 * w + 8]).toBe(0);
     });
 
     it("paintMaskBrushStroke: interpolates strokes and supports erase mode", () => {

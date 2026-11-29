@@ -30,54 +30,59 @@ export function detectAcrylicEdgeMaskPixels(
         lum[i] = (0.2126 * rgba[o] + 0.7152 * rgba[o + 1] + 0.0722 * rgba[o + 2]) / 255;
     }
 
-    // 1. 局所エッジ強度 + 細線ハイライト(周囲より明るい光沢縁)を検出
-    const gradThreshold = 0.16 - sens * 0.09; // 0.07..0.151
-    const rimThreshold = 0.075 - sens * 0.04; // 0.035..0.071
+    // 1. 局所エッジ強度 + 細線ハイライト(周囲両側より明らかに明るい 1〜5px の透明縁反射)のみを厳格に検出
+    const gradThreshold = 0.24 - sens * 0.12; // 0.12..0.228
+    const rimThreshold = 0.12 - sens * 0.06; // 0.06..0.114
     const rawMask = new Uint8Array(total);
 
-    for (let y = 2; y < safeH - 2; y++) {
-        for (let x = 2; x < safeW - 2; x++) {
+    for (let y = 3; y < safeH - 3; y++) {
+        for (let x = 3; x < safeW - 3; x++) {
             const p = y * safeW + x;
             const c = lum[p];
+            if (c < 0.42) continue;
+
             const gx = Math.abs(lum[p + 1] - lum[p - 1]);
             const gy = Math.abs(lum[p + safeW] - lum[p - safeW]);
             const grad = Math.hypot(gx, gy);
+            if (grad < gradThreshold) continue;
 
-            // 少し離れた周囲4近傍との輝度差（細い透明縁の反射は周囲より明るい or 二重輪郭）
-            const avgOuter =
-                (lum[p - 2] + lum[p + 2] + lum[p - safeW * 2] + lum[p + safeW * 2]) * 0.25;
-            const localRidge = c - avgOuter;
+            // 水平または垂直の両側 3px 外側がともに暗い「細い光の筋」であること（広い白い服・空・ボケを除外）
+            const hRidge = c - Math.max(lum[p - 3], lum[p + 3]);
+            const vRidge = c - Math.max(lum[p - safeW * 3], lum[p + safeW * 3]);
+            const thinRidge = Math.max(hRidge, vRidge);
+            if (thinRidge < rimThreshold) continue;
 
             const o = p * 4;
             const maxC = Math.max(rgba[o], rgba[o + 1], rgba[o + 2]);
             const minC = Math.min(rgba[o], rgba[o + 1], rgba[o + 2]);
             const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
 
-            // 無彩色寄りの光沢エッジ、または強い細線輪郭
-            if ((grad >= gradThreshold && sat < 0.45 && localRidge >= rimThreshold * 0.4) || localRidge >= rimThreshold) {
+            // 無彩色寄りの透明アクリル光沢エッジのみ対象
+            if (sat < 0.34) {
                 rawMask[p] = 255;
             }
         }
     }
 
-    // 2. 孤立ノイズを除去し、縁の厚みを 2px 膨張させてプラスチック縁を確実に覆う
+    // 2. 孤立ノイズを除去（2近傍以上の連結細線のみ残す）し、1px だけ柔らかく広げる
     for (let y = 2; y < safeH - 2; y++) {
         for (let x = 2; x < safeW - 2; x++) {
             const p = y * safeW + x;
             if (rawMask[p] === 0) continue;
             let neighbors = 0;
-            if (rawMask[p - 1] > 0) neighbors++;
-            if (rawMask[p + 1] > 0) neighbors++;
-            if (rawMask[p - safeW] > 0) neighbors++;
-            if (rawMask[p + safeW] > 0) neighbors++;
-            if (neighbors < 1) continue;
-
             for (let dy = -1; dy <= 1; dy++) {
                 for (let dx = -1; dx <= 1; dx++) {
-                    const np = (y + dy) * safeW + (x + dx);
-                    mask[np] = 255;
+                    if (dx === 0 && dy === 0) continue;
+                    if (rawMask[(y + dy) * safeW + (x + dx)] > 0) neighbors++;
                 }
             }
+            if (neighbors < 2) continue;
+
+            mask[p] = 255;
+            if (mask[p - 1] < 180) mask[p - 1] = 180;
+            if (mask[p + 1] < 180) mask[p + 1] = 180;
+            if (mask[p - safeW] < 180) mask[p - safeW] = 180;
+            if (mask[p + safeW] < 180) mask[p + safeW] = 180;
         }
     }
 
