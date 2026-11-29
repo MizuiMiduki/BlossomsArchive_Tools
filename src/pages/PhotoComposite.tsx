@@ -88,7 +88,7 @@ export default function PhotoComposite() {
     const { title: pageTitle, description } = usePageI18n("/photo-composite", {
         defaultTitle: "写真・立ち絵合成スタジオ",
         defaultDescription:
-            "背景写真に複数体の立ち絵を後から自然に合成できる無料Webツールです。AI奥行きによる遮蔽・被写界深度ボケ・接地影・環境光馴染ませ・実寸身長調整に対応しています。",
+            "背景写真に複数の立ち絵を後から自然に組み合わせて、1枚の写真として保存できる無料Webツールです。拡大縮小・位置調整・レイヤー重ね順の編集に対応。",
     });
 
     let containerRef: HTMLDivElement | undefined;
