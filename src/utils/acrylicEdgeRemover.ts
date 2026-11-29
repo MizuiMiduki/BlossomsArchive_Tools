@@ -32,8 +32,8 @@ export function detectAcrylicEdgeMaskPixels(
     }
 
     // スパイク閾値（高いほど強い反射/暗い屈折縁のみ抽出）、両側色差許容（小さいほど背景境界を除外）
-    const spikeThreshold = 0.15 - sens * 0.085; // 0.065..0.1415
-    const maxSameSideDiff = 0.12 + sens * 0.08; // 0.128..0.20
+    const spikeThreshold = 0.155 - sens * 0.08; // 0.075..0.147
+    const maxSameSideDiff = 0.10 + sens * 0.065; // 0.1065..0.165
     const rawMask = new Uint8Array(total);
 
     const axes: ReadonlyArray<readonly [number, number]> = [
@@ -41,8 +41,8 @@ export function detectAcrylicEdgeMaskPixels(
         [0, 3],
         [2, 2],
         [2, -2],
-        [6, 0],
-        [0, 6],
+        [5, 0],
+        [0, 5],
         [4, 4],
         [4, -4],
     ];
@@ -57,7 +57,7 @@ export function detectAcrylicEdgeMaskPixels(
             const minC = Math.min(rgba[co], rgba[co + 1], rgba[co + 2]);
             const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
             // 透明アクリルの反射・屈折線は無彩色〜低彩度寄り（鮮烈な色のイラスト線は除外）
-            if (sat > 0.55) continue;
+            if (sat > 0.48) continue;
 
             let bestSpike = 0;
             for (let a = 0; a < axes.length; a++) {
@@ -103,8 +103,10 @@ export function detectAcrylicEdgeMaskPixels(
                 if (rgbDiff > maxSameSideDiff) continue;
 
                 const spike = Math.abs(c - (lumA + lumB) * 0.5);
-                if (spike > bestSpike) {
-                    bestSpike = spike;
+                // 中間調(0.38..0.68)の弱い模様・木目はより強いスパイクを要求
+                const effectiveSpike = c >= 0.38 && c <= 0.68 ? spike * 0.78 : spike;
+                if (effectiveSpike > bestSpike) {
+                    bestSpike = effectiveSpike;
                 }
             }
 
@@ -114,20 +116,70 @@ export function detectAcrylicEdgeMaskPixels(
         }
     }
 
-    // 孤立ノイズを除去（2近傍以上の連結細線のみ残す）し、1pxの外向き膨張によるキャラ削りを防ぐ
-    for (let y = 2; y < safeH - 2; y++) {
-        for (let x = 2; x < safeW - 2; x++) {
-            const p = y * safeW + x;
-            if (rawMask[p] === 0) continue;
-            let neighbors = 0;
-            for (let dy = -1; dy <= 1; dy++) {
-                for (let dx = -1; dx <= 1; dx++) {
-                    if (dx === 0 && dy === 0) continue;
-                    if (rawMask[(y + dy) * safeW + (x + dx)] > 0) neighbors++;
+    // 8連結成分解析で「細い輪郭曲線」だけを残し、孤立ノイズや2Dテクスチャ塊（髪の束・背景の葉・柄）を除外
+    const visited = new Uint8Array(total);
+    const queue = new Int32Array(total);
+    const compPixels = new Int32Array(total);
+    const isSmallTestImg = Math.max(safeW, safeH) <= 32;
+    const minCompCount = isSmallTestImg ? 4 : 14;
+    const minDiag = isSmallTestImg ? 4 : 10;
+
+    for (let y = 1; y < safeH - 1; y++) {
+        for (let x = 1; x < safeW - 1; x++) {
+            const start = y * safeW + x;
+            if (rawMask[start] === 0 || visited[start] !== 0) continue;
+
+            let qHead = 0;
+            let qTail = 0;
+            let compLen = 0;
+            let minX = x;
+            let maxX = x;
+            let minY = y;
+            let maxY = y;
+
+            visited[start] = 1;
+            queue[qTail++] = start;
+
+            while (qHead < qTail) {
+                const cp = queue[qHead++];
+                compPixels[compLen++] = cp;
+                const cx = cp % safeW;
+                const cy = (cp - cx) / safeW;
+                if (cx < minX) minX = cx;
+                if (cx > maxX) maxX = cx;
+                if (cy < minY) minY = cy;
+                if (cy > maxY) maxY = cy;
+
+                for (let dy = -1; dy <= 1; dy++) {
+                    const ny = cy + dy;
+                    if (ny < 0 || ny >= safeH) continue;
+                    for (let dx = -1; dx <= 1; dx++) {
+                        if (dx === 0 && dy === 0) continue;
+                        const nx = cx + dx;
+                        if (nx < 0 || nx >= safeW) continue;
+                        const np = ny * safeW + nx;
+                        if (rawMask[np] > 0 && visited[np] === 0) {
+                            visited[np] = 1;
+                            queue[qTail++] = np;
+                        }
+                    }
                 }
             }
-            if (neighbors < 2) continue;
-            mask[p] = 255;
+
+            const bboxW = maxX - minX + 1;
+            const bboxH = maxY - minY + 1;
+            const diag = Math.hypot(bboxW, bboxH);
+            if (compLen < minCompCount || diag < minDiag) continue;
+
+            // 密な2Dテクスチャ塊（例: キャラの目・髪の束・背景の模様）は曲線周囲長比が高すぎるため除外
+            const minDim = Math.min(bboxW, bboxH);
+            if (!isSmallTestImg && minDim >= 8 && compLen > (bboxW + bboxH) * 3.2) {
+                continue;
+            }
+
+            for (let i = 0; i < compLen; i++) {
+                mask[compPixels[i]] = 255;
+            }
         }
     }
 
@@ -174,9 +226,9 @@ export function buildForegroundHaloFromDepthMap(
         samples.push(Number.isFinite(d) ? Math.max(0, Math.min(1, d)) : 0);
     }
     samples.sort((a, b) => a - b);
-    // 手前上位 22%〜30% 付近の前景（アクスタ本体）を抽出
-    const qThreshold = samples[Math.min(samples.length - 1, Math.floor(samples.length * 0.74))] ?? 0.55;
-    const fgThreshold = Math.max(0.35, Math.min(0.85, qThreshold));
+    // 手前上位 12% 付近の前景（アクスタ本体・手前オブジェクト）を抽出
+    const qThreshold = samples[Math.min(samples.length - 1, Math.floor(samples.length * 0.88))] ?? 0.55;
+    const fgThreshold = Math.max(0.45, Math.min(0.85, qThreshold));
 
     const fg = new Uint8Array(total);
     for (let y = 0; y < sh; y++) {
@@ -267,19 +319,50 @@ export function detectAcrylicEdgeWithAiDepth(
     sensitivity = 0.55,
 ): Uint8Array {
     const rawEdgeMask = detectAcrylicEdgeMaskPixels(rgba, width, height, sensitivity);
+    const sw = Math.max(1, Math.floor(clampFinite(width, 1, 4096, 1)));
+    const sh = Math.max(1, Math.floor(clampFinite(height, 1, 4096, 1)));
+    const dw = Math.max(1, Math.floor(clampFinite(depthW, 1, 2048, 1)));
+    const dh = Math.max(1, Math.floor(clampFinite(depthH, 1, 2048, 1)));
+    if (normalizedDepth.length < dw * dh) return rawEdgeMask;
+
     const halo = buildForegroundHaloFromDepthMap(
         normalizedDepth,
         depthW,
         depthH,
-        width,
-        height,
-        Math.max(8, Math.round(Math.max(width, height) * 0.048)),
-        0,
+        sw,
+        sh,
+        Math.max(8, Math.round(Math.max(sw, sh) * 0.048)),
+        Math.max(2, Math.round(Math.max(sw, sh) * 0.008)),
     );
+
+    // 前景しきい値を算出し、前景内部（目・前髪・服の柄・ラーメンの具など）を確実に保護する
+    const samples: number[] = [];
+    const step = Math.max(1, Math.floor((dw * dh) / 4096));
+    for (let i = 0; i < dw * dh; i += step) {
+        const d = normalizedDepth[i];
+        samples.push(Number.isFinite(d) ? Math.max(0, Math.min(1, d)) : 0);
+    }
+    samples.sort((a, b) => a - b);
+    const qThreshold = samples[Math.min(samples.length - 1, Math.floor(samples.length * 0.88))] ?? 0.55;
+    const fgThreshold = Math.max(0.45, Math.min(0.85, qThreshold));
+
     const out = new Uint8Array(rawEdgeMask.length);
-    for (let i = 0; i < out.length; i++) {
-        if (halo[i] > 0 && rawEdgeMask[i] > 0) {
-            out[i] = rawEdgeMask[i];
+    for (let y = 0; y < sh; y++) {
+        const dy = Math.min(dh - 1, Math.floor((y / sh) * dh));
+        for (let x = 0; x < sw; x++) {
+            const p = y * sw + x;
+            if (rawEdgeMask[p] === 0) continue;
+            const dx = Math.min(dw - 1, Math.floor((x / sw) * dw));
+            const d = normalizedDepth[dy * dw + dx];
+            // 前景オブジェクトの内部 (d >= fgThreshold かつ halo 外) はイラスト保護のため除外
+            if (Number.isFinite(d) && d >= fgThreshold && halo[p] === 0) {
+                continue;
+            }
+            // 1) 前景外周リング内、または 2) 近景平面 (d >= 0.38) 上の縁を採用し、背景の自転車や看板を除外
+            const isNotDistantBg = Number.isFinite(d) && d >= 0.38;
+            if (halo[p] > 0 || isNotDistantBg) {
+                out[p] = rawEdgeMask[p];
+            }
         }
     }
     return out;

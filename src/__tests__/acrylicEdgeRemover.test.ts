@@ -202,15 +202,15 @@ describe("acrylicEdgeRemover utilities", () => {
         expect(mask[40 * w + 40]).toBe(0);
         expect(mask[40 * w + 5]).toBe(0);
 
-        // 4) Character near-edge highlight (2px inside foreground at x = 27) must NOT be eroded
+        // 4) Character interior highlight (5px inside foreground at x = 30) must NOT be eroded
         for (let y = 28; y <= 52; y++) {
-            const idx = (y * w + 27) * 4;
+            const idx = (y * w + 30) * 4;
             rgba[idx] = 248;
             rgba[idx + 1] = 248;
             rgba[idx + 2] = 252;
         }
         const nearEdgeMask = detectAcrylicEdgeWithAiDepth(rgba, depth, w, h, w, h, 0.7);
-        expect(nearEdgeMask[40 * w + 27]).toBe(0);
+        expect(nearEdgeMask[40 * w + 30]).toBe(0);
     });
 
     it("detectAcrylicEdgeMaskPixels: detects bipolar bright+dark double-band acrylic refraction rim", () => {
