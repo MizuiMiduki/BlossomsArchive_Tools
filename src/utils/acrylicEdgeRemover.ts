@@ -332,7 +332,7 @@ export function detectAcrylicEdgeWithAiDepth(
         sw,
         sh,
         Math.max(8, Math.round(Math.max(sw, sh) * 0.048)),
-        Math.max(2, Math.round(Math.max(sw, sh) * 0.008)),
+        Math.max(1, Math.round(Math.max(sw, sh) * 0.003)),
     );
 
     // 前景しきい値を算出し、前景内部（目・前髪・服の柄・ラーメンの具など）を確実に保護する
@@ -358,10 +358,10 @@ export function detectAcrylicEdgeWithAiDepth(
             if (Number.isFinite(d) && d >= fgThreshold && halo[p] === 0) {
                 continue;
             }
-            // 1) 前景外周リング内、または 2) 画面中央寄りの近景平面 (d >= 0.45 かつ左右端6%外) の縁を採用し、
-            // 画面端の看板・電柱・壁の枠を除外する
-            const inCenterRegion = x >= sw * 0.06 && x <= sw * 0.94 && y >= sh * 0.06;
-            const isNotDistantBg = Number.isFinite(d) && d >= 0.45 && inCenterRegion;
+            // 1) 前景外周リング内、または 2) 画面中央寄りの近景平面 (d >= 0.48 かつ左右端10%外) の縁を採用し、
+            // 画面端の看板・電柱・窓枠を除外する
+            const inCenterRegion = x >= sw * 0.10 && x <= sw * 0.90 && y >= sh * 0.08;
+            const isNotDistantBg = Number.isFinite(d) && d >= 0.48 && inCenterRegion;
             if (halo[p] > 0 || isNotDistantBg) {
                 out[p] = rawEdgeMask[p];
             }
@@ -392,7 +392,7 @@ export function detectAcrylicEdgeWithAiDepth(
     while (qH < qT) {
         const cp = hQueue[qH++];
         const stepCount = hSteps[cp];
-        if (stepCount >= 16) continue;
+        if (stepCount >= 10) continue;
         const cx = cp % sw;
         const cy = (cp - cx) / sw;
 
@@ -405,6 +405,16 @@ export function detectAcrylicEdgeWithAiDepth(
                 if (nx < 3 || nx >= sw - 3) continue;
                 const np = ny * sw + nx;
                 if (out[np] > 0 || hSteps[np] > 0 || halo[np] === 0) continue;
+
+                // 2D塊（茂み・髪の束）への膨張を防ぐため、3x3内の既マスク近傍が4個以上ならスキップ
+                let alreadyMasked = 0;
+                for (let my = -1; my <= 1; my++) {
+                    for (let mx = -1; mx <= 1; mx++) {
+                        if (mx === 0 && my === 0) continue;
+                        if (out[(ny + my) * sw + (nx + mx)] > 0) alreadyMasked++;
+                    }
+                }
+                if (alreadyMasked >= 4) continue;
 
                 const ndx = Math.min(dw - 1, Math.floor((nx / sw) * dw));
                 const ndy = Math.min(dh - 1, Math.floor((ny / sh) * dh));
@@ -439,7 +449,7 @@ export function detectAcrylicEdgeWithAiDepth(
                     const sp = Math.abs(c - (lum[pA] + lum[pB]) * 0.5);
                     if (sp > weakSpike) weakSpike = sp;
                 }
-                if (weakSpike >= 0.055) {
+                if (weakSpike >= 0.065) {
                     out[np] = 235;
                     hSteps[np] = stepCount + 1;
                     hQueue[qT++] = np;
