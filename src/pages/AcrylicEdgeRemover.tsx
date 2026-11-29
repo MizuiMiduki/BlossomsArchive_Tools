@@ -16,6 +16,7 @@ import {
 import { buildDownscaledPreviewCanvas } from "../utils/photoComposite";
 import {
     detectAcrylicEdgeMaskPixels,
+    detectAcrylicEdgeWithAiDepth,
     paintMaskBrushStroke,
     inpaintAcrylicEdgeRegion,
     buildMaskOverlayPixels,
@@ -47,6 +48,7 @@ export default function AcrylicEdgeRemover() {
     const [photoAsset, setPhotoAsset] = createSignal<SourcePhotoAsset | null>(null);
     const [activeTab, setActiveTab] = createSignal<"photo" | "brush">("photo");
     const [statusMsg, setStatusMsg] = createSignal<string>("");
+    const [aiBusy, setAiBusy] = createSignal<boolean>(false);
     const [isFullscreen, setIsFullscreen] = createSignal<boolean>(false);
     const [zoomLevel, setZoomLevel] = createSignal<number>(1);
 
@@ -221,34 +223,57 @@ export default function AcrylicEdgeRemover() {
         img.src = previewUrl;
     };
 
-    const runAutoDetectEdge = () => {
+    const runAutoDetectEdge = async () => {
         const asset = photoAsset();
-        if (!asset || !workMask) {
-            setStatusMsg("先にアクスタ写真を選択してください。");
+        if (!asset || !workMask || aiBusy()) {
+            if (!asset) setStatusMsg("先にアクスタ写真を選択してください。");
             return;
         }
+        setAiBusy(true);
         pushUndoSnapshot();
-        const detected = detectAcrylicEdgeMaskPixels(
-            asset.workRgba,
-            asset.workCanvas.width,
-            asset.workCanvas.height,
-            sensitivity(),
-        );
-        let count = 0;
-        for (let i = 0; i < detected.length; i++) {
-            if (detected[i] > workMask[i]) {
-                workMask[i] = detected[i];
+        try {
+            setStatusMsg("ローカルAIでアクスタ本体と背景の境界を解析中...");
+            let detected: Uint8Array;
+            try {
+                const { estimateDepthMapFromCanvas } = await import("../utils/arDepthEstimator");
+                const estimated = await estimateDepthMapFromCanvas(asset.workCanvas, (msg) =>
+                    setStatusMsg(msg),
+                );
+                detected = detectAcrylicEdgeWithAiDepth(
+                    asset.workRgba,
+                    estimated.data,
+                    estimated.width,
+                    estimated.height,
+                    asset.workCanvas.width,
+                    asset.workCanvas.height,
+                    sensitivity(),
+                );
+            } catch {
+                detected = detectAcrylicEdgeMaskPixels(
+                    asset.workRgba,
+                    asset.workCanvas.width,
+                    asset.workCanvas.height,
+                    sensitivity(),
+                );
             }
-            if (workMask[i] > 0) count++;
+            let count = 0;
+            for (let i = 0; i < detected.length; i++) {
+                if (detected[i] > workMask[i]) {
+                    workMask[i] = detected[i];
+                }
+                if (workMask[i] > 0) count++;
+            }
+            setHasMaskEdits(count > 0);
+            needsInpaintRefresh = true;
+            setStatusMsg(
+                count > 0
+                    ? "ローカルAIでアクスタ外周のアクリル縁のみを抽出しました。微調整はブラシで可能です。"
+                    : "縁の検出が少なかったため、検出感度を上げるか「ブラシ」で直接なぞってください。",
+            );
+            renderPreview();
+        } finally {
+            setAiBusy(false);
         }
-        setHasMaskEdits(count > 0);
-        needsInpaintRefresh = true;
-        setStatusMsg(
-            count > 0
-                ? "アクリルの光沢縁を自動検出しました。キャラ本体にかかった箇所は「保護ブラシ」で戻せます。"
-                : "自動検出が少なかったため、検出感度を上げるか「ブラシ」で直接なぞってください。",
-        );
-        renderPreview();
     };
 
     const handleUndo = () => {
@@ -542,10 +567,10 @@ export default function AcrylicEdgeRemover() {
                                     <button
                                         type="button"
                                         class="ba-btn ba-btn--accent ba-btn--sm ba-btn--block"
-                                        disabled={!photoAsset()}
-                                        onClick={runAutoDetectEdge}
+                                        disabled={aiBusy() || !photoAsset()}
+                                        onClick={() => void runAutoDetectEdge()}
                                     >
-                                        アクリル縁を自動検出
+                                        {aiBusy() ? "AI縁解析中..." : "アクリル縁を自動検出"}
                                     </button>
 
                                     <div>
@@ -730,11 +755,11 @@ export default function AcrylicEdgeRemover() {
                                 ? {
                                       position: "fixed",
                                       inset: "0",
-                                      "z-index": "65",
+                                      "z-index": "2147483647",
                                       "background-color": "#0b0f19",
                                       display: "flex",
                                       "flex-direction": "column",
-                                      padding: "0.5rem",
+                                      padding: "max(0.5rem, env(safe-area-inset-top, 0.5rem)) 0.5rem max(0.5rem, env(safe-area-inset-bottom, 0.5rem))",
                                       gap: "0.5rem",
                                   }
                                 : {
@@ -748,7 +773,14 @@ export default function AcrylicEdgeRemover() {
                     >
                         <div
                             class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2"
-                            style={{ width: "100%", "flex-shrink": "0" }}
+                            style={{
+                                width: "100%",
+                                "flex-shrink": "0",
+                                "background-color": "rgba(15, 23, 42, 0.9)",
+                                color: "#f8fafc",
+                                padding: "0.3rem 0.45rem",
+                                "border-radius": "var(--ba-radius-sm)",
+                            }}
                         >
                             <div class="ba-flex ba-items-center ba-gap-1">
                                 <button

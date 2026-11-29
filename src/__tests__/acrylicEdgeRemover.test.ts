@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import {
     detectAcrylicEdgeMaskPixels,
+    buildForegroundHaloFromDepthMap,
+    detectAcrylicEdgeWithAiDepth,
     paintMaskBrushStroke,
     inpaintAcrylicEdgeRegion,
     buildMaskOverlayPixels,
@@ -132,5 +134,72 @@ describe("acrylicEdgeRemover utilities", () => {
         expect(overlay[4]).toBe(244);
         expect(overlay[7]).toBeGreaterThan(100);
         expect(overlay[15]).toBe(0);
+    });
+
+    it("buildForegroundHaloFromDepthMap: isolates perimeter ring around foreground object", () => {
+        const w = 64;
+        const h = 64;
+        const depth = new Float32Array(w * h);
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                // Foreground square [20..44, 20..44] has depth 0.9, background 0.1
+                depth[y * w + x] = x >= 20 && x <= 44 && y >= 20 && y <= 44 ? 0.9 : 0.1;
+            }
+        }
+        const halo = buildForegroundHaloFromDepthMap(depth, w, h, w, h, 8, 2);
+        // Deep interior (center 32,32) and far background (2,2) must be excluded (0)
+        expect(halo[32 * w + 32]).toBe(0);
+        expect(halo[2 * w + 2]).toBe(0);
+        // Perimeter ring just outside foreground (x=16, y=32) must be active (255)
+        expect(halo[32 * w + 16]).toBe(255);
+    });
+
+    it("detectAcrylicEdgeWithAiDepth: detects foreground perimeter rim while excluding interior and background lines", () => {
+        const w = 80;
+        const h = 80;
+        const rgba = new Uint8ClampedArray(w * h * 4);
+        const depth = new Float32Array(w * h);
+
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                const idx = (y * w + x) * 4;
+                rgba[idx] = 80;
+                rgba[idx + 1] = 85;
+                rgba[idx + 2] = 95;
+                rgba[idx + 3] = 255;
+
+                // Foreground subject occupies [25..55, 25..55]
+                depth[y * w + x] = x >= 25 && x <= 55 && y >= 25 && y <= 55 ? 0.9 : 0.1;
+            }
+        }
+
+        // 1) Acrylic rim just outside foreground perimeter at x = 21 (y = 25..55)
+        for (let y = 25; y <= 55; y++) {
+            const idx = (y * w + 21) * 4;
+            rgba[idx] = 248;
+            rgba[idx + 1] = 248;
+            rgba[idx + 2] = 252;
+        }
+        // 2) Sharp bright line INSIDE character interior at x = 40 (y = 30..50)
+        for (let y = 30; y <= 50; y++) {
+            const idx = (y * w + 40) * 4;
+            rgba[idx] = 248;
+            rgba[idx + 1] = 248;
+            rgba[idx + 2] = 252;
+        }
+        // 3) Sharp bright pole in DISTANT background at x = 5 (y = 10..70)
+        for (let y = 10; y <= 70; y++) {
+            const idx = (y * w + 5) * 4;
+            rgba[idx] = 248;
+            rgba[idx + 1] = 248;
+            rgba[idx + 2] = 252;
+        }
+
+        const mask = detectAcrylicEdgeWithAiDepth(rgba, depth, w, h, w, h, 0.7);
+        // Perimeter acrylic rim must be detected
+        expect(mask[40 * w + 21]).toBeGreaterThan(0);
+        // Character interior line and distant background pole must NOT be detected
+        expect(mask[40 * w + 40]).toBe(0);
+        expect(mask[40 * w + 5]).toBe(0);
     });
 });

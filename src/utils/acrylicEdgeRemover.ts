@@ -116,6 +116,146 @@ export function detectAcrylicEdgeMaskPixels(
 }
 
 /**
+ * ローカルAI深度マップから前景のアクスタ領域を抽出し、
+ * 「キャラ内部（深い前景）」と「遠い背景」を除外した外周輪郭リング (0 or 255) を生成する。
+ */
+export function buildForegroundHaloFromDepthMap(
+    normalizedDepth: Float32Array,
+    depthW: number,
+    depthH: number,
+    outW: number,
+    outH: number,
+    outerRadiusPx = 24,
+    innerMarginPx = 3,
+): Uint8Array {
+    const sw = Math.max(1, Math.floor(clampFinite(outW, 1, 4096, 1)));
+    const sh = Math.max(1, Math.floor(clampFinite(outH, 1, 4096, 1)));
+    const dw = Math.max(1, Math.floor(clampFinite(depthW, 1, 2048, 1)));
+    const dh = Math.max(1, Math.floor(clampFinite(depthH, 1, 2048, 1)));
+    const total = sw * sh;
+    const halo = new Uint8Array(total);
+    if (normalizedDepth.length < dw * dh) return halo;
+
+    // 深度マップを outW x outH へバイリニア風サンプリングしつつ上位前景しきい値を算出
+    const samples: number[] = [];
+    const step = Math.max(1, Math.floor((dw * dh) / 4096));
+    for (let i = 0; i < dw * dh; i += step) {
+        const d = normalizedDepth[i];
+        samples.push(Number.isFinite(d) ? Math.max(0, Math.min(1, d)) : 0);
+    }
+    samples.sort((a, b) => a - b);
+    // 手前上位 22%〜30% 付近の前景（アクスタ本体）を抽出
+    const qThreshold = samples[Math.min(samples.length - 1, Math.floor(samples.length * 0.74))] ?? 0.55;
+    const fgThreshold = Math.max(0.35, Math.min(0.85, qThreshold));
+
+    const fg = new Uint8Array(total);
+    for (let y = 0; y < sh; y++) {
+        const dy = Math.min(dh - 1, Math.floor((y / sh) * dh));
+        for (let x = 0; x < sw; x++) {
+            const dx = Math.min(dw - 1, Math.floor((x / sw) * dw));
+            const d = normalizedDepth[dy * dw + dx];
+            if (Number.isFinite(d) && d >= fgThreshold) {
+                fg[y * sw + x] = 1;
+            }
+        }
+    }
+
+    // 外周境界画素（fg=1 で 4近傍に fg=0 がある画素）をシードにして距離場を高速計算
+    const outerR = Math.max(4, Math.min(64, Math.round(outerRadiusPx)));
+    const innerR = Math.max(0, Math.min(12, Math.round(innerMarginPx)));
+    const queueX = new Int32Array(total);
+    const queueY = new Int32Array(total);
+    const dist = new Int16Array(total);
+    dist.fill(-1);
+    let head = 0;
+    let tail = 0;
+
+    for (let y = 1; y < sh - 1; y++) {
+        for (let x = 1; x < sw - 1; x++) {
+            const p = y * sw + x;
+            if (fg[p] === 0) continue;
+            if (fg[p - 1] === 0 || fg[p + 1] === 0 || fg[p - sw] === 0 || fg[p + sw] === 0) {
+                dist[p] = 0;
+                queueX[tail] = x;
+                queueY[tail] = y;
+                tail++;
+            }
+        }
+    }
+
+    // マルチソースBFSで外向き(fg=0)と内向き(fg=1)の距離をそれぞれ展開
+    while (head < tail) {
+        const cx = queueX[head];
+        const cy = queueY[head];
+        head++;
+        const cp = cy * sw + cx;
+        const cd = dist[cp];
+        const limit = fg[cp] === 1 ? innerR : outerR;
+        if (cd >= limit) continue;
+
+        const nextD = cd + 1;
+        const dirs: ReadonlyArray<readonly [number, number]> = [
+            [-1, 0],
+            [1, 0],
+            [0, -1],
+            [0, 1],
+        ];
+        for (let i = 0; i < 4; i++) {
+            const nx = cx + dirs[i][0];
+            const ny = cy + dirs[i][1];
+            if (nx < 0 || nx >= sw || ny < 0 || ny >= sh) continue;
+            const np = ny * sw + nx;
+            if (dist[np] !== -1) continue;
+            const maxForNeighbor = fg[np] === 1 ? innerR : outerR;
+            if (nextD > maxForNeighbor) continue;
+            dist[np] = nextD;
+            queueX[tail] = nx;
+            queueY[tail] = ny;
+            tail++;
+        }
+    }
+
+    for (let i = 0; i < total; i++) {
+        if (dist[i] !== -1) {
+            halo[i] = 255;
+        }
+    }
+    return halo;
+}
+
+/**
+ * ローカルAI深度マップによる前景外周リングと4方向細線スパイク検出を組み合わせ、
+ * キャラ内部（前髪・目・服の柄）や遠景の誤選択を防ぎつつアクリルの縁だけを抽出する。
+ */
+export function detectAcrylicEdgeWithAiDepth(
+    rgba: Uint8ClampedArray,
+    normalizedDepth: Float32Array,
+    depthW: number,
+    depthH: number,
+    width: number,
+    height: number,
+    sensitivity = 0.55,
+): Uint8Array {
+    const rawEdgeMask = detectAcrylicEdgeMaskPixels(rgba, width, height, sensitivity);
+    const halo = buildForegroundHaloFromDepthMap(
+        normalizedDepth,
+        depthW,
+        depthH,
+        width,
+        height,
+        Math.max(16, Math.round(Math.max(width, height) * 0.032)),
+        3,
+    );
+    const out = new Uint8Array(rawEdgeMask.length);
+    for (let i = 0; i < out.length; i++) {
+        if (halo[i] > 0 && rawEdgeMask[i] > 0) {
+            out[i] = rawEdgeMask[i];
+        }
+    }
+    return out;
+}
+
+/**
  * ブラシストロークを補間してマスク (0..255) に描画または消去する。
  */
 export function paintMaskBrushStroke(
