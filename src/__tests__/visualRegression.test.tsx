@@ -31,6 +31,7 @@ import SitemapVisualizer from "../pages/SitemapVisualizer";
 import MosaicArt from "../pages/MosaicArt";
 import ArCameraOverlay from "../pages/ArCameraOverlay";
 import PhotoComposite from "../pages/PhotoComposite";
+import AcrylicEdgeRemover from "../pages/AcrylicEdgeRemover";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -135,6 +136,11 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/photo-composite",
         name: "PhotoComposite",
         component: PhotoComposite,
+    },
+    {
+        path: "/acrylic-edge-remover",
+        name: "AcrylicEdgeRemover",
+        component: AcrylicEdgeRemover,
     },
     { path: "/privacy", name: "PrivacyPolicy", component: PrivacyPolicy },
     { path: "/credits", name: "Credits", component: Credits },

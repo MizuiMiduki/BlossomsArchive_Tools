@@ -1152,6 +1152,44 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["фотомонтаж", "несколько персонажей", "прозрачный PNG", "глубина резкости", "ИИ глубина"],
         },
     },
+    "/acrylic-edge-remover": {
+        ja: {
+            title: "アクリル縁消しスタジオ",
+            description:
+                "アクリルスタンドやアクリルフィギュアを撮影した写真から、透明なアクリルの縁・白反射・台座の継ぎ目をブラウザ上で綺麗に消去できる無料Webツール。自動検出とブラシに対応。",
+            keywords: ["アクスタ", "アクリルフィギュア", "縁消し", "透明縁除去", "写真加工"],
+        },
+        en: {
+            title: "Acrylic Stand Edge Remover",
+            description:
+                "Cleanly erase clear acrylic borders, edge glare, and stand seams from acrylic figure photos directly in your browser using auto detection and smart inpainting.",
+            keywords: ["acrylic stand", "acrylic figure", "edge remover", "inpainting", "photo tool"],
+        },
+        ko: {
+            title: "아크릴 스탠드 테두리 지우개",
+            description:
+                "아크릴 스탠드·피규어 사진에서 투명 아크릴 테두리와 빛 반사를 브라우저에서 깔끔하게 지울 수 있는 무료 웹 도구입니다.",
+            keywords: ["아크릴 스탠드", "테두리 제거", "사진 보정"],
+        },
+        "zh-hans": {
+            title: "亚克力立牌去边工作室",
+            description:
+                "免费在线亚克力立牌/手办去边工具，可在浏览器本地干净消除手持拍摄照片中的透明亚克力外框、反光白边与底座接缝。",
+            keywords: ["亚克力立牌", "去白边", "修图工具"],
+        },
+        "zh-hant": {
+            title: "壓克力立牌去邊工作室",
+            description:
+                "免費線上壓克力立牌/公仔去邊工具，可在瀏覽器本地乾淨消除手持拍攝照片中的透明壓克力外框、反光白邊與底座接縫。",
+            keywords: ["壓克力立牌", "去白邊", "修圖工具"],
+        },
+        ru: {
+            title: "Удаление контура акрила",
+            description:
+                "Бесплатный веб-инструмент для аккуратного удаления прозрачной акриловой рамки и бликов с фотографий акриловых фигурок прямо в браузере.",
+            keywords: ["акриловый стенд", "удаление рамки", "ретушь"],
+        },
+    },
 };
 
 export function getLocalizedRouteMeta(

@@ -1,0 +1,92 @@
+import { describe, it, expect } from "vitest";
+import {
+    detectAcrylicEdgeMaskPixels,
+    paintMaskBrushStroke,
+    inpaintAcrylicEdgeRegion,
+    buildMaskOverlayPixels,
+} from "../utils/acrylicEdgeRemover";
+
+describe("acrylicEdgeRemover utilities", () => {
+    it("detectAcrylicEdgeMaskPixels: detects bright specular acrylic rim on dark background", () => {
+        const w = 16;
+        const h = 16;
+        const rgba = new Uint8ClampedArray(w * h * 4);
+        // 暗い背景 (30,40,50) の中に x=7..8 の明るい白いアクリル縁 (245,248,252)
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                const o = (y * w + x) * 4;
+                const isRim = x === 7 || x === 8;
+                rgba[o] = isRim ? 245 : 30;
+                rgba[o + 1] = isRim ? 248 : 40;
+                rgba[o + 2] = isRim ? 252 : 50;
+                rgba[o + 3] = 255;
+            }
+        }
+
+        const mask = detectAcrylicEdgeMaskPixels(rgba, w, h, 0.6);
+        // 縁の中心付近がマスクされ、離れた端 (x=0, x=15) はマスクされないこと
+        expect(mask[8 * w + 7]).toBe(255);
+        expect(mask[8 * w + 0]).toBe(0);
+        expect(mask[8 * w + 15]).toBe(0);
+    });
+
+    it("paintMaskBrushStroke: interpolates strokes and supports erase mode", () => {
+        const w = 20;
+        const h = 20;
+        const mask = new Uint8Array(w * h);
+
+        paintMaskBrushStroke(mask, w, h, 2, 10, 17, 10, 3, false);
+        expect(mask[10 * w + 2]).toBe(255);
+        expect(mask[10 * w + 10]).toBe(255);
+        expect(mask[10 * w + 17]).toBe(255);
+        expect(mask[0 * w + 0]).toBe(0);
+
+        // 保護(消しゴム)ブラシで中央を戻す
+        paintMaskBrushStroke(mask, w, h, 10, 10, 10, 10, 3, true);
+        expect(mask[10 * w + 10]).toBe(0);
+    });
+
+    it("inpaintAcrylicEdgeRegion: fills masked acrylic rim with surrounding background colors", () => {
+        const w = 12;
+        const h = 12;
+        const rgba = new Uint8ClampedArray(w * h * 4);
+        const mask = new Uint8Array(w * h);
+
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                const o = (y * w + x) * 4;
+                if (x >= 5 && x <= 6) {
+                    // 白いアクリル縁
+                    rgba[o] = 255;
+                    rgba[o + 1] = 255;
+                    rgba[o + 2] = 255;
+                    mask[y * w + x] = 255;
+                } else {
+                    // 緑の背景 (40, 140, 70)
+                    rgba[o] = 40;
+                    rgba[o + 1] = 140;
+                    rgba[o + 2] = 70;
+                }
+                rgba[o + 3] = 255;
+            }
+        }
+
+        const out = inpaintAcrylicEdgeRegion(rgba, mask, w, h, {
+            characterProtectStrength: 0.8,
+            maxPasses: 20,
+        });
+        const centerO = (6 * w + 5) * 4;
+        expect(out[centerO]).toBeLessThan(80);
+        expect(out[centerO + 1]).toBeGreaterThan(110);
+        expect(out[centerO + 2]).toBeLessThan(100);
+    });
+
+    it("buildMaskOverlayPixels: renders semi-transparent rose overlay only on masked pixels", () => {
+        const mask = new Uint8Array([0, 255, 128, 0]);
+        const overlay = buildMaskOverlayPixels(mask, 2, 2);
+        expect(overlay[3]).toBe(0);
+        expect(overlay[4]).toBe(244);
+        expect(overlay[7]).toBeGreaterThan(100);
+        expect(overlay[15]).toBe(0);
+    });
+});
