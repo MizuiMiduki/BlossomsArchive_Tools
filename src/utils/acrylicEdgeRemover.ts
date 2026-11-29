@@ -100,9 +100,9 @@ export function detectAcrylicEdgeMaskPixels(
                         Math.abs(rgba[oA + 1] - rgba[oB + 1]) +
                         Math.abs(rgba[oA + 2] - rgba[oB + 2])) /
                     765;
-                if (rgbDiff > maxSameSideDiff) continue;
-
                 const spike = Math.abs(c - (lumA + lumB) * 0.5);
+                const allowedSideDiff = Math.max(maxSameSideDiff, spike * 0.55);
+                if (rgbDiff > allowedSideDiff) continue;
                 // 中間調(0.38..0.68)の弱い模様・木目はより強いスパイクを要求
                 const effectiveSpike = c >= 0.38 && c <= 0.68 ? spike * 0.78 : spike;
                 if (effectiveSpike > bestSpike) {
@@ -358,8 +358,10 @@ export function detectAcrylicEdgeWithAiDepth(
             if (Number.isFinite(d) && d >= fgThreshold && halo[p] === 0) {
                 continue;
             }
-            // 1) 前景外周リング内、または 2) 近景平面 (d >= 0.38) 上の縁を採用し、背景の自転車や看板を除外
-            const isNotDistantBg = Number.isFinite(d) && d >= 0.38;
+            // 1) 前景外周リング内、または 2) 画面中央寄りの近景平面 (d >= 0.45 かつ左右端6%外) の縁を採用し、
+            // 画面端の看板・電柱・壁の枠を除外する
+            const inCenterRegion = x >= sw * 0.06 && x <= sw * 0.94 && y >= sh * 0.06;
+            const isNotDistantBg = Number.isFinite(d) && d >= 0.45 && inCenterRegion;
             if (halo[p] > 0 || isNotDistantBg) {
                 out[p] = rawEdgeMask[p];
             }
