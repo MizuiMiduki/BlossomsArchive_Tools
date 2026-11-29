@@ -537,8 +537,8 @@ export function detectAcrylicEdgeWithAiSegmentation(
         }
     }
 
-    const outerR = Math.max(8, Math.round(Math.max(sw, sh) * 0.036));
-    const innerR = Math.max(4, Math.round(Math.max(sw, sh) * 0.042));
+    const outerR = Math.max(3, Math.round(Math.max(sw, sh) * 0.005));
+    const innerR = Math.max(4, Math.round(Math.max(sw, sh) * 0.045));
     const maxR = Math.max(outerR, innerR);
     const dist = new Int16Array(total);
     dist.fill(-1);

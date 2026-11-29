@@ -82,7 +82,6 @@ const ROUTE_SOURCE_MAP: Record<string, string> = {
     "/credits": "src/pages/Credits.tsx",
     "/ar-camera": "src/pages/ArCameraOverlay.tsx",
     "/photo-composite": "src/pages/PhotoComposite.tsx",
-    "/acrylic-edge-remover": "src/pages/AcrylicEdgeRemover.tsx",
 };
 
 // コマンドライン引数の解析

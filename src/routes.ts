@@ -311,21 +311,6 @@ export const routes: Route[] = [
         ],
     },
     {
-        path: "/acrylic-edge-remover",
-        title: "アクリル縁消しスタジオ",
-        description:
-            "アクリルスタンドやアクリルフィギュアを撮影した写真から、透明なアクリルの縁・白反射・台座の継ぎ目をブラウザ上で綺麗に消去できる無料Webツール。自動検出とブラシに対応。",
-        applicationCategory: "MultimediaApplication",
-        keywords: [
-            "アクスタ",
-            "アクリルフィギュア",
-            "縁消し",
-            "透明縁除去",
-            "写真加工",
-            "推し活",
-        ],
-    },
-    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

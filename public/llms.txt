@@ -38,7 +38,6 @@
 - [モザイクアート作成](https://tools.blossomsarchive.com/mosaic-art/): 完成させたい画像と複数の構成画像から、色味の加工なしで素材本来の写真色彩を並べた高精細フォトモザイク（モザイクアート）を完全ブラウザ完結で安全に生成できる無料Webツール。高解像度PNG保存対応。
 - [ARカメラ・立ち絵重ね撮影](https://tools.blossomsarchive.com/ar-camera/): カメラ映像に立ち絵などの透過画像を重ねて写真や動画を撮影できる無料Webツールです。位置やサイズの調整・縦横向き切り替えに対応。
 - [写真・立ち絵合成スタジオ](https://tools.blossomsarchive.com/photo-composite/): 背景写真に複数の立ち絵を後から自然に組み合わせて、1枚の写真として保存できる無料Webツールです。拡大縮小・位置調整・レイヤー重ね順の編集に対応。
-- [アクリル縁消しスタジオ](https://tools.blossomsarchive.com/acrylic-edge-remover/): アクリルスタンドやアクリルフィギュアを撮影した写真から、透明なアクリルの縁・白反射・台座の継ぎ目をブラウザ上で綺麗に消去できる無料Webツール。自動検出とブラシに対応。
 
 ## 開発・運営情報
 - 運営元: BlossomsArchive (https://blossomsarchive.com)
