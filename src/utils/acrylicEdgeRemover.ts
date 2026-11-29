@@ -32,8 +32,8 @@ export function detectAcrylicEdgeMaskPixels(
     }
 
     // スパイク閾値（高いほど強い反射/暗い屈折縁のみ抽出）、両側色差許容（小さいほど背景境界を除外）
-    const spikeThreshold = 0.155 - sens * 0.08; // 0.075..0.147
-    const maxSameSideDiff = 0.10 + sens * 0.065; // 0.1065..0.165
+    const spikeThreshold = 0.135 - sens * 0.065; // 0.070..0.1285
+    const maxSameSideDiff = 0.13 + sens * 0.07; // 0.137..0.20
     const rawMask = new Uint8Array(total);
 
     const axes: ReadonlyArray<readonly [number, number]> = [
@@ -121,8 +121,8 @@ export function detectAcrylicEdgeMaskPixels(
     const queue = new Int32Array(total);
     const compPixels = new Int32Array(total);
     const isSmallTestImg = Math.max(safeW, safeH) <= 32;
-    const minCompCount = isSmallTestImg ? 4 : 14;
-    const minDiag = isSmallTestImg ? 4 : 10;
+    const minCompCount = isSmallTestImg ? 4 : 9;
+    const minDiag = isSmallTestImg ? 4 : 6;
 
     for (let y = 1; y < safeH - 1; y++) {
         for (let x = 1; x < safeW - 1; x++) {
@@ -365,7 +365,28 @@ export function detectAcrylicEdgeWithAiDepth(
             }
         }
     }
-    return out;
+    // 検出された縁の周囲1px（背景側 d < fgThreshold のみ）へマスクを広げ、縁の滲み・フリンジも綺麗に消去する
+    const expanded = new Uint8Array(out);
+    for (let y = 1; y < sh - 1; y++) {
+        for (let x = 1; x < sw - 1; x++) {
+            const p = y * sw + x;
+            if (out[p] < 200) continue;
+            const neighbors = [p - 1, p + 1, p - sw, p + sw];
+            for (let k = 0; k < 4; k++) {
+                const np = neighbors[k];
+                if (expanded[np] >= 190) continue;
+                const nx = np % sw;
+                const ny = (np - nx) / sw;
+                const ndx = Math.min(dw - 1, Math.floor((nx / sw) * dw));
+                const ndy = Math.min(dh - 1, Math.floor((ny / sh) * dh));
+                const nd = normalizedDepth[ndy * dw + ndx];
+                if (!Number.isFinite(nd) || nd < fgThreshold) {
+                    expanded[np] = 190;
+                }
+            }
+        }
+    }
+    return expanded;
 }
 
 /**
@@ -497,19 +518,21 @@ export function inpaintAcrylicEdgeRegion(
                 let sumB = 0;
                 let sumW = 0;
 
-                for (let dy = -2; dy <= 2; dy++) {
+                for (let dy = -4; dy <= 4; dy++) {
                     const ny = y + dy;
                     if (ny < 0 || ny >= safeH) continue;
-                    for (let dx = -2; dx <= 2; dx++) {
+                    for (let dx = -4; dx <= 4; dx++) {
                         if (dx === 0 && dy === 0) continue;
                         const nx = x + dx;
                         if (nx < 0 || nx >= safeW) continue;
                         const np = ny * safeW + nx;
                         if (known[np] === 0) continue;
 
-                        const distW = 1 / Math.max(1, dx * dx + dy * dy);
-                        // キャラ側の濃い輪郭線(高勾配画素)よりも滑らかな背景画素を高重みにする
-                        const gradPenalty = 1 / (1 + edgeGrad[np] * 0.12 * protect);
+                        const d2 = dx * dx + dy * dy;
+                        if (d2 > 20) continue;
+                        const distW = 1 / Math.max(1, d2);
+                        // キャラ側の濃い輪郭線や縁の滲み(高勾配画素)よりも滑らかな背景画素を高重みにする
+                        const gradPenalty = 1 / (1 + edgeGrad[np] * 0.22 * protect);
                         const w = distW * gradPenalty;
                         const no = np * 4;
                         sumR += buf[no] * w;
