@@ -43,6 +43,35 @@ describe("acrylicEdgeRemover utilities", () => {
         }
         const wideMask = detectAcrylicEdgeMaskPixels(wideRgba, w, h, 0.6);
         expect(wideMask[8 * w + 8]).toBe(0);
+
+        // 明るい舗装上の暗い屈折アクリル縁も検出でき、空と建物の単なる境界線（両側異色）は誤検出しないこと
+        const darkRimRgba = new Uint8ClampedArray(w * h * 4);
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                const o = (y * w + x) * 4;
+                const isDarkRim = x === 7 || x === 8;
+                darkRimRgba[o] = isDarkRim ? 25 : 175;
+                darkRimRgba[o + 1] = isDarkRim ? 28 : 178;
+                darkRimRgba[o + 2] = isDarkRim ? 35 : 182;
+                darkRimRgba[o + 3] = 255;
+            }
+        }
+        const darkRimMask = detectAcrylicEdgeMaskPixels(darkRimRgba, w, h, 0.6);
+        expect(darkRimMask[8 * w + 7]).toBe(255);
+
+        const stepEdgeRgba = new Uint8ClampedArray(w * h * 4);
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                const o = (y * w + x) * 4;
+                const isRight = x >= 8;
+                stepEdgeRgba[o] = isRight ? 220 : 30;
+                stepEdgeRgba[o + 1] = isRight ? 230 : 35;
+                stepEdgeRgba[o + 2] = isRight ? 245 : 40;
+                stepEdgeRgba[o + 3] = 255;
+            }
+        }
+        const stepMask = detectAcrylicEdgeMaskPixels(stepEdgeRgba, w, h, 0.6);
+        expect(stepMask[8 * w + 8]).toBe(0);
     });
 
     it("paintMaskBrushStroke: interpolates strokes and supports erase mode", () => {

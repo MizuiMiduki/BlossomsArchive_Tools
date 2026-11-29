@@ -52,7 +52,7 @@ export default function AcrylicEdgeRemover() {
 
     // ブラシ・修復設定
     const [eraseMode, setEraseMode] = createSignal<boolean>(false); // false=消すブラシ, true=保護(消しゴム)
-    const [brushRadiusPx, setBrushRadiusPx] = createSignal<number>(18);
+    const [brushRadiusPx, setBrushRadiusPx] = createSignal<number>(10);
     const [sensitivity, setSensitivity] = createSignal<number>(0.55);
     const [protectStrength, setProtectStrength] = createSignal<number>(0.78);
     const [showMaskOverlay, setShowMaskOverlay] = createSignal<boolean>(true);
@@ -667,9 +667,9 @@ export default function AcrylicEdgeRemover() {
                                         <input
                                             id="ae-brush-range"
                                             type="range"
-                                            min="6"
-                                            max="64"
-                                            step="2"
+                                            min="3"
+                                            max="48"
+                                            step="1"
                                             class="ba-range"
                                             value={brushRadiusPx()}
                                             onInput={(e) => {
