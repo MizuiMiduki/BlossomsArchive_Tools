@@ -47,6 +47,8 @@ export default function AcrylicEdgeRemover() {
     const [photoAsset, setPhotoAsset] = createSignal<SourcePhotoAsset | null>(null);
     const [activeTab, setActiveTab] = createSignal<"photo" | "brush">("photo");
     const [statusMsg, setStatusMsg] = createSignal<string>("");
+    const [isFullscreen, setIsFullscreen] = createSignal<boolean>(false);
+    const [zoomLevel, setZoomLevel] = createSignal<number>(1);
 
     // ブラシ・修復設定
     const [eraseMode, setEraseMode] = createSignal<boolean>(false); // false=消すブラシ, true=保護(消しゴム)
@@ -531,6 +533,14 @@ export default function AcrylicEdgeRemover() {
 
                                     <button
                                         type="button"
+                                        class="ba-btn ba-btn--secondary ba-btn--sm ba-btn--block"
+                                        onClick={() => setIsFullscreen((v) => !v)}
+                                    >
+                                        {isFullscreen() ? "全画面編集を閉じる" : "全画面で大きく編集"}
+                                    </button>
+
+                                    <button
+                                        type="button"
                                         class="ba-btn ba-btn--accent ba-btn--sm ba-btn--block"
                                         disabled={!photoAsset()}
                                         onClick={runAutoDetectEdge}
@@ -712,35 +722,125 @@ export default function AcrylicEdgeRemover() {
                         </div>
                     </div>
 
-                    {/* ライブプレビュー（ブラシなぞり対応） */}
+                    {/* ライブプレビュー（全画面・ズーム・ブラシなぞり対応） */}
                     <div
-                        class="ba-exif-preview"
-                        style={{
-                            height: "clamp(360px, 58dvh, 760px)",
-                            padding: "0.25rem",
-                        }}
+                        class={isFullscreen() ? "" : "ba-exif-preview"}
+                        style={
+                            isFullscreen()
+                                ? {
+                                      position: "fixed",
+                                      inset: "0",
+                                      "z-index": "65",
+                                      "background-color": "#0b0f19",
+                                      display: "flex",
+                                      "flex-direction": "column",
+                                      padding: "0.5rem",
+                                      gap: "0.5rem",
+                                  }
+                                : {
+                                      height: "clamp(440px, 72dvh, 880px)",
+                                      padding: "0.25rem",
+                                      display: "flex",
+                                      "flex-direction": "column",
+                                      gap: "0.35rem",
+                                  }
+                        }
                     >
-                        <canvas
-                            ref={previewCanvasRef}
-                            width={1280}
-                            height={720}
+                        <div
+                            class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2"
+                            style={{ width: "100%", "flex-shrink": "0" }}
+                        >
+                            <div class="ba-flex ba-items-center ba-gap-1">
+                                <button
+                                    type="button"
+                                    class={`ba-btn ba-btn--xs ${!eraseMode() ? "ba-btn--primary" : "ba-btn--secondary"}`}
+                                    onClick={() => setEraseMode(false)}
+                                >
+                                    消す
+                                </button>
+                                <button
+                                    type="button"
+                                    class={`ba-btn ba-btn--xs ${eraseMode() ? "ba-btn--primary" : "ba-btn--secondary"}`}
+                                    onClick={() => setEraseMode(true)}
+                                >
+                                    保護
+                                </button>
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn--secondary ba-btn--xs"
+                                    disabled={undoDepth() === 0}
+                                    onClick={handleUndo}
+                                >
+                                    戻す
+                                </button>
+                            </div>
+                            <div class="ba-flex ba-items-center ba-gap-1">
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn--secondary ba-btn--xs"
+                                    aria-label="表示を縮小"
+                                    onClick={() =>
+                                        setZoomLevel((z) => Math.max(1, Math.round((z - 0.5) * 10) / 10))
+                                    }
+                                >
+                                    －
+                                </button>
+                                <span class="ba-text-xs ba-font-bold" style={{ "min-width": "2.4rem", "text-align": "center" }}>
+                                    {zoomLevel().toFixed(1)}x
+                                </span>
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn--secondary ba-btn--xs"
+                                    aria-label="表示を拡大"
+                                    onClick={() =>
+                                        setZoomLevel((z) => Math.min(4, Math.round((z + 0.5) * 10) / 10))
+                                    }
+                                >
+                                    ＋
+                                </button>
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn--primary ba-btn--xs"
+                                    onClick={() => setIsFullscreen((v) => !v)}
+                                >
+                                    {isFullscreen() ? "閉じる" : "全画面"}
+                                </button>
+                            </div>
+                        </div>
+
+                        <div
                             style={{
-                                "max-width": "100%",
-                                "max-height": "100%",
-                                width: "auto",
-                                height: "auto",
-                                display: "block",
-                                "object-fit": "contain",
-                                "touch-action": "none",
-                                cursor: "crosshair",
-                                "border-radius": "var(--ba-radius-sm)",
+                                flex: "1 1 0%",
+                                width: "100%",
+                                "min-height": "0",
+                                overflow: zoomLevel() > 1 ? "auto" : "hidden",
+                                display: "flex",
+                                "align-items": zoomLevel() > 1 ? "flex-start" : "center",
+                                "justify-content": zoomLevel() > 1 ? "flex-start" : "center",
                             }}
-                            aria-label="アクリル縁消しプレビュー（ドラッグで縁をなぞって消去）"
-                            onPointerDown={handlePointerDown}
-                            onPointerMove={handlePointerMove}
-                            onPointerUp={handlePointerUp}
-                            onPointerCancel={handlePointerUp}
-                        />
+                        >
+                            <canvas
+                                ref={previewCanvasRef}
+                                width={1280}
+                                height={720}
+                                style={{
+                                    "max-width": zoomLevel() > 1 ? "none" : "100%",
+                                    "max-height": zoomLevel() > 1 ? "none" : "100%",
+                                    width: zoomLevel() > 1 ? `${Math.round(zoomLevel() * 100)}%` : "auto",
+                                    height: "auto",
+                                    display: "block",
+                                    "object-fit": "contain",
+                                    "touch-action": "none",
+                                    cursor: "crosshair",
+                                    "border-radius": "var(--ba-radius-sm)",
+                                }}
+                                aria-label="アクリル縁消しプレビュー（ドラッグで縁をなぞって消去）"
+                                onPointerDown={handlePointerDown}
+                                onPointerMove={handlePointerMove}
+                                onPointerUp={handlePointerUp}
+                                onPointerCancel={handlePointerUp}
+                            />
+                        </div>
                     </div>
                 </form>
             </div>

@@ -37,6 +37,13 @@ describe("AcrylicEdgeRemover", () => {
         const brushSlider = screen.getByLabelText(/ブラシ太さ/) as HTMLInputElement;
         fireEvent.input(brushSlider, { target: { value: "32" } });
         expect(screen.getByText("32px")).toBeInTheDocument();
+
+        // 拡大・縮小と全画面切り替えが操作できること
+        expect(screen.getByText("1.0x")).toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: "表示を拡大" }));
+        expect(screen.getByText("1.5x")).toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: "全画面" }));
+        expect(screen.getByRole("button", { name: "閉じる" })).toBeInTheDocument();
     });
 
     it("加工画像を保存ボタン押下でプレビューモーダルが開くこと", () => {
