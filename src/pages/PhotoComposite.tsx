@@ -42,6 +42,7 @@ import {
     segmentDepthIntoObjectLayers,
     recommendInsertSlotForDepth,
     buildDownscaledPreviewCanvas,
+    computeOpticalBlendParams,
 } from "../utils/photoComposite";
 
 interface CharacterAsset {
@@ -159,6 +160,7 @@ export default function PhotoComposite() {
     let baseSceneCanvas: HTMLCanvasElement | undefined;
     let depthLayerCanvas: HTMLCanvasElement | undefined;
     let depthLayerMaskCanvas: HTMLCanvasElement | undefined;
+    let lightWrapCanvas: HTMLCanvasElement | undefined;
     let cachedMaskKey = "";
     let cachedDofKey = "";
 
@@ -750,9 +752,9 @@ export default function PhotoComposite() {
             }
         }
 
-        // 2.5. レイヤー挟み込み用のクリーンな背景＋DoF スナップショットを保持
+        // 2.5. レイヤー挟み込み＆回り込み光 (Light Wrap) 用のクリーンな背景＋DoF スナップショットを保持
         const bgLayers = segmentedLayers();
-        if (bgLayers.length > 0 && width > 0 && height > 0) {
+        if ((bgLayers.length > 0 || (autoAmbientMatch() && bg)) && width > 0 && height > 0) {
             if (!baseSceneCanvas) baseSceneCanvas = document.createElement("canvas");
             if (baseSceneCanvas.width !== width || baseSceneCanvas.height !== height) {
                 baseSceneCanvas.width = width;
@@ -916,6 +918,12 @@ export default function PhotoComposite() {
                           };
                     const adapt = calculateCharacterColorAdaptation(localLight, lightAzimuthDeg());
                     const strength = clampFinite(layer.ambientStrength, 0, 1.5, 1);
+                    const optical = computeOpticalBlendParams(
+                        localLight.luminance,
+                        strength,
+                        clampFinite(layer.edgeSoftnessPx, 0, 1.5, 0.4),
+                        drawHInt,
+                    );
 
                     if (!litCharCanvas) litCharCanvas = document.createElement("canvas");
                     if (litCharCanvas.width !== drawWInt || litCharCanvas.height !== drawHInt) {
@@ -926,18 +934,15 @@ export default function PhotoComposite() {
                     if (lCtx) {
                         lCtx.clearRect(0, 0, drawWInt, drawHInt);
                         lCtx.save();
-                        const bVal = 1 + (adapt.brightness - 1) * strength;
-                        const sVal = 1 + (adapt.saturate - 1) * strength;
-                        const edgeBlur = clampFinite(layer.edgeSoftnessPx, 0, 1.5, 0.4);
                         if ("filter" in lCtx) {
-                            lCtx.filter = `brightness(${bVal.toFixed(2)}) saturate(${sVal.toFixed(2)})${edgeBlur > 0.05 ? ` blur(${edgeBlur.toFixed(2)}px)` : ""}`;
+                            lCtx.filter = `brightness(${optical.brightness.toFixed(2)}) saturate(${optical.saturate.toFixed(2)})${optical.edgeBlurPx > 0.05 ? ` blur(${optical.edgeBlurPx.toFixed(2)}px)` : ""}`;
                         }
                         lCtx.drawImage(charBase, 0, 0, drawWInt, drawHInt);
                         lCtx.restore();
 
                         lCtx.save();
                         lCtx.globalCompositeOperation = "source-atop";
-                        lCtx.fillStyle = `rgba(${adapt.tintRgb.r}, ${adapt.tintRgb.g}, ${adapt.tintRgb.b}, ${clampFinite(adapt.tintAlpha * strength, 0, 0.45, 0.15).toFixed(3)})`;
+                        lCtx.fillStyle = `rgba(${adapt.tintRgb.r}, ${adapt.tintRgb.g}, ${adapt.tintRgb.b}, ${clampFinite(adapt.tintAlpha * strength, 0, 0.25, 0.1).toFixed(3)})`;
                         lCtx.fillRect(0, 0, drawWInt, drawHInt);
 
                         const dir = layer.flipHorizontal ? -adapt.rimDirX : adapt.rimDirX;
@@ -947,10 +952,75 @@ export default function PhotoComposite() {
                         shadeGrad.addColorStop(0, "rgba(255, 253, 246, 0.11)");
                         shadeGrad.addColorStop(0.16, "rgba(0, 0, 0, 0)");
                         shadeGrad.addColorStop(0.84, "rgba(0, 0, 0, 0)");
-                        shadeGrad.addColorStop(1, `rgba(10, 16, 30, ${clampFinite(adapt.shadeAlpha * strength, 0, 0.12, 0.04).toFixed(3)})`);
+                        shadeGrad.addColorStop(1, `rgba(10, 16, 30, ${clampFinite(adapt.shadeAlpha * strength, 0, 0.1, 0.04).toFixed(3)})`);
                         lCtx.fillStyle = shadeGrad;
                         lCtx.fillRect(0, 0, drawWInt, drawHInt);
                         lCtx.restore();
+
+                        // 光学的回り込み光 (Light Wrap): 背景の明るい光や玉ボケを立ち絵輪郭に自然に滲ませる
+                        if (bg && baseSceneCanvas && optical.lightWrapAlpha > 0.02) {
+                            if (!lightWrapCanvas) lightWrapCanvas = document.createElement("canvas");
+                            if (lightWrapCanvas.width !== drawWInt || lightWrapCanvas.height !== drawHInt) {
+                                lightWrapCanvas.width = drawWInt;
+                                lightWrapCanvas.height = drawHInt;
+                            }
+                            const lwCtx = lightWrapCanvas.getContext("2d");
+                            if (lwCtx) {
+                                const bgPatchX = footX - drawW * footAnchorXRatio;
+                                const bgPatchY = footY - drawH * footAnchorYRatio;
+                                lwCtx.clearRect(0, 0, drawWInt, drawHInt);
+                                lwCtx.save();
+                                if ("filter" in lwCtx) {
+                                    lwCtx.filter = `blur(${optical.lightWrapBlurPx.toFixed(1)}px)`;
+                                }
+                                if (layer.flipHorizontal) {
+                                    lwCtx.translate(drawWInt, 0);
+                                    lwCtx.scale(-1, 1);
+                                }
+                                lwCtx.drawImage(
+                                    baseSceneCanvas,
+                                    bgPatchX,
+                                    bgPatchY,
+                                    drawW,
+                                    drawH,
+                                    0,
+                                    0,
+                                    drawWInt,
+                                    drawHInt,
+                                );
+                                lwCtx.restore();
+
+                                // 立ち絵内部を少し縮小して繰り抜き、輪郭リングのみに回り込み光を残す
+                                lwCtx.save();
+                                lwCtx.globalCompositeOperation = "destination-out";
+                                lwCtx.globalAlpha = 0.88;
+                                const insetW = drawWInt * 0.94;
+                                const insetH = drawHInt * 0.94;
+                                lwCtx.drawImage(
+                                    charBase,
+                                    (drawWInt - insetW) * 0.5,
+                                    (drawHInt - insetH) * 0.5,
+                                    insetW,
+                                    insetH,
+                                );
+                                lwCtx.restore();
+
+                                // 立ち絵のアルファ内に厳密クリップ
+                                lwCtx.save();
+                                lwCtx.globalCompositeOperation = "destination-in";
+                                lwCtx.drawImage(charBase, 0, 0, drawWInt, drawHInt);
+                                lwCtx.restore();
+
+                                lCtx.save();
+                                lCtx.globalCompositeOperation = "screen";
+                                lCtx.globalAlpha = optical.lightWrapAlpha;
+                                lCtx.drawImage(lightWrapCanvas, 0, 0, drawWInt, drawHInt);
+                                lCtx.globalCompositeOperation = "source-atop";
+                                lCtx.globalAlpha = optical.lightWrapAlpha * 0.42;
+                                lCtx.drawImage(lightWrapCanvas, 0, 0, drawWInt, drawHInt);
+                                lCtx.restore();
+                            }
+                        }
 
                         charSource = litCharCanvas;
                     }

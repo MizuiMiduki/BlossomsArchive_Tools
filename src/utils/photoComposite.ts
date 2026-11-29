@@ -438,6 +438,58 @@ export function buildDownscaledPreviewCanvas(
     return canvas;
 }
 
+export interface OpticalBlendParams {
+    brightness: number;
+    saturate: number;
+    edgeBlurPx: number;
+    lightWrapBlurPx: number;
+    lightWrapAlpha: number;
+}
+
+/**
+ * 背景輝度と馴染ませ強度から、光学的な回り込み光 (Light Wrap)・エッジ馴染ませ・
+ * 夜景〜日中に対応した自然な明度補正を算出する。
+ */
+export function computeOpticalBlendParams(
+    luminance: number,
+    ambientStrength: number,
+    userEdgeSoftnessPx: number,
+    charHeightPx: number,
+): OpticalBlendParams {
+    const lum = clampFinite(luminance, 0, 1, 0.5);
+    const strength = clampFinite(ambientStrength, 0, 1.5, 1.0);
+    // 夜景など暗い背景では浮かないように少し輝度を抑え、明るい環境では発色を保つ
+    const baseBrightness =
+        lum < 0.38
+            ? clampFinite(0.72 + (lum / 0.38) * 0.24, 0.72, 0.96, 0.86)
+            : clampFinite(0.96 + (lum - 0.38) * 0.22, 0.96, 1.1, 1.0);
+    const brightness = 1 + (baseBrightness - 1) * Math.min(1.15, strength);
+    const baseSaturate = clampFinite(0.86 + lum * 0.16, 0.84, 1.04, 0.96);
+    const saturate = 1 + (baseSaturate - 1) * Math.min(1.1, strength);
+
+    const edgeBlurPx = clampFinite(
+        Math.max(userEdgeSoftnessPx, 0.45 * Math.min(1, strength)),
+        0,
+        1.5,
+        0.45,
+    );
+    const lightWrapBlurPx = clampFinite(
+        (charHeightPx / 420) * (8 + (1 - lum) * 6),
+        4,
+        24,
+        10,
+    );
+    const lightWrapAlpha = clampFinite((0.24 + (1 - lum) * 0.22) * strength, 0, 0.6, 0.3);
+
+    return {
+        brightness,
+        saturate,
+        edgeBlurPx,
+        lightWrapBlurPx,
+        lightWrapAlpha,
+    };
+}
+
 /**
  * 距離 (m) に対応する手前遮蔽しきい値 (0.08..0.94) を概算する。
  */

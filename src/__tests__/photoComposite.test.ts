@@ -8,6 +8,7 @@ import {
     recommendInsertSlotForDistance,
     estimateOcclusionThresholdForDistance,
     buildDownscaledPreviewCanvas,
+    computeOpticalBlendParams,
 } from "../utils/photoComposite";
 import { calculateCharacterColorAdaptation } from "../utils/arCameraOverlay";
 
@@ -151,5 +152,14 @@ describe("photoComposite utilities", () => {
         const small = buildDownscaledPreviewCanvas(src, 640, 480, 1280);
         expect(small.width).toBe(640);
         expect(small.height).toBe(480);
+    });
+
+    it("computeOpticalBlendParams: adapts night/day brightness and strengthens light wrap in dark scenes", () => {
+        const night = computeOpticalBlendParams(0.2, 1.0, 0.4, 500);
+        const day = computeOpticalBlendParams(0.65, 1.0, 0.4, 500);
+        expect(night.brightness).toBeLessThan(day.brightness);
+        expect(night.brightness).toBeGreaterThanOrEqual(0.72);
+        expect(night.lightWrapAlpha).toBeGreaterThan(day.lightWrapAlpha);
+        expect(night.lightWrapBlurPx).toBeGreaterThanOrEqual(4);
     });
 });
