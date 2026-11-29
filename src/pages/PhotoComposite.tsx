@@ -609,14 +609,11 @@ export default function PhotoComposite() {
             setSegmentedLayers(sliced);
 
             const aspect = getCanvasViewAspect();
+            // 既に配置済みキャラのサイズ・位置は維持しつつ、奥行き・遮蔽・レイヤー挟み込みのみ最適化
             setCharacters((list) =>
                 list.map((c) => {
-                    const nyPct =
-                        surface.groundRatio >= 0.08 && c.posYPercent < surface.horizonYRatio * 100
-                            ? Math.round(surface.recommendedFootYRatio * 1000) / 10
-                            : c.posYPercent;
                     const nx = clampFinite(c.posXPercent / 100, 0.05, 0.95, 0.5);
-                    const ny = clampFinite(nyPct / 100, 0.05, 0.95, 0.78);
+                    const ny = clampFinite(c.posYPercent / 100, 0.05, 0.95, 0.78);
                     const estDist = estimateDistanceFromArDepth({
                         normalizedDepth: estimated.data,
                         width: estimated.width,
@@ -636,9 +633,7 @@ export default function PhotoComposite() {
                     const thresh = Math.round(clampFinite(gDepth + 0.06, 0.14, 0.92, 0.55) * 100) / 100;
                     return {
                         ...c,
-                        posYPercent: nyPct,
                         cameraDistanceM: estDist,
-                        scale: computeScaleForLayer(c.asset, c.characterHeightCm, estDist),
                         occlusionThreshold: thresh,
                         useOcclusion: true,
                         insertLayerIndex: recommendInsertSlotForDepth(sliced, gDepth),
