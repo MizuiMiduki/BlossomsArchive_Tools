@@ -88,6 +88,8 @@ export default function Layout(props: LayoutProps) {
 
     let hoverTween: ReturnType<typeof delayedCall> | undefined;
     let mainRef: HTMLElement | undefined;
+    let shellRef: HTMLDivElement | undefined;
+    let adStyleObserver: MutationObserver | undefined;
 
     // ブラウザの自動スクロール復元を無効化（戻る/進む時の位置ずれ防止）
     if ("scrollRestoration" in history) {
@@ -132,17 +134,35 @@ export default function Layout(props: LayoutProps) {
                 adsScript.crossOrigin = "anonymous";
                 document.head.appendChild(adsScript);
 
-                // Google AdSenseが自動広告・トップアンカー広告でbody/htmlに余白を注入してメインコンテンツを押し下げるのを防止（オーバーレイ化）
+                // Google AdSenseが自動広告・トップアンカー広告でbody/html/シェルに余白や height:auto を注入してサイドバーのスクロールが死ぬのを防止
                 if (typeof MutationObserver !== "undefined") {
+                    const rootEl = document.getElementById("root");
                     const preventPushdown = () => {
-                        if (document.body.style.paddingTop) document.body.style.paddingTop = "0px";
-                        if (document.body.style.marginTop) document.body.style.marginTop = "0px";
-                        if (document.documentElement.style.paddingTop) document.documentElement.style.paddingTop = "0px";
-                        if (document.documentElement.style.marginTop) document.documentElement.style.marginTop = "0px";
+                        if (document.body.style.paddingTop) document.body.style.paddingTop = "";
+                        if (document.body.style.marginTop) document.body.style.marginTop = "";
+                        if (document.body.style.height) document.body.style.height = "";
+                        if (document.body.style.minHeight) document.body.style.minHeight = "";
+                        if (document.documentElement.style.paddingTop) document.documentElement.style.paddingTop = "";
+                        if (document.documentElement.style.marginTop) document.documentElement.style.marginTop = "";
+                        if (document.documentElement.style.height) document.documentElement.style.height = "";
+                        if (shellRef) {
+                            if (shellRef.style.height) shellRef.style.height = "";
+                            if (shellRef.style.minHeight) shellRef.style.minHeight = "";
+                        }
+                        if (rootEl) {
+                            if (rootEl.style.height) rootEl.style.height = "";
+                            if (rootEl.style.minHeight) rootEl.style.minHeight = "";
+                        }
                     };
-                    const observer = new MutationObserver(preventPushdown);
-                    observer.observe(document.body, { attributes: true, attributeFilter: ["style"] });
-                    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
+                    adStyleObserver = new MutationObserver(preventPushdown);
+                    adStyleObserver.observe(document.body, { attributes: true, attributeFilter: ["style"] });
+                    adStyleObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
+                    if (shellRef) {
+                        adStyleObserver.observe(shellRef, { attributes: true, attributeFilter: ["style"] });
+                    }
+                    if (rootEl) {
+                        adStyleObserver.observe(rootEl, { attributes: true, attributeFilter: ["style"] });
+                    }
                 }
             }
         };
@@ -174,6 +194,7 @@ export default function Layout(props: LayoutProps) {
             window.removeEventListener("wheel", triggerLoad);
             window.removeEventListener("click", triggerLoad);
             window.removeEventListener("keydown", handleGlobalKeyDown);
+            adStyleObserver?.disconnect();
         };
     });
 
@@ -339,7 +360,7 @@ export default function Layout(props: LayoutProps) {
     );
 
     return (
-        <div class="ba-app-shell">
+        <div class="ba-app-shell" ref={shellRef}>
             {/* 基本SEOメタタグ */}
             <Title>{getMetadata().title}</Title>
             <Meta name="description" content={getMetadata().description} />

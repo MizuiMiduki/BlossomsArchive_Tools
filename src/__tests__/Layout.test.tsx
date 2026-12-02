@@ -320,4 +320,46 @@ describe("Layout Component", () => {
         const brandLink = screen.getByRole("link", { name: /BA Tools/i });
         expect(brandLink).toHaveAttribute("href", "/");
     });
+
+    it("AdSense がシェル(.ba-app-shell)やbodyに height:auto / paddingTop を注入してもサイドバースクロール維持のため打ち消されること", async () => {
+        vi.stubEnv("VITE_ADSENSE_CLIENT_ID", "ca-pub-9999999999999999");
+        vi.resetModules();
+
+        const { default: FreshLayout } = await import("../components/Layout");
+        const { createRouter: createFreshRouter, memoryHistory: freshHistory } =
+            await import("@solidjs/router");
+
+        const AdRouter = createFreshRouter({
+            history: freshHistory(),
+            routes: [{ path: "/", component: () => <div>広告スタイル保護テスト</div> }],
+        });
+
+        const { container, unmount } = render(() => (
+            <AdRouter>
+                {(props) => <FreshLayout>{props.children}</FreshLayout>}
+            </AdRouter>
+        ));
+
+        await Promise.resolve();
+        fireEvent.pointerDown(window);
+
+        const shell = container.querySelector(".ba-app-shell") as HTMLDivElement;
+        expect(shell).not.toBeNull();
+
+        shell.style.height = "auto";
+        shell.style.minHeight = "2000px";
+        document.body.style.paddingTop = "90px";
+        document.body.style.height = "auto";
+
+        // MutationObserver のマイクロタスクを待機
+        await new Promise((r) => setTimeout(r, 10));
+
+        expect(shell.style.height).toBe("");
+        expect(shell.style.minHeight).toBe("");
+        expect(document.body.style.paddingTop).toBe("");
+        expect(document.body.style.height).toBe("");
+
+        unmount();
+        vi.unstubAllEnvs();
+    });
 });

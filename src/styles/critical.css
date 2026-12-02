@@ -123,9 +123,12 @@ html[data-theme="dark"] .ba-section-title { color: #ffffff; }
   .ba-sidebar.is-open { transform: translateX(0); visibility: visible; pointer-events: auto; }
 }
 @media (min-width: 1024px) {
+  .ba-sidebar { position: sticky; top: 0; height: 100dvh; max-height: 100dvh; }
   .ba-sidebar.is-collapsed { margin-left: -16rem; visibility: hidden; pointer-events: none; }
   .ba-sidebar.is-collapsed.is-hovered { margin-left: 0; box-shadow: var(--ba-shadow-md); visibility: visible; pointer-events: auto; }
 }
+.ba-sidebar .ba-scroll-y { overscroll-behavior: contain; touch-action: pan-y; }
+.ba-sidebar .google-auto-placed { display: none !important; }
 .ba-sidebar-backdrop { position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.5); z-index: 35; }
 .ba-content-col { flex: 1 1 0%; display: flex; flex-direction: column; min-width: 0; height: 100dvh; max-height: 100dvh; overflow: hidden; }
 .ba-topbar { height: 4rem; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0 1rem; background-color: var(--ba-surface); border-bottom: 1px solid var(--ba-border); box-shadow: var(--ba-shadow-xs); position: sticky; top: 0; z-index: 30; }
