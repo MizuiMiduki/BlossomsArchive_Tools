@@ -77,3 +77,25 @@ export async function shareOrCopyPngBlob(
 
     return "unsupported";
 }
+
+/**
+ * Blob を DOM 接続済み <a> 要素経由で安全にダウンロードする（2回目以降のクリックでも確実に動作させる）
+ */
+export function downloadBlobAsFile(blob: Blob, fileName: string): void {
+    const url = URL.createObjectURL(blob);
+    if (!url.startsWith("blob:")) {
+        URL.revokeObjectURL(url);
+        throw new Error("安全なオブジェクトURLを生成できませんでした。");
+    }
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    a.rel = "noopener noreferrer";
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    window.setTimeout(() => {
+        a.remove();
+        URL.revokeObjectURL(url);
+    }, 10000);
+}

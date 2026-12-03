@@ -1,7 +1,7 @@
 import { For, Show, createMemo, createSignal, onSettled } from "solid-js";
 import AdSense from "../components/AdSense";
 import { playPageEntrance } from "../utils/animations";
-import { buildSnsShareLinks, shareOrCopyPngBlob } from "../utils/snsShare";
+import { buildSnsShareLinks, downloadBlobAsFile, shareOrCopyPngBlob } from "../utils/snsShare";
 import type { SnsPlatformId } from "../utils/snsImportApi";
 import {
     analyzePostsStyle,
@@ -143,16 +143,7 @@ export default function SnsStyleAnalyzer() {
         setErrorMsg("");
         try {
             const blob = await renderStyleDiagnosisCardPng(diagnosis(), accountLabel() || undefined);
-            const url = URL.createObjectURL(blob);
-            if (!url.startsWith("blob:")) {
-                URL.revokeObjectURL(url);
-                throw new Error("安全なオブジェクトURLを生成できませんでした。");
-            }
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = "sns-style-diagnosis.png";
-            a.click();
-            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+            downloadBlobAsFile(blob, "sns-style-diagnosis.png");
             setStatusMsg("診断結果カードをPNG画像として保存しました。");
         } catch (err) {
             setErrorMsg(err instanceof Error ? err.message : "画像生成に失敗しました。");

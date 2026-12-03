@@ -27,4 +27,24 @@ describe("BestShotsCollage Page", () => {
         fireEvent.change(layoutSelect, { target: { value: "mosaic-3x3" } });
         expect(screen.getByText(`${prevYear} Best Shots`)).toBeInTheDocument();
     });
+
+    it("downloadBlobAsFileが1回目・2回目・3回目もDOM接続済み<a>経由で確実にダウンロードを実行すること", async () => {
+        const { downloadBlobAsFile } = await import("../utils/snsShare");
+        let seq = 0;
+        vi.stubGlobal("URL", {
+            ...URL,
+            createObjectURL: vi.fn(() => `blob:http://localhost/best-shot-${++seq}`),
+            revokeObjectURL: vi.fn(),
+        });
+        const clickSpy = vi
+            .spyOn(HTMLAnchorElement.prototype, "click")
+            .mockImplementation(() => {});
+
+        const blob = new Blob(["png"], { type: "image/png" });
+        downloadBlobAsFile(blob, "best-shots-1.png");
+        downloadBlobAsFile(blob, "best-shots-2.png");
+        downloadBlobAsFile(blob, "best-shots-3.png");
+
+        expect(clickSpy).toHaveBeenCalledTimes(3);
+    });
 });

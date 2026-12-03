@@ -3,7 +3,7 @@ import AdSense from "../components/AdSense";
 import SnsAccountYearConnector from "../components/SnsAccountYearConnector";
 import { playPageEntrance } from "../utils/animations";
 import type { SnsYearPostItem } from "../utils/snsAccountClient";
-import { buildSnsShareLinks, shareOrCopyPngBlob } from "../utils/snsShare";
+import { buildSnsShareLinks, downloadBlobAsFile, shareOrCopyPngBlob } from "../utils/snsShare";
 import { parseRawPostsInput } from "../utils/snsStyleAnalyzer";
 import {
     renderWrappedCardPng,
@@ -65,16 +65,7 @@ export default function SnsWrapped() {
         setErrorMsg("");
         try {
             const blob = await renderWrappedCardPng(summary(), themeId(), ratio());
-            const url = URL.createObjectURL(blob);
-            if (!url.startsWith("blob:")) {
-                URL.revokeObjectURL(url);
-                throw new Error("安全なオブジェクトURLを生成できませんでした。");
-            }
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `sns-wrapped-${targetYear()}.png`;
-            a.click();
-            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+            downloadBlobAsFile(blob, `sns-wrapped-${targetYear()}.png`);
             setStatusMsg(`${targetYear()}年のWrappedカードをPNG保存しました。`);
         } catch (err) {
             setErrorMsg(err instanceof Error ? err.message : "画像生成に失敗しました。");

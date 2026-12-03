@@ -11,7 +11,7 @@ import {
     type BestShotSortMode,
 } from "../utils/bestShotsCollage";
 import { filterPostsByYear } from "../utils/snsAccountClient";
-import { shareOrCopyPngBlob } from "../utils/snsShare";
+import { downloadBlobAsFile, shareOrCopyPngBlob } from "../utils/snsShare";
 
 export default function BestShotsCollage() {
     let pageRef: HTMLDivElement | undefined;
@@ -103,16 +103,7 @@ export default function BestShotsCollage() {
                 layout: layoutMode(),
                 titleText: effectiveTitle(),
             });
-            const url = URL.createObjectURL(blob);
-            if (!url.startsWith("blob:")) {
-                URL.revokeObjectURL(url);
-                throw new Error("安全なオブジェクトURLを生成できませんでした。");
-            }
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `best-shots-${targetYear()}-${layoutMode()}.png`;
-            a.click();
-            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+            downloadBlobAsFile(blob, `best-shots-${targetYear()}-${layoutMode()}.png`);
             setStatusMsg(`${effectiveTitle()} のPNG画像を保存しました。`);
         } catch (err) {
             setErrorMsg(err instanceof Error ? err.message : "画像生成に失敗しました。");
