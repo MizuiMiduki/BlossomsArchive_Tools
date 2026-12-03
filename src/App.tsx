@@ -42,6 +42,7 @@ const TableConverter = lazy(() => import("./pages/TableConverter"));
 const TextDiff = lazy(() => import("./pages/TextDiff"));
 const PriceCompare = lazy(() => import("./pages/PriceCompare"));
 const AgeEraTable = lazy(() => import("./pages/AgeEraTable"));
+const SnsAvatarChecker = lazy(() => import("./pages/SnsAvatarChecker"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -83,6 +84,7 @@ const baseRoutes = [
     { path: "/text-diff", component: TextDiff },
     { path: "/price-compare", component: PriceCompare },
     { path: "/age-era-table", component: AgeEraTable },
+    { path: "/sns-avatar-checker", component: SnsAvatarChecker },
 ];
 
 const allRoutes = [...baseRoutes];

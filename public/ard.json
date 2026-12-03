@@ -926,6 +926,30 @@
         "生年月日から小学校・中学校・高校・大学の入学年と卒業年を和暦付きで計算したい",
         "西暦・和暦（令和・平成・昭和）・干支・年齢の早見表を検索したい"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:sns-avatar-checker",
+      "displayName": "SNSアイコン・ヘッダー比率確認 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/sns-avatar-checker",
+      "description": "X・Bluesky・Misskey・Threads・Mastodon・LINEの丸型アイコン見切れやヘッダー比率（3:1 / 9:16）・アイコン重なり位置をリアルタイム確認し、推奨サイズでPNG出力できる無料ツールです。",
+      "capabilities": [
+        "CircleAvatarPreview",
+        "HeaderAspectRatioSafeZone",
+        "RecommendedSizePngExport"
+      ],
+      "tags": [
+        "SNSアイコン",
+        "丸型アイコン",
+        "ヘッダーサイズ",
+        "比率チェッカー"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-04T00:00:00Z",
+      "representativeQueries": [
+        "XやBlueskyやMisskeyで丸型アイコンが見切れないか事前確認したい",
+        "SNSのヘッダー比率やアイコンが重なる位置を確認して推奨サイズで保存したい"
+      ]
     }
   ]
 }

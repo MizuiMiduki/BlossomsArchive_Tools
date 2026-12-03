@@ -423,6 +423,20 @@ export const routes: Route[] = [
         ],
     },
     {
+        path: "/sns-avatar-checker",
+        title: "SNSアイコン・ヘッダー比率確認",
+        description:
+            "X・Bluesky・Misskey・Threads・Mastodon・LINEの丸型アイコン見切れやヘッダー比率（3:1 / 9:16）・アイコン重なり位置をリアルタイム確認し、推奨サイズでPNG出力できる無料ツールです。",
+        applicationCategory: "DesignApplication",
+        keywords: [
+            "SNSアイコン",
+            "丸型アイコン",
+            "ヘッダーサイズ",
+            "比率チェッカー",
+            "Misskey Bluesky",
+        ],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

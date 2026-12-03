@@ -1494,6 +1494,44 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["японская эра", "таблица возраста", "зодиак"],
         },
     },
+    "/sns-avatar-checker": {
+        ja: {
+            title: "SNSアイコン・ヘッダー比率確認",
+            description:
+                "X・Bluesky・Misskey・Threads・Mastodon・LINEの丸型アイコン見切れやヘッダー比率（3:1 / 9:16）・アイコン重なり位置をリアルタイム確認し、推奨サイズでPNG出力できる無料ツールです。",
+            keywords: ["SNSアイコン", "丸型アイコン", "ヘッダーサイズ", "比率チェッカー"],
+        },
+        en: {
+            title: "SNS Avatar & Header Crop Checker",
+            description:
+                "Preview circular avatar crops and header aspect ratios (3:1, 9:16) with safe-zone overlays for X, Bluesky, Misskey, Threads, Mastodon, and LINE.",
+            keywords: ["SNS avatar preview", "header ratio", "circle crop", "safe zone"],
+        },
+        ko: {
+            title: "SNS 원형 프로필·헤더 비율 확인기",
+            description:
+                "X, Bluesky, Misskey, Threads, Mastodon, LINE의 원형 아이콘 잘림과 헤더 비율(3:1 / 9:16) 및 아이콘 겹침 위치를 실시간 확인하고 권장 크기로 PNG 저장할 수 있습니다.",
+            keywords: ["원형 프로필", "헤더 비율", "SNS 아이콘"],
+        },
+        "zh-hans": {
+            title: "SNS圆形头像与横幅比例预览器",
+            description:
+                "实时预览X、Bluesky、Misskey、Threads、Mastodon、LINE的圆形头像裁剪与横幅比例(3:1/9:16)及遮挡位置，支持按推荐尺寸导出PNG。",
+            keywords: ["圆形头像预览", "横幅比例", "SNS头像"],
+        },
+        "zh-hant": {
+            title: "SNS圓形頭像與橫幅比例預覽器",
+            description:
+                "即時預覽X、Bluesky、Misskey、Threads、Mastodon、LINE的圓形頭像裁切與橫幅比例(3:1/9:16)及遮擋位置，支援依建議尺寸匯出PNG。",
+            keywords: ["圓形頭像預覽", "橫幅比例", "SNS頭像"],
+        },
+        ru: {
+            title: "Проверка аватара и шапки соцсетей",
+            description:
+                "Проверяйте обрезку круглого аватара и соотношение сторон шапки (3:1 / 9:16) для X, Bluesky, Misskey, Threads, Mastodon и LINE с экспортом в PNG.",
+            keywords: ["круглый аватар", "размер шапки", "соцсети"],
+        },
+    },
 };
 
 export function getLocalizedRouteMeta(
