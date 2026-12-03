@@ -34,6 +34,8 @@ const SitemapVisualizer = lazy(() => import("./pages/SitemapVisualizer"));
 const MosaicArt = lazy(() => import("./pages/MosaicArt"));
 const ArCameraOverlay = lazy(() => import("./pages/ArCameraOverlay"));
 const PhotoComposite = lazy(() => import("./pages/PhotoComposite"));
+const SnsProfileMaker = lazy(() => import("./pages/SnsProfileMaker"));
+const SnsAnnouncementMaker = lazy(() => import("./pages/SnsAnnouncementMaker"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -67,6 +69,8 @@ const baseRoutes = [
     { path: "/mosaic-art", component: MosaicArt },
     { path: "/ar-camera", component: ArCameraOverlay },
     { path: "/photo-composite", component: PhotoComposite },
+    { path: "/sns-profile-maker", component: SnsProfileMaker },
+    { path: "/sns-announcement-maker", component: SnsAnnouncementMaker },
 ];
 
 const allRoutes = [...baseRoutes];

@@ -32,6 +32,8 @@ import MosaicArt from "../pages/MosaicArt";
 import ArCameraOverlay from "../pages/ArCameraOverlay";
 import PhotoComposite from "../pages/PhotoComposite";
 import AcrylicEdgeRemover from "../pages/AcrylicEdgeRemover";
+import SnsProfileMaker from "../pages/SnsProfileMaker";
+import SnsAnnouncementMaker from "../pages/SnsAnnouncementMaker";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -141,6 +143,16 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/acrylic-edge-remover",
         name: "AcrylicEdgeRemover",
         component: AcrylicEdgeRemover,
+    },
+    {
+        path: "/sns-profile-maker",
+        name: "SnsProfileMaker",
+        component: SnsProfileMaker,
+    },
+    {
+        path: "/sns-announcement-maker",
+        name: "SnsAnnouncementMaker",
+        component: SnsAnnouncementMaker,
     },
     { path: "/privacy", name: "PrivacyPolicy", component: PrivacyPolicy },
     { path: "/credits", name: "Credits", component: Credits },

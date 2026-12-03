@@ -1190,6 +1190,82 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["акриловый стенд", "удаление рамки", "ретушь"],
         },
     },
+    "/sns-profile-maker": {
+        ja: {
+            title: "SNSプロフィール画像メーカー",
+            description:
+                "推し活・カメラ機材紹介・クリエイター・ゲーマーなどの用途別テンプレートとデザイン・カラーを選び、Misskey連携や写真・文字の差し替えでPNG出力できる無料ツールです。",
+            keywords: ["SNSプロフィール画像", "推し活プロフィール", "カメラ機材紹介", "Misskey連携"],
+        },
+        en: {
+            title: "SNS Profile Card Maker",
+            description:
+                "Create custom SNS profile cards for fandom, camera gear, creators, and gamers with templates, layouts, color themes, Misskey import, and PNG export.",
+            keywords: ["SNS profile card", "profile maker", "Misskey", "PNG export"],
+        },
+        ko: {
+            title: "SNS 프로필 이미지 생성기",
+            description:
+                "덕질, 카메라 장비 소개, 크리에이터, 게이머 등 용도별 템플릿과 디자인, 색상을 선택하고 Misskey 연동 및 사진·텍스트 편집으로 PNG를 출력하는 무료 도구입니다.",
+            keywords: ["SNS 프로필", "프로필 카드", "Misskey"],
+        },
+        "zh-hans": {
+            title: "SNS个人资料卡片生成器",
+            description:
+                "支持推活、相机器材介绍、创作者、游戏玩家等分类模板与多种排版配色，支持导入Misskey资料并自定义图片文字导出PNG的免费工具。",
+            keywords: ["个人资料卡", "SNS卡片", "Misskey"],
+        },
+        "zh-hant": {
+            title: "SNS個人資料卡片生成器",
+            description:
+                "支援推活、相機器材介紹、創作者、遊戲玩家等分類範本與多種排版配色，支援匯入Misskey資料並自訂圖片文字匯出PNG的免費工具。",
+            keywords: ["個人資料卡", "SNS卡片", "Misskey"],
+        },
+        ru: {
+            title: "Генератор профиля для соцсетей",
+            description:
+                "Создавайте карточки профиля для соцсетей по шаблонам с выбором дизайна, цветов, импортом из Misskey и экспортом в PNG прямо в браузере.",
+            keywords: ["карточка профиля", "соцсети", "Misskey", "PNG"],
+        },
+    },
+    "/sns-announcement-maker": {
+        ja: {
+            title: "SNS告知画像メーカー",
+            description:
+                "イベントお品書き・配信告知・新作リリース・募集案内などの用途別テンプレートとデザイン・カラーを選び、Misskey連携や画像差し替えでPNG出力できる無料ツールです。",
+            keywords: ["SNS告知画像", "イベントお品書き", "配信告知", "Misskey連携"],
+        },
+        en: {
+            title: "SNS Announcement Image Maker",
+            description:
+                "Create event menus, stream schedules, release announcements, and notices with templates, layouts, custom colors, Misskey import, and PNG export.",
+            keywords: ["announcement maker", "event menu", "Misskey", "PNG export"],
+        },
+        ko: {
+            title: "SNS 공지 이미지 생성기",
+            description:
+                "행사 인포/메뉴판, 방송 공지, 신작 출시, 모집 안내 등 용도별 템플릿과 디자인, 색상을 선택하고 Misskey 연동으로 PNG를 저장하는 무료 도구입니다.",
+            keywords: ["SNS 공지", "행사 메뉴판", "Misskey"],
+        },
+        "zh-hans": {
+            title: "SNS活动宣传图生成器",
+            description:
+                "支持展会摊位菜单、直播预告、新作发布、招募通知等分类模板与多种排版配色，支持导入Misskey动态并导出PNG的免费工具。",
+            keywords: ["活动宣传图", "摊位菜单", "Misskey"],
+        },
+        "zh-hant": {
+            title: "SNS活動宣傳圖生成器",
+            description:
+                "支援展會攤位菜單、直播預告、新作發布、招募通知等分類範本與多種排版配色，支援匯入Misskey貼文並匯出PNG的免費工具。",
+            keywords: ["活動宣傳圖", "攤位菜單", "Misskey"],
+        },
+        ru: {
+            title: "Генератор анонсов для соцсетей",
+            description:
+                "Создавайте афиши мероприятий, анонсы стримов, релизов и объявления по шаблонам с импортом из Misskey и экспортом в PNG.",
+            keywords: ["анонс", "афиша", "Misskey", "PNG"],
+        },
+    },
 };
 
 export function getLocalizedRouteMeta(

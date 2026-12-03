@@ -311,6 +311,34 @@ export const routes: Route[] = [
         ],
     },
     {
+        path: "/sns-profile-maker",
+        title: "SNSプロフィール画像メーカー",
+        description:
+            "推し活・カメラ機材紹介・クリエイター・ゲーマーなどの用途別テンプレートとデザイン・カラーを選び、Misskey連携や写真・文字の差し替えでPNG出力できる無料ツールです。",
+        applicationCategory: "DesignApplication",
+        keywords: [
+            "SNSプロフィール画像",
+            "推し活プロフィール",
+            "カメラ機材紹介",
+            "Misskey連携",
+            "自己紹介カード",
+        ],
+    },
+    {
+        path: "/sns-announcement-maker",
+        title: "SNS告知画像メーカー",
+        description:
+            "イベントお品書き・配信告知・新作リリース・募集案内などの用途別テンプレートとデザイン・カラーを選び、Misskey連携や画像差し替えでPNG出力できる無料ツールです。",
+        applicationCategory: "DesignApplication",
+        keywords: [
+            "SNS告知画像",
+            "イベントお品書き",
+            "配信告知",
+            "Misskey連携",
+            "フライヤー作成",
+        ],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

@@ -726,6 +726,58 @@
         "背景写真に複数体の立ち絵を後から自然に合成したい",
         "AI奥行きや被写界深度ボケ・影を合わせて写真にキャラクターを馴染ませたい"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:sns-profile-maker",
+      "displayName": "SNSプロフィール画像メーカー | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/sns-profile-maker",
+      "description": "推し活・カメラ機材紹介・クリエイター・ゲーマーなどの用途別テンプレートとデザイン・カラーを選び、Misskey連携や写真・文字の差し替えでPNG出力できる無料ツールです。",
+      "capabilities": [
+        "PurposeBasedProfileTemplates",
+        "MultiDesignLayoutSelection",
+        "CustomColorPalette",
+        "MisskeyProfileImport",
+        "PngExport"
+      ],
+      "tags": [
+        "SNSプロフィール画像",
+        "推し活プロフィール",
+        "カメラ機材紹介",
+        "Misskey連携"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-04T00:00:00Z",
+      "representativeQueries": [
+        "推し活やカメラ機材紹介のSNSプロフィール画像をテンプレートから作りたい",
+        "Misskeyのプロフィールを取り込んでデザインや色を変えた自己紹介PNG画像を作りたい"
+      ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:sns-announcement-maker",
+      "displayName": "SNS告知画像メーカー | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/sns-announcement-maker",
+      "description": "イベントお品書き・配信告知・新作リリース・募集案内などの用途別テンプレートとデザイン・カラーを選び、Misskey連携や画像差し替えでPNG出力できる無料ツールです。",
+      "capabilities": [
+        "EventMenuAndAnnouncementTemplates",
+        "MultiDesignLayoutSelection",
+        "CustomColorPalette",
+        "MisskeyNoteImport",
+        "PngExport"
+      ],
+      "tags": [
+        "SNS告知画像",
+        "イベントお品書き",
+        "配信告知",
+        "Misskey連携"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-04T00:00:00Z",
+      "representativeQueries": [
+        "同人イベントのお品書きや配信告知画像をデザインと色を選んでPNG作成したい",
+        "Misskeyのノートやアカウント情報を使ってSNS告知画像を作りたい"
+      ]
     }
   ]
 }

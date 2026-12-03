@@ -1,0 +1,865 @@
+import { createSignal, createMemo, createEffect, onSettled, For, Show } from "solid-js";
+import AdSense from "../components/AdSense";
+import BudouX from "../components/BudouX";
+import ToolIcon from "../components/ToolIcon";
+import { playPageEntrance } from "../utils/animations";
+import { usePageI18n } from "../i18n/index";
+import {
+    type AspectRatioId,
+    type ColorPalette,
+    ASPECT_RATIO_OPTIONS,
+    COLOR_PALETTE_PRESETS,
+    clampFinite,
+    derivePaletteFromCustom,
+    createSafeObjectUrl,
+    exportCanvasToPngBlob,
+} from "../utils/snsCardCanvas";
+import {
+    type ProfilePurposeId,
+    type ProfileDesignId,
+    type ProfileTemplateData,
+    PROFILE_PURPOSES,
+    PROFILE_DESIGNS,
+    getProfilePurposeDefinition,
+    cloneProfileTemplateData,
+    getDefaultPaletteForPurpose,
+    renderProfileCardToCanvas,
+} from "../utils/snsProfileMaker";
+import {
+    parseMisskeyInput,
+    fetchMisskeyUserProfile,
+    fetchCorsImageAsElement,
+    extractHashtagsFromText,
+} from "../utils/misskeyApi";
+
+export default function SnsProfileMaker() {
+    const { title: pageTitle, description } = usePageI18n("/sns-profile-maker", {
+        defaultTitle: "SNSプロフィール画像メーカー",
+        defaultDescription:
+            "推し活・カメラ機材紹介・クリエイター・ゲーマーなど用途別テンプレートとデザイン・カラーを自由に選んで、文字や写真を差し替えてPNG出力できる無料ツールです。",
+    });
+
+    let containerRef: HTMLDivElement | undefined;
+    let previewCanvasRef: HTMLCanvasElement | undefined;
+    let fileInputRef: HTMLInputElement | undefined;
+    let itemCounter = 100;
+
+    const initialPurpose: ProfilePurposeId = "oshikatsu";
+    const [purpose, setPurpose] = createSignal<ProfilePurposeId>(initialPurpose);
+    const [design, setDesign] = createSignal<ProfileDesignId>("classic-card");
+    const [aspectRatio, setAspectRatio] = createSignal<AspectRatioId>("16:9");
+    const [paletteId, setPaletteId] = createSignal<string>(
+        getDefaultPaletteForPurpose(initialPurpose).id,
+    );
+    const [customAccent, setCustomAccent] = createSignal<string>("#e11d74");
+    const [customBg, setCustomBg] = createSignal<string>("#fff5f8");
+    const [customText, setCustomText] = createSignal<string>("#2a1520");
+
+    const [profileData, setProfileData] = createSignal<ProfileTemplateData>(
+        cloneProfileTemplateData(getProfilePurposeDefinition(initialPurpose).defaultData),
+    );
+    const [tagsInput, setTagsInput] = createSignal<string>(
+        getProfilePurposeDefinition(initialPurpose).defaultData.tags.join(", "),
+    );
+
+    const [avatarImage, setAvatarImage] = createSignal<HTMLImageElement | null>(null);
+    const [avatarFileName, setAvatarFileName] = createSignal<string>("");
+    const [avatarZoom, setAvatarZoom] = createSignal<number>(1);
+    const [avatarOffsetX, setAvatarOffsetX] = createSignal<number>(0);
+    const [avatarOffsetY, setAvatarOffsetY] = createSignal<number>(0);
+    const [showWatermark, setShowWatermark] = createSignal<boolean>(true);
+    const [statusMessage, setStatusMessage] = createSignal<string>("");
+    const [isExporting, setIsExporting] = createSignal<boolean>(false);
+    const [misskeyInput, setMisskeyInput] = createSignal<string>("");
+    const [isFetchingMisskey, setIsFetchingMisskey] = createSignal<boolean>(false);
+    const [misskeyStatus, setMisskeyStatus] = createSignal<string>("");
+
+    let objectUrlToRevoke: string | null = null;
+    let statusTimer: number | null = null;
+
+    const showStatus = (msg: string) => {
+        if (statusTimer !== null) clearTimeout(statusTimer);
+        setStatusMessage(msg);
+        statusTimer = window.setTimeout(() => setStatusMessage(""), 3500);
+    };
+
+    const activePalette = createMemo<ColorPalette>(() => {
+        if (paletteId() === "custom") {
+            return derivePaletteFromCustom(customAccent(), customBg(), customText());
+        }
+        return (
+            COLOR_PALETTE_PRESETS.find((p) => p.id === paletteId()) ||
+            COLOR_PALETTE_PRESETS[0]
+        );
+    });
+
+    const handleSelectPurpose = (nextPurpose: ProfilePurposeId) => {
+        setPurpose(nextPurpose);
+        const def = getProfilePurposeDefinition(nextPurpose);
+        const cloned = cloneProfileTemplateData(def.defaultData);
+        setProfileData(cloned);
+        setTagsInput(cloned.tags.join(", "));
+        const defPalette = getDefaultPaletteForPurpose(nextPurpose);
+        setPaletteId(defPalette.id);
+        setCustomAccent(defPalette.accent);
+        setCustomBg(defPalette.background);
+        setCustomText(defPalette.text);
+    };
+
+    const handleSelectPresetPalette = (preset: ColorPalette) => {
+        setPaletteId(preset.id);
+        setCustomAccent(preset.accent);
+        setCustomBg(preset.background);
+        setCustomText(preset.text);
+    };
+
+    const handleCustomColorChange = (field: "accent" | "bg" | "text", value: string) => {
+        setPaletteId("custom");
+        if (field === "accent") setCustomAccent(value);
+        if (field === "bg") setCustomBg(value);
+        if (field === "text") setCustomText(value);
+    };
+
+    const updateField = <K extends keyof ProfileTemplateData>(
+        key: K,
+        value: ProfileTemplateData[K],
+    ) => {
+        setProfileData((prev) => ({ ...prev, [key]: value }));
+    };
+
+    const handleTagsChange = (raw: string) => {
+        setTagsInput(raw);
+        const parsed = raw
+            .split(/[,、\n]/)
+            .map((t) => t.trim())
+            .filter(Boolean);
+        updateField("tags", parsed);
+    };
+
+    const updateItem = (id: string, field: "label" | "value", value: string) => {
+        setProfileData((prev) => ({
+            ...prev,
+            items: prev.items.map((item) =>
+                item.id === id ? { ...item, [field]: value } : item,
+            ),
+        }));
+    };
+
+    const addItem = () => {
+        itemCounter += 1;
+        setProfileData((prev) => ({
+            ...prev,
+            items: [
+                ...prev.items,
+                { id: `item-${itemCounter}`, label: "項目名", value: "内容を入力" },
+            ],
+        }));
+    };
+
+    const removeItem = (id: string) => {
+        setProfileData((prev) => ({
+            ...prev,
+            items: prev.items.filter((item) => item.id !== id),
+        }));
+    };
+
+    const handleImageUpload = (e: Event) => {
+        const input = e.currentTarget as HTMLInputElement;
+        const file = input.files?.[0];
+        if (!file) return;
+
+        if (objectUrlToRevoke) {
+            URL.revokeObjectURL(objectUrlToRevoke);
+            objectUrlToRevoke = null;
+        }
+
+        const url = createSafeObjectUrl(file);
+        objectUrlToRevoke = url;
+        const img = new Image();
+        img.onload = () => {
+            setAvatarImage(img);
+            setAvatarFileName(file.name);
+            setAvatarZoom(1);
+            setAvatarOffsetX(0);
+            setAvatarOffsetY(0);
+        };
+        img.onerror = () => {
+            showStatus("画像の読み込みに失敗しました。別の画像をお試しください。");
+        };
+        img.src = url;
+    };
+
+    const clearAvatarImage = () => {
+        setAvatarImage(null);
+        setAvatarFileName("");
+        if (fileInputRef) fileInputRef.value = "";
+        if (objectUrlToRevoke) {
+            URL.revokeObjectURL(objectUrlToRevoke);
+            objectUrlToRevoke = null;
+        }
+    };
+
+    const handleImportMisskey = async () => {
+        const parsed = parseMisskeyInput(misskeyInput());
+        if (!parsed || parsed.kind !== "user") {
+            setMisskeyStatus(
+                "例: @user@misskey.io または https://misskey.io/@user の形式で入力してください。",
+            );
+            return;
+        }
+
+        setIsFetchingMisskey(true);
+        setMisskeyStatus("Misskeyからプロフィールを取得中...");
+        try {
+            const profile = await fetchMisskeyUserProfile(parsed.host, parsed.username);
+            const mappedItems =
+                profile.fields.length > 0
+                    ? profile.fields.slice(0, 6).map((f, idx) => ({
+                          id: `mk-${idx + 1}`,
+                          label: f.name || `項目 ${idx + 1}`,
+                          value: f.value || "-",
+                      }))
+                    : [
+                          {
+                              id: "mk-host",
+                              label: "Misskeyインスタンス",
+                              value: profile.host,
+                          },
+                          {
+                              id: "mk-notes",
+                              label: "ノート数",
+                              value: `${profile.notesCount.toLocaleString()} Notes`,
+                          },
+                          {
+                              id: "mk-followers",
+                              label: "フォロワー",
+                              value: `${profile.followersCount.toLocaleString()} Followers`,
+                          },
+                      ];
+
+            const extractedTags = extractHashtagsFromText(profile.description);
+            setProfileData((prev) => ({
+                ...prev,
+                name: profile.name,
+                handle: `@${profile.username}@${profile.host}`,
+                bio: profile.description || prev.bio,
+                items: mappedItems,
+                tags: extractedTags.length > 0 ? extractedTags : prev.tags,
+            }));
+            if (extractedTags.length > 0) {
+                setTagsInput(extractedTags.join(", "));
+            }
+
+            if (profile.avatarUrl) {
+                try {
+                    const loaded = await fetchCorsImageAsElement(profile.avatarUrl);
+                    if (objectUrlToRevoke) URL.revokeObjectURL(objectUrlToRevoke);
+                    objectUrlToRevoke = loaded.objectUrl;
+                    setAvatarImage(loaded.img);
+                    setAvatarFileName(`Misskey (@${profile.username})`);
+                    setAvatarZoom(1);
+                    setAvatarOffsetX(0);
+                    setAvatarOffsetY(0);
+                    setMisskeyStatus(`@${profile.username}@${profile.host} の情報とアイコンを取り込みました。`);
+                } catch {
+                    setMisskeyStatus(
+                        `@${profile.username}@${profile.host} のテキストを取り込みました（アイコン画像はCORS制限のため手動アップロードをご利用ください）。`,
+                    );
+                }
+            } else {
+                setMisskeyStatus(`@${profile.username}@${profile.host} の情報を取り込みました。`);
+            }
+        } catch (err) {
+            const msg = err instanceof Error ? err.message : "取得に失敗しました。";
+            setMisskeyStatus(`取得エラー: ${msg}`);
+        } finally {
+            setIsFetchingMisskey(false);
+        }
+    };
+
+    createEffect(
+        () => ({
+            purpose: purpose(),
+            design: design(),
+            aspectRatio: aspectRatio(),
+            palette: activePalette(),
+            data: profileData(),
+            avatarImage: avatarImage(),
+            avatarZoom: avatarZoom(),
+            avatarOffsetX: avatarOffsetX(),
+            avatarOffsetY: avatarOffsetY(),
+            showWatermark: showWatermark(),
+        }),
+        (opts) => {
+            if (!previewCanvasRef) return;
+            renderProfileCardToCanvas(previewCanvasRef, opts);
+        },
+    );
+
+    onSettled(() => {
+        if (containerRef) playPageEntrance(containerRef, ".ba-card");
+        if (previewCanvasRef) {
+            renderProfileCardToCanvas(previewCanvasRef, {
+                purpose: purpose(),
+                design: design(),
+                aspectRatio: aspectRatio(),
+                palette: activePalette(),
+                data: profileData(),
+                avatarImage: avatarImage(),
+                avatarZoom: avatarZoom(),
+                avatarOffsetX: avatarOffsetX(),
+                avatarOffsetY: avatarOffsetY(),
+                showWatermark: showWatermark(),
+            });
+        }
+        return () => {
+            if (objectUrlToRevoke) URL.revokeObjectURL(objectUrlToRevoke);
+            if (statusTimer !== null) clearTimeout(statusTimer);
+        };
+    });
+
+    const handleDownloadPng = async () => {
+        if (!previewCanvasRef || isExporting()) return;
+        setIsExporting(true);
+        try {
+            renderProfileCardToCanvas(previewCanvasRef, {
+                purpose: purpose(),
+                design: design(),
+                aspectRatio: aspectRatio(),
+                palette: activePalette(),
+                data: profileData(),
+                avatarImage: avatarImage(),
+                avatarZoom: avatarZoom(),
+                avatarOffsetX: avatarOffsetX(),
+                avatarOffsetY: avatarOffsetY(),
+                showWatermark: showWatermark(),
+            });
+            const blob = await exportCanvasToPngBlob(previewCanvasRef);
+            if (!blob) {
+                showStatus("PNGの生成に失敗しました。");
+                return;
+            }
+            const url = createSafeObjectUrl(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `sns-profile-${purpose()}-${design()}.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showStatus("PNG画像をダウンロードしました。");
+        } finally {
+            setIsExporting(false);
+        }
+    };
+
+    const shareText = createMemo(() =>
+        encodeURIComponent(
+            `BlossomsArchive ToolsでSNSプロフィール画像を作成しました！ #BlossomsArchiveTools`,
+        ),
+    );
+
+    return (
+        <div ref={containerRef} class="ba-container ba-stack-6">
+            <header class="ba-card ba-stack-2">
+                <div class="ba-flex ba-items-center ba-gap-3">
+                    <div class="ba-icon-box ba-icon-box--primary">
+                        <ToolIcon name="layout" class="ba-icon-md" />
+                    </div>
+                    <div>
+                        <h1 class="ba-title-xl">{pageTitle()}</h1>
+                        <p class="ba-text-muted ba-text-sm">
+                            <BudouX text={description()} />
+                        </p>
+                    </div>
+                </div>
+            </header>
+
+            <div class="ba-grid ba-grid--cols-1 ba-grid--lg-12 ba-gap-6">
+                {/* 左側：設定・編集パネル */}
+                <div class="ba-lg-col-span-6 ba-stack-5">
+                    {/* Misskey連携 */}
+                    <section class="ba-card ba-stack-3">
+                        <div class="ba-flex ba-items-center ba-justify-between">
+                            <h2 class="ba-title-md">Misskeyからプロフィールを取り込む（任意）</h2>
+                            <span class="ba-badge ba-badge--neutral">API連携</span>
+                        </div>
+                        <p class="ba-text-xs ba-text-muted">
+                            MisskeyのユーザーIDやURLを入力すると、名前・自己紹介・プロフィール項目・アイコンを自動反映できます。
+                        </p>
+                        <div class="ba-flex ba-flex-wrap ba-gap-2">
+                            <input
+                                type="text"
+                                class="ba-input ba-input--sm"
+                                style={{ flex: "1 1 220px" }}
+                                placeholder="例: @user@misskey.io または https://misskey.io/@user"
+                                value={misskeyInput()}
+                                onInput={(e) => setMisskeyInput(e.currentTarget.value)}
+                                aria-label="MisskeyアカウントまたはURL"
+                            />
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn--sm ba-btn--secondary"
+                                onClick={handleImportMisskey}
+                                disabled={isFetchingMisskey()}
+                            >
+                                {isFetchingMisskey() ? "取得中..." : "Misskeyから取得"}
+                            </button>
+                        </div>
+                        <Show when={misskeyStatus()}>
+                            <p class="ba-text-xs ba-font-semibold" role="status">
+                                {misskeyStatus()}
+                            </p>
+                        </Show>
+                    </section>
+
+                    {/* 1. 用途別テンプレート */}
+                    <section class="ba-card ba-stack-3">
+                        <h2 class="ba-title-md">1. 用途別テンプレートを選ぶ</h2>
+                        <div class="ba-grid ba-grid--cols-1 ba-grid--sm-2 ba-gap-2">
+                            <For each={PROFILE_PURPOSES}>
+                                {(item) => (
+                                    <button
+                                        type="button"
+                                        class={`ba-btn ba-btn--block ba-justify-start ba-text-left ${
+                                            purpose() === item.id
+                                                ? "ba-btn--primary"
+                                                : "ba-btn--outline"
+                                        }`}
+                                        onClick={() => handleSelectPurpose(item.id)}
+                                        aria-pressed={purpose() === item.id ? "true" : "false"}
+                                    >
+                                        <span class="ba-flex-col ba-items-start">
+                                            <span class="ba-font-semibold">{item.name}</span>
+                                        </span>
+                                    </button>
+                                )}
+                            </For>
+                        </div>
+                        <p class="ba-text-xs ba-text-muted">
+                            {getProfilePurposeDefinition(purpose()).description}
+                        </p>
+                    </section>
+
+                    {/* 2. デザインパターン & サイズ */}
+                    <section class="ba-card ba-stack-4">
+                        <h2 class="ba-title-md">2. デザインパターン・サイズを選ぶ</h2>
+                        <div class="ba-stack-2">
+                            <span class="ba-label">デザインレイアウト</span>
+                            <div class="ba-grid ba-grid--cols-1 ba-grid--sm-3 ba-gap-2">
+                                <For each={PROFILE_DESIGNS}>
+                                    {(d) => (
+                                        <button
+                                            type="button"
+                                            class={`ba-btn ba-btn--sm ba-btn--block ${
+                                                design() === d.id
+                                                    ? "ba-btn--primary"
+                                                    : "ba-btn--outline"
+                                            }`}
+                                            onClick={() => setDesign(d.id)}
+                                            aria-pressed={design() === d.id ? "true" : "false"}
+                                        >
+                                            {d.name}
+                                        </button>
+                                    )}
+                                </For>
+                            </div>
+                        </div>
+
+                        <div class="ba-stack-2">
+                            <span class="ba-label">画像サイズ（アスペクト比）</span>
+                            <div class="ba-grid ba-grid--cols-1 ba-grid--sm-3 ba-gap-2">
+                                <For each={ASPECT_RATIO_OPTIONS}>
+                                    {(opt) => (
+                                        <button
+                                            type="button"
+                                            class={`ba-btn ba-btn--sm ba-btn--block ${
+                                                aspectRatio() === opt.id
+                                                    ? "ba-btn--secondary"
+                                                    : "ba-btn--outline"
+                                            }`}
+                                            onClick={() => setAspectRatio(opt.id)}
+                                            aria-pressed={aspectRatio() === opt.id ? "true" : "false"}
+                                        >
+                                            {opt.label}
+                                        </button>
+                                    )}
+                                </For>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* 3. カラーカスタマイズ */}
+                    <section class="ba-card ba-stack-4">
+                        <h2 class="ba-title-md">3. カラーを変える</h2>
+                        <div class="ba-stack-2">
+                            <span class="ba-label">テーマカラープリセット</span>
+                            <div class="ba-flex ba-flex-wrap ba-gap-2">
+                                <For each={COLOR_PALETTE_PRESETS}>
+                                    {(preset) => (
+                                        <button
+                                            type="button"
+                                            class={`ba-btn ba-btn--sm ${
+                                                paletteId() === preset.id
+                                                    ? "ba-btn--primary"
+                                                    : "ba-btn--outline"
+                                            }`}
+                                            onClick={() => handleSelectPresetPalette(preset)}
+                                            aria-pressed={paletteId() === preset.id ? "true" : "false"}
+                                        >
+                                            <span
+                                                style={{
+                                                    display: "inline-block",
+                                                    width: "12px",
+                                                    height: "12px",
+                                                    "border-radius": "9999px",
+                                                    "background-color": preset.accent,
+                                                    border: "1px solid rgba(0,0,0,0.2)",
+                                                }}
+                                                aria-hidden="true"
+                                            />
+                                            {preset.name}
+                                        </button>
+                                    )}
+                                </For>
+                            </div>
+                        </div>
+
+                        <div class="ba-grid ba-grid--cols-3 ba-gap-3">
+                            <label class="ba-field">
+                                <span class="ba-label">アクセント色</span>
+                                <input
+                                    type="color"
+                                    class="ba-input"
+                                    style={{ height: "2.5rem", padding: "0.2rem" }}
+                                    value={customAccent()}
+                                    onInput={(e) =>
+                                        handleCustomColorChange("accent", e.currentTarget.value)
+                                    }
+                                    aria-label="アクセント色"
+                                />
+                            </label>
+                            <label class="ba-field">
+                                <span class="ba-label">背景色</span>
+                                <input
+                                    type="color"
+                                    class="ba-input"
+                                    style={{ height: "2.5rem", padding: "0.2rem" }}
+                                    value={customBg()}
+                                    onInput={(e) =>
+                                        handleCustomColorChange("bg", e.currentTarget.value)
+                                    }
+                                    aria-label="背景色"
+                                />
+                            </label>
+                            <label class="ba-field">
+                                <span class="ba-label">文字色</span>
+                                <input
+                                    type="color"
+                                    class="ba-input"
+                                    style={{ height: "2.5rem", padding: "0.2rem" }}
+                                    value={customText()}
+                                    onInput={(e) =>
+                                        handleCustomColorChange("text", e.currentTarget.value)
+                                    }
+                                    aria-label="文字色"
+                                />
+                            </label>
+                        </div>
+                    </section>
+
+                    {/* 4. 画像とテキストの編集 */}
+                    <section class="ba-card ba-stack-4">
+                        <h2 class="ba-title-md">4. 写真・テキストを差し替える</h2>
+
+                        <div class="ba-stack-2">
+                            <label class="ba-label" for="profile-avatar-input">
+                                アイコン・プロフィール画像
+                            </label>
+                            <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                                <input
+                                    id="profile-avatar-input"
+                                    ref={fileInputRef}
+                                    type="file"
+                                    accept="image/*"
+                                    class="ba-input ba-input--sm"
+                                    onChange={handleImageUpload}
+                                />
+                                <Show when={avatarImage()}>
+                                    <button
+                                        type="button"
+                                        class="ba-btn ba-btn--sm ba-btn--outline"
+                                        onClick={clearAvatarImage}
+                                    >
+                                        画像をクリア
+                                    </button>
+                                </Show>
+                            </div>
+                            <Show when={avatarFileName()}>
+                                <p class="ba-text-xs ba-text-muted">選択中: {avatarFileName()}</p>
+                            </Show>
+                        </div>
+
+                        <Show when={avatarImage()}>
+                            <div class="ba-grid ba-grid--cols-1 ba-grid--sm-3 ba-gap-3">
+                                <label class="ba-field">
+                                    <span class="ba-label">拡大率 ({avatarZoom().toFixed(2)}x)</span>
+                                    <input
+                                        type="range"
+                                        min="0.8"
+                                        max="2.5"
+                                        step="0.05"
+                                        class="ba-range"
+                                        value={avatarZoom()}
+                                        onInput={(e) =>
+                                            setAvatarZoom(
+                                                clampFinite(
+                                                    Number.parseFloat(e.currentTarget.value),
+                                                    0.8,
+                                                    2.5,
+                                                    1,
+                                                ),
+                                            )
+                                        }
+                                        aria-label="拡大率"
+                                    />
+                                </label>
+                                <label class="ba-field">
+                                    <span class="ba-label">横位置 ({avatarOffsetX()}%)</span>
+                                    <input
+                                        type="range"
+                                        min="-40"
+                                        max="40"
+                                        step="1"
+                                        class="ba-range"
+                                        value={avatarOffsetX()}
+                                        onInput={(e) =>
+                                            setAvatarOffsetX(
+                                                clampFinite(
+                                                    Number.parseFloat(e.currentTarget.value),
+                                                    -40,
+                                                    40,
+                                                    0,
+                                                ),
+                                            )
+                                        }
+                                        aria-label="横位置"
+                                    />
+                                </label>
+                                <label class="ba-field">
+                                    <span class="ba-label">縦位置 ({avatarOffsetY()}%)</span>
+                                    <input
+                                        type="range"
+                                        min="-40"
+                                        max="40"
+                                        step="1"
+                                        class="ba-range"
+                                        value={avatarOffsetY()}
+                                        onInput={(e) =>
+                                            setAvatarOffsetY(
+                                                clampFinite(
+                                                    Number.parseFloat(e.currentTarget.value),
+                                                    -40,
+                                                    40,
+                                                    0,
+                                                ),
+                                            )
+                                        }
+                                        aria-label="縦位置"
+                                    />
+                                </label>
+                            </div>
+                        </Show>
+
+                        <div class="ba-grid ba-grid--cols-1 ba-grid--sm-2 ba-gap-3">
+                            <label class="ba-field">
+                                <span class="ba-label">カード見出し</span>
+                                <input
+                                    type="text"
+                                    class="ba-input ba-input--sm"
+                                    value={profileData().headerTitle}
+                                    onInput={(e) => updateField("headerTitle", e.currentTarget.value)}
+                                    aria-label="カード見出し"
+                                />
+                            </label>
+                            <label class="ba-field">
+                                <span class="ba-label">バッジ・ステータス</span>
+                                <input
+                                    type="text"
+                                    class="ba-input ba-input--sm"
+                                    value={profileData().badge}
+                                    onInput={(e) => updateField("badge", e.currentTarget.value)}
+                                    aria-label="バッジ・ステータス"
+                                />
+                            </label>
+                            <label class="ba-field">
+                                <span class="ba-label">名前 / ニックネーム</span>
+                                <input
+                                    type="text"
+                                    class="ba-input ba-input--sm"
+                                    value={profileData().name}
+                                    onInput={(e) => updateField("name", e.currentTarget.value)}
+                                    aria-label="名前"
+                                />
+                            </label>
+                            <label class="ba-field">
+                                <span class="ba-label">SNS ID / ハンドル名</span>
+                                <input
+                                    type="text"
+                                    class="ba-input ba-input--sm"
+                                    value={profileData().handle}
+                                    onInput={(e) => updateField("handle", e.currentTarget.value)}
+                                    aria-label="SNS ID"
+                                />
+                            </label>
+                        </div>
+
+                        <label class="ba-field">
+                            <span class="ba-label">自己紹介文</span>
+                            <textarea
+                                class="ba-textarea"
+                                rows={3}
+                                value={profileData().bio}
+                                onInput={(e) => updateField("bio", e.currentTarget.value)}
+                                aria-label="自己紹介文"
+                            />
+                        </label>
+
+                        <div class="ba-stack-2">
+                            <div class="ba-flex ba-items-center ba-justify-between">
+                                <h3 class="ba-title-sm">プロフィール項目（最大6件表示）</h3>
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn--xs ba-btn--outline"
+                                    onClick={addItem}
+                                >
+                                    + 項目を追加
+                                </button>
+                            </div>
+                            <div class="ba-stack-2">
+                                <For each={profileData().items}>
+                                    {(item, index) => (
+                                        <div class="ba-flex ba-items-center ba-gap-2">
+                                            <input
+                                                type="text"
+                                                class="ba-input ba-input--sm"
+                                                style={{ "max-width": "150px" }}
+                                                value={item.label}
+                                                onInput={(e) =>
+                                                    updateItem(item.id, "label", e.currentTarget.value)
+                                                }
+                                                aria-label={`項目名 ${index() + 1}`}
+                                            />
+                                            <input
+                                                type="text"
+                                                class="ba-input ba-input--sm"
+                                                value={item.value}
+                                                onInput={(e) =>
+                                                    updateItem(item.id, "value", e.currentTarget.value)
+                                                }
+                                                aria-label={`項目内容 ${index() + 1}`}
+                                            />
+                                            <button
+                                                type="button"
+                                                class="ba-btn ba-btn--xs ba-btn--ghost"
+                                                onClick={() => removeItem(item.id)}
+                                                aria-label={`項目 ${index() + 1} を削除`}
+                                            >
+                                                ×
+                                            </button>
+                                        </div>
+                                    )}
+                                </For>
+                            </div>
+                        </div>
+
+                        <label class="ba-field">
+                            <span class="ba-label">タグ（カンマ区切り）</span>
+                            <input
+                                type="text"
+                                class="ba-input ba-input--sm"
+                                value={tagsInput()}
+                                onInput={(e) => handleTagsChange(e.currentTarget.value)}
+                                aria-label="タグ"
+                            />
+                        </label>
+
+                        <label class="ba-flex ba-items-center ba-gap-2">
+                            <input
+                                type="checkbox"
+                                class="ba-toggle ba-toggle--sm"
+                                checked={showWatermark()}
+                                onChange={(e) => setShowWatermark(e.currentTarget.checked)}
+                            />
+                            <span class="ba-text-sm">右下にサイト名クレジットを表示する</span>
+                        </label>
+                    </section>
+                </div>
+
+                {/* 右側：プレビュー & 出力 */}
+                <div class="ba-lg-col-span-6 ba-stack-4">
+                    <section class="ba-card ba-stack-4" style={{ position: "sticky", top: "1rem" }}>
+                        <div class="ba-flex ba-items-center ba-justify-between">
+                            <h2 class="ba-title-md">リアルタイムプレビュー</h2>
+                            <span class="ba-badge ba-badge--neutral">
+                                {aspectRatio()} PNG
+                            </span>
+                        </div>
+
+                        <div
+                            style={{
+                                "background-color": "var(--ba-surface-2)",
+                                "border-radius": "0.75rem",
+                                padding: "0.75rem",
+                                display: "flex",
+                                "justify-content": "center",
+                                "align-items": "center",
+                            }}
+                        >
+                            <canvas
+                                ref={previewCanvasRef}
+                                style={{
+                                    "max-width": "100%",
+                                    "max-height": "540px",
+                                    height: "auto",
+                                    "border-radius": "0.5rem",
+                                    "box-shadow": "0 8px 24px rgba(0, 0, 0, 0.12)",
+                                }}
+                                aria-label="SNSプロフィール画像プレビュー"
+                            />
+                        </div>
+
+                        <div class="ba-flex ba-flex-wrap ba-gap-3">
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn--primary ba-btn--lg"
+                                style={{ flex: "1 1 220px" }}
+                                onClick={handleDownloadPng}
+                                disabled={isExporting()}
+                            >
+                                <ToolIcon name="download" class="ba-icon-sm" />
+                                {isExporting() ? "生成中..." : "PNG画像をダウンロード"}
+                            </button>
+                            <a
+                                href={`https://twitter.com/intent/tweet?text=${shareText()}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="ba-btn ba-btn--outline ba-btn--lg"
+                            >
+                                Xでシェアする
+                            </a>
+                        </div>
+
+                        <Show when={statusMessage()}>
+                            <p class="ba-text-sm ba-font-semibold" role="status">
+                                {statusMessage()}
+                            </p>
+                        </Show>
+                    </section>
+                </div>
+            </div>
+
+            <AdSense />
+        </div>
+    );
+}

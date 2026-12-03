@@ -188,6 +188,8 @@ const ROUTE_CHUNK_PREFIX: Record<string, string> = {
     "/mosaic-art": "MosaicArt",
     "/ar-camera": "ArCameraOverlay",
     "/photo-composite": "PhotoComposite",
+    "/sns-profile-maker": "SnsProfileMaker",
+    "/sns-announcement-maker": "SnsAnnouncementMaker",
 };
 
 function findRouteChunk(routePath: string): string | undefined {
