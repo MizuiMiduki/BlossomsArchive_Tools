@@ -163,6 +163,7 @@ export interface AnnouncementRenderOptions {
     imageOffsetX: number;
     imageOffsetY: number;
     showWatermark: boolean;
+    scale?: number;
 }
 
 export function getAnnouncementPurposeDefinition(
@@ -818,13 +819,21 @@ export function renderAnnouncementCardToCanvas(
     options: AnnouncementRenderOptions,
 ): void {
     const dim = getAspectRatioOption(options.aspectRatio);
-    canvas.width = dim.width;
-    canvas.height = dim.height;
+    const scale =
+        typeof options.scale === "number" && Number.isFinite(options.scale) && options.scale > 0
+            ? Math.min(2, Math.max(0.25, options.scale))
+            : 1;
+    canvas.width = Math.round(dim.width * scale);
+    canvas.height = Math.round(dim.height * scale);
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    ctx.clearRect(0, 0, dim.width, dim.height);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    if (scale !== 1) {
+        ctx.scale(scale, scale);
+    }
 
     if (options.design === "banner-showcase") {
         drawBannerShowcaseDesign(ctx, dim.width, dim.height, options);
@@ -835,4 +844,5 @@ export function renderAnnouncementCardToCanvas(
     }
 
     drawWatermark(ctx, dim.width, dim.height, options.palette.muted, options.showWatermark);
+    ctx.restore();
 }

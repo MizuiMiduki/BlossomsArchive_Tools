@@ -81,6 +81,7 @@ export default function SnsAnnouncementMaker() {
 
     let objectUrlToRevoke: string | null = null;
     let statusTimer: number | null = null;
+    let previewRafId: number | null = null;
 
     const showStatus = (msg: string) => {
         if (statusTimer !== null) clearTimeout(statusTimer);
@@ -310,37 +311,31 @@ export default function SnsAnnouncementMaker() {
         }),
         (opts) => {
             if (!previewCanvasRef) return;
-            renderAnnouncementCardToCanvas(previewCanvasRef, opts);
+            if (previewRafId !== null) cancelAnimationFrame(previewRafId);
+            previewRafId = requestAnimationFrame(() => {
+                previewRafId = null;
+                if (previewCanvasRef) {
+                    renderAnnouncementCardToCanvas(previewCanvasRef, { ...opts, scale: 0.5 });
+                }
+            });
         },
     );
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef, ".ba-card");
-        if (previewCanvasRef) {
-            renderAnnouncementCardToCanvas(previewCanvasRef, {
-                purpose: purpose(),
-                design: design(),
-                aspectRatio: aspectRatio(),
-                palette: activePalette(),
-                data: announcementData(),
-                coverImage: coverImage(),
-                imageZoom: imageZoom(),
-                imageOffsetX: imageOffsetX(),
-                imageOffsetY: imageOffsetY(),
-                showWatermark: showWatermark(),
-            });
-        }
         return () => {
+            if (previewRafId !== null) cancelAnimationFrame(previewRafId);
             if (objectUrlToRevoke) URL.revokeObjectURL(objectUrlToRevoke);
             if (statusTimer !== null) clearTimeout(statusTimer);
         };
     });
 
     const handleDownloadPng = async () => {
-        if (!previewCanvasRef || isExporting()) return;
+        if (isExporting()) return;
         setIsExporting(true);
         try {
-            renderAnnouncementCardToCanvas(previewCanvasRef, {
+            const exportCanvas = document.createElement("canvas");
+            renderAnnouncementCardToCanvas(exportCanvas, {
                 purpose: purpose(),
                 design: design(),
                 aspectRatio: aspectRatio(),
@@ -351,8 +346,9 @@ export default function SnsAnnouncementMaker() {
                 imageOffsetX: imageOffsetX(),
                 imageOffsetY: imageOffsetY(),
                 showWatermark: showWatermark(),
+                scale: 1,
             });
-            const blob = await exportCanvasToPngBlob(previewCanvasRef);
+            const blob = await exportCanvasToPngBlob(exportCanvas);
             if (!blob) {
                 showStatus("PNGの生成に失敗しました。");
                 return;

@@ -76,6 +76,7 @@ export default function SnsProfileMaker() {
 
     let objectUrlToRevoke: string | null = null;
     let statusTimer: number | null = null;
+    let previewRafId: number | null = null;
 
     const showStatus = (msg: string) => {
         if (statusTimer !== null) clearTimeout(statusTimer);
@@ -292,37 +293,31 @@ export default function SnsProfileMaker() {
         }),
         (opts) => {
             if (!previewCanvasRef) return;
-            renderProfileCardToCanvas(previewCanvasRef, opts);
+            if (previewRafId !== null) cancelAnimationFrame(previewRafId);
+            previewRafId = requestAnimationFrame(() => {
+                previewRafId = null;
+                if (previewCanvasRef) {
+                    renderProfileCardToCanvas(previewCanvasRef, { ...opts, scale: 0.5 });
+                }
+            });
         },
     );
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef, ".ba-card");
-        if (previewCanvasRef) {
-            renderProfileCardToCanvas(previewCanvasRef, {
-                purpose: purpose(),
-                design: design(),
-                aspectRatio: aspectRatio(),
-                palette: activePalette(),
-                data: profileData(),
-                avatarImage: avatarImage(),
-                avatarZoom: avatarZoom(),
-                avatarOffsetX: avatarOffsetX(),
-                avatarOffsetY: avatarOffsetY(),
-                showWatermark: showWatermark(),
-            });
-        }
         return () => {
+            if (previewRafId !== null) cancelAnimationFrame(previewRafId);
             if (objectUrlToRevoke) URL.revokeObjectURL(objectUrlToRevoke);
             if (statusTimer !== null) clearTimeout(statusTimer);
         };
     });
 
     const handleDownloadPng = async () => {
-        if (!previewCanvasRef || isExporting()) return;
+        if (isExporting()) return;
         setIsExporting(true);
         try {
-            renderProfileCardToCanvas(previewCanvasRef, {
+            const exportCanvas = document.createElement("canvas");
+            renderProfileCardToCanvas(exportCanvas, {
                 purpose: purpose(),
                 design: design(),
                 aspectRatio: aspectRatio(),
@@ -333,8 +328,9 @@ export default function SnsProfileMaker() {
                 avatarOffsetX: avatarOffsetX(),
                 avatarOffsetY: avatarOffsetY(),
                 showWatermark: showWatermark(),
+                scale: 1,
             });
-            const blob = await exportCanvasToPngBlob(previewCanvasRef);
+            const blob = await exportCanvasToPngBlob(exportCanvas);
             if (!blob) {
                 showStatus("PNGの生成に失敗しました。");
                 return;
