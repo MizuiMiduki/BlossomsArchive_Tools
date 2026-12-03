@@ -250,6 +250,8 @@ export default function SnsAnnouncementMaker() {
         }
     };
 
+    let isInitialPreview = true;
+    let previewDelayTimer: number | null = null;
     createEffect(
         () => ({
             purpose: purpose(),
@@ -266,18 +268,33 @@ export default function SnsAnnouncementMaker() {
         (opts) => {
             if (!previewCanvasRef) return;
             if (previewRafId !== null) cancelAnimationFrame(previewRafId);
-            previewRafId = requestAnimationFrame(() => {
-                previewRafId = null;
-                if (previewCanvasRef) {
-                    renderAnnouncementCardToCanvas(previewCanvasRef, { ...opts, scale: 0.4 });
-                }
-            });
+            if (previewDelayTimer !== null) clearTimeout(previewDelayTimer);
+
+            const draw = () => {
+                previewRafId = requestAnimationFrame(() => {
+                    previewRafId = null;
+                    if (previewCanvasRef) {
+                        renderAnnouncementCardToCanvas(previewCanvasRef, { ...opts, scale: 0.4 });
+                    }
+                });
+            };
+
+            if (isInitialPreview) {
+                isInitialPreview = false;
+                previewDelayTimer = window.setTimeout(() => {
+                    previewDelayTimer = null;
+                    draw();
+                }, 120);
+            } else {
+                draw();
+            }
         },
     );
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef, ".ba-card");
         return () => {
+            if (previewDelayTimer !== null) clearTimeout(previewDelayTimer);
             if (previewRafId !== null) cancelAnimationFrame(previewRafId);
             if (objectUrlToRevoke) URL.revokeObjectURL(objectUrlToRevoke);
             if (statusTimer !== null) clearTimeout(statusTimer);

@@ -1,4 +1,4 @@
-import { PDFDocument, degrees } from "pdf-lib";
+import type { PDFDocument } from "pdf-lib";
 
 export type PdfImageFormat = "image/png" | "image/jpeg" | "image/webp";
 
@@ -111,6 +111,7 @@ export function rotateDegreesCW(current: 0 | 90 | 180 | 270): 0 | 90 | 180 | 270
 }
 
 export async function getPdfPageCount(bytes: Uint8Array): Promise<number> {
+    const { PDFDocument } = await import("pdf-lib");
     const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
     return doc.getPageCount();
 }
@@ -126,6 +127,7 @@ export async function buildPdfFromPageItems(
         throw new Error("出力するページがありません。");
     }
 
+    const { PDFDocument, degrees } = await import("pdf-lib");
     const outDoc = await PDFDocument.create();
     const loadedSources = new Map<string, PDFDocument>();
 

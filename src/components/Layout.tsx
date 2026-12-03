@@ -183,7 +183,7 @@ export default function Layout(props: LayoutProps) {
         window.addEventListener("keydown", handleGlobalKeyDown);
 
         const sidebarNavTimer = !shouldRenderSidebarNav()
-            ? window.setTimeout(() => setShouldRenderSidebarNav(true), 300)
+            ? window.setTimeout(() => setShouldRenderSidebarNav(true), 4000)
             : undefined;
 
         return () => {
