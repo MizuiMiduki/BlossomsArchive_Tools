@@ -25,34 +25,15 @@ export default function SplitBill() {
     let memberSeq = 10;
     let expenseSeq = 10;
 
-    const [eventTitle, setEventTitle] = createSignal<string>("温泉旅行 精算");
-    const [members, setMembers] = createSignal<SplitMember[]>([
-        { id: "m-1", name: "Aさん" },
-        { id: "m-2", name: "Bさん" },
-        { id: "m-3", name: "Cさん" },
-    ]);
-    const [expenses, setExpenses] = createSignal<SplitExpense[]>([
-        {
-            id: "e-1",
-            title: "宿泊・ホテル代",
-            amount: 24000,
-            payerId: "m-1",
-            participantIds: ["m-1", "m-2", "m-3"],
-        },
-        {
-            id: "e-2",
-            title: "居酒屋・夕食",
-            amount: 9000,
-            payerId: "m-2",
-            participantIds: ["m-1", "m-2", "m-3"],
-        },
-    ]);
+    const [eventTitle, setEventTitle] = createSignal<string>("");
+    const [members, setMembers] = createSignal<SplitMember[]>([]);
+    const [expenses, setExpenses] = createSignal<SplitExpense[]>([]);
 
     const [newMemberName, setNewMemberName] = createSignal<string>("");
     const [expTitle, setExpTitle] = createSignal<string>("");
     const [expAmount, setExpAmount] = createSignal<string>("");
-    const [expPayerId, setExpPayerId] = createSignal<string>("m-1");
-    const [expParticipantIds, setExpParticipantIds] = createSignal<string[]>(["m-1", "m-2", "m-3"]);
+    const [expPayerId, setExpPayerId] = createSignal<string>("");
+    const [expParticipantIds, setExpParticipantIds] = createSignal<string[]>([]);
 
     const [shareUrl, setShareUrl] = createSignal<string>("");
     const [statusMessage, setStatusMessage] = createSignal<string>("");
@@ -122,6 +103,9 @@ export default function SplitBill() {
         memberSeq += 1;
         const newId = `m-${memberSeq}`;
         setMembers((prev) => [...prev, { id: newId, name: trimmed }]);
+        if (!expPayerId()) {
+            setExpPayerId(newId);
+        }
         setExpParticipantIds((prev) => [...prev, newId]);
         setNewMemberName("");
     };
@@ -254,6 +238,7 @@ export default function SplitBill() {
                             <input
                                 type="text"
                                 class="ba-input ba-input--sm"
+                                placeholder="例: 温泉旅行 精算"
                                 value={eventTitle()}
                                 onInput={(e) => setEventTitle(e.currentTarget.value)}
                                 aria-label="イベント・旅行名"

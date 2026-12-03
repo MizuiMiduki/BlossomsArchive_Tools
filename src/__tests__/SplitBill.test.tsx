@@ -8,14 +8,16 @@ describe("SplitBill Page", () => {
         window.location.hash = "";
     });
 
-    it("初期描画で見出し・メンバー・立て替え明細・精算結果・LINE共有リンクが表示される", () => {
+    it("初期描画ではイベント名・メンバー・明細が空（0円）で、LINE共有リンクが表示される", () => {
         render(() => <SplitBill />);
         expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
             "割り勘・イベント精算ツール",
         );
-        expect(screen.getByText("合計 33,000円")).toBeInTheDocument();
-        expect(screen.getByText("Bさん → Aさん")).toBeInTheDocument();
-        expect(screen.getByText("Cさん → Aさん")).toBeInTheDocument();
+        const titleInput = screen.getByLabelText("イベント・旅行名") as HTMLInputElement;
+        expect(titleInput.value).toBe("");
+        expect(titleInput.placeholder).toBe("例: 温泉旅行 精算");
+        expect(screen.getByText("参加メンバー（0名）")).toBeInTheDocument();
+        expect(screen.getByText("合計 0円")).toBeInTheDocument();
 
         const lineLink = screen.getByRole("link", { name: "LINEで共有する" });
         expect(lineLink).toHaveAttribute("rel", "noopener noreferrer");
@@ -26,9 +28,11 @@ describe("SplitBill Page", () => {
         render(() => <SplitBill />);
 
         const newMemberInput = screen.getByLabelText("新しいメンバー名");
-        fireEvent.input(newMemberInput, { target: { value: "Dさん" } });
+        fireEvent.input(newMemberInput, { target: { value: "Aさん" } });
         fireEvent.click(screen.getByRole("button", { name: "メンバー追加" }));
-        expect(screen.getByText("参加メンバー（4名）")).toBeInTheDocument();
+        fireEvent.input(newMemberInput, { target: { value: "Bさん" } });
+        fireEvent.click(screen.getByRole("button", { name: "メンバー追加" }));
+        expect(screen.getByText("参加メンバー（2名）")).toBeInTheDocument();
 
         fireEvent.input(screen.getByLabelText("立て替え項目名"), {
             target: { value: "高速代" },
@@ -38,7 +42,9 @@ describe("SplitBill Page", () => {
         });
         fireEvent.click(screen.getByRole("button", { name: "+ 立て替えを追加" }));
 
-        expect(screen.getByText("合計 37,000円")).toBeInTheDocument();
+        expect(screen.getByText("合計 4,000円")).toBeInTheDocument();
+        expect(screen.getByText("Bさん → Aさん")).toBeInTheDocument();
+        expect(screen.getByText("2,000円")).toBeInTheDocument();
     });
 
     it("URLフラグメント(#d=...)から精算データを自動復元できる", async () => {
