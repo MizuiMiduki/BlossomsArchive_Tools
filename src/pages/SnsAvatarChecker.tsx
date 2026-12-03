@@ -24,6 +24,8 @@ export default function SnsAvatarChecker() {
     let headerInputRef: HTMLInputElement | undefined;
 
     const [selectedSns, setSelectedSns] = createSignal<CheckerSnsId>("x");
+    const [exportSnsIds, setExportSnsIds] = createSignal<CheckerSnsId[]>(["x", "bluesky", "misskey"]);
+    const [isBatchExporting, setIsBatchExporting] = createSignal<boolean>(false);
     const [previewBgDark, setPreviewBgDark] = createSignal<boolean>(false);
     const [showSafeGuide, setShowSafeGuide] = createSignal<boolean>(true);
     const [circleExportMask, setCircleExportMask] = createSignal<boolean>(false);
@@ -121,6 +123,57 @@ export default function SnsAvatarChecker() {
             setStatusMessage(
                 `${spec.name} 用ヘッダー（${spec.headerWidth}×${spec.headerHeight}）をダウンロードしました。`,
             );
+        }
+    };
+
+    const toggleExportSns = (id: CheckerSnsId) => {
+        setExportSnsIds((prev) =>
+            prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+        );
+    };
+
+    const handleBatchExport = async (mode: "icons" | "headers" | "both") => {
+        const targets = SNS_SPECS.filter((s) => exportSnsIds().includes(s.id));
+        if (targets.length === 0 || isBatchExporting()) {
+            setStatusMessage("書き出し対象のSNSを1つ以上選択してください。");
+            return;
+        }
+        const aImg = avatarImg();
+        const hImg = headerImg();
+        setIsBatchExporting(true);
+        let count = 0;
+        try {
+            for (const spec of targets) {
+                if ((mode === "icons" || mode === "both") && aImg) {
+                    const ok = await exportCroppedCanvasDownload(
+                        aImg,
+                        spec.avatarSize,
+                        spec.avatarSize,
+                        { zoom: avatarZoom(), offsetX: avatarX(), offsetY: avatarY() },
+                        `${spec.id}-icon-${spec.avatarSize}x${spec.avatarSize}.png`,
+                        circleExportMask(),
+                    );
+                    if (ok) count += 1;
+                }
+                if ((mode === "headers" || mode === "both") && hImg && spec.hasHeader) {
+                    const ok = await exportCroppedCanvasDownload(
+                        hImg,
+                        spec.headerWidth,
+                        spec.headerHeight,
+                        { zoom: headerZoom(), offsetX: headerX(), offsetY: headerY() },
+                        `${spec.id}-header-${spec.headerWidth}x${spec.headerHeight}.png`,
+                        false,
+                    );
+                    if (ok) count += 1;
+                }
+            }
+            setStatusMessage(
+                count > 0
+                    ? `選択した ${targets.length} SNS分の画像（計 ${count} 枚）を書き出しました。`
+                    : "書き出し可能な画像が設定されていません。",
+            );
+        } finally {
+            setIsBatchExporting(false);
         }
     };
 
@@ -578,6 +631,80 @@ export default function SnsAvatarChecker() {
                         </div>
                     </div>
                 </Show>
+            </section>
+
+            {/* 複数SNSまとめて書き出し */}
+            <section class="ba-card ba-stack-4">
+                <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2">
+                    <div>
+                        <h2 class="ba-title-md">4. 指定したSNSでまとめて一括書き出し（複数対応）</h2>
+                        <p class="ba-text-xs ba-text-muted">
+                            チェックを入れたすべてのSNS推奨サイズ（アイコン・ヘッダー）でPNGファイルを連続書き出しします。
+                        </p>
+                    </div>
+                    <div class="ba-flex ba-gap-2">
+                        <button
+                            type="button"
+                            class="ba-btn ba-btn--xs ba-btn--outline"
+                            onClick={() => setExportSnsIds(SNS_SPECS.map((s) => s.id))}
+                        >
+                            すべて選択
+                        </button>
+                        <button
+                            type="button"
+                            class="ba-btn ba-btn--xs ba-btn--ghost"
+                            onClick={() => setExportSnsIds([])}
+                        >
+                            選択解除
+                        </button>
+                    </div>
+                </div>
+
+                <div class="ba-flex ba-flex-wrap ba-gap-3">
+                    <For each={SNS_SPECS}>
+                        {(spec) => (
+                            <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs ba-font-semibold">
+                                <input
+                                    type="checkbox"
+                                    class="ba-checkbox ba-checkbox--sm"
+                                    checked={exportSnsIds().includes(spec.id)}
+                                    onChange={() => toggleExportSns(spec.id)}
+                                />
+                                <span>
+                                    {spec.name} ({spec.avatarSize}px
+                                    {spec.hasHeader ? ` / ${spec.headerWidth}×${spec.headerHeight}` : " / ヘッダーなし"})
+                                </span>
+                            </label>
+                        )}
+                    </For>
+                </div>
+
+                <div class="ba-flex ba-flex-wrap ba-gap-2">
+                    <button
+                        type="button"
+                        class="ba-btn ba-btn--sm ba-btn--primary"
+                        disabled={!avatarImg() || exportSnsIds().length === 0 || isBatchExporting()}
+                        onClick={() => void handleBatchExport("icons")}
+                    >
+                        選択SNSのアイコンを一括書き出し ({exportSnsIds().length}件)
+                    </button>
+                    <button
+                        type="button"
+                        class="ba-btn ba-btn--sm ba-btn--secondary"
+                        disabled={!headerImg() || exportSnsIds().length === 0 || isBatchExporting()}
+                        onClick={() => void handleBatchExport("headers")}
+                    >
+                        選択SNSのヘッダーを一括書き出し
+                    </button>
+                    <button
+                        type="button"
+                        class="ba-btn ba-btn--sm ba-btn--outline"
+                        disabled={(!avatarImg() && !headerImg()) || exportSnsIds().length === 0 || isBatchExporting()}
+                        onClick={() => void handleBatchExport("both")}
+                    >
+                        アイコン＋ヘッダーをまとめて書き出し
+                    </button>
+                </div>
             </section>
 
             <AdSense />

@@ -25,4 +25,22 @@ describe("SnsAvatarChecker Page", () => {
         fireEvent.click(screen.getByRole("button", { name: "LINE" }));
         expect(screen.getByText(/9:16 \(1080×1920\)/)).toBeInTheDocument();
     });
+
+    it("複数SNSを選択して一括書き出しできるUIが表示され、全選択・選択解除が動作する", () => {
+        render(() => <SnsAvatarChecker />);
+
+        expect(
+            screen.getByRole("heading", { level: 2, name: /指定したSNSでまとめて一括書き出し/ }),
+        ).toBeInTheDocument();
+
+        const batchIconBtn = screen.getByRole("button", { name: /選択SNSのアイコンを一括書き出し/ });
+        expect(batchIconBtn).toHaveTextContent("(3件)");
+
+        fireEvent.click(screen.getByRole("button", { name: "すべて選択" }));
+        expect(batchIconBtn).toHaveTextContent("(6件)");
+
+        fireEvent.click(screen.getByRole("button", { name: "選択解除" }));
+        expect(batchIconBtn).toHaveTextContent("(0件)");
+        expect(batchIconBtn).toBeDisabled();
+    });
 });
