@@ -77,4 +77,28 @@ describe("snsStyleAnalyzer utility", () => {
         expect(fetched.posts.length).toBe(2);
         expect(fetched.posts[0].text).toBe("Blueskyからのテスト投稿です！");
     });
+
+    it("Threads URL指定時はアカウント名と案内メッセージを返し、MetaエクスポートJSONもパースできること", async () => {
+        const res = await fetchPublicSnsPostsForAnalysis("https://www.threads.net/@alice_dev", "threads");
+        expect(res.platform).toBe("threads");
+        expect(res.accountLabel).toBe("@alice_dev (Threads)");
+        expect(res.notice).toContain("Threads");
+
+        const threadsJson = JSON.stringify({
+            text_post_app_text_posts: [
+                {
+                    media: [
+                        {
+                            title: "ThreadsエクスポートJSONの投稿テストかも！",
+                            creation_timestamp: 1764770400,
+                        },
+                    ],
+                },
+            ],
+        });
+        const parsed = parseRawPostsInput(threadsJson);
+        expect(parsed.length).toBe(1);
+        expect(parsed[0].text).toBe("ThreadsエクスポートJSONの投稿テストかも！");
+        expect(parsed[0].createdAt).toBeInstanceOf(Date);
+    });
 });

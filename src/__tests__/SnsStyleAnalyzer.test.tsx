@@ -37,4 +37,21 @@ describe("SnsStyleAnalyzer Page", () => {
         fireEvent.click(clearBtn);
         expect(screen.getByText("データ待ち")).toBeInTheDocument();
     });
+
+    it("プラットフォーム選択にMisskey/Mastodon/Bluesky/Threadsが揃い、Threads指定で案内が表示されること", async () => {
+        render(() => <SnsStyleAnalyzer />);
+
+        const select = screen.getByLabelText("SNSプラットフォーム選択") as HTMLSelectElement;
+        const options = Array.from(select.options).map((o) => o.value);
+        expect(options).toEqual(["auto", "misskey", "mastodon", "bluesky", "threads"]);
+
+        const input = screen.getByLabelText("プロフィールURL / ハンドル");
+        fireEvent.input(input, { target: { value: "https://www.threads.net/@sample_creator" } });
+        fireEvent.change(select, { target: { value: "threads" } });
+
+        const submitBtn = screen.getByRole("button", { name: "投稿を取得して診断" });
+        fireEvent.click(submitBtn);
+
+        expect(await screen.findByText(/@sample_creator \(Threads\) を設定しました/)).toBeInTheDocument();
+    });
 });

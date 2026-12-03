@@ -2,6 +2,7 @@ import { For, Show, createMemo, createSignal, onSettled } from "solid-js";
 import AdSense from "../components/AdSense";
 import { playPageEntrance } from "../utils/animations";
 import { buildSnsShareLinks, shareOrCopyPngBlob } from "../utils/snsShare";
+import type { SnsPlatformId } from "../utils/snsImportApi";
 import {
     analyzePostsStyle,
     fetchPublicSnsPostsForAnalysis,
@@ -43,7 +44,7 @@ export default function SnsStyleAnalyzer() {
     let fileInputRef: HTMLInputElement | undefined;
 
     const [snsInput, setSnsInput] = createSignal("");
-    const [platformHint, setPlatformHint] = createSignal<"auto" | "misskey" | "mastodon" | "bluesky">("auto");
+    const [platformHint, setPlatformHint] = createSignal<SnsPlatformId>("auto");
     const [rawText, setRawText] = createSignal(SAMPLE_PRESETS.nightCreator.raw);
     const [fetchedPosts, setFetchedPosts] = createSignal<ParsedPostEntry[] | null>(null);
     const [accountLabel, setAccountLabel] = createSignal("");
@@ -85,19 +86,24 @@ export default function SnsStyleAnalyzer() {
         setStatusMsg("");
         try {
             const res = await fetchPublicSnsPostsForAnalysis(target, platformHint());
-            setFetchedPosts(res.posts);
             setAccountLabel(res.accountLabel);
-            setRawText(
-                res.posts
-                    .map((p) => {
-                        const ts = p.createdAt
-                            ? `${p.createdAt.getFullYear()}-${String(p.createdAt.getMonth() + 1).padStart(2, "0")}-${String(p.createdAt.getDate()).padStart(2, "0")} ${String(p.createdAt.getHours()).padStart(2, "0")}:${String(p.createdAt.getMinutes()).padStart(2, "0")} `
-                            : "";
-                        return `${ts}${p.text.replace(/\r?\n/g, " ")}`;
-                    })
-                    .join("\n"),
-            );
-            setStatusMsg(`${res.accountLabel} から公開投稿 ${res.posts.length} 件を取得して診断しました。`);
+            if (res.posts.length > 0) {
+                setFetchedPosts(res.posts);
+                setRawText(
+                    res.posts
+                        .map((p) => {
+                            const ts = p.createdAt
+                                ? `${p.createdAt.getFullYear()}-${String(p.createdAt.getMonth() + 1).padStart(2, "0")}-${String(p.createdAt.getDate()).padStart(2, "0")} ${String(p.createdAt.getHours()).padStart(2, "0")}:${String(p.createdAt.getMinutes()).padStart(2, "0")} `
+                                : "";
+                            return `${ts}${p.text.replace(/\r?\n/g, " ")}`;
+                        })
+                        .join("\n"),
+                );
+                setStatusMsg(`${res.accountLabel} から公開投稿 ${res.posts.length} 件を取得して診断しました。`);
+            } else {
+                setFetchedPosts(null);
+                setStatusMsg(res.notice ?? `${res.accountLabel} を設定しました。`);
+            }
         } catch (err) {
             setErrorMsg(err instanceof Error ? err.message : "公開投稿の取得に失敗しました。");
         } finally {
@@ -190,7 +196,7 @@ export default function SnsStyleAnalyzer() {
             <header class="ba-stack-2">
                 <h1 class="ba-title-xl">投稿スタイル＆口癖・活動時間帯診断メーカー</h1>
                 <p class="ba-text-sm ba-text-muted">
-                    SNSの投稿テキストやMisskey・Bluesky・Mastodonの公開投稿から、あなたの投稿タイプ・口癖ランキング・24時間の活動時間帯をブラウザ内だけで無料診断します。
+                    Misskey・Mastodon・Bluesky・Threads の投稿テキストや公開投稿・エクスポートJSONから、あなたの投稿タイプ・口癖ランキング・24時間の活動時間帯をブラウザ内だけで無料診断します。
                 </p>
             </header>
 
@@ -198,13 +204,13 @@ export default function SnsStyleAnalyzer() {
                 {/* 左ペイン：入力・読込 */}
                 <section class="ba-lg-col-span-5 ba-stack-4" aria-label="投稿データの入力">
                     <div class="ba-card ba-stack-4">
-                        <h2 class="ba-title-md">1. SNSから自動取得（任意）</h2>
+                        <h2 class="ba-title-md">1. Misskey / Mastodon / Bluesky / Threads 連携</h2>
                         <form
                             onSubmit={handleFetchSns}
                             class="ba-stack-3"
                             {...({
                                 toolname: "fetch-sns-posts-for-style",
-                                tooldescription: "Misskey・Bluesky・Mastodonの公開投稿を取得して投稿スタイルと口癖を診断します",
+                                tooldescription: "Misskey・Mastodon・Bluesky・Threadsのアカウントから投稿スタイルと口癖を診断します",
                             } as Record<string, string>)}
                         >
                             <div class="ba-stack-1">
@@ -215,7 +221,7 @@ export default function SnsStyleAnalyzer() {
                                     id="sns-account-input"
                                     type="text"
                                     class="ba-input"
-                                    placeholder="例: https://bsky.app/profile/... または @user@misskey.io"
+                                    placeholder="例: @user@misskey.io / @user@mastodon.social / user.bsky.social / https://www.threads.net/@user"
                                     value={snsInput()}
                                     onInput={(e) => setSnsInput(e.currentTarget.value)}
                                 />
@@ -230,15 +236,14 @@ export default function SnsStyleAnalyzer() {
                                     style={{ width: "auto", "flex-grow": 1 }}
                                     value={platformHint()}
                                     onChange={(e) =>
-                                        setPlatformHint(
-                                            e.currentTarget.value as "auto" | "misskey" | "mastodon" | "bluesky",
-                                        )
+                                        setPlatformHint(e.currentTarget.value as SnsPlatformId)
                                     }
                                 >
                                     <option value="auto">自動判定</option>
-                                    <option value="bluesky">Bluesky</option>
                                     <option value="misskey">Misskey</option>
                                     <option value="mastodon">Mastodon</option>
+                                    <option value="bluesky">Bluesky</option>
+                                    <option value="threads">Threads</option>
                                 </select>
                                 <button
                                     type="submit"

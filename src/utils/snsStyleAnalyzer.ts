@@ -1,5 +1,5 @@
 import { isValidMisskeyHost } from "./misskeyApi";
-import { parseSnsInput, stripHtmlToPlainText } from "./snsImportApi";
+import { parseSnsInput, stripHtmlToPlainText, type SnsPlatformId } from "./snsImportApi";
 
 export interface ParsedPostEntry {
     text: string;
@@ -45,7 +45,7 @@ export interface StyleDiagnosisResult {
 }
 
 export interface FetchedSnsPostsResult {
-    platform: "misskey" | "bluesky" | "mastodon";
+    platform: "misskey" | "bluesky" | "mastodon" | "threads";
     accountLabel: string;
     posts: ParsedPostEntry[];
     notice?: string;
@@ -90,47 +90,113 @@ function parseDateSafe(raw: string): Date | undefined {
     return d;
 }
 
+function parseTimestampUnknown(val: unknown): Date | undefined {
+    if (typeof val === "number" && Number.isFinite(val)) {
+        const ms = val > 1e12 ? val : val * 1000;
+        const d = new Date(ms);
+        return Number.isNaN(d.getTime()) ? undefined : d;
+    }
+    if (typeof val === "string" && val.trim()) {
+        return parseDateSafe(val.trim());
+    }
+    return undefined;
+}
+
+function extractEntriesFromJsonObject(parsed: unknown): ParsedPostEntry[] {
+    const entries: ParsedPostEntry[] = [];
+    if (Array.isArray(parsed)) {
+        for (const item of parsed) {
+            if (typeof item === "string" && item.trim()) {
+                entries.push({ text: item.trim() });
+            } else if (item && typeof item === "object") {
+                const obj = item as Record<string, unknown>;
+                const rawText =
+                    typeof obj.text === "string"
+                        ? obj.text
+                        : typeof obj.content === "string"
+                          ? stripHtmlToPlainText(obj.content)
+                          : typeof obj.title === "string"
+                            ? obj.title
+                            : typeof obj.full_text === "string"
+                              ? obj.full_text
+                              : "";
+                if (!rawText.trim()) continue;
+                const createdAt =
+                    parseTimestampUnknown(obj.createdAt) ??
+                    parseTimestampUnknown(obj.created_at) ??
+                    parseTimestampUnknown(obj.creation_timestamp);
+                entries.push({ text: rawText.trim(), createdAt });
+            }
+        }
+        return entries;
+    }
+
+    if (parsed && typeof parsed === "object") {
+        const root = parsed as Record<string, unknown>;
+        // Meta (Threads) エクスポート JSON 形式: text_post_app_text_posts / threads_and_replies
+        const threadLists = [
+            root.text_post_app_text_posts,
+            root.threads_and_replies,
+            root.orderedItems,
+        ];
+        for (const list of threadLists) {
+            if (!Array.isArray(list)) continue;
+            for (const item of list) {
+                if (!item || typeof item !== "object") continue;
+                const rec = item as Record<string, unknown>;
+                if (Array.isArray(rec.media)) {
+                    for (const m of rec.media) {
+                        if (m && typeof m === "object") {
+                            const mediaObj = m as Record<string, unknown>;
+                            const title = typeof mediaObj.title === "string" ? mediaObj.title.trim() : "";
+                            if (title) {
+                                entries.push({
+                                    text: title,
+                                    createdAt: parseTimestampUnknown(mediaObj.creation_timestamp),
+                                });
+                            }
+                        }
+                    }
+                }
+                const directTitle = typeof rec.title === "string" ? rec.title.trim() : "";
+                if (directTitle) {
+                    entries.push({
+                        text: directTitle,
+                        createdAt: parseTimestampUnknown(rec.timestamp ?? rec.creation_timestamp),
+                    });
+                }
+                const objContent =
+                    rec.object && typeof rec.object === "object"
+                        ? (rec.object as Record<string, unknown>)
+                        : null;
+                if (objContent && typeof objContent.content === "string") {
+                    const plain = stripHtmlToPlainText(objContent.content);
+                    if (plain) {
+                        entries.push({
+                            text: plain,
+                            createdAt: parseTimestampUnknown(objContent.published ?? rec.published),
+                        });
+                    }
+                }
+            }
+        }
+    }
+    return entries;
+}
+
 /**
- * 自由記述テキスト（複数行・タイムスタンプ付き・JSON配列も可）を投稿配列へパースする
+ * 自由記述テキスト（複数行・タイムスタンプ付き・JSONエクスポートも可）を投稿配列へパースする
  */
 export function parseRawPostsInput(rawInput: string): ParsedPostEntry[] {
     const trimmed = rawInput.trim();
     if (!trimmed) return [];
 
-    // JSON配列形式（例: [{"text":"...", "createdAt":"..."}]）にも対応
-    if (trimmed.startsWith("[")) {
+    // JSON形式（配列またはThreads/MastodonエクスポートJSON）に対応
+    if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
         try {
             const parsed = JSON.parse(trimmed);
-            if (Array.isArray(parsed)) {
-                const entries: ParsedPostEntry[] = [];
-                for (const item of parsed) {
-                    if (typeof item === "string" && item.trim()) {
-                        entries.push({ text: item.trim() });
-                    } else if (item && typeof item === "object") {
-                        const obj = item as Record<string, unknown>;
-                        const rawText =
-                            typeof obj.text === "string"
-                                ? obj.text
-                                : typeof obj.content === "string"
-                                  ? obj.content
-                                  : typeof obj.full_text === "string"
-                                    ? obj.full_text
-                                    : "";
-                        if (!rawText.trim()) continue;
-                        const rawDate =
-                            typeof obj.createdAt === "string"
-                                ? obj.createdAt
-                                : typeof obj.created_at === "string"
-                                  ? obj.created_at
-                                  : "";
-                        entries.push({
-                            text: rawText.trim(),
-                            createdAt: rawDate ? parseDateSafe(rawDate) : undefined,
-                        });
-                    }
-                }
-                if (entries.length > 0) return entries;
-            }
+            const entries = extractEntriesFromJsonObject(parsed);
+            if (entries.length > 0) return entries;
         } catch {
             // JSONパース失敗時は通常の行テキストとして処理
         }
@@ -378,19 +444,25 @@ export function analyzePostsStyle(entries: ParsedPostEntry[]): StyleDiagnosisRes
 }
 
 /**
- * Misskey / Bluesky / Mastodon の公開APIから直近投稿を取得して解析用データへ変換する
+ * Misskey / Bluesky / Mastodon / Threads のアカウント入力を処理し、公開投稿を取得する
  */
 export async function fetchPublicSnsPostsForAnalysis(
     input: string,
-    platformHint: "auto" | "misskey" | "mastodon" | "bluesky" = "auto",
+    platformHint: SnsPlatformId = "auto",
 ): Promise<FetchedSnsPostsResult> {
     const target = parseSnsInput(input, platformHint);
     if (!target) {
-        throw new Error("URLまたはハンドル形式が認識できませんでした。例: https://bsky.app/profile/example.bsky.social や @user@misskey.io");
+        throw new Error("URLまたはハンドル形式が認識できませんでした。例: https://bsky.app/profile/example.bsky.social / @user@misskey.io / @user@mastodon.social / https://www.threads.net/@user");
     }
 
     if (target.platform === "threads") {
-        throw new Error("Threadsは公開投稿一覧APIに非対応のため、投稿テキストをコピーして直接貼り付けてください。");
+        return {
+            platform: "threads",
+            accountLabel: `@${target.username} (Threads)`,
+            posts: [],
+            notice:
+                `@${target.username} (Threads) を設定しました。ThreadsはMetaの仕様上ブラウザからの公開タイムライン自動取得に非対応のため、Threadsの投稿テキストを下の欄へ貼り付けるか、MetaデータダウンロードのJSONファイル（threads_and_replies.json等）を読み込んで診断してください。`,
+        };
     }
 
     if (target.platform === "bluesky") {
