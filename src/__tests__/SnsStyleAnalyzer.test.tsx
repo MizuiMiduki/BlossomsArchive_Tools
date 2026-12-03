@@ -7,12 +7,17 @@ describe("SnsStyleAnalyzer Page", () => {
         vi.restoreAllMocks();
     });
 
-    it("初期状態でh1見出しとサンプル診断結果が表示されること", () => {
+    it("初期状態では入力欄が空でデータ待ちとなり、サンプルボタンで診断できること", () => {
         render(() => <SnsStyleAnalyzer />);
 
         expect(
             screen.getByRole("heading", { level: 1, name: "投稿スタイル＆口癖・活動時間帯診断メーカー" }),
         ).toBeInTheDocument();
+        const textarea = screen.getByLabelText("投稿ログ（1行1投稿・先頭に時刻があると活動時間帯も集計）") as HTMLTextAreaElement;
+        expect(textarea.value).toBe("");
+        expect(screen.getByText("データ待ち")).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: "夜型クリエイター例" }));
         expect(screen.getByText("解析対象: 8 件（時刻付き 8 件）")).toBeInTheDocument();
         expect(screen.getByText("深夜・フクロウ型 (23:00〜4:59)")).toBeInTheDocument();
         expect(screen.getByRole("img", { name: "0時から23時までの投稿頻度グラフ" })).toBeInTheDocument();

@@ -9,13 +9,16 @@ describe("SnsWrapped Page", () => {
         localStorage.clear();
     });
 
-    it("デフォルトが現在の年になっており、対象年を変更するとタイトル表記も切り替わること", () => {
+    it("初期状態ではアカウント名や投稿が空であり、デフォルトが現在の年で対象年変更によりタイトル表記も切り替わること", () => {
         const currentYear = new Date().getFullYear();
         render(() => <SnsWrapped />);
 
         expect(
             screen.getByRole("heading", { level: 1, name: "SNS年間まとめ（Wrapped）カードメーカー" }),
         ).toBeInTheDocument();
+        const accountInput = screen.getByLabelText("表示アカウント名") as HTMLInputElement;
+        expect(accountInput.value).toBe("");
+        expect(screen.getByText("0 件")).toBeInTheDocument();
         expect(screen.getByText(`${currentYear} SNS Wrapped`)).toBeInTheDocument();
 
         const yearSelect = screen.getByLabelText("対象年") as HTMLSelectElement;

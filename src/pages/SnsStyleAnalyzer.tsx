@@ -45,7 +45,7 @@ export default function SnsStyleAnalyzer() {
 
     const [snsInput, setSnsInput] = createSignal("");
     const [platformHint, setPlatformHint] = createSignal<SnsPlatformId>("auto");
-    const [rawText, setRawText] = createSignal(SAMPLE_PRESETS.nightCreator.raw);
+    const [rawText, setRawText] = createSignal("");
     const [fetchedPosts, setFetchedPosts] = createSignal<ParsedPostEntry[] | null>(null);
     const [accountLabel, setAccountLabel] = createSignal("");
     const [isLoading, setIsLoading] = createSignal(false);

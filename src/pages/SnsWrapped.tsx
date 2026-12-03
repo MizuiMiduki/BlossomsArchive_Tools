@@ -17,36 +17,8 @@ export default function SnsWrapped() {
     const currentYear = new Date().getFullYear();
 
     const [targetYear, setTargetYear] = createSignal(currentYear);
-    const [accountName, setAccountName] = createSignal("My Account");
-    const [posts, setPosts] = createSignal<SnsYearPostItem[]>([
-        {
-            id: "sample-1",
-            text: "今年は新しいWebツールをたくさん公開できて最高でした！ #個人開発",
-            createdAt: new Date(currentYear, 10, 15, 22, 30),
-            reactionsCount: 42,
-            repostsCount: 12,
-            repliesCount: 3,
-            imageUrls: [],
-        },
-        {
-            id: "sample-2",
-            text: "春の桜フォトウォーク！カメラを持って散歩するのが楽しい季節です。 #写真",
-            createdAt: new Date(currentYear, 3, 5, 14, 10),
-            reactionsCount: 68,
-            repostsCount: 9,
-            repliesCount: 5,
-            imageUrls: [],
-        },
-        {
-            id: "sample-3",
-            text: "深夜のコーディングタイム。静かな時間に集中して機能実装を進めるのが好き！",
-            createdAt: new Date(currentYear, 7, 20, 23, 45),
-            reactionsCount: 31,
-            repostsCount: 4,
-            repliesCount: 2,
-            imageUrls: [],
-        },
-    ]);
+    const [accountName, setAccountName] = createSignal("");
+    const [posts, setPosts] = createSignal<SnsYearPostItem[]>([]);
     const [themeId, setThemeId] = createSignal<WrappedCardThemeId>("midnight");
     const [ratio, setRatio] = createSignal<WrappedCardRatio>("portrait");
     const [statusMsg, setStatusMsg] = createSignal("");
@@ -57,7 +29,7 @@ export default function SnsWrapped() {
     });
 
     const summary = createMemo(() =>
-        summarizeWrappedYear(posts(), targetYear(), accountName()),
+        summarizeWrappedYear(posts(), targetYear(), accountName().trim() || "アカウント未設定"),
     );
 
     const maxMonthly = createMemo(() =>
@@ -159,6 +131,7 @@ export default function SnsWrapped() {
                                 id="wrapped-account-label"
                                 type="text"
                                 class="ba-input"
+                                placeholder="例: @username / 表示名（任意）"
                                 value={accountName()}
                                 onInput={(e) => setAccountName(e.currentTarget.value)}
                             />
