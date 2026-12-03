@@ -31,16 +31,18 @@ describe("obsOverlay utilities", () => {
         const url = buildObsOverlayUrl("https://tools.blossomsarchive.com/obs-overlay", {
             ...DEFAULT_OBS_CONFIG,
             mode: "comment",
-            font: "rounded",
+            widgets: ["comment", "clock"],
+            font: "hud_tech",
             commentTitle: "CHAT BOX",
             bgAlphaPercent: 65,
         });
         expect(url).toContain("obs=1");
+        expect(url).toContain("order=comment%2Cclock");
         const query = url.split("?")[1];
         const parsed = parseObsOverlayParams(query);
         expect(parsed.obsMode).toBe(true);
-        expect(parsed.mode).toBe("comment");
-        expect(parsed.font).toBe("rounded");
+        expect(parsed.widgets).toEqual(["comment", "clock"]);
+        expect(parsed.font).toBe("hud_tech");
         expect(parsed.commentTitle).toBe("CHAT BOX");
         expect(parsed.bgAlphaPercent).toBe(65);
     });

@@ -1,11 +1,22 @@
 import { clampFinite, normalizeHexColor, rgba } from "./snsCardCanvas";
 
+export type ObsWidgetItemId = "clock" | "timer" | "comment";
 export type ObsWidgetMode = "clock" | "timer" | "comment" | "all";
-export type ObsFontFamilyId = "sans" | "serif" | "mono" | "rounded";
+export type ObsFontFamilyId =
+    | "sans"
+    | "rounded"
+    | "serif"
+    | "mono"
+    | "gothic_bold"
+    | "pop"
+    | "retro_pixel"
+    | "hud_tech"
+    | "mincho_classic";
 
 export interface ObsOverlayConfig {
     obsMode: boolean;
     mode: ObsWidgetMode;
+    widgets: ObsWidgetItemId[];
     font: ObsFontFamilyId;
     accentColor: string;
     bgColor: string;
@@ -20,9 +31,12 @@ export interface ObsOverlayConfig {
     showDate: boolean;
 }
 
+export const ALL_OBS_WIDGETS: ObsWidgetItemId[] = ["clock", "timer", "comment"];
+
 export const DEFAULT_OBS_CONFIG: ObsOverlayConfig = {
     obsMode: false,
     mode: "all",
+    widgets: ["clock", "timer", "comment"],
     font: "sans",
     accentColor: "#38bdf8",
     bgColor: "#0f172a",
@@ -44,9 +58,19 @@ export const OBS_FONT_OPTIONS: Array<{ id: ObsFontFamilyId; label: string; css: 
         css: '"Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif',
     },
     {
+        id: "gothic_bold",
+        label: "極太ゴシック (Impact / Bold)",
+        css: '"Hiragino Kaku Gothic Std", "Noto Sans JP", Impact, "Yu Gothic", sans-serif',
+    },
+    {
         id: "rounded",
         label: "丸ゴシック体 (Rounded)",
         css: '"Hiragino Maru Gothic ProN", "M PLUS Rounded 1c", "Yu Gothic", sans-serif',
+    },
+    {
+        id: "pop",
+        label: "ポップ・手書き風 (Pop)",
+        css: '"Comic Sans MS", "Chalkboard SE", "Hiragino Maru Gothic ProN", cursive, sans-serif',
     },
     {
         id: "serif",
@@ -54,9 +78,24 @@ export const OBS_FONT_OPTIONS: Array<{ id: ObsFontFamilyId; label: string; css: 
         css: '"Hiragino Mincho ProN", "Yu Mincho", Georgia, serif',
     },
     {
+        id: "mincho_classic",
+        label: "和風・クラシカル明朝 (Classic)",
+        css: '"Yu Mincho", "MS PMincho", "Hiragino Mincho ProN", serif',
+    },
+    {
         id: "mono",
         label: "等幅デジタル (Mono)",
         css: '"SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace',
+    },
+    {
+        id: "hud_tech",
+        label: "サイバーHUD数字 (Tech)",
+        css: '"DIN Alternate", "Bahnschrift", "Arial Narrow", "Roboto Condensed", sans-serif',
+    },
+    {
+        id: "retro_pixel",
+        label: "レトロ・ゲーム風 (Retro)",
+        css: '"Courier New", "Osaka-Mono", "MS Gothic", monospace',
     },
 ];
 
@@ -74,14 +113,32 @@ export function parseObsOverlayParams(search: string): ObsOverlayConfig {
             : DEFAULT_OBS_CONFIG.mode;
 
     const rawFont = params.get("font");
-    const font: ObsFontFamilyId =
-        rawFont === "sans" || rawFont === "serif" || rawFont === "mono" || rawFont === "rounded"
-            ? rawFont
-            : DEFAULT_OBS_CONFIG.font;
+    const font: ObsFontFamilyId = OBS_FONT_OPTIONS.some((f) => f.id === rawFont)
+        ? (rawFont as ObsFontFamilyId)
+        : DEFAULT_OBS_CONFIG.font;
+
+    const rawOrder = params.get("order");
+    let widgets: ObsWidgetItemId[] = [];
+    if (rawOrder !== null) {
+        const parts = rawOrder.split(",").map((s) => s.trim());
+        for (const p of parts) {
+            if (
+                (p === "clock" || p === "timer" || p === "comment") &&
+                !widgets.includes(p)
+            ) {
+                widgets.push(p);
+            }
+        }
+    } else if (rawMode === "clock" || rawMode === "timer" || rawMode === "comment") {
+        widgets = [rawMode];
+    } else {
+        widgets = [...DEFAULT_OBS_CONFIG.widgets];
+    }
 
     return {
         obsMode: params.get("obs") === "1",
         mode,
+        widgets,
         font,
         accentColor: normalizeHexColor(
             params.get("accent") || "",
@@ -127,7 +184,10 @@ export function buildObsOverlayUrl(
 ): string {
     const params = new URLSearchParams();
     if (forObsBrowserSource) params.set("obs", "1");
-    params.set("mode", config.mode);
+    const resolvedMode: ObsWidgetMode =
+        config.widgets.length === 1 ? config.widgets[0] : "all";
+    params.set("mode", resolvedMode);
+    params.set("order", config.widgets.join(","));
     params.set("font", config.font);
     params.set("accent", config.accentColor);
     params.set("bg", config.bgColor);

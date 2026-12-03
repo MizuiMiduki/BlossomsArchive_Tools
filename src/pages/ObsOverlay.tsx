@@ -7,8 +7,10 @@ import { usePageI18n } from "../i18n/index";
 import { clampFinite } from "../utils/snsCardCanvas";
 import {
     type ObsOverlayConfig,
+    type ObsWidgetItemId,
     type ObsWidgetMode,
     type ObsFontFamilyId,
+    ALL_OBS_WIDGETS,
     DEFAULT_OBS_CONFIG,
     OBS_FONT_OPTIONS,
     parseObsOverlayParams,
@@ -61,10 +63,46 @@ export default function ObsOverlay() {
         key: K,
         value: ObsOverlayConfig[K],
     ) => {
-        setConfig((prev) => ({ ...prev, [key]: value }));
+        setConfig((prev) => {
+            const next = { ...prev, [key]: value };
+            if (key === "mode") {
+                next.widgets =
+                    value === "all"
+                        ? [...ALL_OBS_WIDGETS]
+                        : [value as ObsWidgetItemId];
+            }
+            if (key === "widgets" && Array.isArray(value)) {
+                next.mode = value.length === 1 ? value[0] : "all";
+            }
+            return next;
+        });
         if (key === "timerMinutes" && typeof value === "number") {
             setRemainingSeconds(Math.round(value) * 60);
         }
+    };
+
+    const toggleWidgetVisible = (id: ObsWidgetItemId) => {
+        const cur = config().widgets;
+        const next = cur.includes(id)
+            ? cur.filter((w) => w !== id)
+            : [...cur, id];
+        updateConfig("widgets", next);
+    };
+
+    const moveWidgetOrder = (id: ObsWidgetItemId, dir: -1 | 1) => {
+        const cur = [...config().widgets];
+        const idx = cur.indexOf(id);
+        if (idx === -1) return;
+        const targetIdx = idx + dir;
+        if (targetIdx < 0 || targetIdx >= cur.length) return;
+        [cur[idx], cur[targetIdx]] = [cur[targetIdx], cur[idx]];
+        updateConfig("widgets", cur);
+    };
+
+    const WIDGET_LABELS: Record<ObsWidgetItemId, string> = {
+        clock: "デジタル時計",
+        timer: "カウントダウンタイマー",
+        comment: "配信コメント枠",
     };
 
     const obsBrowserUrl = createMemo(() => {
@@ -94,108 +132,114 @@ export default function ObsOverlay() {
         }
     };
 
-    const renderWidgets = () => {
+    const renderSingleWidget = (id: ObsWidgetItemId) => {
         const cfg = config();
-        return (
-            <div class="ba-stack-4" style={{ width: "100%" }}>
-                <Show when={cfg.mode === "clock" || cfg.mode === "all"}>
-                    <div style={{ ...panelStyle(), padding: "1rem 1.35rem" }}>
-                        <Show when={cfg.showDate}>
-                            <div
-                                style={{
-                                    "font-size": "0.95rem",
-                                    "font-weight": "700",
-                                    color: cfg.accentColor,
-                                    "margin-bottom": "0.15rem",
-                                }}
-                            >
-                                {clockStrings().dateLabel}
-                            </div>
-                        </Show>
+        if (id === "clock") {
+            return (
+                <div style={{ ...panelStyle(), padding: "1rem 1.35rem" }}>
+                    <Show when={cfg.showDate}>
                         <div
                             style={{
-                                "font-size": "2.5rem",
-                                "font-weight": "900",
-                                "line-height": "1.1",
-                                "letter-spacing": "0.04em",
-                            }}
-                        >
-                            {clockStrings().timeLabel}
-                        </div>
-                    </div>
-                </Show>
-
-                <Show when={cfg.mode === "timer" || cfg.mode === "all"}>
-                    <div style={{ ...panelStyle(), padding: "1rem 1.35rem" }}>
-                        <div
-                            style={{
-                                "font-size": "0.85rem",
+                                "font-size": "0.95rem",
                                 "font-weight": "700",
                                 color: cfg.accentColor,
-                                "margin-bottom": "0.2rem",
+                                "margin-bottom": "0.15rem",
                             }}
                         >
-                            COUNTDOWN
+                            {clockStrings().dateLabel}
                         </div>
-                        <Show
-                            when={remainingSeconds() > 0}
-                            fallback={
-                                <div style={{ "font-size": "1.6rem", "font-weight": "800" }}>
-                                    {cfg.timerEndText}
-                                </div>
-                            }
-                        >
-                            <div
-                                style={{
-                                    "font-size": "2.4rem",
-                                    "font-weight": "900",
-                                    "line-height": "1.1",
-                                }}
-                            >
-                                {formatCountdownMMSS(remainingSeconds())}
-                            </div>
-                        </Show>
-                    </div>
-                </Show>
-
-                <Show when={cfg.mode === "comment" || cfg.mode === "all"}>
+                    </Show>
                     <div
                         style={{
-                            ...panelStyle(),
-                            padding: "1rem 1.25rem",
-                            "min-height": "180px",
-                            display: "flex",
-                            "flex-direction": "column",
-                            "justify-content": "space-between",
+                            "font-size": "2.5rem",
+                            "font-weight": "900",
+                            "line-height": "1.1",
+                            "letter-spacing": "0.04em",
                         }}
+                    >
+                        {clockStrings().timeLabel}
+                    </div>
+                </div>
+            );
+        }
+        if (id === "timer") {
+            return (
+                <div style={{ ...panelStyle(), padding: "1rem 1.35rem" }}>
+                    <div
+                        style={{
+                            "font-size": "0.85rem",
+                            "font-weight": "700",
+                            color: cfg.accentColor,
+                            "margin-bottom": "0.2rem",
+                        }}
+                    >
+                        COUNTDOWN
+                    </div>
+                    <Show
+                        when={remainingSeconds() > 0}
+                        fallback={
+                            <div style={{ "font-size": "1.6rem", "font-weight": "800" }}>
+                                {cfg.timerEndText}
+                            </div>
+                        }
                     >
                         <div
                             style={{
-                                "font-size": "0.9rem",
-                                "font-weight": "800",
-                                color: cfg.accentColor,
-                                "border-bottom": `1px solid ${cfg.accentColor}`,
-                                "padding-bottom": "0.4rem",
+                                "font-size": "2.4rem",
+                                "font-weight": "900",
+                                "line-height": "1.1",
                             }}
                         >
-                            {cfg.commentTitle || "COMMENT"}
+                            {formatCountdownMMSS(remainingSeconds())}
                         </div>
-                        <div
-                            style={{
-                                "font-size": "0.9rem",
-                                opacity: 0.78,
-                                "padding-top": "0.75rem",
-                            }}
-                        >
-                            {cfg.obsMode
-                                ? "ここに配信コメント・チャットを重ねて配置してください"
-                                : "サンプル表示: こんにちは！配信楽しみにしていました！"}
-                        </div>
-                    </div>
-                </Show>
+                    </Show>
+                </div>
+            );
+        }
+        return (
+            <div
+                style={{
+                    ...panelStyle(),
+                    padding: "1rem 1.25rem",
+                    "min-height": "180px",
+                    display: "flex",
+                    "flex-direction": "column",
+                    "justify-content": "space-between",
+                }}
+            >
+                <div
+                    style={{
+                        "font-size": "0.9rem",
+                        "font-weight": "800",
+                        color: cfg.accentColor,
+                        "border-bottom": `1px solid ${cfg.accentColor}`,
+                        "padding-bottom": "0.4rem",
+                    }}
+                >
+                    {cfg.commentTitle || "COMMENT"}
+                </div>
+                <div
+                    style={{
+                        "font-size": "0.9rem",
+                        opacity: 0.78,
+                        "padding-top": "0.75rem",
+                    }}
+                >
+                    {cfg.obsMode
+                        ? "ここに配信コメント・チャットを重ねて配置してください"
+                        : "サンプル表示: こんにちは！配信楽しみにしていました！"}
+                </div>
             </div>
         );
     };
+
+    const renderWidgets = () => (
+        <div class="ba-stack-4" style={{ width: "100%" }}>
+            <For each={config().widgets}>
+                {(widgetId) => renderSingleWidget(widgetId)}
+            </For>
+        </div>
+    );
 
     return (
         <Show
@@ -265,6 +309,73 @@ export default function ObsOverlay() {
                                         </button>
                                     )}
                                 </For>
+                            </div>
+
+                            <div class="ba-stack-2" style={{ "padding-top": "0.35rem" }}>
+                                <span class="ba-label">表示内容・並び順（自由選択）</span>
+                                <div class="ba-stack-2">
+                                    <For each={config().widgets}>
+                                        {(wid, idx) => (
+                                            <div
+                                                class="ba-flex ba-items-center ba-justify-between ba-gap-2"
+                                                style={{
+                                                    padding: "0.45rem 0.65rem",
+                                                    "border-radius": "0.5rem",
+                                                    background: "var(--ba-surface-2)",
+                                                    border: "1px solid var(--ba-border)",
+                                                }}
+                                            >
+                                                <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs ba-font-semibold">
+                                                    <input
+                                                        type="checkbox"
+                                                        class="ba-checkbox ba-checkbox--sm"
+                                                        checked={true}
+                                                        onChange={() => toggleWidgetVisible(wid)}
+                                                    />
+                                                    <span>
+                                                        {idx() + 1}. {WIDGET_LABELS[wid]}
+                                                    </span>
+                                                </label>
+                                                <div class="ba-flex ba-gap-1">
+                                                    <button
+                                                        type="button"
+                                                        class="ba-btn ba-btn--xs ba-btn--outline"
+                                                        disabled={idx() === 0}
+                                                        onClick={() => moveWidgetOrder(wid, -1)}
+                                                        aria-label={`${WIDGET_LABELS[wid]}を上へ`}
+                                                    >
+                                                        ↑
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        class="ba-btn ba-btn--xs ba-btn--outline"
+                                                        disabled={idx() === config().widgets.length - 1}
+                                                        onClick={() => moveWidgetOrder(wid, 1)}
+                                                        aria-label={`${WIDGET_LABELS[wid]}を下へ`}
+                                                    >
+                                                        ↓
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </For>
+                                    <For each={ALL_OBS_WIDGETS.filter((w) => !config().widgets.includes(w))}>
+                                        {(wid) => (
+                                            <label
+                                                class="ba-flex ba-items-center ba-gap-2 ba-text-xs ba-text-muted"
+                                                style={{ padding: "0.35rem 0.65rem" }}
+                                            >
+                                                <input
+                                                    type="checkbox"
+                                                    class="ba-checkbox ba-checkbox--sm"
+                                                    checked={false}
+                                                    onChange={() => toggleWidgetVisible(wid)}
+                                                />
+                                                <span>{WIDGET_LABELS[wid]}（非表示）</span>
+                                            </label>
+                                        )}
+                                    </For>
+                                </div>
                             </div>
                         </div>
 

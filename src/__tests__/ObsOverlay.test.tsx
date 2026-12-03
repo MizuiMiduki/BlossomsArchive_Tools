@@ -20,8 +20,14 @@ describe("ObsOverlay Page", () => {
         expect(urlInput.value).toContain("mode=clock");
 
         const fontSelect = screen.getByLabelText("フォント選択") as HTMLSelectElement;
-        fireEvent.change(fontSelect, { target: { value: "mono" } });
-        expect(urlInput.value).toContain("font=mono");
+        expect(fontSelect.options.length).toBe(9);
+        fireEvent.change(fontSelect, { target: { value: "hud_tech" } });
+        expect(urlInput.value).toContain("font=hud_tech");
+
+        // すべて表示に戻してから並び順を変更
+        fireEvent.click(screen.getByRole("button", { name: "すべて表示" }));
+        fireEvent.click(screen.getByRole("button", { name: "デジタル時計を下へ" }));
+        expect(urlInput.value).toContain("order=timer%2Cclock%2Ccomment");
     });
 
     it("obs=1 パラメータ指定時はOBSブラウザソース専用の純粋表示モードになる", () => {
