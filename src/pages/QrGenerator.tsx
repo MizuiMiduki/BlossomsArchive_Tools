@@ -141,7 +141,10 @@ export default function QrGenerator() {
             }
         }
 
+        link.style.display = "none";
+        document.body.appendChild(link);
         link.click();
+        document.body.removeChild(link);
         if (revokeUrl) {
             const urlToRevoke = revokeUrl;
             delayedCall(1, () => URL.revokeObjectURL(urlToRevoke));

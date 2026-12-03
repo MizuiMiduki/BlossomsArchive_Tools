@@ -38,6 +38,8 @@ export default function SplitBill() {
     const [shareUrl, setShareUrl] = createSignal<string>("");
     const [statusMessage, setStatusMessage] = createSignal<string>("");
 
+    const memberIds = createMemo(() => members().map((m) => m.id));
+
     const calculation = createMemo(() =>
         calculateSplitSettlement(members(), expenses()),
     );
@@ -248,32 +250,37 @@ export default function SplitBill() {
                         <div class="ba-stack-2">
                             <span class="ba-label">参加メンバー（{members().length}名）</span>
                             <div class="ba-flex ba-flex-wrap ba-gap-2">
-                                <For each={members()}>
-                                    {(member, idx) => (
-                                        <div class="ba-flex ba-items-center ba-gap-1">
-                                            <input
-                                                type="text"
-                                                class="ba-input ba-input--sm"
-                                                style={{ "max-width": "120px" }}
-                                                value={member.name}
-                                                onInput={(e) =>
-                                                    handleRenameMember(
-                                                        member.id,
-                                                        e.currentTarget.value,
-                                                    )
-                                                }
-                                                aria-label={`メンバー名 ${idx() + 1}`}
-                                            />
-                                            <button
-                                                type="button"
-                                                class="ba-btn ba-btn--xs ba-btn--ghost"
-                                                onClick={() => handleRemoveMember(member.id)}
-                                                aria-label={`${member.name} を削除`}
-                                            >
-                                                ×
-                                            </button>
-                                        </div>
-                                    )}
+                                <For each={memberIds()}>
+                                    {(memberId, idx) => {
+                                        const member = createMemo(() =>
+                                            members().find((m) => m.id === memberId),
+                                        );
+                                        return (
+                                            <div class="ba-flex ba-items-center ba-gap-1">
+                                                <input
+                                                    type="text"
+                                                    class="ba-input ba-input--sm"
+                                                    style={{ "max-width": "120px" }}
+                                                    value={member()?.name ?? ""}
+                                                    onInput={(e) =>
+                                                        handleRenameMember(
+                                                            memberId,
+                                                            e.currentTarget.value,
+                                                        )
+                                                    }
+                                                    aria-label={`メンバー名 ${idx() + 1}`}
+                                                />
+                                                <button
+                                                    type="button"
+                                                    class="ba-btn ba-btn--xs ba-btn--ghost"
+                                                    onClick={() => handleRemoveMember(memberId)}
+                                                    aria-label={`${member()?.name ?? ""} を削除`}
+                                                >
+                                                    ×
+                                                </button>
+                                            </div>
+                                        );
+                                    }}
                                 </For>
                             </div>
 

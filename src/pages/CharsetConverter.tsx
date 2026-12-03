@@ -332,7 +332,7 @@ export default function CharsetConverter() {
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        window.setTimeout(() => URL.revokeObjectURL(url), 10000);
     };
 
     // ファイル処理
@@ -407,7 +407,7 @@ export default function CharsetConverter() {
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        window.setTimeout(() => URL.revokeObjectURL(url), 10000);
     };
 
     // 入力と出力の入れ替え

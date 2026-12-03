@@ -388,8 +388,13 @@ export default function SitemapVisualizer() {
         const link = document.createElement("a");
         link.href = blobUrl;
         link.download = "sitemap-structure.csv";
+        link.style.display = "none";
+        document.body.appendChild(link);
         link.click();
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+        setTimeout(() => {
+            link.remove();
+            URL.revokeObjectURL(blobUrl);
+        }, 10000);
     };
 
     const hasResult = () => entries().length > 0 || childSitemaps().length > 0;

@@ -45,6 +45,13 @@ describe("SplitBill Page", () => {
         expect(screen.getByText("合計 4,000円")).toBeInTheDocument();
         expect(screen.getByText("Bさん → Aさん")).toBeInTheDocument();
         expect(screen.getByText("2,000円")).toBeInTheDocument();
+
+        const member1Input = screen.getByLabelText("メンバー名 1") as HTMLInputElement;
+        member1Input.focus();
+        fireEvent.input(member1Input, { target: { value: "ア" } });
+        fireEvent.input(member1Input, { target: { value: "アリス" } });
+        expect(screen.getByLabelText("メンバー名 1")).toBe(member1Input);
+        expect(document.activeElement).toBe(member1Input);
     });
 
     it("URLフラグメント(#d=...)から精算データを自動復元できる", async () => {
