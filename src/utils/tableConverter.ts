@@ -85,13 +85,48 @@ export function parseDelimitedText(
     return { headers, rows };
 }
 
+function parseJsonFlexible(raw: string): unknown {
+    const attempt = (text: string): unknown => {
+        let val = JSON.parse(text) as unknown;
+        for (let depth = 0; depth < 2 && typeof val === "string"; depth++) {
+            const inner = val.trim();
+            if (
+                (inner.startsWith("{") && inner.endsWith("}")) ||
+                (inner.startsWith("[") && inner.endsWith("]")) ||
+                (inner.startsWith('"') && inner.endsWith('"'))
+            ) {
+                val = JSON.parse(inner) as unknown;
+            } else {
+                break;
+            }
+        }
+        return val;
+    };
+
+    try {
+        return attempt(raw);
+    } catch {
+        const normalizedQuotes = raw.replace(/[\u201C\u201D\uFF02]/g, '"');
+        return attempt(normalizedQuotes);
+    }
+}
+
 export function parseJsonTable(input: string): TableData {
     const trimmed = input.trim();
     if (!trimmed) return { headers: [], rows: [] };
 
-    const parsed = JSON.parse(trimmed) as unknown;
+    let parsed = parseJsonFlexible(trimmed);
+    if (!Array.isArray(parsed) && typeof parsed === "object" && parsed !== null) {
+        const obj = parsed as Record<string, unknown>;
+        const arrayValues = Object.values(obj).filter((v) => Array.isArray(v) && v.length > 0);
+        if (arrayValues.length === 1) {
+            parsed = arrayValues[0];
+        } else {
+            parsed = [obj];
+        }
+    }
     if (!Array.isArray(parsed) || parsed.length === 0) {
-        throw new Error("JSONは1件以上の要素を含む配列（[{...}] または [[...]]）である必要があります。");
+        throw new Error("JSONは1件以上の要素を含む配列（[{...}] または [[...]]）またはオブジェクトである必要があります。");
     }
 
     // 2次元配列形式 [[...], [...]]

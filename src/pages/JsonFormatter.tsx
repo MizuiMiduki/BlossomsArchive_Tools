@@ -26,7 +26,28 @@ export default function JsonFormatter() {
             return { isValid: null, data: null, error: null };
         }
         try {
-            const data = JSON.parse(text);
+            let data: unknown;
+            try {
+                data = JSON.parse(text);
+            } catch {
+                const normalized = text.replace(/[\u201C\u201D\uFF02]/g, '"');
+                data = JSON.parse(normalized);
+            }
+            for (let depth = 0; depth < 2 && typeof data === "string"; depth++) {
+                const inner = data.trim();
+                if (
+                    (inner.startsWith("{") && inner.endsWith("}")) ||
+                    (inner.startsWith("[") && inner.endsWith("]"))
+                ) {
+                    try {
+                        data = JSON.parse(inner);
+                    } catch {
+                        break;
+                    }
+                } else {
+                    break;
+                }
+            }
             return { isValid: true, data, error: null };
         } catch (err: any) {
             return { isValid: false, data: null, error: err?.message || "不正なJSON形式です" };

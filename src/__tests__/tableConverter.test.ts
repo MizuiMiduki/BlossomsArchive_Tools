@@ -60,4 +60,20 @@ describe("tableConverter utilities", () => {
         const res = convertTable("a,b\n1,2", "csv", "json", { jsonIndent: 0 });
         expect(res.output).toBe('[{"a":"1","b":"2"}]');
     });
+
+    it("parses double-quoted JSON strings, smart-quoted JSON, and single JSON objects", () => {
+        const doubleQuoted = '"[{\\"name\\":\\"Alice\\",\\"score\\":100}]"';
+        const t1 = parseJsonTable(doubleQuoted);
+        expect(t1.headers).toEqual(["name", "score"]);
+        expect(t1.rows).toEqual([["Alice", "100"]]);
+
+        const smartQuoted = '[{“name”:“Bob”,“score”:90}]';
+        const t2 = parseJsonTable(smartQuoted);
+        expect(t2.rows).toEqual([["Bob", "90"]]);
+
+        const singleObj = '{"name":"Carol","role":"Dev"}';
+        const t3 = parseJsonTable(singleObj);
+        expect(t3.headers).toEqual(["name", "role"]);
+        expect(t3.rows).toEqual([["Carol", "Dev"]]);
+    });
 });

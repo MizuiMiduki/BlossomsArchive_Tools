@@ -191,10 +191,21 @@ export function parseRawPostsInput(rawInput: string): ParsedPostEntry[] {
     const trimmed = rawInput.trim();
     if (!trimmed) return [];
 
-    // JSON形式（配列またはThreads/MastodonエクスポートJSON）に対応
-    if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
+    // JSON形式（配列・エクスポートJSON・二重シリアライズされた"..."文字列）に対応
+    if (trimmed.startsWith("[") || trimmed.startsWith("{") || trimmed.startsWith('"')) {
         try {
-            const parsed = JSON.parse(trimmed);
+            let parsed: unknown;
+            try {
+                parsed = JSON.parse(trimmed);
+            } catch {
+                parsed = JSON.parse(trimmed.replace(/[\u201C\u201D\uFF02]/g, '"'));
+            }
+            if (typeof parsed === "string") {
+                const inner = parsed.trim();
+                if (inner.startsWith("[") || inner.startsWith("{")) {
+                    parsed = JSON.parse(inner);
+                }
+            }
             const entries = extractEntriesFromJsonObject(parsed);
             if (entries.length > 0) return entries;
         } catch {

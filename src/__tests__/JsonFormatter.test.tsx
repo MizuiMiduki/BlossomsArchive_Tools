@@ -43,4 +43,18 @@ describe("JsonFormatter Component", () => {
 
         expect(input.value).toBe('{"a":1,"b":2}');
     });
+
+    it("ダブルクォートで囲まれたJSON文字列やスマートクォート付きJSONも展開して整形できること", () => {
+        render(() => <JsonFormatter />);
+        const input = screen.getByLabelText("JSON入力欄") as HTMLTextAreaElement;
+        const preview = screen.getByLabelText("整形済みJSONプレビュー") as HTMLTextAreaElement;
+
+        fireEvent.input(input, { target: { value: '"{\\"hello\\":\\"world\\",\\"count\\":2}"' } });
+        fireEvent.click(screen.getByRole("button", { name: "整形 (Beautify)" }));
+        expect(preview.value).toContain('"hello": "world"');
+
+        fireEvent.input(input, { target: { value: '{“smart”:“quotes”}' } });
+        fireEvent.click(screen.getByRole("button", { name: "整形 (Beautify)" }));
+        expect(preview.value).toContain('"smart": "quotes"');
+    });
 });
