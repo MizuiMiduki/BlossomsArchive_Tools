@@ -395,6 +395,20 @@ export const routes: Route[] = [
         ],
     },
     {
+        path: "/price-compare",
+        title: "割引・ポイント・単価比較計算機",
+        description:
+            "商品の割引率（%引き・円引き）・ポイント還元率・内容量（g/kg/ml/L/個）から1g・100gあたりの実質単価を自動計算し、どれが一番お得かを比較できる無料Webツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: [
+            "割引計算",
+            "ポイント還元",
+            "単価比較",
+            "1gあたり",
+            "お得比較",
+        ],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

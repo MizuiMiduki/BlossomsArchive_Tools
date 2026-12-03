@@ -1418,6 +1418,44 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["сравнение текста", "Diff", "Unified Diff"],
         },
     },
+    "/price-compare": {
+        ja: {
+            title: "割引・ポイント・単価比較計算機",
+            description:
+                "商品の割引率（%引き・円引き）・ポイント還元率・内容量（g/kg/ml/L/個）から1g・100gあたりの実質単価を自動計算し、どれが一番お得かを比較できる無料Webツールです。",
+            keywords: ["割引計算", "ポイント還元", "単価比較", "1gあたり"],
+        },
+        en: {
+            title: "Discount, Cashback & Unit Price",
+            description:
+                "Compare products by unit price (per g, ml, or item) after discounts, coupons, and point cashback rates to find the best value instantly.",
+            keywords: ["unit price calculator", "discount calculator", "cashback", "price per gram"],
+        },
+        ko: {
+            title: "할인율·포인트·단가 비교 계산기",
+            description:
+                "할인율, 쿠폰, 포인트 적립률과 용량(g/kg/ml/L/개)을 바탕으로 1g/100g당 실질 단가를 자동 계산해 가장 저렴한 상품을 비교하는 무료 웹 도구입니다.",
+            keywords: ["할인 계산기", "단가 비교", "포인트 적립"],
+        },
+        "zh-hans": {
+            title: "折扣・积分返现・单价比较计算器",
+            description:
+                "综合折扣率、满减优惠、积分返现与净含量（g/kg/ml/L/个），自动计算每克或每件的实际单价并直观对比哪款最划算的免费在线工具。",
+            keywords: ["单价对比", "折扣计算", "积分返现"],
+        },
+        "zh-hant": {
+            title: "折扣・點數回饋・單價比較計算機",
+            description:
+                "綜合折扣率、折價券、點數回饋與內容量（g/kg/ml/L/個），自動計算每克或每件的實際單價並直觀比較哪款最划算的免費線上工具。",
+            keywords: ["單價比較", "折扣計算", "點數回饋"],
+        },
+        ru: {
+            title: "Сравнение цен, скидок и кешбэка",
+            description:
+                "Сравнивайте товары по цене за 1 г, 1 мл или штуку с учетом скидок, купонов и кешбэка баллами, чтобы мгновенно найти самую выгодную покупку.",
+            keywords: ["цена за грамм", "калькулятор скидок", "кешбэк"],
+        },
+    },
 };
 
 export function getLocalizedRouteMeta(

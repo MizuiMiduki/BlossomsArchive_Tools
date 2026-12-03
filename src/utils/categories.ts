@@ -32,6 +32,7 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/sns-announcement-maker": { category: "utility", icon: "frame" },
     "/pdf-studio": { category: "utility", icon: "file-text" },
     "/split-bill": { category: "utility", icon: "calculator" },
+    "/price-compare": { category: "utility", icon: "calculator" },
 
     // 写真・カメラ・メディア
     "/ar-camera": { category: "camera", icon: "camera" },

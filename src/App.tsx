@@ -40,6 +40,7 @@ const PdfStudio = lazy(() => import("./pages/PdfStudio"));
 const SplitBill = lazy(() => import("./pages/SplitBill"));
 const TableConverter = lazy(() => import("./pages/TableConverter"));
 const TextDiff = lazy(() => import("./pages/TextDiff"));
+const PriceCompare = lazy(() => import("./pages/PriceCompare"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -79,6 +80,7 @@ const baseRoutes = [
     { path: "/split-bill", component: SplitBill },
     { path: "/table-converter", component: TableConverter },
     { path: "/text-diff", component: TextDiff },
+    { path: "/price-compare", component: PriceCompare },
 ];
 
 const allRoutes = [...baseRoutes];

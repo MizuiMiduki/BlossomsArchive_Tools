@@ -877,6 +877,30 @@
         "2つの文章やソースコードの差分（Diff）を並べて比較したい",
         "テキストの差分をUnified Diff形式でコピー・保存したい"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:price-compare",
+      "displayName": "割引・ポイント・単価比較計算機 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/price-compare",
+      "description": "商品の割引率（%引き・円引き）・ポイント還元率・内容量（g/kg/ml/L/個）から1g・100gあたりの実質単価を自動計算し、どれが一番お得かを比較できる無料Webツールです。",
+      "capabilities": [
+        "UnitPriceComparison",
+        "DiscountAndCouponCalculation",
+        "PointCashbackCalculation"
+      ],
+      "tags": [
+        "割引計算",
+        "ポイント還元",
+        "単価比較",
+        "1gあたり"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-04T00:00:00Z",
+      "representativeQueries": [
+        "割引率とポイント還元と内容量から1gあたりいくらが一番安いか比較したい",
+        "セール割引とクーポンとポイント還元を合わせた実質価格を計算したい"
+      ]
     }
   ]
 }
