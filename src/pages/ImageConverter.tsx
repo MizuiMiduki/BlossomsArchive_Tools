@@ -1,9 +1,31 @@
-import { createSignal, onSettled, Show } from "solid-js";
+import { createSignal, createMemo, onSettled, Show, For } from "solid-js";
 import AdSense from "../components/AdSense";
 import BudouX from "../components/BudouX";
 import ToolIcon from "../components/ToolIcon";
 import { animatePop, playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
+
+interface ConvertedImageItem {
+    id: string;
+    sourceName: string;
+    fileName: string;
+    blob: Blob;
+    previewUrl: string;
+    width: number;
+    height: number;
+}
+
+function triggerSafeBlobDownload(blob: Blob, fileName: string) {
+    const url = URL.createObjectURL(blob);
+    if (!url.startsWith("blob:")) return;
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 export default function ImageConverter() {
     const { title, description } = usePageI18n("/image_conversion", {
@@ -12,10 +34,20 @@ export default function ImageConverter() {
             "JPEG, PNG, WebP形式の画像を、お好みの拡張子に変換します。すべての画像リサイズ・変換処理は Canvas API（クライアントサイド）を介して実行され、アップロード通信なしで瞬時に処理されます。",
     });
     let containerRef: HTMLDivElement | undefined;
-    const [selectedFile, setSelectedFile] = createSignal<File | null>(null);
+    const [selectedFiles, setSelectedFiles] = createSignal<File[]>([]);
+    const selectedFile = createMemo(() => selectedFiles()[0] || null);
     const [outputFormat, setOutputFormat] = createSignal("image/png");
     const [convertedUrl, setConvertedUrl] = createSignal("");
+    const [convertedItems, setConvertedItems] = createSignal<ConvertedImageItem[]>([]);
     const [isConverting, setIsConverting] = createSignal(false);
+
+    const revokeBatchUrls = (items: ConvertedImageItem[]) => {
+        for (const item of items) {
+            if (item.previewUrl.startsWith("blob:")) {
+                URL.revokeObjectURL(item.previewUrl);
+            }
+        }
+    };
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef, ".ba-card");
@@ -23,78 +55,124 @@ export default function ImageConverter() {
             if (convertedUrl()) {
                 URL.revokeObjectURL(convertedUrl());
             }
+            revokeBatchUrls(convertedItems());
         };
     });
 
-    const selectImageFile = (file: File) => {
-        setSelectedFile(file);
+    const selectImageFiles = (files: FileList | File[]) => {
+        const list = Array.from(files);
+        if (list.length === 0) return;
+        setSelectedFiles(list);
         if (convertedUrl()) {
             URL.revokeObjectURL(convertedUrl());
             setConvertedUrl("");
         }
+        revokeBatchUrls(convertedItems());
+        setConvertedItems([]);
+    };
+
+    const removeSelectedFile = (index: number) => {
+        setSelectedFiles((prev) => prev.filter((_, i) => i !== index));
     };
 
     const handleFileChange = (e: Event) => {
         const target = e.target as HTMLInputElement;
         if (target.files && target.files.length > 0) {
-            selectImageFile(target.files[0]);
+            selectImageFiles(target.files);
         }
     };
 
     const handleDrop = (e: DragEvent) => {
         e.preventDefault();
         if (e.dataTransfer && e.dataTransfer.files.length > 0) {
-            selectImageFile(e.dataTransfer.files[0]);
+            selectImageFiles(e.dataTransfer.files);
         }
     };
 
-    const convertImage = () => {
-        const file = selectedFile();
-        if (!file) return;
-
-        setIsConverting(true);
-        const tempUrl = URL.createObjectURL(file);
-        const img = new Image();
-
-        img.onload = () => {
-            URL.revokeObjectURL(tempUrl);
-            const canvas = document.createElement("canvas");
-            canvas.width = img.width;
-            canvas.height = img.height;
-            const ctx = canvas.getContext("2d");
-
-            if (ctx) {
-                if (outputFormat() === "image/jpeg") {
+    const convertSingleFile = (file: File, format: string, index: number): Promise<ConvertedImageItem | null> => {
+        return new Promise((resolve) => {
+            const tempUrl = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => {
+                URL.revokeObjectURL(tempUrl);
+                const canvas = document.createElement("canvas");
+                canvas.width = img.width;
+                canvas.height = img.height;
+                const ctx = canvas.getContext("2d");
+                if (!ctx) {
+                    resolve(null);
+                    return;
+                }
+                if (format === "image/jpeg") {
                     ctx.fillStyle = "#ffffff";
                     ctx.fillRect(0, 0, canvas.width, canvas.height);
                 }
                 ctx.drawImage(img, 0, 0);
-
                 canvas.toBlob(
                     (blob) => {
-                        if (blob) {
-                            if (convertedUrl()) {
-                                URL.revokeObjectURL(convertedUrl());
-                            }
-                            const url = URL.createObjectURL(blob);
-                            setConvertedUrl(url);
+                        if (!blob) {
+                            resolve(null);
+                            return;
                         }
-                        setIsConverting(false);
+                        const ext = format.split("/")[1] || "png";
+                        const baseName = file.name.replace(/\.[^.]+$/, "");
+                        resolve({
+                            id: `conv-${index}-${Date.now()}`,
+                            sourceName: file.name,
+                            fileName: `${baseName}.${ext}`,
+                            blob,
+                            previewUrl: URL.createObjectURL(blob),
+                            width: img.width,
+                            height: img.height,
+                        });
                     },
-                    outputFormat(),
+                    format,
                     0.9,
                 );
-            } else {
-                setIsConverting(false);
+            };
+            img.onerror = () => {
+                URL.revokeObjectURL(tempUrl);
+                resolve(null);
+            };
+            img.src = tempUrl;
+        });
+    };
+
+    const convertImage = async () => {
+        const files = selectedFiles();
+        if (files.length === 0) return;
+
+        setIsConverting(true);
+        if (convertedUrl()) {
+            URL.revokeObjectURL(convertedUrl());
+            setConvertedUrl("");
+        }
+        revokeBatchUrls(convertedItems());
+        setConvertedItems([]);
+
+        try {
+            const format = outputFormat();
+            const results: ConvertedImageItem[] = [];
+            for (let i = 0; i < files.length; i++) {
+                const item = await convertSingleFile(files[i], format, i);
+                if (item) results.push(item);
             }
-        };
-
-        img.onerror = () => {
-            URL.revokeObjectURL(tempUrl);
+            setConvertedItems(results);
+            if (results.length > 0) {
+                setConvertedUrl(URL.createObjectURL(results[0].blob));
+            }
+        } finally {
             setIsConverting(false);
-        };
+        }
+    };
 
-        img.src = tempUrl;
+    const downloadAllConverted = () => {
+        const items = convertedItems();
+        items.forEach((item, idx) => {
+            window.setTimeout(() => {
+                triggerSafeBlobDownload(item.blob, item.fileName);
+            }, idx * 120);
+        });
     };
 
     const getExtensionLabel = () => {
@@ -151,25 +229,47 @@ export default function ImageConverter() {
                                             class="ba-text-xs ba-font-bold ba-truncate"
                                             style={{ "max-width": "100%" }}
                                         >
-                                            {selectedFile()
-                                                ? selectedFile()?.name
-                                                : "ドラッグ＆ドロップ、またはファイルを選択"}
+                                            {selectedFiles().length > 1
+                                                ? `${selectedFiles().length}個のファイルを選択中`
+                                                : selectedFile()
+                                                  ? selectedFile()?.name
+                                                  : "ドラッグ＆ドロップ、またはファイルを選択"}
                                         </span>
                                         <span
                                             class="ba-text-muted"
                                             style={{ "font-size": "0.6875rem", "font-weight": 500 }}
                                         >
-                                            ※任意の主要な画像形式（png, jpeg,
-                                            webp, gif等）に対応しています
+                                            ※複数ファイル一括選択対応（png, jpeg, webp, gif等）
                                         </span>
                                         <input
                                             type="file"
                                             accept="image/*"
+                                            multiple
                                             aria-label="画像ファイルを選択"
                                             onChange={handleFileChange}
                                             style={{ display: "none" }}
                                         />
                                     </label>
+
+                                    <Show when={selectedFiles().length > 1}>
+                                        <div class="ba-stack-1" style={{ "margin-top": "0.5rem", "max-height": "8rem", "overflow-y": "auto" }}>
+                                            <For each={selectedFiles()}>
+                                                {(file, idx) => (
+                                                    <div class="ba-flex ba-items-center ba-justify-between ba-gap-2 ba-text-xs">
+                                                        <span class="ba-truncate">{file.name}</span>
+                                                        <button
+                                                            type="button"
+                                                            class="ba-btn ba-btn--xs ba-btn--ghost"
+                                                            onClick={() => removeSelectedFile(idx())}
+                                                            aria-label={`${file.name} を削除`}
+                                                        >
+                                                            ×
+                                                        </button>
+                                                    </div>
+                                                )}
+                                            </For>
+                                        </div>
+                                    </Show>
                                 </div>
 
                                 {/* ターゲットフォーマット選択 */}
@@ -255,41 +355,111 @@ export default function ImageConverter() {
                                         }}
                                     >
                                         <span class="ba-font-bold ba-text-xs ba-text-muted">
-                                            変換完了（フォーマット:{" "}
+                                            変換完了（{convertedItems().length}件 / フォーマット:{" "}
                                             {getExtensionLabel()}）
                                         </span>
-                                        <a
-                                            href={convertedUrl()}
-                                            download={`converted.${outputFormat().split("/")[1]}`}
-                                            class="ba-btn ba-btn--success ba-btn--sm"
+                                        <Show
+                                            when={convertedItems().length > 1}
+                                            fallback={
+                                                <a
+                                                    href={convertedUrl()}
+                                                    download={
+                                                        convertedItems()[0]?.fileName ||
+                                                        `converted.${outputFormat().split("/")[1]}`
+                                                    }
+                                                    class="ba-btn ba-btn--success ba-btn--sm"
+                                                >
+                                                    画像をダウンロード
+                                                </a>
+                                            }
                                         >
-                                            画像をダウンロード
-                                        </a>
+                                            <button
+                                                type="button"
+                                                class="ba-btn ba-btn--success ba-btn--sm"
+                                                onClick={downloadAllConverted}
+                                            >
+                                                すべてまとめてダウンロード
+                                            </button>
+                                        </Show>
                                     </div>
 
-                                    <div
-                                        class="ba-flex ba-justify-center ba-items-center"
-                                        style={{
-                                            background: "var(--ba-surface)",
-                                            border: "1px solid var(--ba-border)",
-                                            "border-radius": "var(--ba-radius)",
-                                            padding: "0.75rem",
-                                            "max-height": "300px",
-                                            overflow: "hidden",
-                                        }}
+                                    <Show
+                                        when={convertedItems().length > 1}
+                                        fallback={
+                                            <div
+                                                class="ba-flex ba-justify-center ba-items-center"
+                                                style={{
+                                                    background: "var(--ba-surface)",
+                                                    border: "1px solid var(--ba-border)",
+                                                    "border-radius": "var(--ba-radius)",
+                                                    padding: "0.75rem",
+                                                    "max-height": "300px",
+                                                    overflow: "hidden",
+                                                }}
+                                            >
+                                                <img
+                                                    src={convertedUrl()}
+                                                    alt="Converted Preview"
+                                                    style={{
+                                                        "max-width": "100%",
+                                                        "max-height": "270px",
+                                                        "object-fit": "contain",
+                                                        "border-radius": "var(--ba-radius-sm)",
+                                                        background: "var(--ba-surface-2)",
+                                                    }}
+                                                />
+                                            </div>
+                                        }
                                     >
-                                        <img
-                                            src={convertedUrl()}
-                                            alt="Converted Preview"
-                                            style={{
-                                                "max-width": "100%",
-                                                "max-height": "270px",
-                                                "object-fit": "contain",
-                                                "border-radius": "var(--ba-radius-sm)",
-                                                background: "var(--ba-surface-2)",
-                                            }}
-                                        />
-                                    </div>
+                                        <div class="ba-stack-2" style={{ "max-height": "320px", "overflow-y": "auto" }}>
+                                            <For each={convertedItems()}>
+                                                {(item) => (
+                                                    <div
+                                                        class="ba-flex ba-items-center ba-justify-between ba-gap-3"
+                                                        style={{
+                                                            padding: "0.5rem 0.75rem",
+                                                            background: "var(--ba-surface)",
+                                                            border: "1px solid var(--ba-border)",
+                                                            "border-radius": "var(--ba-radius)",
+                                                        }}
+                                                    >
+                                                        <div class="ba-flex ba-items-center ba-gap-2 ba-min-w-0">
+                                                            <img
+                                                                src={item.previewUrl}
+                                                                alt={item.fileName}
+                                                                style={{
+                                                                    width: "40px",
+                                                                    height: "40px",
+                                                                    "object-fit": "cover",
+                                                                    "border-radius": "0.25rem",
+                                                                }}
+                                                            />
+                                                            <div class="ba-min-w-0">
+                                                                <div class="ba-text-xs ba-font-bold ba-truncate">
+                                                                    {item.fileName}
+                                                                </div>
+                                                                <div class="ba-text-xs ba-text-muted">
+                                                                    {item.width}×{item.height}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <button
+                                                            type="button"
+                                                            class="ba-btn ba-btn--xs ba-btn--primary"
+                                                            onClick={() =>
+                                                                triggerSafeBlobDownload(
+                                                                    item.blob,
+                                                                    item.fileName,
+                                                                )
+                                                            }
+                                                        >
+                                                            ダウンロード
+                                                        </button>
+                                                    </div>
+                                                )}
+                                            </For>
+                                        </div>
+                                    </Show>
                                 </div>
                             </Show>
                         </div>

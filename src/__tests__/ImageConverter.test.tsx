@@ -97,4 +97,54 @@ describe("ImageConverter", () => {
             globalThis.Image = OrigImage;
         }
     });
+
+    it("複数画像を一括選択・変換し、個別および一括ダウンロードできること", async () => {
+        const mockCtx = {
+            fillStyle: "",
+            fillRect: vi.fn(),
+            drawImage: vi.fn(),
+        };
+        vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+            mockCtx as unknown as CanvasRenderingContext2D,
+        );
+        vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation((cb) => {
+            cb(new Blob(["mock-png"], { type: "image/png" }));
+        });
+        const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+
+        const OrigImage = globalThis.Image;
+        class MockImage {
+            width = 100;
+            height = 100;
+            onload: (() => void) | null = null;
+            set src(_val: string) {
+                setTimeout(() => this.onload?.(), 0);
+            }
+        }
+        globalThis.Image = MockImage as unknown as typeof Image;
+
+        try {
+            const { container } = render(() => <ImageConverter />);
+            const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+            expect(fileInput).toHaveAttribute("multiple");
+
+            const file1 = new File(["a"], "one.jpg", { type: "image/jpeg" });
+            const file2 = new File(["b"], "two.jpg", { type: "image/jpeg" });
+            fireEvent.change(fileInput, { target: { files: [file1, file2] } });
+
+            expect(screen.getByText("2個のファイルを選択中")).toBeInTheDocument();
+
+            fireEvent.click(screen.getByRole("button", { name: "指定の形式に変換する" }));
+
+            expect(await screen.findByRole("button", { name: "すべてまとめてダウンロード" })).toBeInTheDocument();
+            const dlBtns = screen.getAllByRole("button", { name: "ダウンロード" });
+            expect(dlBtns).toHaveLength(2);
+
+            fireEvent.click(dlBtns[0]);
+            fireEvent.click(dlBtns[0]);
+            expect(clickSpy).toHaveBeenCalledTimes(2);
+        } finally {
+            globalThis.Image = OrigImage;
+        }
+    });
 });

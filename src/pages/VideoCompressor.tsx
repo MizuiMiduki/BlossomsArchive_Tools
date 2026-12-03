@@ -19,6 +19,26 @@ import {
     getSupportedVideoCodecs,
 } from "../utils/videoCompressor";
 
+interface BatchCompressedVideoItem {
+    id: string;
+    sourceName: string;
+    sourceSize: number;
+    fileName: string;
+    blob: Blob;
+    previewUrl: string;
+}
+
+function triggerSafeVideoDownload(blob: Blob, fileName: string) {
+    const url = createSafeObjectUrl(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export default function VideoCompressor() {
     const { title, description } = usePageI18n("/video-compressor", {
         defaultTitle: "動画圧縮・軽量化ツール",
@@ -29,7 +49,8 @@ export default function VideoCompressor() {
     let fileInputRef: HTMLInputElement | undefined;
 
     // 状態管理
-    const [selectedFile, setSelectedFile] = createSignal<File | null>(null);
+    const [queueFiles, setQueueFiles] = createSignal<File[]>([]);
+    const selectedFile = createMemo(() => queueFiles()[0] || null);
     const [metadata, setMetadata] = createSignal<VideoMetadata | null>(null);
     const [previewUrl, setPreviewUrl] = createSignal<string>("");
     const [selectedPresetId, setSelectedPresetId] = createSignal<CompressPreset["id"]>("balanced");
@@ -54,6 +75,8 @@ export default function VideoCompressor() {
     // 圧縮結果
     const [compressedBlob, setCompressedBlob] = createSignal<Blob | null>(null);
     const [compressedUrl, setCompressedUrl] = createSignal<string>("");
+    const [batchResults, setBatchResults] = createSignal<BatchCompressedVideoItem[]>([]);
+    const [batchProgressLabel, setBatchProgressLabel] = createSignal<string>("");
 
     // ドラッグ＆ドロップ状態
     const [isDragging, setIsDragging] = createSignal<boolean>(false);
@@ -80,6 +103,11 @@ export default function VideoCompressor() {
             if (compressedUrl()) {
                 URL.revokeObjectURL(compressedUrl());
             }
+            for (const item of batchResults()) {
+                if (item.previewUrl.startsWith("blob:")) {
+                    URL.revokeObjectURL(item.previewUrl);
+                }
+            }
             if (abortController) {
                 abortController.abort();
             }
@@ -99,11 +127,15 @@ export default function VideoCompressor() {
         }
     };
 
-    // ファイル選択処理
+    // ファイル選択処理（単体・複数一括両対応）
     const handleFiles = async (files: FileList | null) => {
         if (!files || files.length === 0) return;
-        const file = files[0];
-        if (!file.type.startsWith("video/") && !file.name.match(/\.(mp4|webm|mov|mkv|avi|flv|wmv)$/i)) {
+        const validFiles = Array.from(files).filter(
+            (file) =>
+                file.type.startsWith("video/") ||
+                Boolean(file.name.match(/\.(mp4|webm|mov|mkv|avi|flv|wmv)$/i)),
+        );
+        if (validFiles.length === 0) {
             setErrorMessage("動画ファイル（MP4, WebM, MOV等）を選択してください。");
             return;
         }
@@ -112,19 +144,29 @@ export default function VideoCompressor() {
         setErrorMessage("");
         if (previewUrl()) URL.revokeObjectURL(previewUrl());
         if (compressedUrl()) URL.revokeObjectURL(compressedUrl());
+        for (const item of batchResults()) {
+            if (item.previewUrl.startsWith("blob:")) URL.revokeObjectURL(item.previewUrl);
+        }
+        setBatchResults([]);
+        setBatchProgressLabel("");
         setCompressedBlob(null);
         setCompressedUrl("");
         setProgressPercent(0);
 
         try {
-            setSelectedFile(file);
-            const meta = await extractVideoMetadata(file);
+            setQueueFiles(validFiles);
+            const firstFile = validFiles[0];
+            const meta = await extractVideoMetadata(firstFile);
             setMetadata(meta);
-            setPreviewUrl(createSafeObjectUrl(file));
+            setPreviewUrl(createSafeObjectUrl(firstFile));
         } catch (err) {
-            setSelectedFile(null);
+            setQueueFiles([]);
             setErrorMessage(err instanceof Error ? err.message : "動画の読み込みに失敗しました。");
         }
+    };
+
+    const removeQueuedFile = (index: number) => {
+        setQueueFiles((prev) => prev.filter((_, i) => i !== index));
     };
 
     // 圧縮後の解像度計算
@@ -149,52 +191,98 @@ export default function VideoCompressor() {
         return calculateReductionPercent(meta.size, est);
     });
 
-    // 圧縮開始
+    // 圧縮開始（単体・複数一括対応）
     const startCompression = async () => {
-        const file = selectedFile();
-        const meta = metadata();
-        const dims = targetDimensions();
-        if (!file || !meta || dims.width <= 0) return;
+        const files = queueFiles();
+        if (files.length === 0) return;
 
         setIsCompressing(true);
         setErrorMessage("");
         setProgressPercent(0);
         setProgressTime(0);
+        setBatchProgressLabel("");
 
         if (compressedUrl()) {
             URL.revokeObjectURL(compressedUrl());
             setCompressedUrl("");
             setCompressedBlob(null);
         }
+        for (const item of batchResults()) {
+            if (item.previewUrl.startsWith("blob:")) URL.revokeObjectURL(item.previewUrl);
+        }
+        setBatchResults([]);
 
         abortController = new AbortController();
+        const currentCodec = supportedCodecs().find((c) => c.mimeType === selectedMimeType());
+        const ext = currentCodec ? currentCodec.extension : "mp4";
 
         try {
-            const blob = await compressVideo({
-                file,
-                width: dims.width,
-                height: dims.height,
-                fps: fps(),
-                videoBitrateKbps: videoBitrateKbps(),
-                mimeType: selectedMimeType(),
-                includeAudio: includeAudio(),
-                signal: abortController.signal,
-                onProgress: (p) => {
-                    setProgressPercent(p.percent);
-                    setProgressTime(p.currentTime);
-                },
-            });
+            const results: BatchCompressedVideoItem[] = [];
+            for (let i = 0; i < files.length; i++) {
+                if (abortController.signal.aborted) break;
+                const file = files[i];
+                if (files.length > 1) {
+                    setBatchProgressLabel(`${i + 1} / ${files.length} 本目: ${file.name}`);
+                }
+                const fileMeta = i === 0 && metadata() ? metadata()! : await extractVideoMetadata(file);
+                const dims = calculateTargetDimensions(
+                    fileMeta.width,
+                    fileMeta.height,
+                    scalePercent(),
+                    maxDimension(),
+                );
+                if (dims.width <= 0) continue;
 
-            setCompressedBlob(blob);
-            setCompressedUrl(createSafeObjectUrl(blob));
+                const blob = await compressVideo({
+                    file,
+                    width: dims.width,
+                    height: dims.height,
+                    fps: fps(),
+                    videoBitrateKbps: videoBitrateKbps(),
+                    mimeType: selectedMimeType(),
+                    includeAudio: includeAudio(),
+                    signal: abortController.signal,
+                    onProgress: (p) => {
+                        setProgressPercent(p.percent);
+                        setProgressTime(p.currentTime);
+                    },
+                });
+
+                const dotIndex = file.name.lastIndexOf(".");
+                const baseName = dotIndex !== -1 ? file.name.substring(0, dotIndex) : file.name;
+                results.push({
+                    id: `vid-${i}-${Date.now()}`,
+                    sourceName: file.name,
+                    sourceSize: file.size,
+                    fileName: `${baseName}_compressed.${ext}`,
+                    blob,
+                    previewUrl: createSafeObjectUrl(blob),
+                });
+            }
+
+            setBatchResults(results);
+            if (results.length > 0) {
+                setCompressedBlob(results[0].blob);
+                setCompressedUrl(createSafeObjectUrl(results[0].blob));
+            }
         } catch (err) {
             if ((err as Error)?.name !== "AbortError" && !abortController.signal.aborted) {
                 setErrorMessage(err instanceof Error ? err.message : "圧縮処理中にエラーが発生しました。");
             }
         } finally {
             setIsCompressing(false);
+            setBatchProgressLabel("");
             abortController = null;
         }
+    };
+
+    const downloadAllCompressedVideos = () => {
+        const items = batchResults();
+        items.forEach((item, idx) => {
+            window.setTimeout(() => {
+                triggerSafeVideoDownload(item.blob, item.fileName);
+            }, idx * 150);
+        });
     };
 
     // キャンセル
@@ -221,7 +309,12 @@ export default function VideoCompressor() {
     const resetAll = () => {
         if (previewUrl()) URL.revokeObjectURL(previewUrl());
         if (compressedUrl()) URL.revokeObjectURL(compressedUrl());
-        setSelectedFile(null);
+        for (const item of batchResults()) {
+            if (item.previewUrl.startsWith("blob:")) URL.revokeObjectURL(item.previewUrl);
+        }
+        setQueueFiles([]);
+        setBatchResults([]);
+        setBatchProgressLabel("");
         setMetadata(null);
         setPreviewUrl("");
         setCompressedBlob(null);
@@ -297,6 +390,7 @@ export default function VideoCompressor() {
                         ref={fileInputRef}
                         type="file"
                         accept="video/*,.mp4,.webm,.mov,.mkv,.avi"
+                        multiple
                         aria-label="動画ファイルを選択"
                         style={{ display: "none" }}
                         onChange={(e) => handleFiles((e.target as HTMLInputElement).files)}
@@ -351,7 +445,9 @@ export default function VideoCompressor() {
                                         class="ba-text-xs ba-text-muted ba-truncate ba-mono"
                                         style={{ "max-width": "28rem", "margin-top": "0.2rem", "margin-bottom": 0 }}
                                     >
-                                        {meta().name}
+                                        {queueFiles().length > 1
+                                            ? `${queueFiles().length}本の動画を選択中（1本目プレビュー: ${meta().name}）`
+                                            : meta().name}
                                     </p>
                                 </div>
                                 <button
@@ -363,6 +459,34 @@ export default function VideoCompressor() {
                                     別の動画に変更
                                 </button>
                             </div>
+
+                            <Show when={queueFiles().length > 1}>
+                                <div class="ba-panel ba-stack-2" style={{ padding: "0.75rem" }}>
+                                    <div class="ba-text-xs ba-font-bold">
+                                        一括圧縮キュー（{queueFiles().length}本）
+                                    </div>
+                                    <div class="ba-stack-1" style={{ "max-height": "8rem", "overflow-y": "auto" }}>
+                                        <For each={queueFiles()}>
+                                            {(file, idx) => (
+                                                <div class="ba-flex ba-items-center ba-justify-between ba-gap-2 ba-text-xs">
+                                                    <span class="ba-truncate">
+                                                        {idx() + 1}. {file.name} ({formatBytes(file.size)})
+                                                    </span>
+                                                    <button
+                                                        type="button"
+                                                        class="ba-btn ba-btn--xs ba-btn--ghost"
+                                                        disabled={isCompressing()}
+                                                        onClick={() => removeQueuedFile(idx())}
+                                                        aria-label={`${file.name} を削除`}
+                                                    >
+                                                        ×
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </For>
+                                    </div>
+                                </div>
+                            </Show>
 
                             <div class="ba-grid-2 ba-items-center" style={{ gap: "1.5rem" }}>
                                 {/* プレビュー動画 */}
@@ -679,7 +803,7 @@ export default function VideoCompressor() {
                                     <div class="ba-flex ba-justify-between ba-items-center ba-text-xs ba-font-bold">
                                         <span class="ba-flex ba-items-center ba-gap-2">
                                             <span class="ba-spinner ba-text-primary" style={{ width: "0.9rem", height: "0.9rem" }}></span>
-                                            動画をエンコード中...
+                                            {batchProgressLabel() ? `動画をエンコード中 (${batchProgressLabel()})` : "動画をエンコード中..."}
                                         </span>
                                         <span class="ba-text-primary ba-font-bold">{progressPercent()}%</span>
                                     </div>
@@ -776,18 +900,69 @@ export default function VideoCompressor() {
                                 </div>
 
                                 {/* アクションボタン */}
+                                <Show when={batchResults().length > 1}>
+                                    <div class="ba-stack-2">
+                                        <div class="ba-flex ba-items-center ba-justify-between ba-gap-2 ba-flex-wrap">
+                                            <span class="ba-text-sm ba-font-bold">
+                                                一括圧縮結果（{batchResults().length}本）
+                                            </span>
+                                            <button
+                                                type="button"
+                                                class="ba-btn ba-btn--success ba-btn--sm"
+                                                onClick={downloadAllCompressedVideos}
+                                            >
+                                                すべてまとめてダウンロード
+                                            </button>
+                                        </div>
+                                        <div class="ba-stack-2">
+                                            <For each={batchResults()}>
+                                                {(item) => (
+                                                    <div
+                                                        class="ba-panel ba-flex ba-items-center ba-justify-between ba-gap-3"
+                                                        style={{ padding: "0.65rem 0.9rem" }}
+                                                    >
+                                                        <div class="ba-min-w-0">
+                                                            <div class="ba-text-xs ba-font-bold ba-truncate">
+                                                                {item.fileName}
+                                                            </div>
+                                                            <div class="ba-text-xs ba-text-muted">
+                                                                {formatBytes(item.sourceSize)} → {formatBytes(item.blob.size)}（
+                                                                {calculateReductionPercent(item.sourceSize, item.blob.size)}% 削減）
+                                                            </div>
+                                                        </div>
+                                                        <button
+                                                            type="button"
+                                                            class="ba-btn ba-btn--xs ba-btn--primary"
+                                                            onClick={() =>
+                                                                triggerSafeVideoDownload(
+                                                                    item.blob,
+                                                                    item.fileName,
+                                                                )
+                                                            }
+                                                        >
+                                                            ダウンロード
+                                                        </button>
+                                                    </div>
+                                                )}
+                                            </For>
+                                        </div>
+                                    </div>
+                                </Show>
+
                                 <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-center ba-gap-4" style={{ "padding-top": "0.5rem" }}>
-                                    <a
-                                        href={compressedUrl()}
-                                        download={getDownloadFilename()}
-                                        class="ba-btn ba-btn--success"
-                                        style={{ "padding-inline": "2rem" }}
-                                    >
-                                        <svg class="ba-icon-md" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                                        </svg>
-                                        圧縮動画をダウンロード
-                                    </a>
+                                    <Show when={batchResults().length <= 1}>
+                                        <a
+                                            href={compressedUrl()}
+                                            download={getDownloadFilename()}
+                                            class="ba-btn ba-btn--success"
+                                            style={{ "padding-inline": "2rem" }}
+                                        >
+                                            <svg class="ba-icon-md" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                            </svg>
+                                            圧縮動画をダウンロード
+                                        </a>
+                                    </Show>
                                     <button
                                         type="button"
                                         onClick={resetAll}

@@ -93,4 +93,46 @@ describe("VideoCompressor", () => {
         fireEvent.input(bitrateSlider, { target: { value: "800" } });
         expect(screen.getByText("800 kbps")).toBeInTheDocument();
     });
+
+    it("複数の動画ファイルを一括選択するとキューが表示されること", async () => {
+        const origCreateElement = document.createElement.bind(document);
+        vi.spyOn(document, "createElement").mockImplementation(
+            ((tagName: string, options?: ElementCreationOptions) => {
+                const el = origCreateElement(tagName, options);
+                if (tagName.toLowerCase() === "video") {
+                    Object.defineProperty(el, "videoWidth", { value: 1280 });
+                    Object.defineProperty(el, "videoHeight", { value: 720 });
+                    Object.defineProperty(el, "duration", { value: 10 });
+                    const origSrcDesc = Object.getOwnPropertyDescriptor(
+                        HTMLMediaElement.prototype,
+                        "src",
+                    );
+                    Object.defineProperty(el, "src", {
+                        set(val: string) {
+                            origSrcDesc?.set?.call(this, val);
+                            setTimeout(() => {
+                                el.dispatchEvent(new Event("loadedmetadata"));
+                            }, 0);
+                        },
+                        get() {
+                            return origSrcDesc?.get?.call(this) ?? "";
+                        },
+                    });
+                }
+                return el;
+            }) as typeof document.createElement,
+        );
+
+        const { container } = render(() => <VideoCompressor />);
+        const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+        expect(fileInput).toHaveAttribute("multiple");
+
+        const v1 = new File(["v1"], "clip1.mp4", { type: "video/mp4" });
+        const v2 = new File(["v2"], "clip2.mp4", { type: "video/mp4" });
+        fireEvent.change(fileInput, { target: { files: [v1, v2] } });
+
+        expect(await screen.findByText("一括圧縮キュー（2本）")).toBeInTheDocument();
+        expect(screen.getByText(/1\. clip1\.mp4/)).toBeInTheDocument();
+        expect(screen.getByText(/2\. clip2\.mp4/)).toBeInTheDocument();
+    });
 });
