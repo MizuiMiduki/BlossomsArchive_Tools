@@ -21,4 +21,27 @@ describe("PriceCompare Page", () => {
         fireEvent.click(screen.getByRole("button", { name: "50% OFF" }));
         expect((screen.getByLabelText("クイック割引率") as HTMLInputElement).value).toBe("50");
     });
+
+    it("商品名や価格・割引値を連続入力してもinput要素が再生成されずフォーカスが維持される", () => {
+        render(() => <PriceCompare />);
+
+        const nameInput = screen.getByLabelText("商品名 1") as HTMLInputElement;
+        nameInput.focus();
+        expect(document.activeElement).toBe(nameInput);
+
+        fireEvent.input(nameInput, { target: { value: "新" } });
+        expect(screen.getByLabelText("商品名 1")).toBe(nameInput);
+        expect(document.activeElement).toBe(nameInput);
+
+        fireEvent.input(nameInput, { target: { value: "新商品" } });
+        expect(screen.getByLabelText("商品名 1")).toBe(nameInput);
+        expect(document.activeElement).toBe(nameInput);
+
+        const discountInput = screen.getByLabelText("割引値 1") as HTMLInputElement;
+        discountInput.focus();
+        fireEvent.input(discountInput, { target: { value: "1" } });
+        fireEvent.input(discountInput, { target: { value: "15" } });
+        expect(screen.getByLabelText("割引値 1")).toBe(discountInput);
+        expect(document.activeElement).toBe(discountInput);
+    });
 });

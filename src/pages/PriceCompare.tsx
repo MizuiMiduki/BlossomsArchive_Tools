@@ -94,6 +94,8 @@ export default function PriceCompare() {
         setProducts((prev) => prev.filter((p) => p.id !== id));
     };
 
+    const productIds = createMemo(() => products().map((p) => p.id));
+
     const updateProduct = <K extends keyof CompareProductInput>(
         id: string,
         key: K,
@@ -145,10 +147,13 @@ export default function PriceCompare() {
                 </div>
 
                 <div class="ba-grid ba-grid--cols-1 ba-grid--lg-2 ba-gap-4">
-                    <For each={products()}>
-                        {(prod, idx) => {
+                    <For each={productIds()}>
+                        {(prodId, idx) => {
+                            const prod = createMemo(() =>
+                                products().find((p) => p.id === prodId),
+                            );
                             const res = createMemo(() =>
-                                comparisonResults().find((r) => r.id === prod.id),
+                                comparisonResults().find((r) => r.id === prodId),
                             );
                             return (
                                 <article
@@ -164,10 +169,10 @@ export default function PriceCompare() {
                                             <input
                                                 type="text"
                                                 class="ba-input ba-input--sm ba-font-bold"
-                                                value={prod.name}
+                                                value={prod()?.name ?? ""}
                                                 onInput={(e) =>
                                                     updateProduct(
-                                                        prod.id,
+                                                        prodId,
                                                         "name",
                                                         e.currentTarget.value,
                                                     )
@@ -184,7 +189,7 @@ export default function PriceCompare() {
                                             <button
                                                 type="button"
                                                 class="ba-btn ba-btn--xs ba-btn--ghost"
-                                                onClick={() => removeProduct(prod.id)}
+                                                onClick={() => removeProduct(prodId)}
                                                 aria-label={`商品 ${idx() + 1} を削除`}
                                             >
                                                 ×
@@ -199,10 +204,10 @@ export default function PriceCompare() {
                                                 type="number"
                                                 min="0"
                                                 class="ba-input ba-input--sm"
-                                                value={prod.price}
+                                                value={prod()?.price ?? 0}
                                                 onInput={(e) =>
                                                     updateProduct(
-                                                        prod.id,
+                                                        prodId,
                                                         "price",
                                                         clampNonNegative(
                                                             Number.parseFloat(e.currentTarget.value),
@@ -221,10 +226,10 @@ export default function PriceCompare() {
                                                 max="100"
                                                 step="0.5"
                                                 class="ba-input ba-input--sm"
-                                                value={prod.pointRatePercent}
+                                                value={prod()?.pointRatePercent ?? 0}
                                                 onInput={(e) =>
                                                     updateProduct(
-                                                        prod.id,
+                                                        prodId,
                                                         "pointRatePercent",
                                                         clampNonNegative(
                                                             Number.parseFloat(e.currentTarget.value),
@@ -245,10 +250,10 @@ export default function PriceCompare() {
                                                     type="number"
                                                     min="0"
                                                     class="ba-input ba-input--sm"
-                                                    value={prod.discountValue}
+                                                    value={prod()?.discountValue ?? 0}
                                                     onInput={(e) =>
                                                         updateProduct(
-                                                            prod.id,
+                                                            prodId,
                                                             "discountValue",
                                                             clampNonNegative(
                                                                 Number.parseFloat(
@@ -262,10 +267,10 @@ export default function PriceCompare() {
                                                 <select
                                                     class="ba-select ba-select--sm"
                                                     style={{ "max-width": "84px" }}
-                                                    value={prod.discountType}
+                                                    value={prod()?.discountType ?? "percent"}
                                                     onChange={(e) =>
                                                         updateProduct(
-                                                            prod.id,
+                                                            prodId,
                                                             "discountType",
                                                             e.currentTarget.value as DiscountType,
                                                         )
@@ -286,10 +291,10 @@ export default function PriceCompare() {
                                                     min="0.01"
                                                     step="any"
                                                     class="ba-input ba-input--sm"
-                                                    value={prod.quantity}
+                                                    value={prod()?.quantity ?? 1}
                                                     onInput={(e) =>
                                                         updateProduct(
-                                                            prod.id,
+                                                            prodId,
                                                             "quantity",
                                                             clampNonNegative(
                                                                 Number.parseFloat(
@@ -304,10 +309,10 @@ export default function PriceCompare() {
                                                 <select
                                                     class="ba-select ba-select--sm"
                                                     style={{ "max-width": "74px" }}
-                                                    value={prod.unit}
+                                                    value={prod()?.unit ?? "g"}
                                                     onChange={(e) =>
                                                         updateProduct(
-                                                            prod.id,
+                                                            prodId,
                                                             "unit",
                                                             e.currentTarget.value as QuantityUnit,
                                                         )
