@@ -315,7 +315,7 @@ export default function SnsAnnouncementMaker() {
             previewRafId = requestAnimationFrame(() => {
                 previewRafId = null;
                 if (previewCanvasRef) {
-                    renderAnnouncementCardToCanvas(previewCanvasRef, { ...opts, scale: 0.5 });
+                    renderAnnouncementCardToCanvas(previewCanvasRef, { ...opts, scale: 0.4 });
                 }
             });
         },

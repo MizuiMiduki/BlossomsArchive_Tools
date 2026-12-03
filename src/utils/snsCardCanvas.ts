@@ -311,6 +311,11 @@ export function wrapTextLines(
             if (maxLines && lines.length >= maxLines) break;
             continue;
         }
+        if (ctx.measureText(para).width <= safeMaxWidth) {
+            lines.push(para);
+            if (maxLines && lines.length >= maxLines) break;
+            continue;
+        }
         let current = "";
         for (const char of Array.from(para)) {
             const next = current + char;

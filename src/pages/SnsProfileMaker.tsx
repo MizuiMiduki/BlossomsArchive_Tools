@@ -297,7 +297,7 @@ export default function SnsProfileMaker() {
             previewRafId = requestAnimationFrame(() => {
                 previewRafId = null;
                 if (previewCanvasRef) {
-                    renderProfileCardToCanvas(previewCanvasRef, { ...opts, scale: 0.5 });
+                    renderProfileCardToCanvas(previewCanvasRef, { ...opts, scale: 0.4 });
                 }
             });
         },
