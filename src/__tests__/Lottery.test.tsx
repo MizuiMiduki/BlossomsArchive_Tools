@@ -181,4 +181,26 @@ describe("Lottery", () => {
         expect(volumeSlider2.value).toBe("0");
         unmount2();
     });
+
+    it("ルーレット・あみだくじ・チーム分けモードを切り替えて実行できること", () => {
+        render(() => <Lottery />);
+        const textarea = screen.getByPlaceholderText(/項目 A/) as HTMLTextAreaElement;
+        fireEvent.input(textarea, { target: { value: "Aさん\nBさん\nCさん\nDさん" } });
+
+        // ルーレットモード
+        fireEvent.click(screen.getByRole("button", { name: "ルーレット" }));
+        expect(screen.getByLabelText("ルーレット盤面")).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "ルーレットを回す" })).toBeInTheDocument();
+
+        // あみだくじモード
+        fireEvent.click(screen.getByRole("button", { name: "あみだくじ" }));
+        fireEvent.click(screen.getByRole("button", { name: "あみだくじを作成" }));
+        expect(screen.getByLabelText("あみだくじ盤面")).toBeInTheDocument();
+
+        // チーム分けモード
+        fireEvent.click(screen.getByRole("button", { name: "チーム分け" }));
+        fireEvent.click(screen.getByRole("button", { name: "チーム分けを実行" }));
+        expect(screen.getByText(/チーム A/)).toBeInTheDocument();
+        expect(screen.getByText(/チーム B/)).toBeInTheDocument();
+    });
 });

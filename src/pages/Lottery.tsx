@@ -1,10 +1,22 @@
-import { createSignal, onSettled, Show, For } from "solid-js";
+import { createSignal, createMemo, onSettled, Show, For } from "solid-js";
 import AdSense from "../components/AdSense";
 import BudouX from "../components/BudouX";
 import ToolIcon from "../components/ToolIcon";
 import { delayedCall, playPageEntrance, animatePop } from "../utils/animations";
 import { playNotificationSound, playClockTickSound, initAudio } from "../utils/sound";
 import { usePageI18n } from "../i18n/index";
+import {
+    type AmidakujiData,
+    type TeamGroup,
+    buildWheelSegments,
+    pickRouletteWinner,
+    generateAmidakuji,
+    traceAmidakujiPolyline,
+    divideIntoTeams,
+    formatTeamsSummary,
+} from "../utils/lotteryModes";
+
+export type LotteryToolMode = "lottery" | "wheel" | "amidakuji" | "teams";
 
 interface HistoryItem {
     id: number;
@@ -44,6 +56,28 @@ export default function Lottery() {
     const [copied, setCopied] = createSignal(false);
     const [shared, setShared] = createSignal(false);
     const [history, setHistory] = createSignal<HistoryItem[]>([]);
+
+    // 拡張モード（ルーレット・あみだくじ・チーム分け）
+    const [toolMode, setToolMode] = createSignal<LotteryToolMode>("lottery");
+    const [wheelRotation, setWheelRotation] = createSignal<number>(0);
+    const [wheelWinner, setWheelWinner] = createSignal<string>("");
+    const [isSpinningWheel, setIsSpinningWheel] = createSignal<boolean>(false);
+    const [amidaGoalsText, setAmidaGoalsText] = createSignal<string>("");
+    const [amidaData, setAmidaData] = createSignal<AmidakujiData | null>(null);
+    const [activeAmidaCol, setActiveAmidaCol] = createSignal<number | null>(null);
+    const [revealAllAmida, setRevealAllAmida] = createSignal<boolean>(false);
+    const [teamCount, setTeamCount] = createSignal<number>(2);
+    const [teamGroups, setTeamGroups] = createSignal<TeamGroup[]>([]);
+    const [teamCopied, setTeamCopied] = createSignal<boolean>(false);
+
+    const parsedItems = createMemo(() =>
+        inputText()
+            .split("\n")
+            .map((item) => item.trim())
+            .filter((item) => item !== ""),
+    );
+
+    const wheelSegments = createMemo(() => buildWheelSegments(parsedItems()));
 
     let containerRef: HTMLDivElement | undefined;
     let drawButtonRef: HTMLButtonElement | undefined;
@@ -276,6 +310,53 @@ export default function Lottery() {
         setHistory([]);
     };
 
+    const spinVisualWheel = () => {
+        const items = parsedItems();
+        if (items.length === 0 || isSpinningWheel()) return;
+        const { winner, nextRotationDeg } = pickRouletteWinner(items, wheelRotation());
+        setIsSpinningWheel(true);
+        setWheelWinner("");
+        setWheelRotation(nextRotationDeg);
+        const t = window.setTimeout(() => {
+            setIsSpinningWheel(false);
+            setWheelWinner(winner);
+        }, 3100);
+        animationTimers.push(t);
+    };
+
+    const buildAmidakujiBoard = () => {
+        const items = parsedItems();
+        if (items.length < 2) return;
+        const customGoals = amidaGoalsText()
+            .split("\n")
+            .map((g) => g.trim())
+            .filter((g) => g !== "");
+        const data = generateAmidakuji(
+            items,
+            customGoals.length >= items.length ? customGoals : undefined,
+        );
+        setAmidaData(data);
+        setActiveAmidaCol(0);
+        setRevealAllAmida(false);
+    };
+
+    const runTeamDivision = () => {
+        const items = parsedItems();
+        if (items.length < 2) return;
+        setTeamGroups(divideIntoTeams(items, teamCount()));
+        setTeamCopied(false);
+    };
+
+    const copyTeamSummary = async () => {
+        if (teamGroups().length === 0) return;
+        try {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(formatTeamsSummary(teamGroups()));
+                setTeamCopied(true);
+            }
+        } catch {}
+    };
+
     return (
         <div ref={containerRef} class="ba-page ba-page--wide">
             {/* メインツールカード：左右スプリット（2カラム） */}
@@ -291,6 +372,29 @@ export default function Lottery() {
                         style={{ "margin-top": "0.5rem", "margin-bottom": 0, "font-weight": 600, "line-height": 1.6 }}
                         text={description()}
                     />
+                    <div class="ba-flex ba-flex-wrap ba-gap-2" style={{ "margin-top": "1rem" }}>
+                        <For
+                            each={[
+                                { id: "lottery", label: "公平抽選" },
+                                { id: "wheel", label: "ルーレット" },
+                                { id: "amidakuji", label: "あみだくじ" },
+                                { id: "teams", label: "チーム分け" },
+                            ] as const}
+                        >
+                            {(m) => (
+                                <button
+                                    type="button"
+                                    class={`ba-btn ba-btn--sm ${
+                                        toolMode() === m.id ? "ba-btn--primary" : "ba-btn--outline"
+                                    }`}
+                                    onClick={() => setToolMode(m.id)}
+                                    aria-pressed={toolMode() === m.id ? "true" : "false"}
+                                >
+                                    {m.label}
+                                </button>
+                            )}
+                        </For>
+                    </div>
                 </div>
 
                 {/* グリッドレイアウト */}
@@ -642,6 +746,336 @@ export default function Lottery() {
                         </Show>
                     </div>
                 </div>
+
+                {/* ルーレットモード */}
+                <Show when={toolMode() === "wheel"}>
+                    <section class="ba-panel ba-stack-4" style={{ padding: "1.25rem" }}>
+                        <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2">
+                            <h2 class="ba-title-md">ビジュアル・ルーレット</h2>
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn--primary ba-btn--sm"
+                                disabled={parsedItems().length === 0 || isSpinningWheel()}
+                                onClick={spinVisualWheel}
+                            >
+                                {isSpinningWheel() ? "回転中..." : "ルーレットを回す"}
+                            </button>
+                        </div>
+
+                        <Show
+                            when={parsedItems().length > 0}
+                            fallback={
+                                <p class="ba-text-sm ba-text-muted">
+                                    左のリストに候補を1つ以上入力してください。
+                                </p>
+                            }
+                        >
+                            <div class="ba-flex-col ba-items-center ba-gap-4">
+                                <div style={{ position: "relative", width: "320px", height: "320px" }}>
+                                    <div
+                                        aria-hidden="true"
+                                        style={{
+                                            position: "absolute",
+                                            top: "-4px",
+                                            left: "50%",
+                                            transform: "translateX(-50%)",
+                                            "z-index": "5",
+                                            width: "0",
+                                            height: "0",
+                                            "border-left": "12px solid transparent",
+                                            "border-right": "12px solid transparent",
+                                            "border-top": "22px solid var(--ba-primary)",
+                                        }}
+                                    />
+                                    <svg
+                                        viewBox="0 0 320 320"
+                                        width="320"
+                                        height="320"
+                                        style={{
+                                            transform: `rotate(${wheelRotation()}deg)`,
+                                            transition: isSpinningWheel()
+                                                ? "transform 3s cubic-bezier(0.12, 0.85, 0.18, 1)"
+                                                : "none",
+                                        }}
+                                        aria-label="ルーレット盤面"
+                                    >
+                                        <For each={wheelSegments()}>
+                                            {(seg) => (
+                                                <g>
+                                                    <path
+                                                        d={seg.pathData}
+                                                        fill={seg.color}
+                                                        stroke="#ffffff"
+                                                        stroke-width="2"
+                                                    />
+                                                    <text
+                                                        x={seg.labelX}
+                                                        y={seg.labelY}
+                                                        fill="#ffffff"
+                                                        font-size="12"
+                                                        font-weight="700"
+                                                        text-anchor="middle"
+                                                        dominant-baseline="middle"
+                                                        transform={`rotate(${seg.labelAngle}, ${seg.labelX}, ${seg.labelY})`}
+                                                    >
+                                                        {seg.label.slice(0, 10)}
+                                                    </text>
+                                                </g>
+                                            )}
+                                        </For>
+                                    </svg>
+                                </div>
+
+                                <Show when={wheelWinner()}>
+                                    <div
+                                        class="ba-badge ba-badge--success"
+                                        style={{ padding: "0.6rem 1.25rem", "font-size": "1rem" }}
+                                    >
+                                        結果: {wheelWinner()}
+                                    </div>
+                                </Show>
+                            </div>
+                        </Show>
+                    </section>
+                </Show>
+
+                {/* あみだくじモード */}
+                <Show when={toolMode() === "amidakuji"}>
+                    <section class="ba-panel ba-stack-4" style={{ padding: "1.25rem" }}>
+                        <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2">
+                            <h2 class="ba-title-md">あみだくじメーカー（最大12名）</h2>
+                            <div class="ba-flex ba-gap-2">
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn--primary ba-btn--sm"
+                                    disabled={parsedItems().length < 2}
+                                    onClick={buildAmidakujiBoard}
+                                >
+                                    あみだくじを作成
+                                </button>
+                                <Show when={amidaData()}>
+                                    <button
+                                        type="button"
+                                        class="ba-btn ba-btn--outline ba-btn--sm"
+                                        onClick={() => setRevealAllAmida((v) => !v)}
+                                    >
+                                        {revealAllAmida() ? "全員一覧を隠す" : "全員の結果を表示"}
+                                    </button>
+                                </Show>
+                            </div>
+                        </div>
+
+                        <label class="ba-field">
+                            <span class="ba-label">ゴール（賞品・役割）リスト（任意・1行1項目）</span>
+                            <textarea
+                                class="ba-textarea"
+                                rows={2}
+                                placeholder="空欄の場合は「★ 当たり」「結果 2」などが自動設定されます"
+                                value={amidaGoalsText()}
+                                onInput={(e) => setAmidaGoalsText(e.currentTarget.value)}
+                                aria-label="あみだくじゴールリスト"
+                            />
+                        </label>
+
+                        <Show when={amidaData()}>
+                            {(data) => {
+                                const svgW = 560;
+                                const svgH = 260;
+                                const n = () => data().participants.length;
+                                const colX = (c: number) =>
+                                    n() > 1 ? 36 + (c * (svgW - 72)) / (n() - 1) : svgW / 2;
+                                const rowY = (r: number) =>
+                                    34 + ((r + 1) * (svgH - 68)) / (data().rows + 1);
+
+                                return (
+                                    <div class="ba-stack-3">
+                                        <div class="ba-flex ba-flex-wrap ba-gap-2">
+                                            <For each={data().participants}>
+                                                {(name, idx) => (
+                                                    <button
+                                                        type="button"
+                                                        class={`ba-btn ba-btn--xs ${
+                                                            activeAmidaCol() === idx()
+                                                                ? "ba-btn--primary"
+                                                                : "ba-btn--outline"
+                                                        }`}
+                                                        onClick={() => setActiveAmidaCol(idx())}
+                                                    >
+                                                        {name} のルート
+                                                    </button>
+                                                )}
+                                            </For>
+                                        </div>
+
+                                        <div style={{ "overflow-x": "auto" }}>
+                                            <svg
+                                                viewBox={`0 0 ${svgW} ${svgH}`}
+                                                style={{ width: "100%", "max-width": "640px", height: "auto" }}
+                                                aria-label="あみだくじ盤面"
+                                            >
+                                                <For each={data().participants}>
+                                                    {(name, idx) => (
+                                                        <g>
+                                                            <text
+                                                                x={colX(idx())}
+                                                                y={18}
+                                                                text-anchor="middle"
+                                                                font-size="11"
+                                                                font-weight="700"
+                                                                fill="currentColor"
+                                                            >
+                                                                {name.slice(0, 6)}
+                                                            </text>
+                                                            <line
+                                                                x1={colX(idx())}
+                                                                y1={34}
+                                                                x2={colX(idx())}
+                                                                y2={svgH - 34}
+                                                                stroke="currentColor"
+                                                                stroke-opacity="0.4"
+                                                                stroke-width="2"
+                                                            />
+                                                        </g>
+                                                    )}
+                                                </For>
+                                                <For each={data().rungs}>
+                                                    {(rg) => (
+                                                        <line
+                                                            x1={colX(rg.col)}
+                                                            y1={rowY(rg.row)}
+                                                            x2={colX(rg.col + 1)}
+                                                            y2={rowY(rg.row)}
+                                                            stroke="currentColor"
+                                                            stroke-opacity="0.55"
+                                                            stroke-width="2.5"
+                                                        />
+                                                    )}
+                                                </For>
+                                                <Show when={activeAmidaCol() !== null}>
+                                                    <polyline
+                                                        points={traceAmidakujiPolyline(
+                                                            activeAmidaCol()!,
+                                                            data(),
+                                                            svgW,
+                                                            svgH,
+                                                        )}
+                                                        fill="none"
+                                                        stroke="#e11d74"
+                                                        stroke-width="4"
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                    />
+                                                </Show>
+                                                <For each={data().goals}>
+                                                    {(goal, idx) => (
+                                                        <text
+                                                            x={colX(idx())}
+                                                            y={svgH - 12}
+                                                            text-anchor="middle"
+                                                            font-size="11"
+                                                            font-weight="700"
+                                                            fill="currentColor"
+                                                        >
+                                                            {goal.slice(0, 8)}
+                                                        </text>
+                                                    )}
+                                                </For>
+                                            </svg>
+                                        </div>
+
+                                        <Show when={activeAmidaCol() !== null}>
+                                            <p class="ba-text-sm ba-font-bold">
+                                                {data().participants[activeAmidaCol()!]} →{" "}
+                                                {data().goals[data().mapping[activeAmidaCol()!]]}
+                                            </p>
+                                        </Show>
+
+                                        <Show when={revealAllAmida()}>
+                                            <div class="ba-grid ba-grid--cols-2 ba-grid--sm-3 ba-gap-2">
+                                                <For each={data().participants}>
+                                                    {(name, idx) => (
+                                                        <div class="ba-badge ba-badge--neutral">
+                                                            {name} → {data().goals[data().mapping[idx()]]}
+                                                        </div>
+                                                    )}
+                                                </For>
+                                            </div>
+                                        </Show>
+                                    </div>
+                                );
+                            }}
+                        </Show>
+                    </section>
+                </Show>
+
+                {/* チーム分けモード */}
+                <Show when={toolMode() === "teams"}>
+                    <section class="ba-panel ba-stack-4" style={{ padding: "1.25rem" }}>
+                        <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-3">
+                            <h2 class="ba-title-md">ランダム・チーム分けメーカー</h2>
+                            <div class="ba-flex ba-items-center ba-gap-2">
+                                <label class="ba-flex ba-items-center ba-gap-2">
+                                    <span class="ba-text-xs ba-font-bold">チーム数</span>
+                                    <select
+                                        class="ba-select ba-select--sm"
+                                        value={String(teamCount())}
+                                        onChange={(e) =>
+                                            setTeamCount(Number.parseInt(e.currentTarget.value, 10))
+                                        }
+                                        aria-label="チーム数"
+                                    >
+                                        <For each={[2, 3, 4, 5, 6, 8, 10]}>
+                                            {(n) => <option value={String(n)}>{n}チーム</option>}
+                                        </For>
+                                    </select>
+                                </label>
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn--primary ba-btn--sm"
+                                    disabled={parsedItems().length < 2}
+                                    onClick={runTeamDivision}
+                                >
+                                    チーム分けを実行
+                                </button>
+                                <Show when={teamGroups().length > 0}>
+                                    <button
+                                        type="button"
+                                        class="ba-btn ba-btn--outline ba-btn--sm"
+                                        onClick={() => void copyTeamSummary()}
+                                    >
+                                        {teamCopied() ? "コピー完了" : "チーム結果をコピー"}
+                                    </button>
+                                </Show>
+                            </div>
+                        </div>
+
+                        <Show when={teamGroups().length > 0}>
+                            <div class="ba-grid ba-grid--cols-1 ba-grid--sm-2 ba-grid--lg-3 ba-gap-3">
+                                <For each={teamGroups()}>
+                                    {(team) => (
+                                        <div
+                                            class="ba-card ba-stack-2"
+                                            style={{ padding: "0.85rem" }}
+                                        >
+                                            <h3 class="ba-title-sm">
+                                                {team.name}（{team.members.length}名）
+                                            </h3>
+                                            <div class="ba-flex ba-flex-wrap ba-gap-1">
+                                                <For each={team.members}>
+                                                    {(m) => (
+                                                        <span class="ba-badge ba-badge--neutral">
+                                                            {m}
+                                                        </span>
+                                                    )}
+                                                </For>
+                                            </div>
+                                        </div>
+                                    )}
+                                </For>
+                            </div>
+                        </Show>
+                    </section>
+                </Show>
             </div>
 
             {/* 技術仕様 ＆ 学術的なQ&Aセクション */}
