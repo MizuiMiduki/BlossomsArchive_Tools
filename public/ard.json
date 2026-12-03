@@ -828,6 +828,31 @@
         "旅行や飲み会の立て替え精算を誰が誰にいくら払うか自動計算したい",
         "割り勘の精算結果をURLに圧縮してLINEで友達に共有したい"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:table-converter",
+      "displayName": "CSV・JSON・Markdown表変換 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/table-converter",
+      "description": "CSV・TSV・JSON配列・Markdownテーブルをブラウザ上で相互変換・整形できる無料ツールです。列幅揃え、JSONインデント調整、テーブルプレビュー、ファイル保存に対応しています。",
+      "capabilities": [
+        "CsvTsvParsingAndFormatting",
+        "JsonTableConversion",
+        "MarkdownTableAlignment",
+        "LiveTablePreview"
+      ],
+      "tags": [
+        "CSV変換",
+        "JSON変換",
+        "Markdownテーブル",
+        "表変換"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-04T00:00:00Z",
+      "representativeQueries": [
+        "CSVやJSON配列をきれいなMarkdownテーブルに変換・整形したい",
+        "Markdownの表をCSVやJSONに変換してダウンロードしたい"
+      ]
     }
   ]
 }

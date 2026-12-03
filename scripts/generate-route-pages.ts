@@ -192,6 +192,7 @@ const ROUTE_CHUNK_PREFIX: Record<string, string> = {
     "/sns-announcement-maker": "SnsAnnouncementMaker",
     "/pdf-studio": "PdfStudio",
     "/split-bill": "SplitBill",
+    "/table-converter": "TableConverter",
 };
 
 function findRouteChunk(routePath: string): string | undefined {

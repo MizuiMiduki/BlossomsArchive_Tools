@@ -367,6 +367,20 @@ export const routes: Route[] = [
         ],
     },
     {
+        path: "/table-converter",
+        title: "CSV・JSON・Markdown表変換",
+        description:
+            "CSV・TSV・JSON配列・Markdownテーブルをブラウザ上で相互変換・整形できる無料ツールです。列幅揃え、JSONインデント調整、テーブルプレビュー、ファイル保存に対応しています。",
+        applicationCategory: "DeveloperApplication",
+        keywords: [
+            "CSV変換",
+            "JSON変換",
+            "Markdownテーブル",
+            "表変換",
+            "TSV変換",
+        ],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

@@ -1342,6 +1342,44 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["разделить счет", "общие расходы", "путешествия"],
         },
     },
+    "/table-converter": {
+        ja: {
+            title: "CSV・JSON・Markdown表変換",
+            description:
+                "CSV・TSV・JSON配列・Markdownテーブルをブラウザ上で相互変換・整形できる無料ツールです。列幅揃え、JSONインデント調整、テーブルプレビュー、ファイル保存に対応しています。",
+            keywords: ["CSV変換", "JSON変換", "Markdownテーブル", "表変換"],
+        },
+        en: {
+            title: "CSV, JSON & Markdown Table Converter",
+            description:
+                "Convert and format CSV, TSV, JSON arrays, and Markdown tables mutually in your browser with column alignment, live preview, and file export.",
+            keywords: ["CSV to JSON", "Markdown table", "table converter", "TSV"],
+        },
+        ko: {
+            title: "CSV·JSON·Markdown 표 변환기",
+            description:
+                "CSV, TSV, JSON 배열과 Markdown 테이블을 브라우저에서 상호 변환하고 정렬할 수 있는 무료 도구입니다. 열 너비 맞춤 및 파일 저장을 지원합니다.",
+            keywords: ["CSV 변환", "JSON 변환", "Markdown 표"],
+        },
+        "zh-hans": {
+            title: "CSV・JSON・Markdown表格互转工具",
+            description:
+                "在浏览器本地实现CSV、TSV、JSON数组与Markdown表格的双向转换与格式化排版，支持列宽对齐、实时表格预览及文件导出。",
+            keywords: ["CSV转JSON", "Markdown表格", "表格转换"],
+        },
+        "zh-hant": {
+            title: "CSV・JSON・Markdown表格互轉工具",
+            description:
+                "在瀏覽器本地實現CSV、TSV、JSON陣列與Markdown表格的雙向轉換與格式化排版，支援欄寬對齊、即時表格預覽及檔案匯出。",
+            keywords: ["CSV轉JSON", "Markdown表格", "表格轉換"],
+        },
+        ru: {
+            title: "Таблицы CSV, JSON и Markdown",
+            description:
+                "Конвертируйте и форматируйте таблицы CSV, TSV, JSON и Markdown прямо в браузере с выравниванием колонок и предпросмотром.",
+            keywords: ["CSV в JSON", "Markdown таблица", "конвертер таблиц"],
+        },
+    },
 };
 
 export function getLocalizedRouteMeta(
