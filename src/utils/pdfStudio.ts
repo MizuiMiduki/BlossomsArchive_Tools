@@ -173,13 +173,31 @@ export async function splitPdfToSinglePageFiles(
 }
 
 let pdfJsConfigured = false;
+let pdfWorkerBlobUrl: string | null = null;
 
 async function loadPdfJs() {
     const pdfjsLib = await import("pdfjs-dist");
     if (!pdfJsConfigured && typeof window !== "undefined") {
         try {
             const workerModule = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
-            pdfjsLib.GlobalWorkerOptions.workerSrc = workerModule.default;
+            const workerUrl = workerModule.default;
+            if (typeof fetch === "function" && typeof workerUrl === "string" && workerUrl) {
+                try {
+                    const res = await fetch(workerUrl);
+                    if (res.ok) {
+                        const code = await res.text();
+                        const blob = new Blob([code], { type: "application/javascript" });
+                        if (pdfWorkerBlobUrl) URL.revokeObjectURL(pdfWorkerBlobUrl);
+                        pdfWorkerBlobUrl = createSafeBlobUrl(blob);
+                        pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerBlobUrl;
+                        pdfJsConfigured = true;
+                        return pdfjsLib;
+                    }
+                } catch {
+                    // fetch失敗時は元のworkerUrlへフォールバック
+                }
+            }
+            pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
             pdfJsConfigured = true;
         } catch {
             // テスト環境等でワーカーURL解決が不要な場合はフォールバック

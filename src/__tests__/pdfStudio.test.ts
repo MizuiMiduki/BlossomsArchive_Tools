@@ -86,4 +86,67 @@ describe("pdfStudio utilities", () => {
 
         expect(clickSpy).toHaveBeenCalledTimes(3);
     });
+
+    it("converts PDF pages to images via convertPdfPagesToImages and configures Blob worker when fetch succeeds", async () => {
+        const doc = await PDFDocument.create();
+        doc.addPage([200, 100]);
+        const pdfBytes = await doc.save();
+
+        const sources = new Map<string, PdfSourceFile>([
+            ["src1", { id: "src1", name: "sample.pdf", bytes: pdfBytes, pageCount: 1 }],
+        ]);
+        const pages: PdfPageItem[] = [
+            {
+                id: "p1",
+                sourceId: "src1",
+                sourceName: "sample.pdf",
+                sourcePageIndex: 0,
+                rotationDeg: 0,
+                selected: true,
+                thumbnailUrl: null,
+            },
+        ];
+
+        const { convertPdfPagesToImages } = await import("../utils/pdfStudio");
+        vi.stubGlobal("URL", {
+            ...URL,
+            createObjectURL: vi.fn(() => "blob:http://localhost/worker-or-img"),
+            revokeObjectURL: vi.fn(),
+        });
+        vi.stubGlobal(
+            "fetch",
+            vi.fn().mockResolvedValue({
+                ok: true,
+                text: async () => "/* pdf worker */",
+            }),
+        );
+        vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+            fillStyle: "",
+            fillRect: vi.fn(),
+        } as unknown as CanvasRenderingContext2D);
+        vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation((cb) => {
+            cb(new Blob(["img"], { type: "image/png" }));
+        });
+
+        vi.doMock("pdfjs-dist", () => ({
+            GlobalWorkerOptions: { workerSrc: "" },
+            getDocument: vi.fn(() => ({
+                promise: Promise.resolve({
+                    numPages: 1,
+                    getPage: vi.fn().mockResolvedValue({
+                        getViewport: () => ({ width: 200, height: 100 }),
+                        render: () => ({ promise: Promise.resolve() }),
+                    }),
+                }),
+                destroy: vi.fn(),
+            })),
+        }));
+
+        const images = await convertPdfPagesToImages(sources, pages, "image/png", 1.5);
+        expect(images).toHaveLength(1);
+        expect(images[0].fileName).toBe("pdf-page-1.png");
+        expect(images[0].width).toBe(200);
+        expect(images[0].height).toBe(100);
+        vi.doUnmock("pdfjs-dist");
+    });
 });
