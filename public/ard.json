@@ -950,6 +950,31 @@
         "XやBlueskyやMisskeyで丸型アイコンが見切れないか事前確認したい",
         "SNSのヘッダー比率やアイコンが重なる位置を確認して推奨サイズで保存したい"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:obs-overlay",
+      "displayName": "OBS配信用時計・タイマー・枠 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/obs-overlay",
+      "description": "色・フォント・透過度をURLパラメータで自由にカスタマイズし、そのままOBS Studioのブラウザソースに貼って使えるサーバー不要の配信用時計・カウントダウン・コメント枠ツールです。",
+      "capabilities": [
+        "ObsBrowserSourceOverlay",
+        "UrlParameterCustomization",
+        "StreamClockAndCountdown",
+        "CommentFrameWidget"
+      ],
+      "tags": [
+        "OBS",
+        "ブラウザソース",
+        "配信時計",
+        "コメント枠"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-04T00:00:00Z",
+      "representativeQueries": [
+        "OBSのブラウザソースにそのまま貼れる配信用時計やカウントダウンURLを作りたい",
+        "サーバーなしで色やフォントをURLパラメータで変えられる配信コメント枠を使いたい"
+      ]
     }
   ]
 }

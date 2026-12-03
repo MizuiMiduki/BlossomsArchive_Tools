@@ -47,6 +47,7 @@
 - [割引・ポイント・単価比較計算機](https://tools.blossomsarchive.com/price-compare/): 商品の割引率（%引き・円引き）・ポイント還元率・内容量（g/kg/ml/L/個）から1g・100gあたりの実質単価を自動計算し、どれが一番お得かを比較できる無料Webツールです。
 - [年齢・和暦・干支・学歴早見表](https://tools.blossomsarchive.com/age-era-table/): 生年月日や和暦から満年齢・数え年・干支・早生まれ対応の小学校〜大学入学卒業年を自動計算し、履歴書作成や西暦・和暦・年齢早見表として活用できる無料ツールです。
 - [SNSアイコン・ヘッダー比率確認](https://tools.blossomsarchive.com/sns-avatar-checker/): X・Bluesky・Misskey・Threads・Mastodon・LINEの丸型アイコン見切れやヘッダー比率（3:1 / 9:16）・アイコン重なり位置をリアルタイム確認し、推奨サイズでPNG出力できる無料ツールです。
+- [OBS配信用時計・タイマー・枠](https://tools.blossomsarchive.com/obs-overlay/): 色・フォント・透過度をURLパラメータで自由にカスタマイズし、そのままOBS Studioのブラウザソースに貼って使えるサーバー不要の配信用時計・カウントダウン・コメント枠ツールです。
 
 ## 開発・運営情報
 - 運営元: BlossomsArchive (https://blossomsarchive.com)

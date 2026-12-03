@@ -1532,6 +1532,44 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["круглый аватар", "размер шапки", "соцсети"],
         },
     },
+    "/obs-overlay": {
+        ja: {
+            title: "OBS配信用時計・タイマー・枠",
+            description:
+                "色・フォント・透過度をURLパラメータで自由にカスタマイズし、そのままOBS Studioのブラウザソースに貼って使えるサーバー不要の配信用時計・カウントダウン・コメント枠ツールです。",
+            keywords: ["OBS", "ブラウザソース", "配信時計", "コメント枠"],
+        },
+        en: {
+            title: "OBS Stream Clock, Timer & Frame",
+            description:
+                "Customize stream clock, countdown timer, and comment frame colors, fonts, and opacity via URL parameters for serverless OBS Browser Source.",
+            keywords: ["OBS overlay", "browser source", "stream clock", "countdown"],
+        },
+        ko: {
+            title: "OBS 방송용 시계·타이머·채팅창",
+            description:
+                "색상, 폰트, 투명도를 URL 파라미터로 자유롭게 커스터마이징해 OBS Studio 브라우저 소스에 바로 붙여넣어 쓰는 서버 없는 방송 오버레이 도구입니다.",
+            keywords: ["OBS 오버레이", "방송 시계", "카운트다운"],
+        },
+        "zh-hans": {
+            title: "OBS直播时钟・倒计时・评论框",
+            description:
+                "通过URL参数自由定制颜色、字体与透明度，无需服务器即可直接作为OBS Studio浏览器源使用的直播时钟、倒计时与评论边框工具。",
+            keywords: ["OBS插件", "直播时钟", "倒计时", "评论框"],
+        },
+        "zh-hant": {
+            title: "OBS直播時鐘・倒數計時・留言框",
+            description:
+                "透過URL參數自由自訂顏色、字型與透明度，無需伺服器即可直接作為OBS Studio瀏覽器來源使用的直播時鐘、倒數計時與留言邊框工具。",
+            keywords: ["OBS外掛", "直播時鐘", "倒數計時", "留言框"],
+        },
+        ru: {
+            title: "Оверлей для OBS: часы и таймер",
+            description:
+                "Настраивайте цвета, шрифты и прозрачность часов, таймера и рамки чата через URL-параметры для источника браузера в OBS Studio без сервера.",
+            keywords: ["OBS оверлей", "часы для стрима", "таймер"],
+        },
+    },
 };
 
 export function getLocalizedRouteMeta(

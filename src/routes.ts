@@ -437,6 +437,20 @@ export const routes: Route[] = [
         ],
     },
     {
+        path: "/obs-overlay",
+        title: "OBS配信用時計・タイマー・枠",
+        description:
+            "色・フォント・透過度をURLパラメータで自由にカスタマイズし、そのままOBS Studioのブラウザソースに貼って使えるサーバー不要の配信用時計・カウントダウン・コメント枠ツールです。",
+        applicationCategory: "MultimediaApplication",
+        keywords: [
+            "OBS",
+            "ブラウザソース",
+            "配信時計",
+            "コメント枠",
+            "カウントダウン",
+        ],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",
