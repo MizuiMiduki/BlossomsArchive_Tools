@@ -1000,6 +1000,53 @@
         "自分のSNS投稿の口癖やよく使うワードを診断して画像でシェアしたい",
         "MisskeyやBlueskyの投稿から活動時間帯（朝型・夜型）を分析したい"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:sns-wrapped",
+      "displayName": "SNS年間まとめカードメーカー | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/sns-wrapped",
+      "description": "Misskey・Mastodon・Blueskyと連携し、対象年（アカウント開設年〜今年）の投稿数・頻出ワード・反響投稿をブラウザ内だけで集計してSNS年間まとめ画像（PNG）を作成できるツールです。",
+      "capabilities": [
+        "SnsAccountAuthAndSync",
+        "DynamicTargetYearAggregation",
+        "WrappedSummaryCardPngExport"
+      ],
+      "tags": [
+        "SNS年間まとめ",
+        "Wrapped",
+        "振り返りカード"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-04T00:00:00Z",
+      "representativeQueries": [
+        "今年のSNS投稿数やよく使ったワードをまとめたWrappedカード画像を作りたい",
+        "アカウント作成年から今年までの任意の年のSNS活動を振り返り集計したい"
+      ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:best-shots-collage",
+      "displayName": "ベストショットモザイク＆カレンダー | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/best-shots-collage",
+      "description": "連携SNSの対象年の画像投稿やローカル写真から、年間カレンダー風レイアウトやモザイクアート・コラージュ画像を完全ブラウザ完結で生成・保存できる無料Webツールです。",
+      "capabilities": [
+        "SnsYearImageExtraction",
+        "AnnualCalendarLayoutGenerator",
+        "MosaicCollagePngExport"
+      ],
+      "tags": [
+        "ベストショット",
+        "モザイクアート",
+        "写真カレンダー",
+        "コラージュ"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-04T00:00:00Z",
+      "representativeQueries": [
+        "今年SNSに投稿したベストショット画像を12ヶ月カレンダーやモザイクアートにまとめたい",
+        "指定した年の写真投稿から年次ベストショットコラージュ画像を作成したい"
+      ]
     }
   ]
 }

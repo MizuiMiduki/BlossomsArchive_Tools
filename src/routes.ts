@@ -465,6 +465,34 @@ export const routes: Route[] = [
         ],
     },
     {
+        path: "/sns-wrapped",
+        title: "SNS年間まとめカードメーカー",
+        description:
+            "Misskey・Mastodon・Blueskyと連携し、対象年（アカウント開設年〜今年）の投稿数・頻出ワード・反響投稿をブラウザ内だけで集計してSNS年間まとめ画像（PNG）を作成できるツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: [
+            "SNS年間まとめ",
+            "Wrapped",
+            "振り返りカード",
+            "Misskey Bluesky Mastodon",
+            "年次レポート",
+        ],
+    },
+    {
+        path: "/best-shots-collage",
+        title: "ベストショットモザイク＆カレンダー",
+        description:
+            "連携SNSの対象年の画像投稿やローカル写真から、年間カレンダー風レイアウトやモザイクアート・コラージュ画像を完全ブラウザ完結で生成・保存できる無料Webツールです。",
+        applicationCategory: "DesignApplication",
+        keywords: [
+            "ベストショット",
+            "モザイクアート",
+            "写真カレンダー",
+            "コラージュ生成",
+            "年間まとめ画像",
+        ],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

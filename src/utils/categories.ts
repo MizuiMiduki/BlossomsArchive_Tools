@@ -36,6 +36,7 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/age-era-table": { category: "utility", icon: "clock" },
     "/obs-overlay": { category: "utility", icon: "monitor" },
     "/sns-style-analyzer": { category: "utility", icon: "text" },
+    "/sns-wrapped": { category: "utility", icon: "frame" },
 
     // 写真・カメラ・メディア
     "/ar-camera": { category: "camera", icon: "camera" },
@@ -48,6 +49,7 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/video-compressor": { category: "camera", icon: "video" },
     "/mosaic-art": { category: "camera", icon: "grid" },
     "/sns-avatar-checker": { category: "camera", icon: "image" },
+    "/best-shots-collage": { category: "camera", icon: "grid" },
 
     // 開発者・Web制作
     "/json-formatter": { category: "developer", icon: "code" },

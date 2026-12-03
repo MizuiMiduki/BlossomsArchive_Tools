@@ -43,6 +43,8 @@ import AgeEraTable from "../pages/AgeEraTable";
 import SnsAvatarChecker from "../pages/SnsAvatarChecker";
 import ObsOverlay from "../pages/ObsOverlay";
 import SnsStyleAnalyzer from "../pages/SnsStyleAnalyzer";
+import SnsWrapped from "../pages/SnsWrapped";
+import BestShotsCollage from "../pages/BestShotsCollage";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -207,6 +209,16 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/sns-style-analyzer",
         name: "SnsStyleAnalyzer",
         component: SnsStyleAnalyzer,
+    },
+    {
+        path: "/sns-wrapped",
+        name: "SnsWrapped",
+        component: SnsWrapped,
+    },
+    {
+        path: "/best-shots-collage",
+        name: "BestShotsCollage",
+        component: BestShotsCollage,
     },
     { path: "/privacy", name: "PrivacyPolicy", component: PrivacyPolicy },
     { path: "/credits", name: "Credits", component: Credits },

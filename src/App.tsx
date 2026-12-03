@@ -45,6 +45,8 @@ const AgeEraTable = lazy(() => import("./pages/AgeEraTable"));
 const SnsAvatarChecker = lazy(() => import("./pages/SnsAvatarChecker"));
 const ObsOverlay = lazy(() => import("./pages/ObsOverlay"));
 const SnsStyleAnalyzer = lazy(() => import("./pages/SnsStyleAnalyzer"));
+const SnsWrapped = lazy(() => import("./pages/SnsWrapped"));
+const BestShotsCollage = lazy(() => import("./pages/BestShotsCollage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -89,6 +91,8 @@ const baseRoutes = [
     { path: "/sns-avatar-checker", component: SnsAvatarChecker },
     { path: "/obs-overlay", component: ObsOverlay },
     { path: "/sns-style-analyzer", component: SnsStyleAnalyzer },
+    { path: "/sns-wrapped", component: SnsWrapped },
+    { path: "/best-shots-collage", component: BestShotsCollage },
 ];
 
 const allRoutes = [...baseRoutes];
