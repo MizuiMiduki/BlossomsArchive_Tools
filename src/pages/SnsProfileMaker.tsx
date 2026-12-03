@@ -26,11 +26,11 @@ import {
     renderProfileCardToCanvas,
 } from "../utils/snsProfileMaker";
 import {
-    parseMisskeyInput,
-    fetchMisskeyUserProfile,
+    type SnsPlatformId,
+    importSnsProfile,
     fetchCorsImageAsElement,
-    extractHashtagsFromText,
-} from "../utils/misskeyApi";
+} from "../utils/snsImportApi";
+import { buildSnsShareLinks, shareOrCopyPngBlob } from "../utils/snsShare";
 
 export default function SnsProfileMaker() {
     const { title: pageTitle, description } = usePageI18n("/sns-profile-maker", {
@@ -70,9 +70,10 @@ export default function SnsProfileMaker() {
     const [showWatermark, setShowWatermark] = createSignal<boolean>(true);
     const [statusMessage, setStatusMessage] = createSignal<string>("");
     const [isExporting, setIsExporting] = createSignal<boolean>(false);
-    const [misskeyInput, setMisskeyInput] = createSignal<string>("");
-    const [isFetchingMisskey, setIsFetchingMisskey] = createSignal<boolean>(false);
-    const [misskeyStatus, setMisskeyStatus] = createSignal<string>("");
+    const [snsPlatform, setSnsPlatform] = createSignal<SnsPlatformId>("auto");
+    const [snsImportInput, setSnsImportInput] = createSignal<string>("");
+    const [isFetchingSns, setIsFetchingSns] = createSignal<boolean>(false);
+    const [snsImportStatus, setSnsImportStatus] = createSignal<string>("");
 
     let objectUrlToRevoke: string | null = null;
     let statusTimer: number | null = null;
@@ -200,55 +201,32 @@ export default function SnsProfileMaker() {
         }
     };
 
-    const handleImportMisskey = async () => {
-        const parsed = parseMisskeyInput(misskeyInput());
-        if (!parsed || parsed.kind !== "user") {
-            setMisskeyStatus(
-                "例: @user@misskey.io または https://misskey.io/@user の形式で入力してください。",
-            );
-            return;
-        }
-
-        setIsFetchingMisskey(true);
-        setMisskeyStatus("Misskeyからプロフィールを取得中...");
+    const handleImportSns = async () => {
+        setIsFetchingSns(true);
+        setSnsImportStatus("SNSからプロフィールを取得中...");
         try {
-            const profile = await fetchMisskeyUserProfile(parsed.host, parsed.username);
-            const mappedItems =
-                profile.fields.length > 0
-                    ? profile.fields.slice(0, 6).map((f, idx) => ({
-                          id: `mk-${idx + 1}`,
-                          label: f.name || `項目 ${idx + 1}`,
-                          value: f.value || "-",
-                      }))
-                    : [
-                          {
-                              id: "mk-host",
-                              label: "Misskeyインスタンス",
-                              value: profile.host,
-                          },
-                          {
-                              id: "mk-notes",
-                              label: "ノート数",
-                              value: `${profile.notesCount.toLocaleString()} Notes`,
-                          },
-                          {
-                              id: "mk-followers",
-                              label: "フォロワー",
-                              value: `${profile.followersCount.toLocaleString()} Followers`,
-                          },
-                      ];
+            const profile = await importSnsProfile(snsImportInput(), snsPlatform());
+            const mappedItems = profile.fields.slice(0, 6).map((f, idx) => ({
+                id: `sns-${idx + 1}`,
+                label: f.name || `項目 ${idx + 1}`,
+                value: f.value || "-",
+            }));
 
-            const extractedTags = extractHashtagsFromText(profile.description);
             setProfileData((prev) => ({
                 ...prev,
-                name: profile.name,
-                handle: `@${profile.username}@${profile.host}`,
-                bio: profile.description || prev.bio,
-                items: mappedItems,
-                tags: extractedTags.length > 0 ? extractedTags : prev.tags,
+                name: profile.name || prev.name,
+                handle: profile.handle || prev.handle,
+                bio: profile.bio || prev.bio,
+                items: mappedItems.length > 0 ? mappedItems : prev.items,
+                tags: profile.tags.length > 0 ? profile.tags : prev.tags,
             }));
-            if (extractedTags.length > 0) {
-                setTagsInput(extractedTags.join(", "));
+            if (profile.tags.length > 0) {
+                setTagsInput(profile.tags.join(", "));
+            }
+
+            if (profile.notice) {
+                setSnsImportStatus(profile.notice);
+                return;
             }
 
             if (profile.avatarUrl) {
@@ -257,24 +235,24 @@ export default function SnsProfileMaker() {
                     if (objectUrlToRevoke) URL.revokeObjectURL(objectUrlToRevoke);
                     objectUrlToRevoke = loaded.objectUrl;
                     setAvatarImage(loaded.img);
-                    setAvatarFileName(`Misskey (@${profile.username})`);
+                    setAvatarFileName(`${profile.platform} (${profile.handle})`);
                     setAvatarZoom(1);
                     setAvatarOffsetX(0);
                     setAvatarOffsetY(0);
-                    setMisskeyStatus(`@${profile.username}@${profile.host} の情報とアイコンを取り込みました。`);
+                    setSnsImportStatus(`${profile.handle} の情報とアイコンを取り込みました。`);
                 } catch {
-                    setMisskeyStatus(
-                        `@${profile.username}@${profile.host} のテキストを取り込みました（アイコン画像はCORS制限のため手動アップロードをご利用ください）。`,
+                    setSnsImportStatus(
+                        `${profile.handle} のテキストを取り込みました（アイコン画像はCORS制限のため手動アップロードをご利用ください）。`,
                     );
                 }
             } else {
-                setMisskeyStatus(`@${profile.username}@${profile.host} の情報を取り込みました。`);
+                setSnsImportStatus(`${profile.handle} の情報を取り込みました。`);
             }
         } catch (err) {
             const msg = err instanceof Error ? err.message : "取得に失敗しました。";
-            setMisskeyStatus(`取得エラー: ${msg}`);
+            setSnsImportStatus(`取得エラー: ${msg}`);
         } finally {
-            setIsFetchingMisskey(false);
+            setIsFetchingSns(false);
         }
     };
 
@@ -349,11 +327,52 @@ export default function SnsProfileMaker() {
         }
     };
 
-    const shareText = createMemo(() =>
-        encodeURIComponent(
-            `BlossomsArchive ToolsでSNSプロフィール画像を作成しました！ #BlossomsArchiveTools`,
-        ),
-    );
+    const shareTextRaw =
+        "BlossomsArchive ToolsでSNSプロフィール画像を作成しました！ #BlossomsArchiveTools";
+    const shareLinks = buildSnsShareLinks(shareTextRaw, "/sns-profile-maker");
+
+    const handleShareOrCopyImage = async () => {
+        if (isExporting()) return;
+        setIsExporting(true);
+        try {
+            const exportCanvas = document.createElement("canvas");
+            renderProfileCardToCanvas(exportCanvas, {
+                purpose: purpose(),
+                design: design(),
+                aspectRatio: aspectRatio(),
+                palette: activePalette(),
+                data: profileData(),
+                avatarImage: avatarImage(),
+                avatarZoom: avatarZoom(),
+                avatarOffsetX: avatarOffsetX(),
+                avatarOffsetY: avatarOffsetY(),
+                showWatermark: showWatermark(),
+                scale: 1,
+            });
+            const blob = await exportCanvasToPngBlob(exportCanvas);
+            if (!blob) {
+                showStatus("PNG画像の生成に失敗しました。");
+                return;
+            }
+            const result = await shareOrCopyPngBlob(
+                blob,
+                `sns-profile-${purpose()}-${design()}.png`,
+                "SNSプロフィール画像",
+                shareTextRaw,
+            );
+            if (result === "shared") {
+                showStatus("画像を共有しました。");
+            } else if (result === "copied") {
+                showStatus("PNG画像をクリップボードにコピーしました。各SNSの投稿欄に貼り付けできます。");
+            } else {
+                showStatus("お使いのブラウザは直接共有/コピーに非対応です。PNGをダウンロードしてご投稿ください。");
+            }
+        } catch {
+            showStatus("共有またはコピーがキャンセルされました。");
+        } finally {
+            setIsExporting(false);
+        }
+    };
 
     return (
         <div ref={containerRef} class="ba-container ba-stack-6">
@@ -374,37 +393,52 @@ export default function SnsProfileMaker() {
             <div class="ba-grid ba-grid--cols-1 ba-grid--lg-12 ba-gap-6">
                 {/* 左側：設定・編集パネル */}
                 <div class="ba-lg-col-span-6 ba-stack-5">
-                    {/* Misskey連携 */}
+                    {/* SNS連携（Misskey / Mastodon / Bluesky / Threads） */}
                     <section class="ba-card ba-stack-3">
                         <div class="ba-flex ba-items-center ba-justify-between">
-                            <h2 class="ba-title-md">Misskeyからプロフィールを取り込む（任意）</h2>
-                            <span class="ba-badge ba-badge--neutral">API連携</span>
+                            <h2 class="ba-title-md">SNSからプロフィールを取り込む（任意）</h2>
+                            <span class="ba-badge ba-badge--neutral">SNS連携</span>
                         </div>
                         <p class="ba-text-xs ba-text-muted">
-                            MisskeyのユーザーIDやURLを入力すると、名前・自己紹介・プロフィール項目・アイコンを自動反映できます。
+                            Misskey・Mastodon・Bluesky・Threads のアカウントやURLを入力すると、名前・ID・自己紹介・アイコン等を自動反映できます（ThreadsはIDのみ自動入力）。
                         </p>
                         <div class="ba-flex ba-flex-wrap ba-gap-2">
+                            <select
+                                class="ba-select ba-select--sm"
+                                style={{ "max-width": "135px" }}
+                                value={snsPlatform()}
+                                onChange={(e) =>
+                                    setSnsPlatform(e.currentTarget.value as SnsPlatformId)
+                                }
+                                aria-label="連携SNSを選択"
+                            >
+                                <option value="auto">自動判定</option>
+                                <option value="misskey">Misskey</option>
+                                <option value="mastodon">Mastodon</option>
+                                <option value="bluesky">Bluesky</option>
+                                <option value="threads">Threads</option>
+                            </select>
                             <input
                                 type="text"
                                 class="ba-input ba-input--sm"
-                                style={{ flex: "1 1 220px" }}
-                                placeholder="例: @user@misskey.io または https://misskey.io/@user"
-                                value={misskeyInput()}
-                                onInput={(e) => setMisskeyInput(e.currentTarget.value)}
-                                aria-label="MisskeyアカウントまたはURL"
+                                style={{ flex: "1 1 200px" }}
+                                placeholder="例: @user@misskey.io / @user@mastodon.social / user.bsky.social"
+                                value={snsImportInput()}
+                                onInput={(e) => setSnsImportInput(e.currentTarget.value)}
+                                aria-label="SNSアカウントまたはURL"
                             />
                             <button
                                 type="button"
                                 class="ba-btn ba-btn--sm ba-btn--secondary"
-                                onClick={handleImportMisskey}
-                                disabled={isFetchingMisskey()}
+                                onClick={handleImportSns}
+                                disabled={isFetchingSns()}
                             >
-                                {isFetchingMisskey() ? "取得中..." : "Misskeyから取得"}
+                                {isFetchingSns() ? "取得中..." : "SNSから取得"}
                             </button>
                         </div>
-                        <Show when={misskeyStatus()}>
+                        <Show when={snsImportStatus()}>
                             <p class="ba-text-xs ba-font-semibold" role="status">
-                                {misskeyStatus()}
+                                {snsImportStatus()}
                             </p>
                         </Show>
                     </section>
@@ -829,21 +863,39 @@ export default function SnsProfileMaker() {
                             <button
                                 type="button"
                                 class="ba-btn ba-btn--primary ba-btn--lg"
-                                style={{ flex: "1 1 220px" }}
+                                style={{ flex: "1 1 200px" }}
                                 onClick={handleDownloadPng}
                                 disabled={isExporting()}
                             >
                                 <ToolIcon name="download" class="ba-icon-sm" />
                                 {isExporting() ? "生成中..." : "PNG画像をダウンロード"}
                             </button>
-                            <a
-                                href={`https://twitter.com/intent/tweet?text=${shareText()}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="ba-btn ba-btn--outline ba-btn--lg"
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn--secondary ba-btn--lg"
+                                onClick={handleShareOrCopyImage}
+                                disabled={isExporting()}
                             >
-                                Xでシェアする
-                            </a>
+                                画像を共有 / コピー
+                            </button>
+                        </div>
+
+                        <div class="ba-stack-2">
+                            <span class="ba-label">各SNSでシェア</span>
+                            <div class="ba-flex ba-flex-wrap ba-gap-2">
+                                <For each={shareLinks}>
+                                    {(link) => (
+                                        <a
+                                            href={link.href}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="ba-btn ba-btn--sm ba-btn--outline"
+                                        >
+                                            {link.label}
+                                        </a>
+                                    )}
+                                </For>
+                            </div>
                         </div>
 
                         <Show when={statusMessage()}>

@@ -16,6 +16,10 @@ describe("SnsAnnouncementMaker Page", () => {
         expect(screen.getByRole("button", { name: "配信・イベント告知" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "バナー・ショーケース" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "PNG画像をダウンロード" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Blueskyでシェア" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Misskeyでシェア" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Threadsでシェア" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Mastodonでシェア" })).toBeInTheDocument();
     });
 
     it("用途別テンプレート・デザイン・カラーを変更でき、項目を追加できる", () => {
@@ -61,12 +65,12 @@ describe("SnsAnnouncementMaker Page", () => {
         vi.stubGlobal("fetch", fetchMock);
 
         render(() => <SnsAnnouncementMaker />);
-        const mkInput = screen.getByLabelText("MisskeyノートURLまたはアカウント");
+        const mkInput = screen.getByLabelText("SNS投稿URLまたはアカウント");
         fireEvent.input(mkInput, {
             target: { value: "https://misskey.io/notes/9xyz1234" },
         });
 
-        const mkBtn = screen.getByRole("button", { name: "Misskeyから取得" });
+        const mkBtn = screen.getByRole("button", { name: "SNSから取得" });
         fireEvent.click(mkBtn);
 
         const titleInput = await screen.findByDisplayValue("冬コミお品書き公開！");

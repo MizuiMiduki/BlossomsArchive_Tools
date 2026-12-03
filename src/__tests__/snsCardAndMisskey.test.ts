@@ -30,6 +30,13 @@ import {
     fetchMisskeyUserProfile,
     fetchMisskeyNote,
 } from "../utils/misskeyApi";
+import {
+    parseSnsInput,
+    stripHtmlToPlainText,
+    importSnsProfile,
+    importSnsPostOrProfile,
+} from "../utils/snsImportApi";
+import { buildSnsShareLinks } from "../utils/snsShare";
 
 function createMockCanvasContext(): CanvasRenderingContext2D {
     return {
@@ -224,5 +231,102 @@ describe("misskeyApi utilities", () => {
         const note = await fetchMisskeyNote("misskey.io", "9abc1234");
         expect(note.text).toContain("新刊のお知らせ");
         expect(note.imageUrl).toBe("https://misskey.io/files/sample.png");
+    });
+});
+
+describe("snsImportApi (Mastodon / Bluesky / Threads / Misskey)", () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    it("parses Bluesky, Mastodon, Threads, and Misskey inputs", () => {
+        expect(parseSnsInput("https://bsky.app/profile/alice.bsky.social")).toEqual({
+            platform: "bluesky",
+            kind: "user",
+            actor: "alice.bsky.social",
+        });
+        expect(parseSnsInput("https://bsky.app/profile/alice.bsky.social/post/3abc")).toEqual({
+            platform: "bluesky",
+            kind: "post",
+            actor: "alice.bsky.social",
+            rkey: "3abc",
+        });
+        expect(parseSnsInput("@alice@mastodon.social")).toEqual({
+            platform: "mastodon",
+            kind: "user",
+            host: "mastodon.social",
+            username: "alice",
+        });
+        expect(parseSnsInput("https://mastodon.social/@alice/11223344")).toEqual({
+            platform: "mastodon",
+            kind: "post",
+            host: "mastodon.social",
+            statusId: "11223344",
+        });
+        expect(parseSnsInput("https://www.threads.net/@alice_threads")).toEqual({
+            platform: "threads",
+            kind: "user",
+            username: "alice_threads",
+        });
+    });
+
+    it("strips HTML safely without incomplete multi-character sanitization", () => {
+        expect(stripHtmlToPlainText("<p>Hello<br>World &amp; Friends</p>")).toBe(
+            "Hello\nWorld & Friends",
+        );
+    });
+
+    it("imports Bluesky profile and Mastodon post and Threads handle", async () => {
+        const fetchMock = vi
+            .fn()
+            .mockResolvedValueOnce({
+                ok: true,
+                json: async () => ({
+                    handle: "alice.bsky.social",
+                    displayName: "Alice Bsky",
+                    description: "Hello #bluesky",
+                    avatar: "https://cdn.bsky.app/avatar.jpg",
+                    followersCount: 42,
+                    postsCount: 10,
+                }),
+            })
+            .mockResolvedValueOnce({
+                ok: true,
+                json: async () => ({
+                    content: "<p>Mastodon告知<br>詳細はこちら</p>",
+                    created_at: "2026-12-02T00:00:00Z",
+                    media_attachments: [{ type: "image", url: "https://mastodon.social/img.png" }],
+                    account: { username: "alice", display_name: "Alice Mstdn" },
+                }),
+            });
+        vi.stubGlobal("fetch", fetchMock);
+
+        const bskyProfile = await importSnsProfile("alice.bsky.social");
+        expect(bskyProfile.platform).toBe("bluesky");
+        expect(bskyProfile.name).toBe("Alice Bsky");
+
+        const mstdnPost = await importSnsPostOrProfile("https://mastodon.social/@alice/11223344");
+        expect(mstdnPost.platform).toBe("mastodon");
+        expect(mstdnPost.title).toBe("Mastodon告知");
+        expect(mstdnPost.imageUrl).toBe("https://mastodon.social/img.png");
+
+        const threadsProf = await importSnsProfile("https://www.threads.net/@alice_t");
+        expect(threadsProf.platform).toBe("threads");
+        expect(threadsProf.handle).toContain("@alice_t");
+        expect(threadsProf.notice).toBeTruthy();
+    });
+
+    it("builds share links for X, Bluesky, Misskey, Threads, and Mastodon", () => {
+        const links = buildSnsShareLinks("テスト投稿", "/sns-profile-maker");
+        expect(links.map((l) => l.id)).toEqual([
+            "x",
+            "bluesky",
+            "misskey",
+            "threads",
+            "mastodon",
+        ]);
+        for (const link of links) {
+            expect(link.href.startsWith("https://")).toBe(true);
+        }
     });
 });

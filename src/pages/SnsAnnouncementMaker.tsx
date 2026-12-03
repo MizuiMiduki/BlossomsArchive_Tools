@@ -26,11 +26,11 @@ import {
     renderAnnouncementCardToCanvas,
 } from "../utils/snsAnnouncementMaker";
 import {
-    parseMisskeyInput,
-    fetchMisskeyUserProfile,
-    fetchMisskeyNote,
+    type SnsPlatformId,
+    importSnsPostOrProfile,
     fetchCorsImageAsElement,
-} from "../utils/misskeyApi";
+} from "../utils/snsImportApi";
+import { buildSnsShareLinks, shareOrCopyPngBlob } from "../utils/snsShare";
 
 export default function SnsAnnouncementMaker() {
     const { title: pageTitle, description } = usePageI18n("/sns-announcement-maker", {
@@ -75,9 +75,10 @@ export default function SnsAnnouncementMaker() {
     const [showWatermark, setShowWatermark] = createSignal<boolean>(true);
     const [statusMessage, setStatusMessage] = createSignal<string>("");
     const [isExporting, setIsExporting] = createSignal<boolean>(false);
-    const [misskeyInput, setMisskeyInput] = createSignal<string>("");
-    const [isFetchingMisskey, setIsFetchingMisskey] = createSignal<boolean>(false);
-    const [misskeyStatus, setMisskeyStatus] = createSignal<string>("");
+    const [snsPlatform, setSnsPlatform] = createSignal<SnsPlatformId>("auto");
+    const [snsImportInput, setSnsImportInput] = createSignal<string>("");
+    const [isFetchingSns, setIsFetchingSns] = createSignal<boolean>(false);
+    const [snsImportStatus, setSnsImportStatus] = createSignal<string>("");
 
     let objectUrlToRevoke: string | null = null;
     let statusTimer: number | null = null;
@@ -203,96 +204,49 @@ export default function SnsAnnouncementMaker() {
         }
     };
 
-    const handleImportMisskey = async () => {
-        const parsed = parseMisskeyInput(misskeyInput());
-        if (!parsed) {
-            setMisskeyStatus(
-                "例: https://misskey.io/notes/xxxx または @user@misskey.io の形式で入力してください。",
-            );
-            return;
-        }
-
-        setIsFetchingMisskey(true);
-        setMisskeyStatus("Misskeyからデータを取得中...");
+    const handleImportSns = async () => {
+        setIsFetchingSns(true);
+        setSnsImportStatus("SNSからデータを取得中...");
         try {
-            if (parsed.kind === "note") {
-                const note = await fetchMisskeyNote(parsed.host, parsed.noteId);
-                const lines = note.text
-                    .split(/\r?\n/)
-                    .map((l) => l.trim())
-                    .filter(Boolean);
-                const firstLine = lines[0] || `${note.user.name} のお知らせ`;
-                const restText = lines.slice(1).join(" ") || note.text;
-                const formattedDate = note.createdAt
-                    ? note.createdAt.slice(0, 10).replace(/-/g, ".")
-                    : "";
+            const imported = await importSnsPostOrProfile(snsImportInput(), snsPlatform());
+            setAnnouncementData((prev) => ({
+                ...prev,
+                title: imported.title || prev.title,
+                subtitle: imported.subtitle || prev.subtitle,
+                dateTime: imported.dateTime || prev.dateTime,
+                location: imported.location || prev.location,
+                footer: imported.footer || prev.footer,
+            }));
 
-                setAnnouncementData((prev) => ({
-                    ...prev,
-                    title: firstLine.slice(0, 48),
-                    subtitle: restText.slice(0, 140) || prev.subtitle,
-                    dateTime: formattedDate || prev.dateTime,
-                    location: `${parsed.host} / @${note.user.username}`,
-                    footer: `@${note.user.username}@${note.user.host}`,
-                }));
+            if (imported.notice) {
+                setSnsImportStatus(imported.notice);
+                return;
+            }
 
-                const targetImgUrl = note.imageUrl || note.user.avatarUrl;
-                if (targetImgUrl) {
-                    try {
-                        const loaded = await fetchCorsImageAsElement(targetImgUrl);
-                        if (objectUrlToRevoke) URL.revokeObjectURL(objectUrlToRevoke);
-                        objectUrlToRevoke = loaded.objectUrl;
-                        setCoverImage(loaded.img);
-                        setCoverFileName(`Misskey Note (${parsed.noteId})`);
-                        setImageZoom(1);
-                        setImageOffsetX(0);
-                        setImageOffsetY(0);
-                        setMisskeyStatus("Misskeyノートの本文と画像を取り込みました。");
-                    } catch {
-                        setMisskeyStatus(
-                            "Misskeyノートの本文を取り込みました（画像はCORS制限のため手動アップロードをご利用ください）。",
-                        );
-                    }
-                } else {
-                    setMisskeyStatus("Misskeyノートの本文を取り込みました。");
+            if (imported.imageUrl) {
+                try {
+                    const loaded = await fetchCorsImageAsElement(imported.imageUrl);
+                    if (objectUrlToRevoke) URL.revokeObjectURL(objectUrlToRevoke);
+                    objectUrlToRevoke = loaded.objectUrl;
+                    setCoverImage(loaded.img);
+                    setCoverFileName(`${imported.platform} (${imported.footer})`);
+                    setImageZoom(1);
+                    setImageOffsetX(0);
+                    setImageOffsetY(0);
+                    setSnsImportStatus(`${imported.platform} の本文と画像を取り込みました。`);
+                } catch {
+                    setSnsImportStatus(
+                        `${imported.platform} のテキストを取り込みました（画像はCORS制限のため手動アップロードをご利用ください）。`,
+                    );
                 }
             } else {
-                const profile = await fetchMisskeyUserProfile(parsed.host, parsed.username);
-                setAnnouncementData((prev) => ({
-                    ...prev,
-                    subtitle: profile.description
-                        ? profile.description.slice(0, 140)
-                        : prev.subtitle,
-                    location: `${profile.host} / @${profile.username}`,
-                    footer: `@${profile.username}@${profile.host}`,
-                }));
-
-                const targetImgUrl = profile.bannerUrl || profile.avatarUrl;
-                if (targetImgUrl) {
-                    try {
-                        const loaded = await fetchCorsImageAsElement(targetImgUrl);
-                        if (objectUrlToRevoke) URL.revokeObjectURL(objectUrlToRevoke);
-                        objectUrlToRevoke = loaded.objectUrl;
-                        setCoverImage(loaded.img);
-                        setCoverFileName(`Misskey (@${profile.username})`);
-                        setImageZoom(1);
-                        setImageOffsetX(0);
-                        setImageOffsetY(0);
-                        setMisskeyStatus(`@${profile.username}@${profile.host} の情報と画像を取り込みました。`);
-                    } catch {
-                        setMisskeyStatus(
-                            `@${profile.username}@${profile.host} のテキストを取り込みました（画像はCORS制限のため手動アップロードをご利用ください）。`,
-                        );
-                    }
-                } else {
-                    setMisskeyStatus(`@${profile.username}@${profile.host} の情報を取り込みました。`);
-                }
+                setSnsImportStatus(`${imported.platform} のデータを取り込みました。`);
             }
         } catch (err) {
             const msg = err instanceof Error ? err.message : "取得に失敗しました。";
-            setMisskeyStatus(`取得エラー: ${msg}`);
+            setSnsImportStatus(`取得エラー: ${msg}`);
         } finally {
-            setIsFetchingMisskey(false);
+            setIsFetchingSns(false);
         }
     };
 
@@ -367,11 +321,52 @@ export default function SnsAnnouncementMaker() {
         }
     };
 
-    const shareText = createMemo(() =>
-        encodeURIComponent(
-            `BlossomsArchive ToolsでSNS告知・お品書き画像を作成しました！ #BlossomsArchiveTools`,
-        ),
-    );
+    const shareTextRaw =
+        "BlossomsArchive ToolsでSNS告知・お品書き画像を作成しました！ #BlossomsArchiveTools";
+    const shareLinks = buildSnsShareLinks(shareTextRaw, "/sns-announcement-maker");
+
+    const handleShareOrCopyImage = async () => {
+        if (isExporting()) return;
+        setIsExporting(true);
+        try {
+            const exportCanvas = document.createElement("canvas");
+            renderAnnouncementCardToCanvas(exportCanvas, {
+                purpose: purpose(),
+                design: design(),
+                aspectRatio: aspectRatio(),
+                palette: activePalette(),
+                data: announcementData(),
+                coverImage: coverImage(),
+                imageZoom: imageZoom(),
+                imageOffsetX: imageOffsetX(),
+                imageOffsetY: imageOffsetY(),
+                showWatermark: showWatermark(),
+                scale: 1,
+            });
+            const blob = await exportCanvasToPngBlob(exportCanvas);
+            if (!blob) {
+                showStatus("PNG画像の生成に失敗しました。");
+                return;
+            }
+            const result = await shareOrCopyPngBlob(
+                blob,
+                `sns-announcement-${purpose()}-${design()}.png`,
+                "SNS告知画像",
+                shareTextRaw,
+            );
+            if (result === "shared") {
+                showStatus("画像を共有しました。");
+            } else if (result === "copied") {
+                showStatus("PNG画像をクリップボードにコピーしました。各SNSの投稿欄に貼り付けできます。");
+            } else {
+                showStatus("お使いのブラウザは直接共有/コピーに非対応です。PNGをダウンロードしてご投稿ください。");
+            }
+        } catch {
+            showStatus("共有またはコピーがキャンセルされました。");
+        } finally {
+            setIsExporting(false);
+        }
+    };
 
     return (
         <div ref={containerRef} class="ba-container ba-stack-6">
@@ -392,37 +387,52 @@ export default function SnsAnnouncementMaker() {
             <div class="ba-grid ba-grid--cols-1 ba-grid--lg-12 ba-gap-6">
                 {/* 左側：設定・編集パネル */}
                 <div class="ba-lg-col-span-6 ba-stack-5">
-                    {/* Misskey連携 */}
+                    {/* SNS連携（Misskey / Mastodon / Bluesky / Threads） */}
                     <section class="ba-card ba-stack-3">
                         <div class="ba-flex ba-items-center ba-justify-between">
-                            <h2 class="ba-title-md">Misskeyからデータを取り込む（任意）</h2>
-                            <span class="ba-badge ba-badge--neutral">API連携</span>
+                            <h2 class="ba-title-md">SNSからデータを取り込む（任意）</h2>
+                            <span class="ba-badge ba-badge--neutral">SNS連携</span>
                         </div>
                         <p class="ba-text-xs ba-text-muted">
-                            MisskeyのノートURLやユーザーIDを入力すると、本文・日時・アカウント表記・添付画像やヘッダーを取り込めます。
+                            Misskey・Mastodon・Bluesky・Threads の投稿URLやアカウントを入力すると、本文・日時・画像等を自動反映できます（ThreadsはIDのみ自動入力）。
                         </p>
                         <div class="ba-flex ba-flex-wrap ba-gap-2">
+                            <select
+                                class="ba-select ba-select--sm"
+                                style={{ "max-width": "135px" }}
+                                value={snsPlatform()}
+                                onChange={(e) =>
+                                    setSnsPlatform(e.currentTarget.value as SnsPlatformId)
+                                }
+                                aria-label="連携SNSを選択"
+                            >
+                                <option value="auto">自動判定</option>
+                                <option value="misskey">Misskey</option>
+                                <option value="mastodon">Mastodon</option>
+                                <option value="bluesky">Bluesky</option>
+                                <option value="threads">Threads</option>
+                            </select>
                             <input
                                 type="text"
                                 class="ba-input ba-input--sm"
-                                style={{ flex: "1 1 220px" }}
-                                placeholder="例: https://misskey.io/notes/xxxx または @user@misskey.io"
-                                value={misskeyInput()}
-                                onInput={(e) => setMisskeyInput(e.currentTarget.value)}
-                                aria-label="MisskeyノートURLまたはアカウント"
+                                style={{ flex: "1 1 200px" }}
+                                placeholder="例: MisskeyノートURL / Mastodon投稿URL / Bluesky投稿URL"
+                                value={snsImportInput()}
+                                onInput={(e) => setSnsImportInput(e.currentTarget.value)}
+                                aria-label="SNS投稿URLまたはアカウント"
                             />
                             <button
                                 type="button"
                                 class="ba-btn ba-btn--sm ba-btn--secondary"
-                                onClick={handleImportMisskey}
-                                disabled={isFetchingMisskey()}
+                                onClick={handleImportSns}
+                                disabled={isFetchingSns()}
                             >
-                                {isFetchingMisskey() ? "取得中..." : "Misskeyから取得"}
+                                {isFetchingSns() ? "取得中..." : "SNSから取得"}
                             </button>
                         </div>
-                        <Show when={misskeyStatus()}>
+                        <Show when={snsImportStatus()}>
                             <p class="ba-text-xs ba-font-semibold" role="status">
-                                {misskeyStatus()}
+                                {snsImportStatus()}
                             </p>
                         </Show>
                     </section>
@@ -858,21 +868,39 @@ export default function SnsAnnouncementMaker() {
                             <button
                                 type="button"
                                 class="ba-btn ba-btn--primary ba-btn--lg"
-                                style={{ flex: "1 1 220px" }}
+                                style={{ flex: "1 1 200px" }}
                                 onClick={handleDownloadPng}
                                 disabled={isExporting()}
                             >
                                 <ToolIcon name="download" class="ba-icon-sm" />
                                 {isExporting() ? "生成中..." : "PNG画像をダウンロード"}
                             </button>
-                            <a
-                                href={`https://twitter.com/intent/tweet?text=${shareText()}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="ba-btn ba-btn--outline ba-btn--lg"
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn--secondary ba-btn--lg"
+                                onClick={handleShareOrCopyImage}
+                                disabled={isExporting()}
                             >
-                                Xでシェアする
-                            </a>
+                                画像を共有 / コピー
+                            </button>
+                        </div>
+
+                        <div class="ba-stack-2">
+                            <span class="ba-label">各SNSでシェア</span>
+                            <div class="ba-flex ba-flex-wrap ba-gap-2">
+                                <For each={shareLinks}>
+                                    {(link) => (
+                                        <a
+                                            href={link.href}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="ba-btn ba-btn--sm ba-btn--outline"
+                                        >
+                                            {link.label}
+                                        </a>
+                                    )}
+                                </For>
+                            </div>
                         </div>
 
                         <Show when={statusMessage()}>
