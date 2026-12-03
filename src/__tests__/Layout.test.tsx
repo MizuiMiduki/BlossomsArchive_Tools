@@ -362,4 +362,43 @@ describe("Layout Component", () => {
         unmount();
         vi.unstubAllEnvs();
     });
+
+    it("ツールページでは「完全ブラウザ完結・外部送信なし」と「関連ツール」が表示され、トップページやOBSモードでは非表示になること", async () => {
+        const ToolNavRouter = createRouter({
+            history: memoryHistory(),
+            routes: [
+                { path: "/", component: () => <div>ホーム</div> },
+                { path: "/calculator", component: () => <div>電卓本体</div> },
+                { path: "/obs-overlay", component: () => <div>OBS本体</div> },
+            ],
+        });
+
+        const { container } = render(() => (
+            <ToolNavRouter>
+                {(props) => <Layout>{props.children}</Layout>}
+            </ToolNavRouter>
+        ));
+
+        // 初期 "/" では非表示
+        expect(screen.queryByText("完全ブラウザ完結・外部送信なし")).not.toBeInTheDocument();
+        expect(screen.queryByText("関連ツール（次に使いやすいツール）")).not.toBeInTheDocument();
+
+        // "/calculator" へ遷移すると表示される
+        const calcLinks = screen.getAllByRole("link", { name: /電卓ツール/ });
+        fireEvent.click(calcLinks[0]);
+        expect(await screen.findByText("電卓本体")).toBeInTheDocument();
+        expect(screen.getByText("完全ブラウザ完結・外部送信なし")).toBeInTheDocument();
+        expect(screen.getByText("関連ツール（次に使いやすいツール）")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "すべてのツール一覧へ" })).toBeInTheDocument();
+        const relatedCards = container.querySelectorAll(".ba-related-card");
+        expect(relatedCards.length).toBe(3);
+
+        // "?obs=1" 時は ToolFooterNav が非表示になること
+        const { default: ToolFooterNav } = await import("../components/ToolFooterNav");
+        const { unmount: unmountObs } = render(() => (
+            <ToolFooterNav internalPath="/obs-overlay" locale="ja" search="?obs=1" />
+        ));
+        expect(screen.getAllByText("完全ブラウザ完結・外部送信なし").length).toBe(1);
+        unmountObs();
+    });
 });

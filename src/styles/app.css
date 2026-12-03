@@ -678,13 +678,13 @@ input[type="search"]::-webkit-search-decoration {
   color: var(--ba-primary-fg);
 }
 
-/* 広告スロット */
+/* 広告スロット（誤タップ防止のため上下に28px以上の余白を確保） */
 .ba-adsense {
   display: flex;
   justify-content: center;
   overflow: hidden;
   width: 100%;
-  margin-block: 1.25rem;
+  margin-block: 1.75rem;
   min-height: 250px;
   contain-intrinsic-size: 280px;
   content-visibility: auto;
@@ -738,6 +738,15 @@ input[type="search"]::-webkit-search-decoration {
 .ba-grid-3 { display: grid; grid-template-columns: 1fr; gap: 1rem; }
 .ba-grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
 
+.ba-grid--cols-1 { grid-template-columns: minmax(0, 1fr); }
+.ba-grid--cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ba-grid--cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+@media (min-width: 640px) {
+  .ba-grid--sm-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ba-grid--sm-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 @media (min-width: 768px) {
   .ba-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ba-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -746,6 +755,94 @@ input[type="search"]::-webkit-search-decoration {
 
 @media (min-width: 1024px) {
   .ba-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+  .ba-grid--lg-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ba-grid--lg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ba-grid--lg-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ba-grid--lg-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .ba-grid--lg-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .ba-lg-col-span-4 { grid-column: span 4 / span 4; }
+  .ba-lg-col-span-5 { grid-column: span 5 / span 5; }
+  .ba-lg-col-span-6 { grid-column: span 6 / span 6; }
+  .ba-lg-col-span-7 { grid-column: span 7 / span 7; }
+  .ba-lg-col-span-8 { grid-column: span 8 / span 8; }
+}
+
+.ba-container {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
+.ba-title-xl { font-size: clamp(1.375rem, 2.5vw, 1.875rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; margin: 0; }
+.ba-title-md { font-size: 1.125rem; font-weight: 700; line-height: 1.35; margin: 0; }
+.ba-title-sm { font-size: 0.9375rem; font-weight: 700; line-height: 1.4; margin: 0; }
+
+.ba-icon-box--primary {
+  background-color: color-mix(in srgb, var(--ba-primary) 12%, transparent);
+  color: var(--ba-primary);
+  border: 1px solid color-mix(in srgb, var(--ba-primary) 24%, transparent);
+}
+
+@media (max-width: 639.98px) {
+  .ba-btn:not(.ba-btn--xs):not(.ba-btn--sm):not(.ba-btn--square):not(.ba-btn--circle) {
+    min-height: 2.75rem;
+  }
+}
+
+/* ツール下部 安心表示 & 関連ツール導線 */
+.ba-tool-trust-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: var(--ba-radius);
+  border: 1px solid var(--ba-border);
+  background-color: var(--ba-surface);
+  font-size: 0.8125rem;
+  color: var(--ba-text-muted);
+}
+
+.ba-tool-trust-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  color: var(--ba-success);
+}
+
+.ba-related-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .ba-related-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1024px) {
+  .ba-related-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.ba-related-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--ba-radius);
+  border: 1px solid var(--ba-border);
+  background-color: var(--ba-surface);
+  color: var(--ba-text);
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.ba-related-card:hover {
+  border-color: var(--ba-primary);
+  background-color: var(--ba-surface-2);
+  transform: translateY(-1px);
 }
 
 .ba-text-xs { font-size: 0.75rem; }

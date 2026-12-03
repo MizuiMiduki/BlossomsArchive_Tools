@@ -61,12 +61,17 @@ export default function SplitBill() {
         calculateSplitSettlement(members(), expenses()),
     );
 
-    const refreshShareUrl = async () => {
-        const encoded = await encodeSplitStateToFragment({
+    const refreshShareUrl = async (state?: {
+        eventTitle: string;
+        members: SplitMember[];
+        expenses: SplitExpense[];
+    }) => {
+        const payload = state ?? {
             eventTitle: eventTitle(),
             members: members(),
             expenses: expenses(),
-        });
+        };
+        const encoded = await encodeSplitStateToFragment(payload);
         if (typeof window !== "undefined") {
             const base = `${window.location.origin}${window.location.pathname}`;
             const fullUrl = `${base}#d=${encoded}`;
@@ -87,8 +92,8 @@ export default function SplitBill() {
             members: members(),
             expenses: expenses(),
         }),
-        () => {
-            void refreshShareUrl();
+        (state) => {
+            void refreshShareUrl(state);
         },
     );
 
