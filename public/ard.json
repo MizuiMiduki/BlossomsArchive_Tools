@@ -803,6 +803,31 @@
         "複数のPDFをブラウザ上で安全に結合・並べ替え・分割したい",
         "PDFの各ページをPNGやJPEG画像に変換してダウンロードしたい"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:split-bill",
+      "displayName": "割り勘・イベント精算ツール | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/split-bill",
+      "description": "旅行や飲み会の立て替え分を入力すると最小送金回数で精算額を自動計算し、圧縮データをURLフラグメント(#)に保存してLINEなどでそのまま共有できる無料ツールです。",
+      "capabilities": [
+        "ExpenseSplitting",
+        "MinimumTransferCalculation",
+        "UrlHashCompressionShare",
+        "LineShare"
+      ],
+      "tags": [
+        "割り勘",
+        "立て替え精算",
+        "旅行精算",
+        "LINE共有"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-04T00:00:00Z",
+      "representativeQueries": [
+        "旅行や飲み会の立て替え精算を誰が誰にいくら払うか自動計算したい",
+        "割り勘の精算結果をURLに圧縮してLINEで友達に共有したい"
+      ]
     }
   ]
 }

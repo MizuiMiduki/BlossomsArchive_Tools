@@ -353,6 +353,20 @@ export const routes: Route[] = [
         ],
     },
     {
+        path: "/split-bill",
+        title: "割り勘・イベント精算ツール",
+        description:
+            "旅行や飲み会の立て替え分を入力すると最小送金回数で精算額を自動計算し、圧縮データをURLフラグメント(#)に保存してLINEなどでそのまま共有できる無料ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: [
+            "割り勘",
+            "立て替え精算",
+            "旅行精算",
+            "飲み会精算",
+            "LINE共有",
+        ],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

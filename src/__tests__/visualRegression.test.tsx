@@ -35,6 +35,7 @@ import AcrylicEdgeRemover from "../pages/AcrylicEdgeRemover";
 import SnsProfileMaker from "../pages/SnsProfileMaker";
 import SnsAnnouncementMaker from "../pages/SnsAnnouncementMaker";
 import PdfStudio from "../pages/PdfStudio";
+import SplitBill from "../pages/SplitBill";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -159,6 +160,11 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/pdf-studio",
         name: "PdfStudio",
         component: PdfStudio,
+    },
+    {
+        path: "/split-bill",
+        name: "SplitBill",
+        component: SplitBill,
     },
     { path: "/privacy", name: "PrivacyPolicy", component: PrivacyPolicy },
     { path: "/credits", name: "Credits", component: Credits },

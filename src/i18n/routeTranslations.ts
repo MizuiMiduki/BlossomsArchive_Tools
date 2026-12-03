@@ -1304,6 +1304,44 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["объединить PDF", "разделить PDF", "PDF в PNG"],
         },
     },
+    "/split-bill": {
+        ja: {
+            title: "割り勘・イベント精算ツール",
+            description:
+                "旅行や飲み会の立て替え分を入力すると最小送金回数で精算額を自動計算し、圧縮データをURLフラグメント(#)に保存してLINEなどでそのまま共有できる無料ツールです。",
+            keywords: ["割り勘", "立て替え精算", "旅行精算", "LINE共有"],
+        },
+        en: {
+            title: "Group Expense Splitter & Link Share",
+            description:
+                "Split travel or party expenses with minimum transfers and share compressed settlement details via URL hash (#) on LINE or chat.",
+            keywords: ["split bill", "expense settlement", "travel split", "URL share"],
+        },
+        ko: {
+            title: "더치페이·모임 정산 & 링크 공유",
+            description:
+                "여행이나 모임에서 대신 낸 비용을 입력하면 최소 송금 횟수로 정산 금액을 자동 계산하고 압축된 URL 해시(#)로 LINE 등에 공유할 수 있는 무료 도구입니다.",
+            keywords: ["더치페이", "정산 계산기", "여행 정산"],
+        },
+        "zh-hans": {
+            title: "聚会AA制分账与链接分享工具",
+            description:
+                "输入旅行或聚会的垫付明细，自动计算最少转账次数的分账方案，并将压缩数据写入URL井号(#)片段方便通过聊天分享。",
+            keywords: ["AA分账", "旅行结算", "聚会分摊"],
+        },
+        "zh-hant": {
+            title: "聚會AA制分帳與連結分享工具",
+            description:
+                "輸入旅行或聚會的墊付明細，自動計算最少轉帳次數的分帳方案，並將壓縮資料寫入URL井號(#)片段方便透過LINE分享。",
+            keywords: ["AA分帳", "旅行結算", "LINE分享"],
+        },
+        ru: {
+            title: "Разделение счетов и общих расходов",
+            description:
+                "Рассчитывайте минимальное количество переводов для общих трат в поездках и делитесь сжатой ссылкой с хэшем (#) в мессенджерах.",
+            keywords: ["разделить счет", "общие расходы", "путешествия"],
+        },
+    },
 };
 
 export function getLocalizedRouteMeta(
