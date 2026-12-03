@@ -157,9 +157,35 @@ const COMPRESSIBLE_EXTS = new Set([
     ".webmanifest",
 ]);
 
+function collectDistFiles(rootDir: string): Map<string, string> {
+    const fileMap = new Map<string, string>();
+    const canonicalRoot = fs.realpathSync(rootDir);
+    const stack: string[] = [canonicalRoot];
+
+    while (stack.length > 0) {
+        const currentDir = stack.pop()!;
+        const entries = fs.readdirSync(currentDir, { withFileTypes: true });
+        for (const entry of entries) {
+            const fullPath = path.join(currentDir, entry.name);
+            if (entry.isDirectory()) {
+                stack.push(fullPath);
+            } else if (entry.isFile()) {
+                const realPath = fs.realpathSync(fullPath);
+                if (realPath.startsWith(canonicalRoot + path.sep)) {
+                    const relUrl = "/" + path.relative(canonicalRoot, fullPath).split(path.sep).join("/");
+                    fileMap.set(relUrl, realPath);
+                }
+            }
+        }
+    }
+    return fileMap;
+}
+
 async function startPreviewServer() {
     console.log("🚀 Starting lightweight gzip static preview server on port 4173...");
     const distDir = path.resolve(ROOT_DIR, "dist");
+    const distFileMap = collectDistFiles(distDir);
+    const fallbackIndex = distFileMap.get("/index.html") || path.join(distDir, "index.html");
     const gzipCache = new Map<string, Buffer>();
     const rawCache = new Map<string, Buffer>();
 
@@ -172,27 +198,13 @@ async function startPreviewServer() {
             decodedPath = "/";
         }
 
-        const relPath = decodedPath.replace(/^\/+/, "");
-        let targetPath = path.resolve(distDir, relPath);
-        if (!targetPath.startsWith(distDir + path.sep) && targetPath !== distDir) {
-            res.writeHead(403);
-            res.end("Forbidden");
-            return;
-        }
-
-        if (fs.existsSync(targetPath) && fs.statSync(targetPath).isDirectory()) {
-            targetPath = path.join(targetPath, "index.html");
-        } else if (!fs.existsSync(targetPath)) {
-            const htmlCandidate = `${targetPath}.html`;
-            const indexCandidate = path.join(targetPath, "index.html");
-            if (fs.existsSync(htmlCandidate) && fs.statSync(htmlCandidate).isFile()) {
-                targetPath = htmlCandidate;
-            } else if (fs.existsSync(indexCandidate) && fs.statSync(indexCandidate).isFile()) {
-                targetPath = indexCandidate;
-            } else {
-                targetPath = path.join(distDir, "index.html");
-            }
-        }
+        const normalizedPath = "/" + decodedPath.replace(/^\/+|\/+$/g, "");
+        const basePath = normalizedPath === "/" ? "" : normalizedPath;
+        const targetPath =
+            (normalizedPath !== "/" ? distFileMap.get(normalizedPath) : undefined) ||
+            distFileMap.get(`${basePath}.html`) ||
+            distFileMap.get(`${basePath}/index.html`) ||
+            fallbackIndex;
 
         const ext = path.extname(targetPath).toLowerCase();
         const contentType = STATIC_MIME_TYPES[ext] || "application/octet-stream";
