@@ -853,6 +853,8 @@ export default function SnsAnnouncementMaker() {
                         >
                             <canvas
                                 ref={previewCanvasRef}
+                                width={640}
+                                height={360}
                                 style={{
                                     "max-width": "100%",
                                     "max-height": "540px",

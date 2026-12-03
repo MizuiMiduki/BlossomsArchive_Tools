@@ -801,8 +801,10 @@ export function renderProfileCardToCanvas(
         typeof options.scale === "number" && Number.isFinite(options.scale) && options.scale > 0
             ? Math.min(2, Math.max(0.25, options.scale))
             : 1;
-    canvas.width = Math.round(dim.width * scale);
-    canvas.height = Math.round(dim.height * scale);
+    const targetW = Math.round(dim.width * scale);
+    const targetH = Math.round(dim.height * scale);
+    if (canvas.width !== targetW) canvas.width = targetW;
+    if (canvas.height !== targetH) canvas.height = targetH;
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
