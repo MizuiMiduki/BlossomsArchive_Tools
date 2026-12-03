@@ -1456,6 +1456,44 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["цена за грамм", "калькулятор скидок", "кешбэк"],
         },
     },
+    "/age-era-table": {
+        ja: {
+            title: "年齢・和暦・干支・学歴早見表",
+            description:
+                "生年月日や和暦から満年齢・数え年・干支・早生まれ対応の小学校〜大学入学卒業年を自動計算し、履歴書作成や西暦・和暦・年齢早見表として活用できる無料ツールです。",
+            keywords: ["年齢早見表", "和暦西暦変換", "干支", "入学卒業年"],
+        },
+        en: {
+            title: "Age, Japanese Era & School Years",
+            description:
+                "Calculate age, Japanese era (Reiwa/Heisei/Showa), zodiac sign, and Japanese school enrollment/graduation years with an interactive reference table.",
+            keywords: ["Japanese era", "age table", "wareki", "zodiac", "school years"],
+        },
+        ko: {
+            title: "나이·일본 연호·띠·학력 조견표",
+            description:
+                "생년월일과 일본 연호(레이와·헤이세이·쇼와)로 만나이, 세는나이, 12간지 띠, 초중고대 입학·졸업 연도를 계산하고 조견표로 확인하는 무료 도구입니다.",
+            keywords: ["연호 변환", "나이 조견표", "입학 졸업 연도"],
+        },
+        "zh-hans": {
+            title: "年龄・日本年号・生肖・学历速查表",
+            description:
+                "根据出生日期或日本年号（令和/平成/昭和）自动计算周岁、虚岁、生肖以及小学至大学入学毕业年份，并提供可检索的年份速查表。",
+            keywords: ["日本年号", "年龄速查表", "生肖查询"],
+        },
+        "zh-hant": {
+            title: "年齡・日本年號・生肖・學歷速查表",
+            description:
+                "根據出生日期或日本年號（令和/平成/昭和）自動計算實歲、虛歲、生肖以及小學至大學入學畢業年份，並提供可檢索的年份速查表。",
+            keywords: ["日本年號", "年齡速查表", "生肖查詢"],
+        },
+        ru: {
+            title: "Возраст, эры Японии и зодиак",
+            description:
+                "Вычисляйте возраст, японскую эру (Рэйва, Хэйсэй, Сёва), знак зодиака и годы поступления и окончания школ в Японии с удобной таблицей.",
+            keywords: ["японская эра", "таблица возраста", "зодиак"],
+        },
+    },
 };
 
 export function getLocalizedRouteMeta(

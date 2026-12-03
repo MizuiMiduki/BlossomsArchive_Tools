@@ -195,6 +195,7 @@ const ROUTE_CHUNK_PREFIX: Record<string, string> = {
     "/table-converter": "TableConverter",
     "/text-diff": "TextDiff",
     "/price-compare": "PriceCompare",
+    "/age-era-table": "AgeEraTable",
 };
 
 function findRouteChunk(routePath: string): string | undefined {

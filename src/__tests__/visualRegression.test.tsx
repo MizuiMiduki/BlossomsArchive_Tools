@@ -39,6 +39,7 @@ import SplitBill from "../pages/SplitBill";
 import TableConverter from "../pages/TableConverter";
 import TextDiff from "../pages/TextDiff";
 import PriceCompare from "../pages/PriceCompare";
+import AgeEraTable from "../pages/AgeEraTable";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -183,6 +184,11 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/price-compare",
         name: "PriceCompare",
         component: PriceCompare,
+    },
+    {
+        path: "/age-era-table",
+        name: "AgeEraTable",
+        component: AgeEraTable,
     },
     { path: "/privacy", name: "PrivacyPolicy", component: PrivacyPolicy },
     { path: "/credits", name: "Credits", component: Credits },

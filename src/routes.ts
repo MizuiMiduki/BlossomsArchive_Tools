@@ -409,6 +409,20 @@ export const routes: Route[] = [
         ],
     },
     {
+        path: "/age-era-table",
+        title: "年齢・和暦・干支・学歴早見表",
+        description:
+            "生年月日や和暦から満年齢・数え年・干支・早生まれ対応の小学校〜大学入学卒業年を自動計算し、履歴書作成や西暦・和暦・年齢早見表として活用できる無料ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: [
+            "年齢早見表",
+            "和暦西暦変換",
+            "干支",
+            "入学卒業年",
+            "履歴書学歴",
+        ],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",
