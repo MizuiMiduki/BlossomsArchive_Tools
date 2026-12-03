@@ -7,6 +7,8 @@ import {
     SITE_URL,
     PUBLISHER_NAME,
 } from "../routes";
+import { ALL_LOCALES } from "../i18n/index";
+import { ROUTE_TRANSLATIONS, getLocalizedRouteMeta } from "../i18n/routeTranslations";
 
 describe("routes", () => {
     it("ルート配列が正しく定義されていること", () => {
@@ -123,6 +125,19 @@ describe("routes", () => {
             );
             expect(webpage?.mainEntity?.["@type"]).toBe("ItemList");
             expect(webpage?.mainEntity?.itemListElement?.length).toBeGreaterThanOrEqual(20);
+        });
+
+        it("全公開ルートが多言語翻訳 (ROUTE_TRANSLATIONS) に登録されており Web Tool フォールバックにならないこと", () => {
+            const publicRoutes = routes.filter((r) => !r.hidden);
+            for (const route of publicRoutes) {
+                expect(ROUTE_TRANSLATIONS[route.path]).toBeDefined();
+                for (const loc of ALL_LOCALES) {
+                    const meta = getLocalizedRouteMeta(route.path, loc);
+                    expect(meta.title).not.toBe("Web Tool");
+                    expect(meta.title.trim().length).toBeGreaterThan(0);
+                    expect(meta.description.trim().length).toBeGreaterThan(0);
+                }
+            }
         });
     });
 });

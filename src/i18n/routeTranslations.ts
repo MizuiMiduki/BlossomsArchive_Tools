@@ -1570,6 +1570,120 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["OBS оверлей", "часы для стрима", "таймер"],
         },
     },
+    "/sns-style-analyzer": {
+        ja: {
+            title: "投稿スタイル・口癖・活動時間診断",
+            description:
+                "SNS投稿テキストやMisskey・Mastodon・Bluesky・Threadsの投稿から、投稿タイプ・口癖ランキング・24時間活動時間帯を完全ブラウザ完結で無料診断し画像保存・共有できるWebツールです。",
+            keywords: ["投稿スタイル診断", "口癖診断", "活動時間帯", "SNS分析", "Misskey Bluesky"],
+        },
+        en: {
+            title: "SNS Post Style & Habit Analyzer",
+            description:
+                "Analyze SNS posts from Misskey, Mastodon, or Bluesky to discover your posting style, catchphrase ranking, and 24h activity heatmap locally.",
+            keywords: ["SNS style analyzer", "catchphrase analyzer", "activity hours", "Misskey Bluesky"],
+        },
+        ko: {
+            title: "SNS 글쓰기 스타일・말버릇・활동 시간대 진단",
+            description:
+                "Misskey, Mastodon, Bluesky, Threads 게시물이나 텍스트 로그에서 글쓰기 스타일, 자주 쓰는 말버릇 순위, 24시간 활동 시간대를 브라우저에서 안전하게 진단하고 이미지로 공유할 수 있습니다.",
+            keywords: ["SNS 스타일 진단", "말버릇 분석", "활동 시간대", "Misskey Bluesky"],
+        },
+        "zh-hans": {
+            title: "SNS发文风格・口癖・活跃时段诊断",
+            description:
+                "基于Misskey、Mastodon、Bluesky、Threads帖文或文本记录，在浏览器本地免费分析你的发文风格、高频口癖排行与24小时活跃时段并导出分享卡片。",
+            keywords: ["发文风格诊断", "口癖分析", "活跃时段", "SNS分析"],
+        },
+        "zh-hant": {
+            title: "SNS發文風格・口頭禪・活躍時段診斷",
+            description:
+                "透過Misskey、Mastodon、Bluesky、Threads貼文或文字紀錄，在瀏覽器本機免費分析你的發文風格、高頻口頭禪排行與24小時活躍時段並匯出分享圖片。",
+            keywords: ["發文風格診斷", "口頭禪分析", "活躍時段", "SNS分析"],
+        },
+        ru: {
+            title: "Анализ стиля постов и активности SNS",
+            description:
+                "Анализируйте посты из Misskey, Mastodon, Bluesky и текстовые логи прямо в браузере: тип стиля, частые фразы и 24-часовую карту активности.",
+            keywords: ["анализ постов", "частые фразы", "часы активности", "SNS"],
+        },
+    },
+    "/sns-wrapped": {
+        ja: {
+            title: "SNS年間まとめカードメーカー",
+            description:
+                "Misskey・Mastodon・Blueskyと連携し、対象年（アカウント開設年〜今年）の投稿数・頻出ワード・反響投稿をブラウザ内だけで集計してSNS年間まとめ画像（PNG）を作成できるツールです。",
+            keywords: ["SNS年間まとめ", "Wrapped", "振り返りカード", "Misskey Bluesky Mastodon", "年次レポート"],
+        },
+        en: {
+            title: "SNS Year Wrapped Card Maker",
+            description:
+                "Connect Misskey, Mastodon, or Bluesky to aggregate posts, top words, and popular posts for any year and save a shareable SNS Wrapped PNG.",
+            keywords: ["SNS Wrapped", "year in review", "annual summary card", "Misskey Bluesky Mastodon"],
+        },
+        ko: {
+            title: "SNS 연간 결산(Wrapped) 카드 메이커",
+            description:
+                "Misskey, Mastodon, Bluesky 계정과 연동해 선택한 연도의 게시물 수, 자주 쓴 단어, 인기 게시물을 브라우저에서 집계하고 공유용 연간 결산 PNG 카드를 생성합니다.",
+            keywords: ["SNS 연간 결산", "Wrapped 카드", "연말 정산", "Misskey Bluesky"],
+        },
+        "zh-hans": {
+            title: "SNS年度总结(Wrapped)卡片生成器",
+            description:
+                "关联Misskey、Mastodon或Bluesky账号，在浏览器本地统计指定年份的发文数、高频词与热门帖文，并生成可分享的年度总结PNG卡片。",
+            keywords: ["SNS年度总结", "Wrapped卡片", "年度回顾", "Misskey Bluesky"],
+        },
+        "zh-hant": {
+            title: "SNS年度總結(Wrapped)卡片產生器",
+            description:
+                "連結Misskey、Mastodon或Bluesky帳號，在瀏覽器本機統計指定年份的貼文數、高頻詞與熱門貼文，並產生可分享的年度總結PNG卡片。",
+            keywords: ["SNS年度總結", "Wrapped卡片", "年度回顧", "Misskey Bluesky"],
+        },
+        ru: {
+            title: "Генератор итогов года SNS (Wrapped)",
+            description:
+                "Подключите Misskey, Mastodon или Bluesky, чтобы подвести итоги выбранного года прямо в браузере и сохранить карточку Wrapped в PNG.",
+            keywords: ["итоги года SNS", "Wrapped", "карточка года", "Misskey Bluesky"],
+        },
+    },
+    "/best-shots-collage": {
+        ja: {
+            title: "ベストショットモザイク＆カレンダー",
+            description:
+                "連携SNSの対象年の画像投稿やローカル写真から、年間カレンダー風レイアウトやモザイクアート・コラージュ画像を完全ブラウザ完結で生成・保存できる無料Webツールです。",
+            keywords: ["ベストショット", "モザイクアート", "写真カレンダー", "コラージュ生成", "年間まとめ画像"],
+        },
+        en: {
+            title: "Best Shots Mosaic & Calendar Maker",
+            description:
+                "Create annual 12-month photo calendars and mosaic collage PNGs from your connected SNS image posts or local photos for any selected year, 100% client-side.",
+            keywords: ["best shots", "photo mosaic", "annual photo calendar", "collage maker"],
+        },
+        ko: {
+            title: "베스트 샷 모자이크 & 연간 캘린더",
+            description:
+                "연동된 SNS의 선택한 연도 이미지 게시물이나 로컬 사진으로 12개월 사진 캘린더와 모자이크 콜라주 PNG 이미지를 브라우저에서 바로 생성하고 저장할 수 있습니다.",
+            keywords: ["베스트 샷", "모자이크 아트", "사진 캘린더", "콜라주 만들기"],
+        },
+        "zh-hans": {
+            title: "年度最佳照片拼图＆日历生成器",
+            description:
+                "基于关联SNS指定年份的图片帖文或本地照片，在浏览器本地一键生成12个月照片日历或马赛克拼图PNG图片。",
+            keywords: ["年度最佳照片", "照片拼图", "年度日历", "马赛克拼贴"],
+        },
+        "zh-hant": {
+            title: "年度最佳照片拼圖＆日曆產生器",
+            description:
+                "基於連結SNS指定年份的圖片貼文或本機照片，在瀏覽器本機一鍵產生12個月照片日曆或馬賽克拼圖PNG圖片。",
+            keywords: ["年度最佳照片", "照片拼圖", "年度日曆", "馬賽克拼貼"],
+        },
+        ru: {
+            title: "Мозаика и календарь лучших фото",
+            description:
+                "Создавайте годовой фотокалендарь и мозаичный коллаж в PNG из фотопостов в соцсетях или локальных снимков за выбранный год прямо в браузере.",
+            keywords: ["лучшие фото", "фотокалендарь", "коллаж", "мозаика"],
+        },
+    },
 };
 
 export function getLocalizedRouteMeta(
