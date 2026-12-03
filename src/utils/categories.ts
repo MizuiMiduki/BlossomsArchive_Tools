@@ -35,6 +35,7 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/price-compare": { category: "utility", icon: "calculator" },
     "/age-era-table": { category: "utility", icon: "clock" },
     "/obs-overlay": { category: "utility", icon: "monitor" },
+    "/sns-style-analyzer": { category: "utility", icon: "text" },
 
     // 写真・カメラ・メディア
     "/ar-camera": { category: "camera", icon: "camera" },

@@ -44,6 +44,7 @@ const PriceCompare = lazy(() => import("./pages/PriceCompare"));
 const AgeEraTable = lazy(() => import("./pages/AgeEraTable"));
 const SnsAvatarChecker = lazy(() => import("./pages/SnsAvatarChecker"));
 const ObsOverlay = lazy(() => import("./pages/ObsOverlay"));
+const SnsStyleAnalyzer = lazy(() => import("./pages/SnsStyleAnalyzer"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -87,6 +88,7 @@ const baseRoutes = [
     { path: "/age-era-table", component: AgeEraTable },
     { path: "/sns-avatar-checker", component: SnsAvatarChecker },
     { path: "/obs-overlay", component: ObsOverlay },
+    { path: "/sns-style-analyzer", component: SnsStyleAnalyzer },
 ];
 
 const allRoutes = [...baseRoutes];

@@ -451,6 +451,20 @@ export const routes: Route[] = [
         ],
     },
     {
+        path: "/sns-style-analyzer",
+        title: "投稿スタイル・口癖・活動時間診断",
+        description:
+            "SNS投稿テキストやMisskey・Bluesky・Mastodonの公開投稿から、あなたの投稿タイプ・口癖ランキング・24時間活動時間帯を完全ブラウザ完結で無料診断し画像保存・共有できるWebツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: [
+            "投稿スタイル診断",
+            "口癖診断",
+            "活動時間帯",
+            "SNS分析",
+            "Misskey Bluesky",
+        ],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

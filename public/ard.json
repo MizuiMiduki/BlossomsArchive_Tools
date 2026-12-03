@@ -975,6 +975,31 @@
         "OBSのブラウザソースにそのまま貼れる配信用時計やカウントダウンURLを作りたい",
         "サーバーなしで色やフォントをURLパラメータで変えられる配信コメント枠を使いたい"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:sns-style-analyzer",
+      "displayName": "投稿スタイル・口癖・活動時間診断 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/sns-style-analyzer",
+      "description": "SNS投稿テキストやMisskey・Bluesky・Mastodonの公開投稿から、あなたの投稿タイプ・口癖ランキング・24時間活動時間帯を完全ブラウザ完結で無料診断し画像保存・共有できるWebツールです。",
+      "capabilities": [
+        "SnsPostStyleDiagnosis",
+        "CatchphraseFrequencyAnalysis",
+        "ActivityHourHeatmap",
+        "DiagnosisCardPngExport"
+      ],
+      "tags": [
+        "投稿スタイル診断",
+        "口癖診断",
+        "活動時間帯",
+        "SNS分析"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-04T00:00:00Z",
+      "representativeQueries": [
+        "自分のSNS投稿の口癖やよく使うワードを診断して画像でシェアしたい",
+        "MisskeyやBlueskyの投稿から活動時間帯（朝型・夜型）を分析したい"
+      ]
     }
   ]
 }
