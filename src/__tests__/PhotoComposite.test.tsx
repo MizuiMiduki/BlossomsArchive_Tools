@@ -65,9 +65,22 @@ describe("PhotoComposite", () => {
         render(() => <PhotoComposite />);
         fireEvent.click(screen.getByRole("button", { name: "合成画像を保存" }));
         expect(screen.getByRole("dialog", { name: "合成画像保存プレビュー" })).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "画像をダウンロード" })).toBeInTheDocument();
+        const dlBtn = screen.getByRole("button", { name: "画像をダウンロード" });
+        expect(dlBtn).toBeInTheDocument();
+
+        const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+        fireEvent.click(dlBtn);
+        fireEvent.click(dlBtn);
+        expect(clickSpy).toHaveBeenCalledTimes(2);
+
         fireEvent.click(screen.getByRole("button", { name: "閉じる" }));
         expect(screen.queryByRole("dialog", { name: "合成画像保存プレビュー" })).not.toBeInTheDocument();
+
+        // 2回目の生成＆ダウンロードも正常に動作すること
+        fireEvent.click(screen.getByRole("button", { name: "合成画像を保存" }));
+        expect(screen.getByRole("dialog", { name: "合成画像保存プレビュー" })).toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: "画像をダウンロード" }));
+        expect(clickSpy).toHaveBeenCalledTimes(3);
     });
 
     it("非対応のファイル形式が選択された場合に案内メッセージを表示すること", () => {

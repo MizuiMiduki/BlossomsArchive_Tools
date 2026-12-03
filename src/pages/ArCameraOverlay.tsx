@@ -1686,7 +1686,9 @@ export default function ArCameraOverlay() {
         const a = document.createElement("a");
         a.href = url;
         a.download = `ar-overlay-${Date.now()}.${capturedVideoExt()}`;
+        document.body.appendChild(a);
         a.click();
+        document.body.removeChild(a);
     };
 
     const downloadCaptured = () => {
@@ -1701,7 +1703,9 @@ export default function ArCameraOverlay() {
         const a = document.createElement("a");
         a.href = url;
         a.download = `ar-overlay-${Date.now()}.${ext}`;
+        document.body.appendChild(a);
         a.click();
+        document.body.removeChild(a);
     };
 
     const handlePointerDown = (e: PointerEvent) => {

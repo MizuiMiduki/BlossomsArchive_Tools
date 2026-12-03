@@ -146,6 +146,7 @@ export default function PhotoComposite() {
 
     const [exportFormat, setExportFormat] = createSignal<"image/png" | "image/jpeg" | "image/webp">("image/png");
     const [exportedUrl, setExportedUrl] = createSignal<string | null>(null);
+    const [exportedBlob, setExportedBlob] = createSignal<Blob | null>(null);
     const [showExportModal, setShowExportModal] = createSignal<boolean>(false);
 
     // キャッシュ用オフスクリーンキャンバス
@@ -1328,9 +1329,13 @@ export default function PhotoComposite() {
             (blob) => {
                 if (!blob) return;
                 const prev = exportedUrl();
-                if (prev) URL.revokeObjectURL(prev);
-                setExportedUrl(createSafeObjectUrl(blob));
+                const nextUrl = createSafeObjectUrl(blob);
+                setExportedBlob(blob);
+                setExportedUrl(nextUrl);
                 setShowExportModal(true);
+                if (prev) {
+                    window.setTimeout(() => URL.revokeObjectURL(prev), 1000);
+                }
             },
             mime,
             quality,
@@ -1338,13 +1343,20 @@ export default function PhotoComposite() {
     };
 
     const downloadExported = () => {
-        const url = exportedUrl();
+        const blob = exportedBlob();
+        const fallbackUrl = exportedUrl();
+        const url = blob ? createSafeObjectUrl(blob) : fallbackUrl;
         if (!url || !url.startsWith("blob:")) return;
         const ext = exportFormat() === "image/jpeg" ? "jpg" : exportFormat() === "image/webp" ? "webp" : "png";
         const a = document.createElement("a");
         a.href = url;
         a.download = `photo-composite-${Date.now()}.${ext}`;
+        document.body.appendChild(a);
         a.click();
+        document.body.removeChild(a);
+        if (blob) {
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
     };
 
     createEffect(
