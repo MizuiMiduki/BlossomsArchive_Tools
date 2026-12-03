@@ -37,9 +37,9 @@ function parseDateString(
 
 export default function AgeEraTable() {
     const { title: pageTitle, description } = usePageI18n("/age-era-table", {
-        defaultTitle: "年齢・和暦・干支・学歴早見表",
+        defaultTitle: "年齢・和暦・西暦・干支早見表",
         defaultDescription:
-            "生年月日や和暦から満年齢・数え年・干支・早生まれ対応の小学校〜大学入学卒業年を自動計算し、履歴書作成や西暦・和暦・年齢早見表として活用できる無料ツールです。",
+            "生年月日や和暦から満年齢・数え年・干支・和暦西暦変換を自動計算し、令和・平成・昭和の年齢早見表として活用できる無料Webツールです。",
     });
 
     let containerRef: HTMLDivElement | undefined;
@@ -95,18 +95,16 @@ export default function AgeEraTable() {
         setBirthDateStr(`${seireki}-${m}-${d}`);
     };
 
-    const handleCopyMilestones = async () => {
+    const handleCopySummary = async () => {
         const s = summary();
         const lines = [
             `生年月日: ${s.birthYear}年${s.birthMonth}月${s.birthDay}日（${s.warekiBirth} / ${s.zodiac}）`,
             `満年齢: ${s.age}歳（数え年 ${s.kazoeAge}歳）`,
-            "",
-            ...s.milestones.map((m) => `${m.year}年（${m.wareki}）${m.month}月  ${m.label}`),
         ];
         try {
             if (navigator.clipboard?.writeText) {
                 await navigator.clipboard.writeText(lines.join("\n"));
-                setStatusMessage("学歴・年齢サマリーをコピーしました。");
+                setStatusMessage("年齢・和暦サマリーをコピーしました。");
             } else {
                 setStatusMessage("クリップボードコピーに非対応の環境です。");
             }
@@ -228,60 +226,28 @@ export default function AgeEraTable() {
                             : "通常学年（4月2日〜12月31日生まれ）"}
                         ／ 生後 {summary().daysSinceBirth.toLocaleString()}日
                     </p>
-                </section>
-
-                {/* 入学・卒業年一覧 */}
-                <section class="ba-card ba-lg-col-span-7 ba-stack-4">
-                    <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2">
-                        <h2 class="ba-title-md">2. 入学・卒業年タイムライン（履歴書用）</h2>
+                    <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
+                        <Show when={statusMessage()}>
+                            <p class="ba-text-xs ba-font-semibold" role="status">
+                                {statusMessage()}
+                            </p>
+                        </Show>
                         <button
                             type="button"
                             class="ba-btn ba-btn--sm ba-btn--primary"
-                            onClick={() => void handleCopyMilestones()}
+                            onClick={() => void handleCopySummary()}
                         >
-                            年表をコピー
+                            結果をコピー
                         </button>
                     </div>
-
-                    <Show when={statusMessage()}>
-                        <p class="ba-text-xs ba-font-semibold" role="status">
-                            {statusMessage()}
-                        </p>
-                    </Show>
-
-                    <div style={{ "overflow-x": "auto" }}>
-                        <table class="ba-table ba-w-full">
-                            <thead>
-                                <tr>
-                                    <th>西暦</th>
-                                    <th>和暦</th>
-                                    <th>月</th>
-                                    <th>区分</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <For each={summary().milestones}>
-                                    {(m) => (
-                                        <tr>
-                                            <td class="ba-font-bold">{m.year}年</td>
-                                            <td>{m.wareki}</td>
-                                            <td>{m.month}月</td>
-                                            <td class="ba-font-semibold">{m.label}</td>
-                                        </tr>
-                                    )}
-                                </For>
-                            </tbody>
-                        </table>
-                    </div>
                 </section>
-            </div>
 
-            {/* 早見表 */}
-            <section class="ba-card ba-stack-4">
-                <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-3">
-                    <h2 class="ba-title-md">
-                        3. 年齢・和暦・西暦・干支 早見表（{refYear()}年基準）
-                    </h2>
+                {/* 早見表 */}
+                <section class="ba-card ba-lg-col-span-7 ba-stack-4">
+                    <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-3">
+                        <h2 class="ba-title-md">
+                            2. 年齢・和暦・西暦・干支 早見表（{refYear()}年基準）
+                        </h2>
                     <div class="ba-flex ba-flex-wrap ba-gap-2">
                         <For
                             each={[
@@ -326,8 +292,6 @@ export default function AgeEraTable() {
                                 <th>和暦</th>
                                 <th>干支</th>
                                 <th>年齢（誕生日前 / 後）</th>
-                                <th>高校卒業目安</th>
-                                <th>大学卒業目安</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -340,15 +304,14 @@ export default function AgeEraTable() {
                                         <td>
                                             {row.ageBeforeBirthday}歳 / {row.ageAfterBirthday}歳
                                         </td>
-                                        <td>{row.highGradYear}年3月</td>
-                                        <td>{row.univGradYear}年3月</td>
                                     </tr>
                                 )}
                             </For>
                         </tbody>
                     </table>
                 </div>
-            </section>
+                </section>
+            </div>
 
             <AdSense />
         </div>

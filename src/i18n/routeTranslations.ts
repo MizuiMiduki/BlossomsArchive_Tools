@@ -1458,10 +1458,10 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
     },
     "/age-era-table": {
         ja: {
-            title: "年齢・和暦・干支・学歴早見表",
+            title: "年齢・和暦・西暦・干支早見表",
             description:
-                "生年月日や和暦から満年齢・数え年・干支・早生まれ対応の小学校〜大学入学卒業年を自動計算し、履歴書作成や西暦・和暦・年齢早見表として活用できる無料ツールです。",
-            keywords: ["年齢早見表", "和暦西暦変換", "干支", "入学卒業年"],
+                "生年月日や和暦から満年齢・数え年・干支・和暦西暦変換を自動計算し、令和・平成・昭和の年齢早見表として活用できる無料Webツールです。",
+            keywords: ["年齢早見表", "和暦西暦変換", "干支", "満年齢"],
         },
         en: {
             title: "Age, Japanese Era & School Years",
