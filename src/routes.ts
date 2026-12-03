@@ -381,6 +381,20 @@ export const routes: Route[] = [
         ],
     },
     {
+        path: "/text-diff",
+        title: "テキスト差分比較 (Diff)",
+        description:
+            "2つのテキストやコードの差分を行単位・文字単位ハイライトで比較できる無料Webツールです。並べて比較・統合表示・Unified Diff出力・ファイル読込に対応しています。",
+        applicationCategory: "DeveloperApplication",
+        keywords: [
+            "Diff",
+            "テキスト比較",
+            "差分比較",
+            "Unified Diff",
+            "コード比較",
+        ],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

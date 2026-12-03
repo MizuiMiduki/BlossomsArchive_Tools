@@ -43,6 +43,7 @@
 - [PDF結合・分割・並べ替え・画像変換](https://tools.blossomsarchive.com/pdf-studio/): 複数のPDFファイルの結合・ページ分割・ドラッグ並べ替え・回転・PNG/JPEG/WebP画像変換をすべてブラウザ完結で安全に行える無料Webツールです。
 - [割り勘・イベント精算ツール](https://tools.blossomsarchive.com/split-bill/): 旅行や飲み会の立て替え分を入力すると最小送金回数で精算額を自動計算し、圧縮データをURLフラグメント(#)に保存してLINEなどでそのまま共有できる無料ツールです。
 - [CSV・JSON・Markdown表変換](https://tools.blossomsarchive.com/table-converter/): CSV・TSV・JSON配列・Markdownテーブルをブラウザ上で相互変換・整形できる無料ツールです。列幅揃え、JSONインデント調整、テーブルプレビュー、ファイル保存に対応しています。
+- [テキスト差分比較 (Diff)](https://tools.blossomsarchive.com/text-diff/): 2つのテキストやコードの差分を行単位・文字単位ハイライトで比較できる無料Webツールです。並べて比較・統合表示・Unified Diff出力・ファイル読込に対応しています。
 
 ## 開発・運営情報
 - 運営元: BlossomsArchive (https://blossomsarchive.com)

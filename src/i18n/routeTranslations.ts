@@ -1380,6 +1380,44 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["CSV в JSON", "Markdown таблица", "конвертер таблиц"],
         },
     },
+    "/text-diff": {
+        ja: {
+            title: "テキスト差分比較 (Diff)",
+            description:
+                "2つのテキストやコードの差分を行単位・文字単位ハイライトで比較できる無料Webツールです。並べて比較・統合表示・Unified Diff出力・ファイル読込に対応しています。",
+            keywords: ["Diff", "テキスト比較", "差分比較", "Unified Diff"],
+        },
+        en: {
+            title: "Text Diff Checker",
+            description:
+                "Compare two texts or code snippets side-by-side or unified with inline character highlights, ignore-whitespace options, and Unified Diff export.",
+            keywords: ["text diff", "diff checker", "compare text", "unified diff"],
+        },
+        ko: {
+            title: "텍스트 차이 비교 (Diff)",
+            description:
+                "두 텍스트나 코드의 차이를 줄 단위 및 문자 단위 하이라이트로 비교할 수 있는 무료 웹 도구입니다. 나란히 보기, 통합 보기, Unified Diff 내보내기를 지원합니다.",
+            keywords: ["텍스트 비교", "Diff", "차이 비교"],
+        },
+        "zh-hans": {
+            title: "文本差异对比工具 (Diff)",
+            description:
+                "在浏览器中按行与字符高亮对比两段文本或代码的差异，支持并排对比、合并视图、忽略空白大小写及Unified Diff导出。",
+            keywords: ["文本对比", "Diff工具", "代码差异"],
+        },
+        "zh-hant": {
+            title: "文字差異對比工具 (Diff)",
+            description:
+                "在瀏覽器中按行與字元高亮對比兩段文字或程式碼的差異，支援並排對比、合併檢視、忽略空白大小寫及Unified Diff匯出。",
+            keywords: ["文字對比", "Diff工具", "程式碼差異"],
+        },
+        ru: {
+            title: "Сравнение текста (Diff)",
+            description:
+                "Сравнивайте два текста или фрагмента кода построчно и посимвольно прямо в браузере с поддержкой Unified Diff и загрузки файлов.",
+            keywords: ["сравнение текста", "Diff", "Unified Diff"],
+        },
+    },
 };
 
 export function getLocalizedRouteMeta(

@@ -853,6 +853,30 @@
         "CSVやJSON配列をきれいなMarkdownテーブルに変換・整形したい",
         "Markdownの表をCSVやJSONに変換してダウンロードしたい"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:text-diff",
+      "displayName": "テキスト差分比較 (Diff) | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/text-diff",
+      "description": "2つのテキストやコードの差分を行単位・文字単位ハイライトで比較できる無料Webツールです。並べて比較・統合表示・Unified Diff出力・ファイル読込に対応しています。",
+      "capabilities": [
+        "LineAndInlineDiff",
+        "SideBySideAndUnifiedView",
+        "UnifiedDiffPatchExport"
+      ],
+      "tags": [
+        "Diff",
+        "テキスト比較",
+        "差分比較",
+        "Unified Diff"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-04T00:00:00Z",
+      "representativeQueries": [
+        "2つの文章やソースコードの差分（Diff）を並べて比較したい",
+        "テキストの差分をUnified Diff形式でコピー・保存したい"
+      ]
     }
   ]
 }

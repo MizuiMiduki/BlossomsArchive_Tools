@@ -51,6 +51,7 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/charset-converter": { category: "developer", icon: "type" },
     "/text-converter": { category: "developer", icon: "file-text" },
     "/table-converter": { category: "developer", icon: "code" },
+    "/text-diff": { category: "developer", icon: "file-text" },
     "/ogp-checker": { category: "developer", icon: "globe" },
     "/seo-checker": { category: "developer", icon: "search" },
     "/access-info": { category: "developer", icon: "radio" },

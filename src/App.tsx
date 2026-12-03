@@ -39,6 +39,7 @@ const SnsAnnouncementMaker = lazy(() => import("./pages/SnsAnnouncementMaker"));
 const PdfStudio = lazy(() => import("./pages/PdfStudio"));
 const SplitBill = lazy(() => import("./pages/SplitBill"));
 const TableConverter = lazy(() => import("./pages/TableConverter"));
+const TextDiff = lazy(() => import("./pages/TextDiff"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -77,6 +78,7 @@ const baseRoutes = [
     { path: "/pdf-studio", component: PdfStudio },
     { path: "/split-bill", component: SplitBill },
     { path: "/table-converter", component: TableConverter },
+    { path: "/text-diff", component: TextDiff },
 ];
 
 const allRoutes = [...baseRoutes];
