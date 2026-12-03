@@ -778,6 +778,31 @@
         "同人イベントのお品書きや配信告知画像をデザインと色を選んでPNG作成したい",
         "Misskeyのノートやアカウント情報を使ってSNS告知画像を作りたい"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:pdf-studio",
+      "displayName": "PDF結合・分割・並べ替え・画像変換 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/pdf-studio",
+      "description": "複数のPDFファイルの結合・ページ分割・ドラッグ並べ替え・回転・PNG/JPEG/WebP画像変換をすべてブラウザ完結で安全に行える無料Webツールです。",
+      "capabilities": [
+        "PdfMerge",
+        "PdfSplit",
+        "PdfPageReorderAndRotate",
+        "PdfToImageConversion"
+      ],
+      "tags": [
+        "PDF結合",
+        "PDF分割",
+        "PDF並べ替え",
+        "PDF画像変換"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-04T00:00:00Z",
+      "representativeQueries": [
+        "複数のPDFをブラウザ上で安全に結合・並べ替え・分割したい",
+        "PDFの各ページをPNGやJPEG画像に変換してダウンロードしたい"
+      ]
     }
   ]
 }

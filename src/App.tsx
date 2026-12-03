@@ -36,6 +36,7 @@ const ArCameraOverlay = lazy(() => import("./pages/ArCameraOverlay"));
 const PhotoComposite = lazy(() => import("./pages/PhotoComposite"));
 const SnsProfileMaker = lazy(() => import("./pages/SnsProfileMaker"));
 const SnsAnnouncementMaker = lazy(() => import("./pages/SnsAnnouncementMaker"));
+const PdfStudio = lazy(() => import("./pages/PdfStudio"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -71,6 +72,7 @@ const baseRoutes = [
     { path: "/photo-composite", component: PhotoComposite },
     { path: "/sns-profile-maker", component: SnsProfileMaker },
     { path: "/sns-announcement-maker", component: SnsAnnouncementMaker },
+    { path: "/pdf-studio", component: PdfStudio },
 ];
 
 const allRoutes = [...baseRoutes];

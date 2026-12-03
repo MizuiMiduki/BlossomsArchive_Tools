@@ -1266,6 +1266,44 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["анонс", "афиша", "Misskey", "PNG"],
         },
     },
+    "/pdf-studio": {
+        ja: {
+            title: "PDF結合・分割・並べ替え・画像変換",
+            description:
+                "複数のPDFファイルの結合・ページ分割・ドラッグ並べ替え・回転・PNG/JPEG/WebP画像変換をすべてブラウザ完結で安全に行える無料Webツールです。",
+            keywords: ["PDF結合", "PDF分割", "PDF並べ替え", "PDF画像変換"],
+        },
+        en: {
+            title: "PDF Merge, Split & Image Converter",
+            description:
+                "Merge, split, reorder, rotate PDF pages, and convert PDF pages to PNG, JPEG, or WebP images 100% locally in your browser.",
+            keywords: ["PDF merge", "PDF split", "PDF reorder", "PDF to PNG"],
+        },
+        ko: {
+            title: "PDF 병합·분할·정렬·이미지 변환",
+            description:
+                "여러 PDF 파일의 병합, 페이지 분할, 드래그 정렬, 회전 및 PNG/JPEG/WebP 이미지 변환을 브라우저에서 안전하게 처리하는 무료 웹 도구입니다.",
+            keywords: ["PDF 병합", "PDF 분할", "PDF 이미지 변환"],
+        },
+        "zh-hans": {
+            title: "PDF合并・拆分・排序・转图片工具",
+            description:
+                "完全在浏览器本地安全完成多个PDF合并、分页拆分、拖拽排序、旋转以及PNG/JPEG/WebP图片转换的免费在线工具。",
+            keywords: ["PDF合并", "PDF拆分", "PDF转图片"],
+        },
+        "zh-hant": {
+            title: "PDF合併・拆分・排序・轉圖片工具",
+            description:
+                "完全在瀏覽器本地安全完成多個PDF合併、分頁拆分、拖曳排序、旋轉以及PNG/JPEG/WebP圖片轉換的免費線上工具。",
+            keywords: ["PDF合併", "PDF拆分", "PDF轉圖片"],
+        },
+        ru: {
+            title: "Объединение, разделение и PDF в PNG",
+            description:
+                "Объединяйте, разделяйте, меняйте порядок, поворачивайте страницы PDF и конвертируйте их в PNG, JPEG или WebP прямо в браузере.",
+            keywords: ["объединить PDF", "разделить PDF", "PDF в PNG"],
+        },
+    },
 };
 
 export function getLocalizedRouteMeta(

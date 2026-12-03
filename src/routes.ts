@@ -339,6 +339,20 @@ export const routes: Route[] = [
         ],
     },
     {
+        path: "/pdf-studio",
+        title: "PDF結合・分割・並べ替え・画像変換",
+        description:
+            "複数のPDFファイルの結合・ページ分割・ドラッグ並べ替え・回転・PNG/JPEG/WebP画像変換をすべてブラウザ完結で安全に行える無料Webツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: [
+            "PDF結合",
+            "PDF分割",
+            "PDF並べ替え",
+            "PDF画像変換",
+            "ブラウザ完結",
+        ],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

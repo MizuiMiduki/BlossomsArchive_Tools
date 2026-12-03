@@ -40,6 +40,7 @@
 - [写真・立ち絵合成スタジオ](https://tools.blossomsarchive.com/photo-composite/): 背景写真に複数の立ち絵を後から自然に組み合わせて、1枚の写真として保存できる無料Webツールです。拡大縮小・位置調整・レイヤー重ね順の編集に対応。
 - [SNSプロフィール画像メーカー](https://tools.blossomsarchive.com/sns-profile-maker/): 推し活・カメラ機材紹介・クリエイター・ゲーマーなどの用途別テンプレートとデザイン・カラーを選び、Misskey連携や写真・文字の差し替えでPNG出力できる無料ツールです。
 - [SNS告知画像メーカー](https://tools.blossomsarchive.com/sns-announcement-maker/): イベントお品書き・配信告知・新作リリース・募集案内などの用途別テンプレートとデザイン・カラーを選び、Misskey連携や画像差し替えでPNG出力できる無料ツールです。
+- [PDF結合・分割・並べ替え・画像変換](https://tools.blossomsarchive.com/pdf-studio/): 複数のPDFファイルの結合・ページ分割・ドラッグ並べ替え・回転・PNG/JPEG/WebP画像変換をすべてブラウザ完結で安全に行える無料Webツールです。
 
 ## 開発・運営情報
 - 運営元: BlossomsArchive (https://blossomsarchive.com)

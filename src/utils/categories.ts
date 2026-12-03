@@ -30,6 +30,7 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/timer": { category: "utility", icon: "timer" },
     "/sns-profile-maker": { category: "utility", icon: "layout" },
     "/sns-announcement-maker": { category: "utility", icon: "frame" },
+    "/pdf-studio": { category: "utility", icon: "file-text" },
 
     // 写真・カメラ・メディア
     "/ar-camera": { category: "camera", icon: "camera" },
