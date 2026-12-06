@@ -9,6 +9,7 @@ import ArCameraOverlay from "../pages/ArCameraOverlay";
 import ImageEditor from "../pages/ImageEditor";
 import {
     ALLOWED_MIZUNA_ORIGINS,
+    MIZUNA_TOOL_PRESETS,
     getMizunaActiveExporter,
     getMizunaIncomingImage,
     getMizunaTargetOrigin,
@@ -59,7 +60,10 @@ describe("mizunaBridge postMessage protocol", () => {
 
         initMizunaBridge("?from=mizuna");
         expect(useMizunaMode()).toBe(true);
-        expect(postMessageMock).toHaveBeenCalledWith({ type: "mizuna:tools-ready" }, "*");
+        expect(postMessageMock).toHaveBeenCalledWith(
+            { type: "mizuna:tools-ready", tools: MIZUNA_TOOL_PRESETS },
+            "*",
+        );
 
         // 許可されていないオリジンからのメッセージは無視
         const untrustedBlob = new Blob(["bad"], { type: "image/png" });
@@ -118,7 +122,10 @@ describe("mizunaBridge postMessage protocol", () => {
         render(() => <MizunaBridgeBanner />);
         await Promise.resolve();
         expect(screen.queryByText("Mizuna 連携モード")).not.toBeInTheDocument();
-        expect(postMessageMock).toHaveBeenCalledWith({ type: "mizuna:tools-ready" }, "*");
+        expect(postMessageMock).toHaveBeenCalledWith(
+            { type: "mizuna:tools-ready", tools: MIZUNA_TOOL_PRESETS },
+            "*",
+        );
 
         vi.unstubAllGlobals();
     });

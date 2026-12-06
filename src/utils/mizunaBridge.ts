@@ -5,6 +5,24 @@ export const ALLOWED_MIZUNA_ORIGINS = new Set<string>([
     "https://mizuna-canary.blossomsarchive.com",
 ]);
 
+export interface MizunaToolPreset {
+    id: string;
+    label: string;
+    path: string;
+    icon: string;
+    role?: "editor" | "wrapper";
+}
+
+/**
+ * Mizuna 側の画像編集モーダルに公開するツール一覧（新ツール追加時はここに追加するだけで Mizuna 側に自動反映される）
+ */
+export const MIZUNA_TOOL_PRESETS: readonly MizunaToolPreset[] = [
+    { id: "image-editor", label: "画像編集", path: "/image-editor", icon: "tune" },
+    { id: "exif-frame", label: "EXIFフレーム", path: "/exif-frame", icon: "photo_frame", role: "wrapper" },
+    { id: "photo-composite", label: "立ち絵合成", path: "/photo-composite", icon: "layers" },
+    { id: "mosaic-art", label: "モザイクアート", path: "/mosaic-art", icon: "grid_on" },
+];
+
 export interface MizunaEditorPresets {
     watermark?: {
         enabled?: boolean;
@@ -190,7 +208,7 @@ export function initMizunaBridge(explicitSearch?: string): () => void {
     if (!readySent) {
         const hostWindow = getMizunaHostWindow();
         if (hostWindow) {
-            hostWindow.postMessage({ type: "mizuna:tools-ready" }, "*");
+            hostWindow.postMessage({ type: "mizuna:tools-ready", tools: MIZUNA_TOOL_PRESETS }, "*");
             readySent = true;
         }
     }
