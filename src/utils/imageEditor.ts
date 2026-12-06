@@ -83,6 +83,8 @@ export interface PenStroke {
 
 export type ShapeKind = "arrow" | "rect" | "circle" | "bubble";
 
+export type BubbleTailEdge = "bottom" | "top" | "left" | "right";
+
 export interface ShapeLayer {
     id: string;
     kind: ShapeKind;
@@ -93,6 +95,9 @@ export interface ShapeLayer {
     color: string;
     strokeWidth: number;
     label?: string;
+    tailEdge?: BubbleTailEdge;
+    tailOffset?: number;
+    tailLength?: number;
 }
 
 export type TextFontPreset = "sans" | "serif" | "rounded" | "mono" | "handwriting";
@@ -1021,6 +1026,61 @@ export function hitTestShapeLayer(
     return px >= minX && px <= maxX && py >= minY && py <= maxY;
 }
 
+export function getBubbleTailGeometry(
+    bx: number,
+    by: number,
+    bw: number,
+    bh: number,
+    scale: number,
+    shape: Pick<ShapeLayer, "tailEdge" | "tailOffset" | "tailLength">,
+): {
+    base1: { x: number; y: number };
+    base2: { x: number; y: number };
+    tip: { x: number; y: number };
+} {
+    const edge: BubbleTailEdge = shape.tailEdge ?? "bottom";
+    const offset = clampNumber(shape.tailOffset ?? 0.25, 0.12, 0.88, 0.25);
+    const length = clampNumber(shape.tailLength ?? 18, 6, 120, 18) * scale;
+    const edgeSpan = edge === "bottom" || edge === "top" ? bw : bh;
+    const halfBase = Math.min(14 * scale, edgeSpan * 0.14);
+
+    switch (edge) {
+        case "top": {
+            const cx = bx + bw * offset;
+            return {
+                base1: { x: cx - halfBase * 0.5, y: by + 1 },
+                base2: { x: cx + halfBase * 1.1, y: by + 1 },
+                tip: { x: cx - halfBase * 0.6, y: by - length },
+            };
+        }
+        case "left": {
+            const cy = by + bh * offset;
+            return {
+                base1: { x: bx + 1, y: cy - halfBase * 0.5 },
+                base2: { x: bx + 1, y: cy + halfBase * 1.1 },
+                tip: { x: bx - length, y: cy - halfBase * 0.6 },
+            };
+        }
+        case "right": {
+            const cy = by + bh * offset;
+            return {
+                base1: { x: bx + bw - 1, y: cy - halfBase * 0.5 },
+                base2: { x: bx + bw - 1, y: cy + halfBase * 1.1 },
+                tip: { x: bx + bw + length, y: cy - halfBase * 0.6 },
+            };
+        }
+        case "bottom":
+        default: {
+            const cx = bx + bw * offset;
+            return {
+                base1: { x: cx - halfBase * 0.5, y: by + bh - 1 },
+                base2: { x: cx + halfBase * 1.1, y: by + bh - 1 },
+                tip: { x: cx - halfBase * 0.6, y: by + bh + length },
+            };
+        }
+    }
+}
+
 export function drawShapeLayersToContext(
     ctx: CanvasRenderingContext2D,
     canvasWidth: number,
@@ -1084,13 +1144,19 @@ export function drawShapeLayersToContext(
             ctx.fill();
             ctx.stroke();
 
-            // Bubble tail
+            // Bubble tail (customizable edge, offset, and length)
+            const geom = getBubbleTailGeometry(bx, by, bw, bh, scale, shape);
             ctx.beginPath();
-            ctx.moveTo(bx + bw * 0.22, by + bh - 1);
-            ctx.lineTo(bx + bw * 0.14, by + bh + 14 * scale);
-            ctx.lineTo(bx + bw * 0.36, by + bh - 1);
+            ctx.moveTo(geom.base1.x, geom.base1.y);
+            ctx.lineTo(geom.tip.x, geom.tip.y);
+            ctx.lineTo(geom.base2.x, geom.base2.y);
             ctx.closePath();
             ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(geom.base1.x, geom.base1.y);
+            ctx.lineTo(geom.tip.x, geom.tip.y);
+            ctx.lineTo(geom.base2.x, geom.base2.y);
             ctx.stroke();
 
             const label = shape.label?.trim();

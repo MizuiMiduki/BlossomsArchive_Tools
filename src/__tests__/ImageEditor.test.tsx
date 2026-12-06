@@ -9,6 +9,7 @@ import {
     createStoredZipBlob,
     detectFaceRegionsFromRgba,
     filterExifObject,
+    getBubbleTailGeometry,
     getSnsSplitRegions,
     getTransformedDimensions,
     hitTestShapeLayer,
@@ -144,6 +145,22 @@ describe("imageEditor utils", () => {
             }
         }
         expect(detectFaceRegionsFromRgba(faceRgba, w, h, 800, 800)).toHaveLength(1);
+
+        // 吹き出し先端の位置・長さジオメトリ計算
+        const bottomTail = getBubbleTailGeometry(100, 100, 200, 100, 1, {
+            tailEdge: "bottom",
+            tailOffset: 0.5,
+            tailLength: 40,
+        });
+        expect(bottomTail.tip.x).toBeCloseTo(191.6, 0);
+        expect(bottomTail.tip.y).toBe(240);
+
+        const rightTail = getBubbleTailGeometry(100, 100, 200, 100, 1, {
+            tailEdge: "right",
+            tailOffset: 0.5,
+            tailLength: 30,
+        });
+        expect(rightTail.tip.x).toBe(330);
     });
 
     it("色調補正フィルタ文字列が境界値・NaN を防御して生成されること", () => {
@@ -436,6 +453,13 @@ describe("ImageEditor page", () => {
         const selectedWidthRange = screen.getByLabelText("選択図形の太さ") as HTMLInputElement;
         fireEvent.input(selectedWidthRange, { target: { value: "14" } });
         expect(selectedWidthRange.value).toBe("14");
+        expect(screen.getByLabelText("吹き出し先端ハンドル")).toBeInTheDocument();
+        const tailLengthRange = screen.getByLabelText("吹き出し先端の長さ") as HTMLInputElement;
+        fireEvent.input(tailLengthRange, { target: { value: "48" } });
+        expect(tailLengthRange.value).toBe("48");
+        const tailOffsetRange = screen.getByLabelText("吹き出し先端の位置") as HTMLInputElement;
+        fireEvent.input(tailOffsetRange, { target: { value: "70" } });
+        expect(tailOffsetRange.value).toBe("70");
         expect(screen.getByLabelText("選択図形の横幅")).toBeInTheDocument();
         expect(screen.getByLabelText("図形の始点ハンドル")).toBeInTheDocument();
         expect(screen.getByLabelText("図形の終点ハンドル")).toBeInTheDocument();

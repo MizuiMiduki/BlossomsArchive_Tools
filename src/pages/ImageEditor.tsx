@@ -25,6 +25,7 @@ import {
     DEFAULT_CROP_RECT,
     DEFAULT_EXIF_REMOVAL_SELECTION,
     detectFaceRegionsInImage,
+    getBubbleTailGeometry,
     getSnsSplitRegions,
     getTransformedDimensions,
     hitTestShapeLayer,
@@ -34,6 +35,7 @@ import {
     resizeCropWithCornerHandle,
     sliceCanvasForSns,
     TEXT_FONT_OPTIONS,
+    type BubbleTailEdge,
     type ColorFilterPreset,
     type CropAspectPreset,
     type CropRect,
@@ -291,6 +293,7 @@ type DragInteraction =
     | { kind: "shape-draw"; shapeId: string }
     | { kind: "shape-move"; shapeId: string; startX: number; startY: number; origX1: number; origY1: number; origX2: number; origY2: number }
     | { kind: "shape-handle"; shapeId: string; endpoint: "start" | "end" }
+    | { kind: "shape-tail"; shapeId: string }
     | { kind: "text-move"; layerId: string; offsetX: number; offsetY: number }
     | { kind: "sticker-move"; stickerId: string; offsetX: number; offsetY: number };
 
@@ -918,6 +921,44 @@ export default function ImageEditor() {
             return;
         }
 
+        if (drag.kind === "shape-tail") {
+            const dims = transformedDims();
+            const scale = Math.max(0.4, dims.width / 1000);
+            setEditorState((prev) => ({
+                ...prev,
+                shapeLayers: prev.shapeLayers.map((s) => {
+                    if (s.id !== drag.shapeId) return s;
+                    const bx = Math.min(s.x1, s.x2);
+                    const by = Math.min(s.y1, s.y2);
+                    const bw = Math.max(0.05, Math.abs(s.x2 - s.x1));
+                    const bh = Math.max(0.05, Math.abs(s.y2 - s.y1));
+                    const dBottom = pos.y - (by + bh);
+                    const dTop = by - pos.y;
+                    const dLeft = bx - pos.x;
+                    const dRight = pos.x - (bx + bw);
+                    const candidates: Array<{ edge: BubbleTailEdge; dist: number }> = [
+                        { edge: "bottom", dist: dBottom },
+                        { edge: "top", dist: dTop },
+                        { edge: "left", dist: dLeft },
+                        { edge: "right", dist: dRight },
+                    ];
+                    candidates.sort((a, b) => b.dist - a.dist);
+                    const best = candidates[0];
+                    const tailOffset =
+                        best.edge === "bottom" || best.edge === "top"
+                            ? clampNumber((pos.x - bx) / bw, 0.12, 0.88, 0.25)
+                            : clampNumber((pos.y - by) / bh, 0.12, 0.88, 0.25);
+                    const pxDist =
+                        best.edge === "bottom" || best.edge === "top"
+                            ? Math.max(6 * scale, best.dist * dims.height)
+                            : Math.max(6 * scale, best.dist * dims.width);
+                    const tailLength = clampNumber(Math.round(pxDist / scale), 6, 120, 18);
+                    return { ...s, tailEdge: best.edge, tailOffset, tailLength };
+                }),
+            }));
+            return;
+        }
+
         if (drag.kind === "mosaic-draw") {
             setDragState({
                 ...drag,
@@ -1490,6 +1531,45 @@ export default function ImageEditor() {
                                                 }}
                                             />
                                         ))}
+                                        <Show when={sel().kind === "bubble"}>
+                                            {(() => {
+                                                const dims = transformedDims();
+                                                const scale = Math.max(0.4, dims.width / 1000);
+                                                const bx = Math.min(sel().x1, sel().x2) * dims.width;
+                                                const by = Math.min(sel().y1, sel().y2) * dims.height;
+                                                const bw = Math.max(40 * scale, Math.abs(sel().x2 - sel().x1) * dims.width);
+                                                const bh = Math.max(28 * scale, Math.abs(sel().y2 - sel().y1) * dims.height);
+                                                const geom = getBubbleTailGeometry(bx, by, bw, bh, scale, sel());
+                                                const tipNormX = clampNumber(geom.tip.x / dims.width, 0.01, 0.99, 0.25);
+                                                const tipNormY = clampNumber(geom.tip.y / dims.height, 0.01, 0.99, 0.5);
+                                                return (
+                                                    <button
+                                                        type="button"
+                                                        aria-label="吹き出し先端ハンドル"
+                                                        onPointerDown={(e) => {
+                                                            e.stopPropagation();
+                                                            const snapshot = cloneEditorState(editorState());
+                                                            setHistoryPast((past) => [...past.slice(-29), snapshot]);
+                                                            setHistoryFuture([]);
+                                                            setDragState({ kind: "shape-tail", shapeId: sel().id });
+                                                            stageRef?.setPointerCapture?.(e.pointerId);
+                                                        }}
+                                                        style={{
+                                                            position: "absolute",
+                                                            width: "20px",
+                                                            height: "20px",
+                                                            padding: 0,
+                                                            background: "var(--ba-warning)",
+                                                            border: "2px solid #ffffff",
+                                                            "border-radius": "9999px",
+                                                            left: `calc(${tipNormX * 100}% - 10px)`,
+                                                            top: `calc(${tipNormY * 100}% - 10px)`,
+                                                            cursor: "grab",
+                                                        }}
+                                                    />
+                                                );
+                                            })()}
+                                        </Show>
                                     </>
                                 )}
                             </Show>
@@ -2131,6 +2211,85 @@ export default function ImageEditor() {
                                                     }}
                                                 />
                                             </label>
+                                            <Show when={sel().kind === "bubble"}>
+                                                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-1">
+                                                    <span class="ba-text-xs">先端向き:</span>
+                                                    {(
+                                                        [
+                                                            { id: "bottom", label: "下" },
+                                                            { id: "top", label: "上" },
+                                                            { id: "left", label: "左" },
+                                                            { id: "right", label: "右" },
+                                                        ] as const
+                                                    ).map((edge) => (
+                                                        <button
+                                                            type="button"
+                                                            class={`ba-btn ba-btn--xs ${
+                                                                (sel().tailEdge ?? "bottom") === edge.id
+                                                                    ? "ba-btn--primary"
+                                                                    : "ba-btn--outline"
+                                                            }`}
+                                                            onClick={() =>
+                                                                setEditorState((prev) => ({
+                                                                    ...prev,
+                                                                    shapeLayers: prev.shapeLayers.map((s) =>
+                                                                        s.id === sel().id
+                                                                            ? { ...s, tailEdge: edge.id }
+                                                                            : s,
+                                                                    ),
+                                                                }))
+                                                            }
+                                                        >
+                                                            {edge.label}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                                <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
+                                                    <span>先端位置 {Math.round((sel().tailOffset ?? 0.25) * 100)}%</span>
+                                                    <input
+                                                        type="range"
+                                                        min="12"
+                                                        max="88"
+                                                        value={Math.round((sel().tailOffset ?? 0.25) * 100)}
+                                                        aria-label="吹き出し先端の位置"
+                                                        onInput={(e) => {
+                                                            const tailOffset =
+                                                                clampNumber(Number(e.currentTarget.value), 12, 88, 25) /
+                                                                100;
+                                                            setEditorState((prev) => ({
+                                                                ...prev,
+                                                                shapeLayers: prev.shapeLayers.map((s) =>
+                                                                    s.id === sel().id ? { ...s, tailOffset } : s,
+                                                                ),
+                                                            }));
+                                                        }}
+                                                    />
+                                                </label>
+                                                <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
+                                                    <span>先端長さ {Math.round(sel().tailLength ?? 18)}px</span>
+                                                    <input
+                                                        type="range"
+                                                        min="6"
+                                                        max="120"
+                                                        value={Math.round(sel().tailLength ?? 18)}
+                                                        aria-label="吹き出し先端の長さ"
+                                                        onInput={(e) => {
+                                                            const tailLength = clampNumber(
+                                                                Number(e.currentTarget.value),
+                                                                6,
+                                                                120,
+                                                                18,
+                                                            );
+                                                            setEditorState((prev) => ({
+                                                                ...prev,
+                                                                shapeLayers: prev.shapeLayers.map((s) =>
+                                                                    s.id === sel().id ? { ...s, tailLength } : s,
+                                                                ),
+                                                            }));
+                                                        }}
+                                                    />
+                                                </label>
+                                            </Show>
                                             <button
                                                 type="button"
                                                 class="ba-btn ba-btn--outline ba-btn--xs"
