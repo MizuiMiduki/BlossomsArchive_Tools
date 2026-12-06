@@ -1,7 +1,7 @@
 // src/components/Layout.tsx
 import { For, Show, createEffect, createMemo, createSignal, lazy, onSettled } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { useLocation } from "@solidjs/router";
+import { useLocation, useNavigate } from "@solidjs/router";
 import { Link, Meta, Title } from "@solidjs/meta";
 import {
     getPageMetadata,
@@ -33,7 +33,7 @@ import { CATEGORIES, TOOL_CATEGORIES_CONFIG, getToolIcon } from "../utils/catego
 import ToolIcon from "./ToolIcon";
 import ToolFooterNav from "./ToolFooterNav";
 import MizunaBridgeBanner from "./MizunaBridgeBanner";
-import { detectMizunaQueryParam, useMizunaMode } from "../utils/mizunaBridge";
+import { detectMizunaQueryParam, registerMizunaNavigateHandler, useMizunaMode } from "../utils/mizunaBridge";
 
 interface LayoutProps {
     children?: JSX.Element;
@@ -41,6 +41,7 @@ interface LayoutProps {
 
 export default function Layout(props: LayoutProps) {
     const location = useLocation();
+    const navigate = useNavigate();
     const [isMenuOpen, setIsMenuOpen] = createSignal(false);
     const [isPcMenuOpen, setIsPcMenuOpen] = createSignal(
         localStorage.getItem("isPcMenuOpen") !== "false",
@@ -224,6 +225,25 @@ export default function Layout(props: LayoutProps) {
     const internalPath = createMemo(() => getPathWithoutLocale(currentPath()));
     const isMizunaEmbed = createMemo(
         () => useMizunaMode() || detectMizunaQueryParam(location.search),
+    );
+
+    createEffect(
+        () => isMizunaEmbed(),
+        (embedded) => {
+            if (!embedded) return;
+            const unregister = registerMizunaNavigateHandler((targetPath) => {
+                const normalized = normalizePath(targetPath);
+                const localized = getPathWithLocale(normalized, currentLocale());
+                const urlPath = localized.endsWith("/")
+                    ? `${localized}?from=mizuna`
+                    : `${localized}/?from=mizuna`;
+                navigate(urlPath);
+            });
+            return unregister;
+        },
+    );
+    const isObsMode = createMemo(
+        () => new URLSearchParams(location.search).get("obs") === "1",
     );
 
     const getHeaderTitle = createMemo(() => {
@@ -820,12 +840,14 @@ export default function Layout(props: LayoutProps) {
                                 locale={currentLocale()}
                                 search={location.search}
                             />
+                            <Show when={!isObsMode()}>
+                                <footer class="ba-mobile-only-footer ba-text-center ba-text-xs ba-text-muted">
+                                    <p style={{ margin: 0 }}>© BlossomsArchive</p>
+                                </footer>
+                            </Show>
                         </Show>
                         <Show when={isMizunaEmbed()}>
-                            <footer
-                                class="ba-text-center ba-text-xs ba-text-muted"
-                                style={{ padding: "0.75rem 1rem 1rem" }}
-                            >
+                            <footer class="ba-mizuna-footer ba-text-center ba-text-xs ba-text-muted">
                                 <p style={{ margin: 0 }}>© BlossomsArchive</p>
                             </footer>
                         </Show>

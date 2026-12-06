@@ -2,10 +2,12 @@ import { render, screen, fireEvent } from "@solidjs/testing-library";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { createRouter, useNavigate, memoryHistory } from "@solidjs/router";
 import Layout from "../components/Layout";
+import { resetMizunaBridgeForTest } from "../utils/mizunaBridge";
 
 describe("Layout Component", () => {
     beforeEach(() => {
         vi.restoreAllMocks();
+        resetMizunaBridgeForTest();
         window.scrollTo = vi.fn();
     });
 
@@ -407,12 +409,39 @@ describe("Layout Component", () => {
             history: memoryHistory("/image-editor?from=mizuna"),
             routes: [{ path: "/image-editor", component: () => <div>Tool Body</div> }],
         });
-        render(() => (
+        const { container } = render(() => (
             <TestRouter>
                 {(props) => <Layout>{props.children}</Layout>}
             </TestRouter>
         ));
         expect(screen.getByText("© BlossomsArchive")).toBeInTheDocument();
+        expect(container.querySelector("footer.ba-mizuna-footer")).not.toBeNull();
         expect(screen.queryByText("BA Tools")).not.toBeInTheDocument();
+        resetMizunaBridgeForTest();
+    });
+
+    it("通常モード時もモバイル用コピーライトフッター(.ba-mobile-only-footer)が描画され、?obs=1時は非表示になること", () => {
+        const NormalRouter = createRouter({
+            history: memoryHistory("/"),
+            routes: [{ path: "/", component: () => <div>Home Body</div> }],
+        });
+        const { container, unmount } = render(() => (
+            <NormalRouter>
+                {(props) => <Layout>{props.children}</Layout>}
+            </NormalRouter>
+        ));
+        expect(container.querySelector("footer.ba-mobile-only-footer")).not.toBeNull();
+        unmount();
+
+        const ObsRouter = createRouter({
+            history: memoryHistory("/obs-overlay?obs=1"),
+            routes: [{ path: "/obs-overlay", component: () => <div>OBS Body</div> }],
+        });
+        const { container: obsContainer } = render(() => (
+            <ObsRouter>
+                {(props) => <Layout>{props.children}</Layout>}
+            </ObsRouter>
+        ));
+        expect(obsContainer.querySelector("footer.ba-mobile-only-footer")).toBeNull();
     });
 });

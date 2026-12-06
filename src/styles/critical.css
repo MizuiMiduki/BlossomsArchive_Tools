@@ -216,12 +216,17 @@ svg[class*="ba-icon"] { flex-shrink: 0; }
 .ba-lang-dropdown { position: relative; display: inline-block; }
 .ba-lang-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 2rem; height: 2rem; padding: 0.25rem 0.6rem; font-size: 0.8125rem; font-weight: 600; border-radius: var(--ba-radius-sm); border: 1px solid var(--ba-border); background-color: var(--ba-surface); color: var(--ba-text); cursor: pointer; white-space: nowrap; user-select: none; }
 .ba-hidden-desktop { display: none; }
+.ba-mizuna-footer { padding: 0.75rem 1rem 1rem; }
+.ba-mobile-only-footer { padding: 0.75rem 1rem 1.25rem; }
 @media (max-width: 1023.98px) {
   .ba-only-desktop { display: none !important; }
   .ba-hidden-desktop { display: inline-flex !important; }
+  .ba-main:has(.ba-exif-dock) .ba-mizuna-footer,
+  .ba-main:has(.ba-exif-dock) .ba-mobile-only-footer { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
 }
 @media (min-width: 1024px) {
   .ba-hidden-mobile { display: inline-flex; }
+  .ba-mobile-only-footer { display: none; }
 }
 
 /* EXIFフレーム生成 レスポンシブレイアウト & スマホ下部固定ドック (CLS防止のためCritical配置) */
