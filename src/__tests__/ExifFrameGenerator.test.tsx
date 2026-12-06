@@ -269,4 +269,24 @@ describe("ExifFrameGenerator", () => {
         expect(container.querySelector(".ba-exif-preview")).not.toBeNull();
         expect(container.querySelector(".ba-exif-dock-spacer")).not.toBeNull();
     });
+
+    it("新しく追加したフレーム装飾スタイル（フィルム・ネオン・桜・チェキ）が選択できること", () => {
+        render(() => <ExifFrame />);
+        fireEvent.click(screen.getByRole("tab", { name: "デザイン" }));
+        fireEvent.click(screen.getByLabelText("自由カラー調整モードの切り替え"));
+        for (const frameName of ["フィルムストリップ", "ネオン・サイバー", "和風・桜ボーダー", "チェキ・インスタント"]) {
+            const btn = screen.getByRole("button", { name: frameName });
+            expect(btn).toBeInTheDocument();
+            fireEvent.click(btn);
+        }
+    });
+
+    it("重ね画像タブに BETA / ベータ版 表示がないこと", () => {
+        render(() => <ExifFrame />);
+        const overlayTab = screen.getByRole("tab", { name: "重ね画像" });
+        expect(overlayTab.textContent).not.toContain("BETA");
+        fireEvent.click(overlayTab);
+        expect(screen.queryByText("BETA")).not.toBeInTheDocument();
+        expect(screen.getByText("重ね画像（透過PNG）＆著作権表記")).toBeInTheDocument();
+    });
 });

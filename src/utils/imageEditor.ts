@@ -1,14 +1,24 @@
+import piexif from "piexifjs";
+
 export type EditorToolTab =
     | "crop"
     | "transform"
     | "adjust"
     | "mosaic"
+    | "face"
     | "pen"
+    | "shape"
     | "text"
+    | "sticker"
+    | "lines"
     | "watermark"
-    | "signature";
+    | "signature"
+    | "sns-split"
+    | "exif";
 
 export type CropAspectPreset = "free" | "1:1" | "4:3" | "16:9";
+
+export type ColorFilterPreset = "none" | "film" | "cinema" | "mono" | "retro" | "vivid" | "soft";
 
 export interface CropRect {
     x: number;
@@ -21,6 +31,8 @@ export interface ColorAdjustments {
     brightness: number; // 50..150 (default 100)
     contrast: number; // 50..150 (default 100)
     saturation: number; // 0..200 (default 100)
+    filter: ColorFilterPreset;
+    vignette: number; // 0..100 (default 0)
 }
 
 export interface MosaicRegion {
@@ -33,12 +45,15 @@ export interface MosaicRegion {
     strength: number;
 }
 
-export interface MosaicStroke {
+export interface FacePrivacyRegion {
     id: string;
-    mode: "pixelate" | "blur";
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    style: "pixelate" | "blur" | "stamp";
+    stamp: string;
     strength: number;
-    size: number;
-    points: PenPoint[];
 }
 
 export interface PenPoint {
@@ -51,11 +66,22 @@ export interface PenStroke {
     color: string;
     size: number;
     isEraser: boolean;
-    mode?: "pen" | "highlighter" | "eraser";
     points: PenPoint[];
 }
 
-export type TextLayerStyle = "fill-stroke" | "badge" | "fill";
+export type ShapeKind = "arrow" | "rect" | "circle" | "bubble";
+
+export interface ShapeLayer {
+    id: string;
+    kind: ShapeKind;
+    x1: number;
+    y1: number;
+    x2: number;
+    y2: number;
+    color: string;
+    strokeWidth: number;
+    label?: string;
+}
 
 export interface TextLayer {
     id: string;
@@ -64,7 +90,24 @@ export interface TextLayer {
     y: number;
     color: string;
     fontSize: number;
-    style?: TextLayerStyle;
+}
+
+export type StickerKind = "sparkle" | "heart" | "star" | "flower" | "crown" | "smile" | "cool" | "cat";
+
+export interface StickerLayer {
+    id: string;
+    emoji: StickerKind;
+    x: number;
+    y: number;
+    size: number;
+}
+
+export interface ConcentrationLinesConfig {
+    enabled: boolean;
+    color: string;
+    density: number; // 16..72
+    innerRadius: number; // 20..75 (%)
+    opacity: number; // 0.1..1
 }
 
 export type WatermarkPattern = "diagonal" | "grid" | "center";
@@ -92,6 +135,17 @@ export interface SignatureConfig {
     size: number;
 }
 
+export type SnsSplitPreset = "none" | "h2" | "h3" | "h4" | "grid2x2";
+
+export interface ExifInspectionResult {
+    hasExif: boolean;
+    hasGps: boolean;
+    camera: string;
+    dateTime: string;
+    gpsSummary: string;
+    tagCount: number;
+}
+
 export interface ImageEditorState {
     rotation: 0 | 90 | 180 | 270;
     flipX: boolean;
@@ -99,9 +153,12 @@ export interface ImageEditorState {
     cropAspect: CropAspectPreset;
     adjustments: ColorAdjustments;
     mosaicRegions: MosaicRegion[];
-    mosaicStrokes: MosaicStroke[];
+    faceRegions: FacePrivacyRegion[];
     penStrokes: PenStroke[];
+    shapeLayers: ShapeLayer[];
     textLayers: TextLayer[];
+    stickerLayers: StickerLayer[];
+    concentrationLines: ConcentrationLinesConfig;
     watermark: WatermarkConfig;
     signature: SignatureConfig;
 }
@@ -112,6 +169,8 @@ export const DEFAULT_COLOR_ADJUSTMENTS: ColorAdjustments = {
     brightness: 100,
     contrast: 100,
     saturation: 100,
+    filter: "none",
+    vignette: 0,
 };
 
 export function createInitialEditorState(): ImageEditorState {
@@ -122,9 +181,18 @@ export function createInitialEditorState(): ImageEditorState {
         cropAspect: "free",
         adjustments: { ...DEFAULT_COLOR_ADJUSTMENTS },
         mosaicRegions: [],
-        mosaicStrokes: [],
+        faceRegions: [],
         penStrokes: [],
+        shapeLayers: [],
         textLayers: [],
+        stickerLayers: [],
+        concentrationLines: {
+            enabled: false,
+            color: "#0f172a",
+            density: 36,
+            innerRadius: 42,
+            opacity: 0.75,
+        },
         watermark: {
             enabled: false,
             text: "© BlossomsArchive",
@@ -139,6 +207,25 @@ export function createInitialEditorState(): ImageEditorState {
             opacity: 0.85,
             size: 24,
         },
+    };
+}
+
+export function cloneEditorState(state: ImageEditorState): ImageEditorState {
+    return {
+        rotation: state.rotation,
+        flipX: state.flipX,
+        crop: { ...state.crop },
+        cropAspect: state.cropAspect,
+        adjustments: { ...state.adjustments },
+        mosaicRegions: state.mosaicRegions.map((r) => ({ ...r })),
+        faceRegions: state.faceRegions.map((r) => ({ ...r })),
+        penStrokes: state.penStrokes.map((s) => ({ ...s, points: s.points.map((p) => ({ ...p })) })),
+        shapeLayers: state.shapeLayers.map((s) => ({ ...s })),
+        textLayers: state.textLayers.map((l) => ({ ...l })),
+        stickerLayers: state.stickerLayers.map((s) => ({ ...s })),
+        concentrationLines: { ...state.concentrationLines },
+        watermark: { ...state.watermark },
+        signature: { ...state.signature },
     };
 }
 
@@ -226,19 +313,75 @@ export function isFullCrop(crop: CropRect): boolean {
     );
 }
 
-export function buildCssFilterString(adj: ColorAdjustments): string {
+export function buildCssFilterString(adj: Pick<ColorAdjustments, "brightness" | "contrast" | "saturation"> & { filter?: ColorFilterPreset }): string {
     const b = clampNumber(adj.brightness, 50, 150, 100);
     const c = clampNumber(adj.contrast, 50, 150, 100);
     const s = clampNumber(adj.saturation, 0, 200, 100);
-    if (b === 100 && c === 100 && s === 100) return "none";
-    return `brightness(${b}%) contrast(${c}%) saturate(${s}%)`;
+    const preset = adj.filter ?? "none";
+
+    const parts: string[] = [];
+    if (b !== 100) parts.push(`brightness(${b}%)`);
+    if (c !== 100) parts.push(`contrast(${c}%)`);
+    if (s !== 100) parts.push(`saturate(${s}%)`);
+
+    switch (preset) {
+        case "film":
+            parts.push("contrast(108%)", "saturate(112%)", "sepia(14%)");
+            break;
+        case "cinema":
+            parts.push("contrast(118%)", "saturate(86%)", "brightness(96%)");
+            break;
+        case "mono":
+            parts.push("grayscale(100%)", "contrast(112%)");
+            break;
+        case "retro":
+            parts.push("sepia(45%)", "contrast(94%)", "brightness(104%)");
+            break;
+        case "vivid":
+            parts.push("saturate(140%)", "contrast(108%)");
+            break;
+        case "soft":
+            parts.push("brightness(106%)", "contrast(90%)", "saturate(92%)");
+            break;
+        default:
+            break;
+    }
+
+    if (parts.length === 0) return "none";
+    // Keep canonical formatting when no preset is active
+    if (preset === "none") {
+        return `brightness(${b}%) contrast(${c}%) saturate(${s}%)`;
+    }
+    return parts.join(" ");
+}
+
+export function drawVignetteToContext(
+    ctx: CanvasRenderingContext2D,
+    canvasWidth: number,
+    canvasHeight: number,
+    vignette: number,
+): void {
+    const amount = clampNumber(vignette, 0, 100, 0);
+    if (amount <= 0) return;
+    const cx = canvasWidth / 2;
+    const cy = canvasHeight / 2;
+    const maxR = Math.hypot(cx, cy);
+    const innerR = maxR * (0.45 - (amount / 100) * 0.2);
+
+    ctx.save();
+    const grad = ctx.createRadialGradient(cx, cy, Math.max(1, innerR), cx, cy, maxR);
+    grad.addColorStop(0, "rgba(0, 0, 0, 0)");
+    grad.addColorStop(1, `rgba(0, 0, 0, ${(amount / 100) * 0.78})`);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+    ctx.restore();
 }
 
 export function applyMosaicRegionToContext(
     ctx: CanvasRenderingContext2D,
     canvasWidth: number,
     canvasHeight: number,
-    region: MosaicRegion,
+    region: Pick<MosaicRegion, "x" | "y" | "width" | "height" | "mode" | "strength">,
 ): void {
     const rx = Math.max(0, Math.round(region.x * canvasWidth));
     const ry = Math.max(0, Math.round(region.y * canvasHeight));
@@ -282,71 +425,265 @@ export function applyMosaicRegionToContext(
     ctx.restore();
 }
 
-export function applyMosaicStrokesToContext(
+export function drawVectorSticker(
+    ctx: CanvasRenderingContext2D,
+    kind: string,
+    cx: number,
+    cy: number,
+    sizePx: number,
+): void {
+    const r = sizePx * 0.45;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+
+    switch (kind) {
+        case "heart": {
+            ctx.fillStyle = "#ec4899";
+            ctx.beginPath();
+            ctx.moveTo(0, r * 0.7);
+            ctx.bezierCurveTo(-r * 1.1, r * 0.05, -r * 0.9, -r * 0.85, 0, -r * 0.35);
+            ctx.bezierCurveTo(r * 0.9, -r * 0.85, r * 1.1, r * 0.05, 0, r * 0.7);
+            ctx.fill();
+            break;
+        }
+        case "star": {
+            ctx.fillStyle = "#f59e0b";
+            ctx.beginPath();
+            for (let i = 0; i < 10; i++) {
+                const rad = i % 2 === 0 ? r : r * 0.44;
+                const a = (i * Math.PI) / 5 - Math.PI / 2;
+                if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+                else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+            }
+            ctx.closePath();
+            ctx.fill();
+            break;
+        }
+        case "sparkle": {
+            ctx.fillStyle = "#facc15";
+            ctx.beginPath();
+            for (let i = 0; i < 8; i++) {
+                const rad = i % 2 === 0 ? r : r * 0.25;
+                const a = (i * Math.PI) / 4;
+                if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+                else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+            }
+            ctx.closePath();
+            ctx.fill();
+            break;
+        }
+        case "flower": {
+            ctx.fillStyle = "#f472b6";
+            for (let i = 0; i < 5; i++) {
+                const a = (i * Math.PI * 2) / 5 - Math.PI / 2;
+                ctx.beginPath();
+                ctx.arc(Math.cos(a) * r * 0.45, Math.sin(a) * r * 0.45, r * 0.36, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.fillStyle = "#fde047";
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 0.26, 0, Math.PI * 2);
+            ctx.fill();
+            break;
+        }
+        case "crown": {
+            ctx.fillStyle = "#eab308";
+            ctx.beginPath();
+            ctx.moveTo(-r * 0.8, r * 0.55);
+            ctx.lineTo(-r * 0.85, -r * 0.4);
+            ctx.lineTo(-r * 0.35, r * 0.05);
+            ctx.lineTo(0, -r * 0.6);
+            ctx.lineTo(r * 0.35, r * 0.05);
+            ctx.lineTo(r * 0.85, -r * 0.4);
+            ctx.lineTo(r * 0.8, r * 0.55);
+            ctx.closePath();
+            ctx.fill();
+            break;
+        }
+        case "cool": {
+            ctx.fillStyle = "#facc15";
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 0.9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#0f172a";
+            ctx.fillRect(-r * 0.65, -r * 0.25, r * 0.55, r * 0.32);
+            ctx.fillRect(r * 0.1, -r * 0.25, r * 0.55, r * 0.32);
+            ctx.strokeStyle = "#0f172a";
+            ctx.lineWidth = Math.max(2, r * 0.1);
+            ctx.beginPath();
+            ctx.arc(0, r * 0.12, r * 0.35, 0.15 * Math.PI, 0.85 * Math.PI);
+            ctx.stroke();
+            break;
+        }
+        case "cat": {
+            ctx.fillStyle = "#fb923c";
+            ctx.beginPath();
+            ctx.arc(0, r * 0.1, r * 0.72, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(-r * 0.65, -r * 0.15);
+            ctx.lineTo(-r * 0.72, -r * 0.8);
+            ctx.lineTo(-r * 0.2, -r * 0.5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(r * 0.65, -r * 0.15);
+            ctx.lineTo(r * 0.72, -r * 0.8);
+            ctx.lineTo(r * 0.2, -r * 0.5);
+            ctx.closePath();
+            ctx.fill();
+            break;
+        }
+        case "smile":
+        default: {
+            ctx.fillStyle = "#facc15";
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 0.9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#0f172a";
+            ctx.beginPath();
+            ctx.arc(-r * 0.3, -r * 0.2, r * 0.1, 0, Math.PI * 2);
+            ctx.arc(r * 0.3, -r * 0.2, r * 0.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#0f172a";
+            ctx.lineWidth = Math.max(2, r * 0.1);
+            ctx.beginPath();
+            ctx.arc(0, r * 0.05, r * 0.42, 0.15 * Math.PI, 0.85 * Math.PI);
+            ctx.stroke();
+            break;
+        }
+    }
+    ctx.restore();
+}
+
+export function applyFacePrivacyRegionsToContext(
     ctx: CanvasRenderingContext2D,
     canvasWidth: number,
     canvasHeight: number,
-    strokes: MosaicStroke[],
+    regions: FacePrivacyRegion[],
 ): void {
-    if (strokes.length === 0) return;
-    const scale = Math.max(0.4, canvasWidth / 1000);
-
-    for (const stroke of strokes) {
-        if (stroke.points.length === 0) continue;
-
-        const filteredCanvas = document.createElement("canvas");
-        filteredCanvas.width = canvasWidth;
-        filteredCanvas.height = canvasHeight;
-        const fCtx = filteredCanvas.getContext("2d");
-        if (!fCtx) continue;
-
-        if (stroke.mode === "blur") {
-            const blurPx = clampNumber(stroke.strength, 4, 40, 14);
-            fCtx.filter = `blur(${blurPx}px)`;
-            fCtx.drawImage(ctx.canvas, 0, 0);
-            fCtx.filter = "none";
+    for (const region of regions) {
+        if (region.style === "stamp") {
+            const cx = (region.x + region.width / 2) * canvasWidth;
+            const cy = (region.y + region.height / 2) * canvasHeight;
+            const boxPx = Math.max(region.width * canvasWidth, region.height * canvasHeight);
+            drawVectorSticker(ctx, region.stamp || "smile", cx, cy, Math.max(24, boxPx));
         } else {
-            const blockSize = clampNumber(stroke.strength, 4, 40, 14);
-            const smallW = Math.max(1, Math.floor(canvasWidth / blockSize));
-            const smallH = Math.max(1, Math.floor(canvasHeight / blockSize));
-            const small = document.createElement("canvas");
-            small.width = smallW;
-            small.height = smallH;
-            const sCtx = small.getContext("2d");
-            if (sCtx) {
-                sCtx.imageSmoothingEnabled = false;
-                sCtx.drawImage(ctx.canvas, 0, 0, canvasWidth, canvasHeight, 0, 0, smallW, smallH);
-                fCtx.imageSmoothingEnabled = false;
-                fCtx.drawImage(small, 0, 0, smallW, smallH, 0, 0, canvasWidth, canvasHeight);
-            }
+            applyMosaicRegionToContext(ctx, canvasWidth, canvasHeight, {
+                x: region.x,
+                y: region.y,
+                width: region.width,
+                height: region.height,
+                mode: region.style,
+                strength: region.strength,
+            });
         }
-
-        const maskCanvas = document.createElement("canvas");
-        maskCanvas.width = canvasWidth;
-        maskCanvas.height = canvasHeight;
-        const mCtx = maskCanvas.getContext("2d");
-        if (!mCtx) continue;
-
-        mCtx.lineCap = "round";
-        mCtx.lineJoin = "round";
-        mCtx.lineWidth = Math.max(4, stroke.size * scale);
-        mCtx.strokeStyle = "#000000";
-        mCtx.beginPath();
-        const first = stroke.points[0];
-        mCtx.moveTo(first.x * canvasWidth, first.y * canvasHeight);
-        if (stroke.points.length === 1) {
-            mCtx.lineTo(first.x * canvasWidth + 0.01, first.y * canvasHeight + 0.01);
-        } else {
-            for (let i = 1; i < stroke.points.length; i++) {
-                mCtx.lineTo(stroke.points[i].x * canvasWidth, stroke.points[i].y * canvasHeight);
-            }
-        }
-        mCtx.stroke();
-
-        fCtx.globalCompositeOperation = "destination-in";
-        fCtx.drawImage(maskCanvas, 0, 0);
-        ctx.drawImage(filteredCanvas, 0, 0);
     }
+}
+
+export async function detectFaceRegionsInImage(
+    source: CanvasImageSource & { naturalWidth?: number; width: number; naturalHeight?: number; height: number },
+): Promise<Array<{ x: number; y: number; width: number; height: number }>> {
+    const srcW = source.naturalWidth || source.width || 1;
+    const srcH = source.naturalHeight || source.height || 1;
+
+    // 1. Native Shape Detection API (FaceDetector) where available
+    if (typeof window !== "undefined" && "FaceDetector" in window) {
+        try {
+            const DetectorCtor = (window as unknown as {
+                FaceDetector: new (opts?: { fastMode?: boolean; maxDetectedFaces?: number }) => {
+                    detect: (img: CanvasImageSource) => Promise<Array<{ boundingBox: DOMRectReadOnly }>>;
+                };
+            }).FaceDetector;
+            const detector = new DetectorCtor({ fastMode: true, maxDetectedFaces: 10 });
+            const detected = await detector.detect(source);
+            if (detected.length > 0) {
+                return detected.map((d) =>
+                    clampCropRect({
+                        x: d.boundingBox.x / srcW,
+                        y: d.boundingBox.y / srcH,
+                        width: d.boundingBox.width / srcW,
+                        height: d.boundingBox.height / srcH,
+                    }, 0.03),
+                );
+            }
+        } catch {
+            // Fall back to heuristic skin-region detection
+        }
+    }
+
+    // 2. Lightweight client-side skin-tone cluster heuristic (100% offline, zero extra model)
+    const sampleW = 64;
+    const sampleH = 64;
+    const canvas = document.createElement("canvas");
+    canvas.width = sampleW;
+    canvas.height = sampleH;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return [];
+    ctx.drawImage(source, 0, 0, sampleW, sampleH);
+    const data = ctx.getImageData(0, 0, sampleW, sampleH).data;
+
+    const isSkin = new Uint8Array(sampleW * sampleH);
+    for (let i = 0; i < sampleW * sampleH; i++) {
+        const r = data[i * 4];
+        const g = data[i * 4 + 1];
+        const b = data[i * 4 + 2];
+        const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+        const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+        if (r > 60 && g > 40 && b > 20 && r > g && r > b && Math.abs(r - g) > 12 && cb >= 77 && cb <= 127 && cr >= 133 && cr <= 173) {
+            isSkin[i] = 1;
+        }
+    }
+
+    const visited = new Uint8Array(sampleW * sampleH);
+    const boxes: Array<{ x: number; y: number; width: number; height: number; area: number }> = [];
+    const stack: number[] = [];
+
+    for (let idx = 0; idx < sampleW * sampleH; idx++) {
+        if (!isSkin[idx] || visited[idx]) continue;
+        let minX = sampleW;
+        let minY = sampleH;
+        let maxX = 0;
+        let maxY = 0;
+        let count = 0;
+        stack.push(idx);
+        visited[idx] = 1;
+
+        while (stack.length > 0) {
+            const cur = stack.pop()!;
+            const cx = cur % sampleW;
+            const cy = Math.floor(cur / sampleW);
+            count++;
+            if (cx < minX) minX = cx;
+            if (cx > maxX) maxX = cx;
+            if (cy < minY) minY = cy;
+            if (cy > maxY) maxY = cy;
+
+            const neighbors = [cur - 1, cur + 1, cur - sampleW, cur + sampleW];
+            for (const n of neighbors) {
+                if (n >= 0 && n < sampleW * sampleH && !visited[n] && isSkin[n]) {
+                    visited[n] = 1;
+                    stack.push(n);
+                }
+            }
+        }
+
+        const bw = (maxX - minX + 1) / sampleW;
+        const bh = (maxY - minY + 1) / sampleH;
+        if (count >= 12 && bw >= 0.06 && bh >= 0.06 && bw <= 0.65 && bh <= 0.65) {
+            boxes.push({
+                ...clampCropRect({ x: minX / sampleW, y: minY / sampleH, width: bw, height: bh }, 0.04),
+                area: count,
+            });
+        }
+    }
+
+    return boxes
+        .sort((a, b) => b.area - a.area)
+        .slice(0, 6)
+        .map(({ x, y, width, height }) => ({ x, y, width, height }));
 }
 
 export function drawPenStrokesToContext(
@@ -369,12 +706,11 @@ export function drawPenStrokesToContext(
         lCtx.lineCap = "round";
         lCtx.lineJoin = "round";
         lCtx.lineWidth = Math.max(1, stroke.size * scale);
-        if (stroke.isEraser || stroke.mode === "eraser") {
+        if (stroke.isEraser) {
             lCtx.globalCompositeOperation = "destination-out";
             lCtx.strokeStyle = "rgba(0,0,0,1)";
         } else {
             lCtx.globalCompositeOperation = "source-over";
-            lCtx.globalAlpha = stroke.mode === "highlighter" ? 0.42 : 1;
             lCtx.strokeStyle = stroke.color;
         }
         lCtx.beginPath();
@@ -393,13 +729,90 @@ export function drawPenStrokesToContext(
     ctx.drawImage(layer, 0, 0);
 }
 
-function isColorLightHex(hex: string): boolean {
-    const clean = hex.replace("#", "");
-    if (clean.length !== 6) return true;
-    const r = parseInt(clean.slice(0, 2), 16);
-    const g = parseInt(clean.slice(2, 4), 16);
-    const b = parseInt(clean.slice(4, 6), 16);
-    return (0.299 * r + 0.587 * g + 0.114 * b) > 140;
+export function drawShapeLayersToContext(
+    ctx: CanvasRenderingContext2D,
+    canvasWidth: number,
+    canvasHeight: number,
+    shapes: ShapeLayer[],
+): void {
+    if (shapes.length === 0) return;
+    const scale = Math.max(0.4, canvasWidth / 1000);
+    for (const shape of shapes) {
+        const x1 = shape.x1 * canvasWidth;
+        const y1 = shape.y1 * canvasHeight;
+        const x2 = shape.x2 * canvasWidth;
+        const y2 = shape.y2 * canvasHeight;
+        const lw = Math.max(2, shape.strokeWidth * scale);
+
+        ctx.save();
+        ctx.strokeStyle = shape.color;
+        ctx.fillStyle = shape.color;
+        ctx.lineWidth = lw;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        if (shape.kind === "arrow") {
+            const angle = Math.atan2(y2 - y1, x2 - x1);
+            const headLen = Math.max(12, lw * 3.5);
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+        } else if (shape.kind === "rect") {
+            const rx = Math.min(x1, x2);
+            const ry = Math.min(y1, y2);
+            const rw = Math.max(4, Math.abs(x2 - x1));
+            const rh = Math.max(4, Math.abs(y2 - y1));
+            ctx.strokeRect(rx, ry, rw, rh);
+        } else if (shape.kind === "circle") {
+            const cx = (x1 + x2) / 2;
+            const cy = (y1 + y2) / 2;
+            const rx = Math.max(4, Math.abs(x2 - x1) / 2);
+            const ry = Math.max(4, Math.abs(y2 - y1) / 2);
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+            ctx.stroke();
+        } else if (shape.kind === "bubble") {
+            const bx = Math.min(x1, x2);
+            const by = Math.min(y1, y2);
+            const bw = Math.max(40 * scale, Math.abs(x2 - x1));
+            const bh = Math.max(28 * scale, Math.abs(y2 - y1));
+            const radius = Math.min(18 * scale, bw * 0.25, bh * 0.35);
+
+            ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+            ctx.beginPath();
+            ctx.roundRect(bx, by, bw, bh, radius);
+            ctx.fill();
+            ctx.stroke();
+
+            // Bubble tail
+            ctx.beginPath();
+            ctx.moveTo(bx + bw * 0.22, by + bh - 1);
+            ctx.lineTo(bx + bw * 0.14, by + bh + 14 * scale);
+            ctx.lineTo(bx + bw * 0.36, by + bh - 1);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            const label = shape.label?.trim();
+            if (label) {
+                const fontSize = Math.max(12, Math.round(bh * 0.32));
+                ctx.fillStyle = "#0f172a";
+                ctx.font = `700 ${fontSize}px system-ui, -apple-system, sans-serif`;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(label, bx + bw / 2, by + bh / 2, bw - 12 * scale);
+            }
+        }
+        ctx.restore();
+    }
 }
 
 export function drawTextLayersToContext(
@@ -414,48 +827,79 @@ export function drawTextLayersToContext(
         const text = layer.text.trim();
         if (!text) continue;
         const pxSize = Math.max(12, Math.round(layer.fontSize * scale));
-        const style = layer.style ?? "fill-stroke";
-        const cx = layer.x * canvasWidth;
-        const cy = layer.y * canvasHeight;
         ctx.save();
         ctx.font = `700 ${pxSize}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-
-        if (style === "badge") {
-            const metrics = ctx.measureText(text);
-            const padX = Math.max(8, pxSize * 0.45);
-            const padY = Math.max(4, pxSize * 0.25);
-            const bw = metrics.width + padX * 2;
-            const bh = pxSize + padY * 2;
-            const rx = cx - bw / 2;
-            const ry = cy - bh / 2;
-            const radius = Math.min(12 * scale, bh / 2);
-            ctx.fillStyle = isColorLightHex(layer.color)
-                ? "rgba(0, 0, 0, 0.72)"
-                : "rgba(255, 255, 255, 0.88)";
-            ctx.beginPath();
-            ctx.roundRect(rx, ry, bw, bh, radius);
-            ctx.fill();
-            ctx.fillStyle = layer.color;
-            ctx.fillText(text, cx, cy);
-        } else if (style === "fill-stroke") {
-            ctx.lineJoin = "round";
-            ctx.lineWidth = Math.max(2, pxSize * 0.16);
-            ctx.strokeStyle = isColorLightHex(layer.color)
-                ? "rgba(0, 0, 0, 0.85)"
-                : "rgba(255, 255, 255, 0.92)";
-            ctx.strokeText(text, cx, cy);
-            ctx.fillStyle = layer.color;
-            ctx.fillText(text, cx, cy);
-        } else {
-            ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
-            ctx.shadowBlur = Math.max(2, pxSize * 0.12);
-            ctx.fillStyle = layer.color;
-            ctx.fillText(text, cx, cy);
-        }
+        ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+        ctx.shadowBlur = Math.max(2, pxSize * 0.12);
+        ctx.fillStyle = layer.color;
+        ctx.fillText(text, layer.x * canvasWidth, layer.y * canvasHeight);
         ctx.restore();
     }
+}
+
+export function drawStickerLayersToContext(
+    ctx: CanvasRenderingContext2D,
+    canvasWidth: number,
+    canvasHeight: number,
+    stickers: StickerLayer[],
+): void {
+    if (stickers.length === 0) return;
+    const scale = Math.max(0.4, canvasWidth / 1000);
+    for (const sticker of stickers) {
+        const pxSize = Math.max(20, Math.round(sticker.size * scale));
+        drawVectorSticker(
+            ctx,
+            sticker.emoji,
+            sticker.x * canvasWidth,
+            sticker.y * canvasHeight,
+            pxSize,
+        );
+    }
+}
+
+export function drawConcentrationLinesToContext(
+    ctx: CanvasRenderingContext2D,
+    canvasWidth: number,
+    canvasHeight: number,
+    config: ConcentrationLinesConfig,
+): void {
+    if (!config.enabled) return;
+    const count = clampNumber(Math.round(config.density), 12, 90, 36);
+    const innerPct = clampNumber(config.innerRadius, 15, 80, 42) / 100;
+    const opacity = clampNumber(config.opacity, 0.1, 1, 0.75);
+
+    const cx = canvasWidth / 2;
+    const cy = canvasHeight / 2;
+    const outerR = Math.hypot(cx, cy) * 1.1;
+    const baseInnerR = Math.min(canvasWidth, canvasHeight) * 0.5 * innerPct;
+
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    ctx.fillStyle = config.color || "#0f172a";
+
+    for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2;
+        const jitter = ((i * 37) % 11) / 11;
+        const innerR = baseInnerR * (0.88 + jitter * 0.24);
+        const halfSpread = (0.012 + jitter * 0.018) * (36 / count) * 1.4;
+
+        const ix = cx + Math.cos(angle) * innerR;
+        const iy = cy + Math.sin(angle) * innerR;
+        const ox1 = cx + Math.cos(angle - halfSpread) * outerR;
+        const oy1 = cy + Math.sin(angle - halfSpread) * outerR;
+        const ox2 = cx + Math.cos(angle + halfSpread) * outerR;
+        const oy2 = cy + Math.sin(angle + halfSpread) * outerR;
+
+        ctx.beginPath();
+        ctx.moveTo(ix, iy);
+        ctx.lineTo(ox1, oy1);
+        ctx.lineTo(ox2, oy2);
+        ctx.closePath();
+        ctx.fill();
+    }
+    ctx.restore();
 }
 
 export function drawWatermarkToContext(
@@ -574,6 +1018,129 @@ export function drawSignatureToContext(
     ctx.restore();
 }
 
+export async function inspectImageExif(file: File): Promise<ExifInspectionResult> {
+    const empty: ExifInspectionResult = {
+        hasExif: false,
+        hasGps: false,
+        camera: "なし",
+        dateTime: "なし",
+        gpsSummary: "位置情報なし",
+        tagCount: 0,
+    };
+
+    try {
+        const buffer = await file.arrayBuffer();
+        const bytes = new Uint8Array(buffer);
+        // Only JPEG starts with 0xFF 0xD8
+        if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) {
+            return empty;
+        }
+        let binary = "";
+        for (let i = 0; i < bytes.length; i++) {
+            binary += String.fromCharCode(bytes[i]);
+        }
+        const exifObj = piexif.load(binary);
+        const ifd0 = exifObj["0th"] || {};
+        const exifIfd = exifObj.Exif || {};
+        const gpsIfd = exifObj.GPS || {};
+
+        const tagCount =
+            Object.keys(ifd0).length +
+            Object.keys(exifIfd).length +
+            Object.keys(gpsIfd).length;
+
+        const make = String(ifd0[piexif.ImageIFD.Make] ?? "").trim();
+        const model = String(ifd0[piexif.ImageIFD.Model] ?? "").trim();
+        const camera = [make, model].filter(Boolean).join(" ") || "なし";
+        const dateTime =
+            String(exifIfd[piexif.ExifIFD.DateTimeOriginal] ?? ifd0[piexif.ImageIFD.DateTime] ?? "").trim() ||
+            "なし";
+        const hasGps = Object.keys(gpsIfd).length > 0;
+
+        return {
+            hasExif: tagCount > 0,
+            hasGps,
+            camera,
+            dateTime,
+            gpsSummary: hasGps ? "GPS 位置情報あり（書き出し時に自動削除）" : "位置情報なし",
+            tagCount,
+        };
+    } catch {
+        return empty;
+    }
+}
+
+export function getSnsSplitRegions(preset: SnsSplitPreset): Array<{ x: number; y: number; width: number; height: number }> {
+    switch (preset) {
+        case "h2":
+            return [
+                { x: 0, y: 0, width: 0.5, height: 1 },
+                { x: 0.5, y: 0, width: 0.5, height: 1 },
+            ];
+        case "h3":
+            return [
+                { x: 0, y: 0, width: 1 / 3, height: 1 },
+                { x: 1 / 3, y: 0, width: 1 / 3, height: 1 },
+                { x: 2 / 3, y: 0, width: 1 / 3, height: 1 },
+            ];
+        case "h4":
+            return [
+                { x: 0, y: 0, width: 0.25, height: 1 },
+                { x: 0.25, y: 0, width: 0.25, height: 1 },
+                { x: 0.5, y: 0, width: 0.25, height: 1 },
+                { x: 0.75, y: 0, width: 0.25, height: 1 },
+            ];
+        case "grid2x2":
+            return [
+                { x: 0, y: 0, width: 0.5, height: 0.5 },
+                { x: 0.5, y: 0, width: 0.5, height: 0.5 },
+                { x: 0, y: 0.5, width: 0.5, height: 0.5 },
+                { x: 0.5, y: 0.5, width: 0.5, height: 0.5 },
+            ];
+        default:
+            return [];
+    }
+}
+
+export async function sliceCanvasForSns(
+    sourceCanvas: HTMLCanvasElement,
+    preset: SnsSplitPreset,
+    baseName: string,
+    mime: "image/png" | "image/jpeg" | "image/webp",
+    quality: number,
+): Promise<Array<{ blob: Blob; fileName: string }>> {
+    const regions = getSnsSplitRegions(preset);
+    if (regions.length === 0) return [];
+    const ext = mime === "image/jpeg" ? "jpg" : mime === "image/webp" ? "webp" : "png";
+    const results: Array<{ blob: Blob; fileName: string }> = [];
+
+    for (let i = 0; i < regions.length; i++) {
+        const r = regions[i];
+        const sx = Math.round(r.x * sourceCanvas.width);
+        const sy = Math.round(r.y * sourceCanvas.height);
+        const sw = Math.max(1, Math.round(r.width * sourceCanvas.width));
+        const sh = Math.max(1, Math.round(r.height * sourceCanvas.height));
+
+        const sliceCanvas = document.createElement("canvas");
+        sliceCanvas.width = sw;
+        sliceCanvas.height = sh;
+        const sCtx = sliceCanvas.getContext("2d");
+        if (!sCtx) continue;
+        sCtx.drawImage(sourceCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+
+        const blob = await new Promise<Blob | null>((resolve) => {
+            sliceCanvas.toBlob((b) => resolve(b), mime, mime === "image/png" ? undefined : quality);
+        });
+        if (blob) {
+            results.push({
+                blob,
+                fileName: `${baseName}_part${i + 1}.${ext}`,
+            });
+        }
+    }
+    return results;
+}
+
 export function renderEditedCanvas(
     source: CanvasImageSource & { naturalWidth?: number; width: number; naturalHeight?: number; height: number },
     state: ImageEditorState,
@@ -599,12 +1166,16 @@ export function renderEditedCanvas(
     wCtx.drawImage(source, -srcW / 2, -srcH / 2, srcW, srcH);
     wCtx.restore();
 
+    drawVignetteToContext(wCtx, tw, th, state.adjustments.vignette);
+
     for (const region of state.mosaicRegions) {
         applyMosaicRegionToContext(wCtx, tw, th, region);
     }
-    applyMosaicStrokesToContext(wCtx, tw, th, state.mosaicStrokes);
+    applyFacePrivacyRegionsToContext(wCtx, tw, th, state.faceRegions);
     drawPenStrokesToContext(wCtx, tw, th, state.penStrokes);
+    drawShapeLayersToContext(wCtx, tw, th, state.shapeLayers);
     drawTextLayersToContext(wCtx, tw, th, state.textLayers);
+    drawStickerLayersToContext(wCtx, tw, th, state.stickerLayers);
 
     const shouldCrop = options.applyCrop && !isFullCrop(state.crop);
     const crop = shouldCrop ? clampCropRect(state.crop) : DEFAULT_CROP_RECT;
@@ -622,6 +1193,7 @@ export function renderEditedCanvas(
     oCtx.clearRect(0, 0, sw, sh);
     oCtx.drawImage(workCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
 
+    drawConcentrationLinesToContext(oCtx, sw, sh, state.concentrationLines);
     drawWatermarkToContext(oCtx, sw, sh, state.watermark);
     drawSignatureToContext(oCtx, sw, sh, state.signature);
 

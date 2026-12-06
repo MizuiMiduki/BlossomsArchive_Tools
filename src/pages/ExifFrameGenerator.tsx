@@ -358,7 +358,7 @@ export default function ExifFrame() {
         { id: "text", icon: "type", label: "文字" },
         { id: "layout", icon: "layout", label: "配置" },
         { id: "design", icon: "sliders", label: "デザイン" },
-        { id: "overlay", icon: "layers", label: "重ね画像", isBeta: true },
+        { id: "overlay", icon: "layers", label: "重ね画像" },
         { id: "save", icon: "download", label: "保存" },
     ];
     const [activeTab, setActiveTab] = createSignal<SettingTab>("photo");
@@ -776,6 +776,30 @@ export default function ExifFrame() {
             borderColor: "#ca8a04",
             style: "background: linear-gradient(to bottom, #ffe57f, #ffc107, #b78103); box-shadow: inset 0 0 4px rgba(0,0,0,0.3);",
         },
+        {
+            id: "filmstrip",
+            name: "フィルムストリップ",
+            borderColor: "#1e293b",
+            style: "background: #0f172a; border-top: 3px dashed #e2e8f0; border-bottom: 3px dashed #e2e8f0;",
+        },
+        {
+            id: "neon",
+            name: "ネオン・サイバー",
+            borderColor: "#06b6d4",
+            style: "background: #0f172a; box-shadow: 0 0 6px #22d3ee, inset 0 0 0 2px #ec4899;",
+        },
+        {
+            id: "sakura",
+            name: "和風・桜ボーダー",
+            borderColor: "#f472b6",
+            style: "background: #fff1f2; box-shadow: inset 0 0 0 2px #f472b6;",
+        },
+        {
+            id: "instant",
+            name: "チェキ・インスタント",
+            borderColor: "#cbd5e1",
+            style: "background: #ffffff; box-shadow: inset 0 0 0 2px #e2e8f0, 0 2px 6px rgba(0,0,0,0.12);",
+        },
     ];
 
     const plateTemplates = [
@@ -1128,6 +1152,43 @@ export default function ExifFrame() {
                     ctx.roundRect(imgX, imgY, imgW, imgH, scaledRadius);
                 else ctx.rect(imgX, imgY, imgW, imgH);
                 ctx.stroke();
+            } else if (frameStyle() === "filmstrip") {
+                const stripH = Math.max(10, Math.round(longSide * 0.02));
+                const holeW = Math.max(6, Math.round(stripH * 0.65));
+                const holeH = Math.max(4, Math.round(stripH * 0.45));
+                const step = Math.max(12, holeW * 2.1);
+                ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+                ctx.fillRect(imgX, imgY, imgW, stripH);
+                ctx.fillRect(imgX, imgY + imgH - stripH, imgW, stripH);
+                ctx.fillStyle = "#f8fafc";
+                for (let x = imgX + holeW; x < imgX + imgW - holeW; x += step) {
+                    ctx.fillRect(x, imgY + (stripH - holeH) / 2, holeW, holeH);
+                    ctx.fillRect(x, imgY + imgH - stripH + (stripH - holeH) / 2, holeW, holeH);
+                }
+            } else if (frameStyle() === "neon") {
+                const neonW = Math.max(2, Math.round(longSide * 0.004));
+                ctx.shadowColor = "#22d3ee";
+                ctx.shadowBlur = Math.max(8, neonW * 4);
+                ctx.strokeStyle = "#22d3ee";
+                ctx.lineWidth = neonW;
+                ctx.strokeRect(imgX, imgY, imgW, imgH);
+                ctx.shadowColor = "#ec4899";
+                ctx.strokeStyle = "#ec4899";
+                ctx.lineWidth = Math.max(1, neonW * 0.6);
+                ctx.strokeRect(imgX + neonW * 1.6, imgY + neonW * 1.6, imgW - neonW * 3.2, imgH - neonW * 3.2);
+            } else if (frameStyle() === "sakura") {
+                const sakuraW = Math.max(2, Math.round(longSide * 0.0035));
+                ctx.strokeStyle = "#f472b6";
+                ctx.lineWidth = sakuraW;
+                ctx.strokeRect(imgX, imgY, imgW, imgH);
+                ctx.strokeStyle = "rgba(244, 114, 182, 0.45)";
+                ctx.lineWidth = Math.max(1, sakuraW * 0.5);
+                ctx.strokeRect(imgX + sakuraW * 2.5, imgY + sakuraW * 2.5, imgW - sakuraW * 5, imgH - sakuraW * 5);
+            } else if (frameStyle() === "instant") {
+                const bevelW = Math.max(2, Math.round(longSide * 0.003));
+                ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
+                ctx.lineWidth = bevelW;
+                ctx.strokeRect(imgX, imgY, imgW, imgH);
             }
             ctx.restore();
         }
@@ -4134,13 +4195,10 @@ export default function ExifFrame() {
                                 class="ba-stack-4"
                             >
                                 <Show when={activeTab() === "overlay" || visitedTabs().has("overlay")}>
-                                    <div class="ba-alert ba-alert--warning ba-items-start ba-text-xs">
-                                    <span class="ba-badge ba-badge--warning ba-shrink-0">
-                                        BETA
-                                    </span>
+                                    <div class="ba-alert ba-alert--info ba-items-start ba-text-xs">
                                     <div class="ba-stack-1">
                                         <span class="ba-font-bold">
-                                            重ね画像（透過PNG）＆著作権表記（ベータ版）
+                                            重ね画像（透過PNG）＆著作権表記
                                         </span>
                                         <span style={{ "font-size": "0.6875rem", "font-weight": 500 }}>
                                             透過PNGやロゴ・キャラクター素材を複数読み込んで自由な位置に配置できます。フレームの空きスペースに著作権表記（©）を入れることも可能です。

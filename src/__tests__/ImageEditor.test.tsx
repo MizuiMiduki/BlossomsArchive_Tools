@@ -6,8 +6,11 @@ import {
     buildCssFilterString,
     clampCropRect,
     createInitialEditorState,
+    getSnsSplitRegions,
     getTransformedDimensions,
+    inspectImageExif,
     renderEditedCanvas,
+    sliceCanvasForSns,
 } from "../utils/imageEditor";
 import {
     getMizunaActiveExporter,
@@ -44,6 +47,37 @@ describe("imageEditor utils", () => {
         expect(buildCssFilterString({ brightness: Number.NaN, contrast: 200, saturation: -10 })).toBe(
             "brightness(100%) contrast(150%) saturate(0%)",
         );
+        expect(
+            buildCssFilterString({ brightness: 100, contrast: 100, saturation: 100, filter: "mono" }),
+        ).toContain("grayscale(100%)");
+    });
+
+    it("SNS分割リージョン計算とスライス書き出し・EXIF解析が動作すること", async () => {
+        expect(getSnsSplitRegions("h2")).toHaveLength(2);
+        expect(getSnsSplitRegions("h3")).toHaveLength(3);
+        expect(getSnsSplitRegions("h4")).toHaveLength(4);
+        expect(getSnsSplitRegions("grid2x2")).toHaveLength(4);
+
+        const mockCtx = { drawImage: vi.fn() } as unknown as CanvasRenderingContext2D;
+        const ctxSpy = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(mockCtx);
+        const blobSpy = vi
+            .spyOn(HTMLCanvasElement.prototype, "toBlob")
+            .mockImplementation((cb) => cb(new Blob(["slice"], { type: "image/png" })));
+
+        const src = document.createElement("canvas");
+        src.width = 400;
+        src.height = 400;
+        const slices = await sliceCanvasForSns(src, "grid2x2", "test", "image/png", 0.92);
+        expect(slices).toHaveLength(4);
+        expect(slices[0].fileName).toBe("test_part1.png");
+
+        const nonJpeg = new File(["png"], "test.png", { type: "image/png" });
+        const exif = await inspectImageExif(nonJpeg);
+        expect(exif.hasExif).toBe(false);
+        expect(exif.hasGps).toBe(false);
+
+        ctxSpy.mockRestore();
+        blobSpy.mockRestore();
     });
 
     it("renderEditedCanvas が回転・切り抜き・モザイク・ペン・文字・透かし・署名を含めて描画できること", () => {
@@ -87,8 +121,24 @@ describe("imageEditor utils", () => {
             { id: "p2", color: "#000000", size: 6, isEraser: true, points: [{ x: 0.3, y: 0.3 }] },
         ];
         state.textLayers = [{ id: "t1", text: "Hello", x: 0.5, y: 0.5, color: "#ffffff", fontSize: 32 }];
+        state.shapeLayers = [{ id: "s1", kind: "arrow", x1: 0.1, y1: 0.1, x2: 0.6, y2: 0.6, color: "#ef4444", strokeWidth: 6 }];
+        state.stickerLayers = [{ id: "st1", emoji: "sparkle", x: 0.5, y: 0.5, size: 48 }];
+        state.faceRegions = [{ id: "f1", x: 0.2, y: 0.2, width: 0.2, height: 0.2, style: "stamp", stamp: "smile", strength: 16 }];
+        state.concentrationLines = { enabled: true, color: "#0f172a", density: 24, innerRadius: 40, opacity: 0.7 };
+        state.adjustments.vignette = 40;
         state.watermark = { enabled: true, text: "WM", pattern: "diagonal", opacity: 0.3, size: 24 };
         state.signature = { enabled: true, text: "Sig", position: "bottom-right", opacity: 0.9, size: 20 };
+
+        const mockGrad = { addColorStop: vi.fn() } as unknown as CanvasGradient;
+        mockCtx.createRadialGradient = vi.fn(() => mockGrad);
+        mockCtx.fillRect = vi.fn();
+        mockCtx.strokeRect = vi.fn();
+        mockCtx.ellipse = vi.fn();
+        mockCtx.roundRect = vi.fn();
+        mockCtx.closePath = vi.fn();
+        mockCtx.fill = vi.fn();
+        mockCtx.arc = vi.fn();
+        mockCtx.bezierCurveTo = vi.fn();
 
         const out = renderEditedCanvas(src, state, { applyCrop: true });
         // 400x200 rotated 90deg -> 200x400, cropped 0.5x0.5 -> 100x200
@@ -147,16 +197,39 @@ describe("ImageEditor page", () => {
         expect(toolbar.querySelector(".ba-exif-dock-inner")).not.toBeNull();
         expect(document.querySelector(".ba-exif-dock-spacer")).not.toBeNull();
 
-        for (const tabLabel of ["回転・反転", "色調補正", "モザイク", "ペン", "文字入れ", "透かし", "署名"]) {
+        for (const tabLabel of [
+            "回転・反転",
+            "色調・彩",
+            "モザイク",
+            "顔隠し",
+            "ペン",
+            "図形・矢印",
+            "文字入れ",
+            "ステッカー",
+            "集中線",
+            "透かし",
+            "署名",
+            "SNS分割",
+            "EXIF削除",
+        ]) {
             const tab = screen.getByRole("tab", { name: tabLabel });
             expect(tab.querySelector("svg")).not.toBeNull();
             fireEvent.click(tab);
         }
 
-        // テキスト追加操作
+        // テキスト追加 → 元に戻す (Undo) → やり直す (Redo)
         fireEvent.click(screen.getByRole("tab", { name: "文字入れ" }));
         fireEvent.click(screen.getByRole("button", { name: "テキスト追加" }));
         expect(screen.getByLabelText("選択テキストの色")).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: "元に戻す" }));
+        expect(screen.queryByLabelText("選択テキストの色")).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: "やり直す" }));
+        expect(screen.getByLabelText("選択テキストの色")).toBeInTheDocument();
+
+        // 長押し比較ボタンが存在すること
+        expect(screen.getByRole("button", { name: "長押し比較" })).toBeInTheDocument();
 
         // リセットボタン押下
         fireEvent.click(screen.getByRole("button", { name: "編集をリセット" }));
@@ -164,7 +237,7 @@ describe("ImageEditor page", () => {
 
         // ダウンロードボタン押下
         fireEvent.click(screen.getByRole("button", { name: "ダウンロード" }));
-        expect(await screen.findByText("「sample_edited.png」をダウンロードしました。")).toBeInTheDocument();
+        expect(await screen.findByText("「sample_edited.png」をダウンロードしました（EXIF/GPS削除済み）。")).toBeInTheDocument();
     });
 
     it("Mizuna 連携時に受信画像を自動読込し、埋め込み用フルビューポートレイアウトとエクスポーターが動作すること", async () => {

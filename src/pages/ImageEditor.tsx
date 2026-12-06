@@ -8,39 +8,55 @@ import {
     getMizunaIncomingImage,
     registerMizunaExporter,
     useMizunaMode,
-    type MizunaEditorPresets,
 } from "../utils/mizunaBridge";
 import {
     applyAspectRatioToCrop,
     clampCropRect,
     clampNumber,
+    cloneEditorState,
     createInitialEditorState,
     DEFAULT_COLOR_ADJUSTMENTS,
     DEFAULT_CROP_RECT,
+    detectFaceRegionsInImage,
+    getSnsSplitRegions,
     getTransformedDimensions,
+    inspectImageExif,
     renderEditedCanvas,
+    sliceCanvasForSns,
+    type ColorFilterPreset,
     type CropAspectPreset,
     type CropRect,
     type EditorToolTab,
+    type ExifInspectionResult,
+    type FacePrivacyRegion,
     type ImageEditorState,
     type MosaicRegion,
-    type MosaicStroke,
     type PenStroke,
+    type ShapeKind,
+    type ShapeLayer,
     type SignaturePosition,
+    type SnsSplitPreset,
+    type StickerKind,
+    type StickerLayer,
     type TextLayer,
-    type TextLayerStyle,
     type WatermarkPattern,
 } from "../utils/imageEditor";
 
 const TOOL_TABS: Array<{ id: EditorToolTab; label: string }> = [
     { id: "crop", label: "切り抜き" },
     { id: "transform", label: "回転・反転" },
-    { id: "adjust", label: "色調補正" },
+    { id: "adjust", label: "色調・彩" },
     { id: "mosaic", label: "モザイク" },
+    { id: "face", label: "顔隠し" },
     { id: "pen", label: "ペン" },
+    { id: "shape", label: "図形・矢印" },
     { id: "text", label: "文字入れ" },
+    { id: "sticker", label: "ステッカー" },
+    { id: "lines", label: "集中線" },
     { id: "watermark", label: "透かし" },
     { id: "signature", label: "署名" },
+    { id: "sns-split", label: "SNS分割" },
+    { id: "exif", label: "EXIF削除" },
 ];
 
 function EditorTabIcon(props: { id: EditorToolTab }) {
@@ -82,8 +98,6 @@ function EditorTabIcon(props: { id: EditorToolTab }) {
                     <path d="m17.66 17.66 1.41 1.41" />
                     <path d="M2 12h2" />
                     <path d="M20 12h2" />
-                    <path d="m6.34 17.66-1.41 1.41" />
-                    <path d="m19.07 4.93-1.41 1.41" />
                 </svg>
             );
         case "mosaic":
@@ -95,11 +109,27 @@ function EditorTabIcon(props: { id: EditorToolTab }) {
                     <rect x="3" y="14" width="7" height="7" />
                 </svg>
             );
+        case "face":
+            return (
+                <svg {...common}>
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M9 10h.01" />
+                    <path d="M15 10h.01" />
+                    <path d="M9.5 15a3.5 3.5 0 0 0 5 0" />
+                </svg>
+            );
         case "pen":
             return (
                 <svg {...common}>
                     <path d="M12 19l7-7 3 3-7 7-3-3z" />
                     <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+                </svg>
+            );
+        case "shape":
+            return (
+                <svg {...common}>
+                    <path d="M5 19L19 5" />
+                    <path d="M12 5h7v7" />
                 </svg>
             );
         case "text":
@@ -108,6 +138,23 @@ function EditorTabIcon(props: { id: EditorToolTab }) {
                     <polyline points="4 7 4 4 20 4 20 7" />
                     <line x1="9" y1="20" x2="15" y2="20" />
                     <line x1="12" y1="4" x2="12" y2="20" />
+                </svg>
+            );
+        case "sticker":
+            return (
+                <svg {...common}>
+                    <polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.5 5.8 21 7 14 2 9.3 9 8.5 12 2" />
+                </svg>
+            );
+        case "lines":
+            return (
+                <svg {...common}>
+                    <path d="M12 2v4" />
+                    <path d="M12 18v4" />
+                    <path d="M4.93 4.93l2.83 2.83" />
+                    <path d="M16.24 16.24l2.83 2.83" />
+                    <path d="M2 12h4" />
+                    <path d="M18 12h4" />
                 </svg>
             );
         case "watermark":
@@ -123,28 +170,34 @@ function EditorTabIcon(props: { id: EditorToolTab }) {
                     <path d="M8 16c1.5-2 2.5-2 3.5 0s2 1.5 4.5-1" />
                 </svg>
             );
+        case "sns-split":
+            return (
+                <svg {...common}>
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <line x1="9" y1="3" x2="9" y2="21" />
+                    <line x1="15" y1="3" x2="15" y2="21" />
+                </svg>
+            );
+        case "exif":
+            return (
+                <svg {...common}>
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="m9 12 2 2 4-4" />
+                </svg>
+            );
     }
 }
 
-const PEN_PALETTE = [
-    "#ffffff",
-    "#000000",
-    "#94a3b8",
-    "#ef4444",
-    "#f97316",
-    "#f59e0b",
-    "#eab308",
-    "#10b981",
-    "#06b6d4",
-    "#3b82f6",
-    "#8b5cf6",
-    "#ec4899",
-];
+const PEN_PALETTE = ["#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#8b5cf6", "#ffffff", "#0f172a"];
 
-const TEXT_STYLES: Array<{ id: TextLayerStyle; label: string }> = [
-    { id: "fill-stroke", label: "縁取り" },
-    { id: "badge", label: "背景帯" },
-    { id: "fill", label: "単色" },
+const FILTER_PRESETS: Array<{ id: ColorFilterPreset; label: string }> = [
+    { id: "none", label: "標準" },
+    { id: "film", label: "フィルム" },
+    { id: "cinema", label: "シネマ" },
+    { id: "mono", label: "モノクロ" },
+    { id: "retro", label: "レトロ" },
+    { id: "vivid", label: "鮮やか" },
+    { id: "soft", label: "淡い" },
 ];
 
 const CROP_ASPECTS: Array<{ id: CropAspectPreset; label: string }> = [
@@ -152,6 +205,41 @@ const CROP_ASPECTS: Array<{ id: CropAspectPreset; label: string }> = [
     { id: "1:1", label: "1:1" },
     { id: "4:3", label: "4:3" },
     { id: "16:9", label: "16:9" },
+];
+
+const SHAPE_KINDS: Array<{ id: ShapeKind; label: string }> = [
+    { id: "arrow", label: "矢印" },
+    { id: "rect", label: "四角枠" },
+    { id: "circle", label: "丸囲み" },
+    { id: "bubble", label: "吹き出し" },
+];
+
+const STICKER_PRESETS: Array<{ id: StickerKind; label: string }> = [
+    { id: "sparkle", label: "キラキラ" },
+    { id: "heart", label: "ハート" },
+    { id: "star", label: "スター" },
+    { id: "flower", label: "フラワー" },
+    { id: "crown", label: "クラウン" },
+    { id: "smile", label: "スマイル" },
+    { id: "cool", label: "サングラス" },
+    { id: "cat", label: "ネコ" },
+];
+
+const FACE_STAMPS: Array<{ id: StickerKind; label: string }> = [
+    { id: "smile", label: "スマイル" },
+    { id: "cool", label: "サングラス" },
+    { id: "flower", label: "フラワー" },
+    { id: "star", label: "スター" },
+    { id: "heart", label: "ハート" },
+    { id: "cat", label: "ネコ" },
+];
+
+const SNS_SPLIT_PRESETS: Array<{ id: SnsSplitPreset; label: string }> = [
+    { id: "none", label: "分割なし" },
+    { id: "h2", label: "2分割 (横)" },
+    { id: "h3", label: "3分割 (横)" },
+    { id: "h4", label: "4分割 (横)" },
+    { id: "grid2x2", label: "2×2 (4分割)" },
 ];
 
 const SIGNATURE_POSITIONS: Array<{ id: SignaturePosition; label: string }> = [
@@ -178,9 +266,10 @@ type DragInteraction =
     | { kind: "crop-move"; startX: number; startY: number; startCrop: CropRect }
     | { kind: "crop-handle"; corner: "nw" | "ne" | "sw" | "se"; startX: number; startY: number; startCrop: CropRect }
     | { kind: "mosaic-draw"; startX: number; startY: number; currentX: number; currentY: number }
-    | { kind: "mosaic-pen-draw"; strokeId: string }
     | { kind: "pen-draw"; strokeId: string }
-    | { kind: "text-move"; layerId: string; offsetX: number; offsetY: number };
+    | { kind: "shape-draw"; shapeId: string }
+    | { kind: "text-move"; layerId: string; offsetX: number; offsetY: number }
+    | { kind: "sticker-move"; stickerId: string; offsetX: number; offsetY: number };
 
 export default function ImageEditor() {
     const { title, description } = usePageI18n("/image-editor", {
@@ -200,22 +289,74 @@ export default function ImageEditor() {
     const [sourceImage, setSourceImage] = createSignal<HTMLImageElement | null>(null);
     const [sourceFileName, setSourceFileName] = createSignal("edited-image.png");
     const [editorState, setEditorState] = createSignal<ImageEditorState>(createInitialEditorState());
+    const [historyPast, setHistoryPast] = createSignal<ImageEditorState[]>([]);
+    const [historyFuture, setHistoryFuture] = createSignal<ImageEditorState[]>([]);
+    const [isComparingOriginal, setIsComparingOriginal] = createSignal(false);
+
     const [activeTool, setActiveTool] = createSignal<EditorToolTab>("crop");
     const [statusMessage, setStatusMessage] = createSignal("");
     const [exportFormat, setExportFormat] = createSignal<"image/png" | "image/jpeg" | "image/webp">("image/png");
     const [exportQuality, setExportQuality] = createSignal(92);
 
-    const [mosaicTool, setMosaicTool] = createSignal<"rect" | "pen">("rect");
     const [mosaicMode, setMosaicMode] = createSignal<"pixelate" | "blur">("pixelate");
     const [mosaicStrength, setMosaicStrength] = createSignal(16);
-    const [mosaicBrushSize, setMosaicBrushSize] = createSignal(28);
+
+    const [faceStyle, setFaceStyle] = createSignal<"pixelate" | "blur" | "stamp">("pixelate");
+    const [faceStamp, setFaceStamp] = createSignal<StickerKind>("smile");
+    const [faceStrength, setFaceStrength] = createSignal(18);
+    const [isDetectingFaces, setIsDetectingFaces] = createSignal(false);
+
     const [penColor, setPenColor] = createSignal("#ef4444");
     const [penSize, setPenSize] = createSignal(10);
-    const [penMode, setPenMode] = createSignal<"pen" | "highlighter" | "eraser">("pen");
-    const penEraser = () => penMode() === "eraser";
+    const [penEraser, setPenEraser] = createSignal(false);
+
+    const [shapeKind, setShapeKind] = createSignal<ShapeKind>("arrow");
+    const [shapeColor, setShapeColor] = createSignal("#ef4444");
+    const [shapeStrokeWidth, setShapeStrokeWidth] = createSignal(6);
+    const [bubbleLabelInput, setBubbleLabelInput] = createSignal("注目!");
+
     const [newTextInput, setNewTextInput] = createSignal("Sample Text");
     const [selectedTextId, setSelectedTextId] = createSignal<string | null>(null);
+
+    const [stickerSize, setStickerSize] = createSignal(64);
+    const [selectedStickerId, setSelectedStickerId] = createSignal<string | null>(null);
+
+    const [snsSplitPreset, setSnsSplitPreset] = createSignal<SnsSplitPreset>("none");
+    const [exifInfo, setExifInfo] = createSignal<ExifInspectionResult | null>(null);
+
     const [dragState, setDragState] = createSignal<DragInteraction | null>(null);
+
+    const updateEditorWithHistory = (
+        updater: (prev: ImageEditorState) => ImageEditorState,
+        recordHistory = true,
+    ) => {
+        if (recordHistory) {
+            const snapshot = cloneEditorState(editorState());
+            setHistoryPast((past) => [...past.slice(-29), snapshot]);
+            setHistoryFuture([]);
+        }
+        setEditorState(updater);
+    };
+
+    const handleUndo = () => {
+        const past = historyPast();
+        if (past.length === 0) return;
+        const previous = past[past.length - 1];
+        const current = cloneEditorState(editorState());
+        setHistoryPast(past.slice(0, -1));
+        setHistoryFuture((f) => [current, ...f.slice(0, 29)]);
+        setEditorState(previous);
+    };
+
+    const handleRedo = () => {
+        const future = historyFuture();
+        if (future.length === 0) return;
+        const next = future[0];
+        const current = cloneEditorState(editorState());
+        setHistoryFuture(future.slice(1));
+        setHistoryPast((p) => [...p.slice(-29), current]);
+        setEditorState(next);
+    };
 
     const transformedDims = createMemo(() => {
         const img = sourceImage();
@@ -233,6 +374,12 @@ export default function ImageEditor() {
         return editorState().textLayers.find((l) => l.id === id) ?? null;
     });
 
+    const selectedStickerLayer = createMemo(() => {
+        const id = selectedStickerId();
+        if (!id) return null;
+        return editorState().stickerLayers.find((s) => s.id === id) ?? null;
+    });
+
     const revokeActiveUrl = () => {
         if (activeObjectUrl && activeObjectUrl.startsWith("blob:")) {
             URL.revokeObjectURL(activeObjectUrl);
@@ -240,7 +387,7 @@ export default function ImageEditor() {
         activeObjectUrl = null;
     };
 
-    const loadImageFile = (file: File, presets?: MizunaEditorPresets) => {
+    const loadImageFile = (file: File) => {
         if (!file.type.startsWith("image/") && !/\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(file.name)) {
             setStatusMessage("画像ファイルを選択してください。");
             return;
@@ -250,66 +397,17 @@ export default function ImageEditor() {
         if (!url.startsWith("blob:")) return;
         activeObjectUrl = url;
 
+        void inspectImageExif(file).then(setExifInfo);
+
         const img = new Image();
         img.onload = () => {
             setSourceImage(img);
             setSourceFileName(file.name || "edited-image.png");
-            const baseState = createInitialEditorState();
-            if (presets?.watermark) {
-                baseState.watermark = {
-                    ...baseState.watermark,
-                    ...(typeof presets.watermark.enabled === "boolean"
-                        ? { enabled: presets.watermark.enabled }
-                        : {}),
-                    ...(typeof presets.watermark.text === "string"
-                        ? { text: presets.watermark.text }
-                        : {}),
-                    ...(presets.watermark.pattern
-                        ? {
-                              pattern:
-                                  presets.watermark.pattern === "center-huge"
-                                      ? "center"
-                                      : presets.watermark.pattern,
-                          }
-                        : {}),
-                    ...(typeof presets.watermark.opacity === "number"
-                        ? {
-                              opacity: clampNumber(
-                                  presets.watermark.opacity,
-                                  0.05,
-                                  1,
-                                  baseState.watermark.opacity,
-                              ),
-                          }
-                        : {}),
-                };
-            }
-            if (presets?.signature) {
-                baseState.signature = {
-                    ...baseState.signature,
-                    ...(typeof presets.signature.enabled === "boolean"
-                        ? { enabled: presets.signature.enabled }
-                        : {}),
-                    ...(typeof presets.signature.text === "string"
-                        ? { text: presets.signature.text }
-                        : {}),
-                    ...(presets.signature.position
-                        ? { position: presets.signature.position }
-                        : {}),
-                    ...(typeof presets.signature.opacity === "number"
-                        ? {
-                              opacity: clampNumber(
-                                  presets.signature.opacity,
-                                  0.1,
-                                  1,
-                                  baseState.signature.opacity,
-                              ),
-                          }
-                        : {}),
-                };
-            }
-            setEditorState(baseState);
+            setEditorState(createInitialEditorState());
+            setHistoryPast([]);
+            setHistoryFuture([]);
             setSelectedTextId(null);
+            setSelectedStickerId(null);
             setStatusMessage("");
         };
         img.onerror = () => {
@@ -318,22 +416,25 @@ export default function ImageEditor() {
         img.src = url;
     };
 
-    const redrawPreview = () => {
-        const img = sourceImage();
-        const canvas = previewCanvasRef;
-        if (!img || !canvas) return;
-        const applyCrop = activeTool() !== "crop";
-        renderEditedCanvas(img, editorState(), { applyCrop, targetCanvas: canvas });
-    };
-
     createEffect(
         () => ({
             img: sourceImage(),
             state: editorState(),
             tool: activeTool(),
+            comparing: isComparingOriginal(),
         }),
-        () => {
-            redrawPreview();
+        ({ img, state, tool, comparing }) => {
+            const canvas = previewCanvasRef;
+            if (!img || !canvas) return;
+            if (comparing) {
+                renderEditedCanvas(img, createInitialEditorState(), {
+                    applyCrop: false,
+                    targetCanvas: canvas,
+                });
+                return;
+            }
+            const applyCrop = tool !== "crop";
+            renderEditedCanvas(img, state, { applyCrop, targetCanvas: canvas });
         },
     );
 
@@ -341,7 +442,7 @@ export default function ImageEditor() {
         () => getMizunaIncomingImage(),
         (incoming) => {
             if (incoming) {
-                loadImageFile(incoming.file, incoming.presets);
+                loadImageFile(incoming.file);
             }
         },
     );
@@ -382,7 +483,54 @@ export default function ImageEditor() {
             return;
         }
         triggerSafeBlobDownload(result.blob, result.fileName);
-        setStatusMessage(`「${result.fileName}」をダウンロードしました。`);
+        setStatusMessage(`「${result.fileName}」をダウンロードしました（EXIF/GPS削除済み）。`);
+    };
+
+    const handleDownloadSnsSplit = async () => {
+        const img = sourceImage();
+        const preset = snsSplitPreset();
+        if (!img || preset === "none") return;
+        const outCanvas = renderEditedCanvas(img, editorState(), { applyCrop: true });
+        const mime = exportFormat();
+        const quality = clampNumber(exportQuality(), 10, 100, 92) / 100;
+        const baseName = sourceFileName().replace(/\.[^.]+$/, "") || "edited-image";
+        const slices = await sliceCanvasForSns(outCanvas, preset, baseName, mime, quality);
+        for (const s of slices) {
+            triggerSafeBlobDownload(s.blob, s.fileName);
+        }
+        setStatusMessage(`${slices.length} 枚の分割画像をダウンロードしました。`);
+    };
+
+    const handleAutoDetectFaces = async () => {
+        const img = sourceImage();
+        if (!img || isDetectingFaces()) return;
+        setIsDetectingFaces(true);
+        try {
+            const baseCanvas = renderEditedCanvas(img, {
+                ...editorState(),
+                faceRegions: [],
+                mosaicRegions: [],
+            }, { applyCrop: false });
+            const boxes = await detectFaceRegionsInImage(baseCanvas);
+            if (boxes.length === 0) {
+                setStatusMessage("自動検出できる顔・肌領域が見つかりませんでした。モザイクタブで手動範囲指定もできます。");
+                return;
+            }
+            const newRegions: FacePrivacyRegion[] = boxes.map((b, idx) => ({
+                id: `face-${Date.now()}-${idx}`,
+                ...b,
+                style: faceStyle(),
+                stamp: faceStamp(),
+                strength: faceStrength(),
+            }));
+            updateEditorWithHistory((prev) => ({
+                ...prev,
+                faceRegions: [...prev.faceRegions, ...newRegions],
+            }));
+            setStatusMessage(`${newRegions.length} 件の領域に自動プライバシー加工を適用しました。`);
+        } finally {
+            setIsDetectingFaces(false);
+        }
     };
 
     const getNormalizedCoords = (clientX: number, clientY: number): { x: number; y: number } => {
@@ -402,14 +550,16 @@ export default function ImageEditor() {
         const pos = getNormalizedCoords(e.clientX, e.clientY);
 
         if (tool === "pen") {
+            const snapshot = cloneEditorState(editorState());
+            setHistoryPast((past) => [...past.slice(-29), snapshot]);
+            setHistoryFuture([]);
+
             const strokeId = `stroke-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-            const mode = penMode();
             const newStroke: PenStroke = {
                 id: strokeId,
                 color: penColor(),
-                size: mode === "highlighter" ? Math.max(16, penSize() * 2) : penSize(),
-                isEraser: mode === "eraser",
-                mode,
+                size: penSize(),
+                isEraser: penEraser(),
                 points: [pos],
             };
             setEditorState((prev) => ({
@@ -421,24 +571,33 @@ export default function ImageEditor() {
             return;
         }
 
+        if (tool === "shape") {
+            const snapshot = cloneEditorState(editorState());
+            setHistoryPast((past) => [...past.slice(-29), snapshot]);
+            setHistoryFuture([]);
+
+            const shapeId = `shape-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+            const newShape: ShapeLayer = {
+                id: shapeId,
+                kind: shapeKind(),
+                x1: pos.x,
+                y1: pos.y,
+                x2: pos.x,
+                y2: pos.y,
+                color: shapeColor(),
+                strokeWidth: shapeStrokeWidth(),
+                label: shapeKind() === "bubble" ? bubbleLabelInput() : undefined,
+            };
+            setEditorState((prev) => ({
+                ...prev,
+                shapeLayers: [...prev.shapeLayers, newShape],
+            }));
+            setDragState({ kind: "shape-draw", shapeId });
+            (e.currentTarget as HTMLElement)?.setPointerCapture?.(e.pointerId);
+            return;
+        }
+
         if (tool === "mosaic") {
-            if (mosaicTool() === "pen") {
-                const strokeId = `mstroke-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-                const newStroke: MosaicStroke = {
-                    id: strokeId,
-                    mode: mosaicMode(),
-                    strength: mosaicStrength(),
-                    size: mosaicBrushSize(),
-                    points: [pos],
-                };
-                setEditorState((prev) => ({
-                    ...prev,
-                    mosaicStrokes: [...prev.mosaicStrokes, newStroke],
-                }));
-                setDragState({ kind: "mosaic-pen-draw", strokeId });
-                (e.currentTarget as HTMLElement)?.setPointerCapture?.(e.pointerId);
-                return;
-            }
             setDragState({
                 kind: "mosaic-draw",
                 startX: pos.x,
@@ -455,10 +614,33 @@ export default function ImageEditor() {
                 (l) => Math.abs(l.x - pos.x) < 0.14 && Math.abs(l.y - pos.y) < 0.08,
             );
             if (hit) {
+                const snapshot = cloneEditorState(editorState());
+                setHistoryPast((past) => [...past.slice(-29), snapshot]);
+                setHistoryFuture([]);
                 setSelectedTextId(hit.id);
                 setDragState({
                     kind: "text-move",
                     layerId: hit.id,
+                    offsetX: pos.x - hit.x,
+                    offsetY: pos.y - hit.y,
+                });
+                (e.currentTarget as HTMLElement)?.setPointerCapture?.(e.pointerId);
+            }
+            return;
+        }
+
+        if (tool === "sticker") {
+            const hit = [...editorState().stickerLayers].reverse().find(
+                (s) => Math.abs(s.x - pos.x) < 0.12 && Math.abs(s.y - pos.y) < 0.12,
+            );
+            if (hit) {
+                const snapshot = cloneEditorState(editorState());
+                setHistoryPast((past) => [...past.slice(-29), snapshot]);
+                setHistoryFuture([]);
+                setSelectedStickerId(hit.id);
+                setDragState({
+                    kind: "sticker-move",
+                    stickerId: hit.id,
                     offsetX: pos.x - hit.x,
                     offsetY: pos.y - hit.y,
                 });
@@ -482,11 +664,11 @@ export default function ImageEditor() {
             return;
         }
 
-        if (drag.kind === "mosaic-pen-draw") {
+        if (drag.kind === "shape-draw") {
             setEditorState((prev) => ({
                 ...prev,
-                mosaicStrokes: prev.mosaicStrokes.map((s) =>
-                    s.id === drag.strokeId ? { ...s, points: [...s.points, pos] } : s,
+                shapeLayers: prev.shapeLayers.map((s) =>
+                    s.id === drag.shapeId ? { ...s, x2: pos.x, y2: pos.y } : s,
                 ),
             }));
             return;
@@ -508,6 +690,18 @@ export default function ImageEditor() {
                 ...prev,
                 textLayers: prev.textLayers.map((l) =>
                     l.id === drag.layerId ? { ...l, x: nextX, y: nextY } : l,
+                ),
+            }));
+            return;
+        }
+
+        if (drag.kind === "sticker-move") {
+            const nextX = clampNumber(pos.x - drag.offsetX, 0.02, 0.98, 0.5);
+            const nextY = clampNumber(pos.y - drag.offsetY, 0.02, 0.98, 0.5);
+            setEditorState((prev) => ({
+                ...prev,
+                stickerLayers: prev.stickerLayers.map((s) =>
+                    s.id === drag.stickerId ? { ...s, x: nextX, y: nextY } : s,
                 ),
             }));
             return;
@@ -581,7 +775,7 @@ export default function ImageEditor() {
                     mode: mosaicMode(),
                     strength: mosaicStrength(),
                 };
-                setEditorState((prev) => ({
+                updateEditorWithHistory((prev) => ({
                     ...prev,
                     mosaicRegions: [...prev.mosaicRegions, region],
                 }));
@@ -592,6 +786,10 @@ export default function ImageEditor() {
 
     const startCropDrag = (e: PointerEvent, mode: "move" | "nw" | "ne" | "sw" | "se") => {
         e.stopPropagation();
+        const snapshot = cloneEditorState(editorState());
+        setHistoryPast((past) => [...past.slice(-29), snapshot]);
+        setHistoryFuture([]);
+
         const pos = getNormalizedCoords(e.clientX, e.clientY);
         const startCrop = { ...editorState().crop };
         if (mode === "move") {
@@ -604,7 +802,7 @@ export default function ImageEditor() {
 
     const setCropAspect = (aspect: CropAspectPreset) => {
         const dims = transformedDims();
-        setEditorState((prev) => ({
+        updateEditorWithHistory((prev) => ({
             ...prev,
             cropAspect: aspect,
             crop: applyAspectRatioToCrop(prev.crop, aspect, dims.width, dims.height),
@@ -612,7 +810,7 @@ export default function ImageEditor() {
     };
 
     const rotateBy = (delta: 90 | -90) => {
-        setEditorState((prev) => {
+        updateEditorWithHistory((prev) => {
             const nextRot = (((prev.rotation + delta) % 360) + 360) % 360 as 0 | 90 | 180 | 270;
             return { ...prev, rotation: nextRot };
         });
@@ -630,7 +828,7 @@ export default function ImageEditor() {
             color: "#ffffff",
             fontSize: 42,
         };
-        setEditorState((prev) => ({
+        updateEditorWithHistory((prev) => ({
             ...prev,
             textLayers: [...prev.textLayers, layer],
         }));
@@ -649,11 +847,37 @@ export default function ImageEditor() {
     const removeSelectedText = () => {
         const id = selectedTextId();
         if (!id) return;
-        setEditorState((prev) => ({
+        updateEditorWithHistory((prev) => ({
             ...prev,
             textLayers: prev.textLayers.filter((l) => l.id !== id),
         }));
         setSelectedTextId(null);
+    };
+
+    const addStickerLayer = (emoji: StickerKind) => {
+        const id = `sticker-${Date.now()}`;
+        const sticker: StickerLayer = {
+            id,
+            emoji,
+            x: 0.5,
+            y: 0.5,
+            size: stickerSize(),
+        };
+        updateEditorWithHistory((prev) => ({
+            ...prev,
+            stickerLayers: [...prev.stickerLayers, sticker],
+        }));
+        setSelectedStickerId(id);
+    };
+
+    const removeSelectedSticker = () => {
+        const id = selectedStickerId();
+        if (!id) return;
+        updateEditorWithHistory((prev) => ({
+            ...prev,
+            stickerLayers: prev.stickerLayers.filter((s) => s.id !== id),
+        }));
+        setSelectedStickerId(null);
     };
 
     const activeMosaicPreview = createMemo(() => {
@@ -665,6 +889,11 @@ export default function ImageEditor() {
             width: Math.abs(d.currentX - d.startX),
             height: Math.abs(d.currentY - d.startY),
         };
+    });
+
+    const snsSplitGuides = createMemo(() => {
+        if (activeTool() !== "sns-split") return [];
+        return getSnsSplitRegions(snsSplitPreset());
     });
 
     return (
@@ -680,7 +909,6 @@ export default function ImageEditor() {
                     : undefined
             }
         >
-            {/* 埋め込み時はA11y用のsr-only見出しのみ保持し、通常時はページヘッダーを表示 */}
             <Show
                 when={!isMizunaEmbed()}
                 fallback={<h1 class="ba-sr-only">{title()}</h1>}
@@ -695,7 +923,7 @@ export default function ImageEditor() {
                 </header>
             </Show>
 
-            {/* ファイル選択・リセット・書き出しアクションバー */}
+            {/* ファイル選択・Undo/Redo・比較・リセット・書き出しアクションバー */}
             <section
                 aria-label="画像ファイル選択と書き出し"
                 class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2"
@@ -729,13 +957,41 @@ export default function ImageEditor() {
                             画像を選択
                         </button>
                     </Show>
+
                     <Show when={sourceImage()}>
                         <button
                             type="button"
                             class="ba-btn ba-btn--outline ba-btn--sm"
+                            disabled={historyPast().length === 0}
+                            onClick={handleUndo}
+                        >
+                            元に戻す
+                        </button>
+                        <button
+                            type="button"
+                            class="ba-btn ba-btn--outline ba-btn--sm"
+                            disabled={historyFuture().length === 0}
+                            onClick={handleRedo}
+                        >
+                            やり直す
+                        </button>
+                        <button
+                            type="button"
+                            class={`ba-btn ba-btn--sm ${isComparingOriginal() ? "ba-btn--primary" : "ba-btn--outline"}`}
+                            onPointerDown={() => setIsComparingOriginal(true)}
+                            onPointerUp={() => setIsComparingOriginal(false)}
+                            onPointerLeave={() => setIsComparingOriginal(false)}
+                            onPointerCancel={() => setIsComparingOriginal(false)}
+                        >
+                            長押し比較
+                        </button>
+                        <button
+                            type="button"
+                            class="ba-btn ba-btn--outline ba-btn--sm"
                             onClick={() => {
-                                setEditorState(createInitialEditorState());
+                                updateEditorWithHistory(() => createInitialEditorState());
                                 setSelectedTextId(null);
+                                setSelectedStickerId(null);
                                 setStatusMessage("編集内容をリセットしました。");
                             }}
                         >
@@ -838,7 +1094,7 @@ export default function ImageEditor() {
                                 画像をドラッグ＆ドロップ、または選択して編集を開始
                             </h2>
                             <p class="ba-text-sm ba-text-muted" style={{ margin: 0 }}>
-                                切り抜き・回転反転・色調補正・モザイク・ペン・文字・透かし・署名をすべてブラウザ内で処理します。
+                                切り抜き・回転反転・色調・モザイク・顔隠し・ペン・図形・文字・ステッカー・集中線・透かし・署名・SNS分割・EXIF削除に対応。
                             </p>
                             <button
                                 type="button"
@@ -852,7 +1108,7 @@ export default function ImageEditor() {
                 }
             >
                 <div class="ba-flex ba-flex-col ba-flex-1" style={{ gap: "0.5rem" }}>
-                    {/* 1. 中央ステージ領域（落ち着いたニュートラルサーフェス） */}
+                    {/* 1. 中央ステージ領域 */}
                     <section
                         aria-label="画像プレビュー"
                         class="ba-flex-1 ba-flex ba-items-center ba-justify-center"
@@ -891,7 +1147,7 @@ export default function ImageEditor() {
                             />
 
                             {/* 切り抜きオーバーレイ */}
-                            <Show when={activeTool() === "crop"}>
+                            <Show when={activeTool() === "crop" && !isComparingOriginal()}>
                                 {(() => {
                                     const c = () => editorState().crop;
                                     return (
@@ -938,6 +1194,24 @@ export default function ImageEditor() {
                                     );
                                 })()}
                             </Show>
+
+                            {/* SNS分割ガイドオーバーレイ */}
+                            <For each={snsSplitGuides()}>
+                                {(r) => (
+                                    <div
+                                        style={{
+                                            position: "absolute",
+                                            left: `${r.x * 100}%`,
+                                            top: `${r.y * 100}%`,
+                                            width: `${r.width * 100}%`,
+                                            height: `${r.height * 100}%`,
+                                            border: "1.5px dashed rgba(255, 255, 255, 0.9)",
+                                            "box-sizing": "border-box",
+                                            "pointer-events": "none",
+                                        }}
+                                    />
+                                )}
+                            </For>
 
                             {/* モザイクドラッグプレビュー */}
                             <Show when={activeMosaicPreview()}>
@@ -993,7 +1267,7 @@ export default function ImageEditor() {
                                     type="button"
                                     class="ba-btn ba-btn--ghost ba-btn--sm"
                                     onClick={() =>
-                                        setEditorState((prev) => ({
+                                        updateEditorWithHistory((prev) => ({
                                             ...prev,
                                             cropAspect: "free",
                                             crop: { ...DEFAULT_CROP_RECT },
@@ -1017,7 +1291,9 @@ export default function ImageEditor() {
                                 <button
                                     type="button"
                                     class={`ba-btn ba-btn--sm ${editorState().flipX ? "ba-btn--primary" : "ba-btn--outline"}`}
-                                    onClick={() => setEditorState((prev) => ({ ...prev, flipX: !prev.flipX }))}
+                                    onClick={() =>
+                                        updateEditorWithHistory((prev) => ({ ...prev, flipX: !prev.flipX }))
+                                    }
                                 >
                                     左右反転
                                 </button>
@@ -1026,13 +1302,15 @@ export default function ImageEditor() {
 
                         <Show when={activeTool() === "adjust"}>
                             <div class="ba-stack-2">
-                                <div class="ba-flex ba-items-center ba-justify-between">
-                                    <h2 class="ba-text-xs ba-font-bold ba-text-muted" style={{ margin: 0 }}>色調補正</h2>
+                                <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2">
+                                    <h2 class="ba-text-xs ba-font-bold ba-text-muted" style={{ margin: 0 }}>
+                                        カラーフィルター & 色調補正
+                                    </h2>
                                     <button
                                         type="button"
                                         class="ba-btn ba-btn--ghost ba-btn--xs"
                                         onClick={() =>
-                                            setEditorState((prev) => ({
+                                            updateEditorWithHistory((prev) => ({
                                                 ...prev,
                                                 adjustments: { ...DEFAULT_COLOR_ADJUSTMENTS },
                                             }))
@@ -1041,7 +1319,29 @@ export default function ImageEditor() {
                                         リセット
                                     </button>
                                 </div>
-                                <div class="ba-grid-3" style={{ gap: "0.5rem" }}>
+                                <div class="ba-flex ba-items-center ba-gap-1 ba-scroll-x">
+                                    <For each={FILTER_PRESETS}>
+                                        {(preset) => (
+                                            <button
+                                                type="button"
+                                                class={`ba-btn ba-btn--xs ba-shrink-0 ${
+                                                    editorState().adjustments.filter === preset.id
+                                                        ? "ba-btn--primary"
+                                                        : "ba-btn--outline"
+                                                }`}
+                                                onClick={() =>
+                                                    updateEditorWithHistory((prev) => ({
+                                                        ...prev,
+                                                        adjustments: { ...prev.adjustments, filter: preset.id },
+                                                    }))
+                                                }
+                                            >
+                                                {preset.label}
+                                            </button>
+                                        )}
+                                    </For>
+                                </div>
+                                <div class="ba-grid-2" style={{ gap: "0.5rem" }}>
                                     <label class="ba-stack-1 ba-text-xs">
                                         <span>明るさ: {editorState().adjustments.brightness}%</span>
                                         <input
@@ -1093,6 +1393,23 @@ export default function ImageEditor() {
                                             }}
                                         />
                                     </label>
+                                    <label class="ba-stack-1 ba-text-xs">
+                                        <span>周辺減光 (ビネット): {editorState().adjustments.vignette}%</span>
+                                        <input
+                                            type="range"
+                                            min="0"
+                                            max="100"
+                                            value={editorState().adjustments.vignette}
+                                            aria-label="ビネット"
+                                            onInput={(e) => {
+                                                const val = clampNumber(Number(e.currentTarget.value), 0, 100, 0);
+                                                setEditorState((prev) => ({
+                                                    ...prev,
+                                                    adjustments: { ...prev.adjustments, vignette: val },
+                                                }));
+                                            }}
+                                        />
+                                    </label>
                                 </div>
                             </div>
                         </Show>
@@ -1102,31 +1419,17 @@ export default function ImageEditor() {
                                 <h2 class="ba-sr-only">モザイク設定</h2>
                                 <button
                                     type="button"
-                                    class={`ba-btn ba-btn--sm ${mosaicTool() === "rect" ? "ba-btn--primary" : "ba-btn--outline"}`}
-                                    onClick={() => setMosaicTool("rect")}
-                                >
-                                    矩形
-                                </button>
-                                <button
-                                    type="button"
-                                    class={`ba-btn ba-btn--sm ${mosaicTool() === "pen" ? "ba-btn--primary" : "ba-btn--outline"}`}
-                                    onClick={() => setMosaicTool("pen")}
-                                >
-                                    ペン
-                                </button>
-                                <button
-                                    type="button"
                                     class={`ba-btn ba-btn--sm ${mosaicMode() === "pixelate" ? "ba-btn--primary" : "ba-btn--outline"}`}
                                     onClick={() => setMosaicMode("pixelate")}
                                 >
-                                    ブロック
+                                    ピクセル化
                                 </button>
                                 <button
                                     type="button"
                                     class={`ba-btn ba-btn--sm ${mosaicMode() === "blur" ? "ba-btn--primary" : "ba-btn--outline"}`}
                                     onClick={() => setMosaicMode("blur")}
                                 >
-                                    すりガラス
+                                    ぼかし
                                 </button>
                                 <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
                                     <span>粒度: {mosaicStrength()}px</span>
@@ -1141,55 +1444,96 @@ export default function ImageEditor() {
                                         }
                                     />
                                 </label>
-                                <Show when={mosaicTool() === "pen"}>
-                                    <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
-                                        <span>太さ: {mosaicBrushSize()}px</span>
-                                        <input
-                                            type="range"
-                                            min="8"
-                                            max="80"
-                                            value={mosaicBrushSize()}
-                                            aria-label="モザイクペンの太さ"
-                                            onInput={(e) =>
-                                                setMosaicBrushSize(clampNumber(Number(e.currentTarget.value), 8, 80, 28))
-                                            }
-                                        />
-                                    </label>
-                                </Show>
-                                <Show
-                                    when={
-                                        mosaicTool() === "pen"
-                                            ? editorState().mosaicStrokes.length > 0
-                                            : editorState().mosaicRegions.length > 0
-                                    }
-                                >
+                                <Show when={editorState().mosaicRegions.length > 0}>
                                     <button
                                         type="button"
                                         class="ba-btn ba-btn--ghost ba-btn--sm"
                                         onClick={() =>
-                                            setEditorState((prev) =>
-                                                mosaicTool() === "pen"
-                                                    ? { ...prev, mosaicStrokes: prev.mosaicStrokes.slice(0, -1) }
-                                                    : { ...prev, mosaicRegions: prev.mosaicRegions.slice(0, -1) },
-                                            )
+                                            updateEditorWithHistory((prev) => ({
+                                                ...prev,
+                                                mosaicRegions: prev.mosaicRegions.slice(0, -1),
+                                            }))
                                         }
                                     >
                                         1つ戻す
                                     </button>
+                                </Show>
+                            </div>
+                        </Show>
+
+                        <Show when={activeTool() === "face"}>
+                            <div class="ba-stack-2">
+                                <h2 class="ba-sr-only">自動顔ぼかし・スタンプ隠し設定</h2>
+                                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
                                     <button
                                         type="button"
-                                        class="ba-btn ba-btn--ghost ba-btn--sm"
-                                        onClick={() =>
-                                            setEditorState((prev) =>
-                                                mosaicTool() === "pen"
-                                                    ? { ...prev, mosaicStrokes: [] }
-                                                    : { ...prev, mosaicRegions: [] },
-                                            )
-                                        }
+                                        class="ba-btn ba-btn--primary ba-btn--sm"
+                                        disabled={isDetectingFaces()}
+                                        onClick={() => void handleAutoDetectFaces()}
                                     >
-                                        全消去
+                                        {isDetectingFaces() ? "検出中..." : "自動検出して隠す"}
                                     </button>
-                                </Show>
+                                    <button
+                                        type="button"
+                                        class={`ba-btn ba-btn--sm ${faceStyle() === "pixelate" ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                        onClick={() => setFaceStyle("pixelate")}
+                                    >
+                                        モザイク
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class={`ba-btn ba-btn--sm ${faceStyle() === "blur" ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                        onClick={() => setFaceStyle("blur")}
+                                    >
+                                        ぼかし
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class={`ba-btn ba-btn--sm ${faceStyle() === "stamp" ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                        onClick={() => setFaceStyle("stamp")}
+                                    >
+                                        スタンプ
+                                    </button>
+                                    <Show when={faceStyle() === "stamp"}>
+                                        <For each={FACE_STAMPS}>
+                                            {(st) => (
+                                                <button
+                                                    type="button"
+                                                    class={`ba-btn ba-btn--xs ${faceStamp() === st.id ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                                    onClick={() => setFaceStamp(st.id)}
+                                                >
+                                                    {st.label}
+                                                </button>
+                                            )}
+                                        </For>
+                                    </Show>
+                                    <Show when={faceStyle() !== "stamp"}>
+                                        <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
+                                            <span>強さ {faceStrength()}</span>
+                                            <input
+                                                type="range"
+                                                min="6"
+                                                max="40"
+                                                value={faceStrength()}
+                                                aria-label="顔ぼかし強さ"
+                                                onInput={(e) =>
+                                                    setFaceStrength(clampNumber(Number(e.currentTarget.value), 6, 40, 18))
+                                                }
+                                            />
+                                        </label>
+                                    </Show>
+                                    <Show when={editorState().faceRegions.length > 0}>
+                                        <button
+                                            type="button"
+                                            class="ba-btn ba-btn--ghost ba-btn--xs"
+                                            onClick={() =>
+                                                updateEditorWithHistory((prev) => ({ ...prev, faceRegions: [] }))
+                                            }
+                                        >
+                                            顔隠しクリア
+                                        </button>
+                                    </Show>
+                                </div>
                             </div>
                         </Show>
 
@@ -1198,52 +1542,40 @@ export default function ImageEditor() {
                                 <h2 class="ba-sr-only">ペン設定</h2>
                                 <button
                                     type="button"
-                                    class={`ba-btn ba-btn--sm ${penMode() === "pen" ? "ba-btn--primary" : "ba-btn--outline"}`}
-                                    onClick={() => setPenMode("pen")}
+                                    class={`ba-btn ba-btn--sm ${!penEraser() ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                    onClick={() => setPenEraser(false)}
                                 >
                                     ペン
                                 </button>
                                 <button
                                     type="button"
-                                    class={`ba-btn ba-btn--sm ${penMode() === "highlighter" ? "ba-btn--primary" : "ba-btn--outline"}`}
-                                    onClick={() => setPenMode("highlighter")}
-                                >
-                                    マーカー
-                                </button>
-                                <button
-                                    type="button"
-                                    class={`ba-btn ba-btn--sm ${penMode() === "eraser" ? "ba-btn--primary" : "ba-btn--outline"}`}
-                                    onClick={() => setPenMode("eraser")}
+                                    class={`ba-btn ba-btn--sm ${penEraser() ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                    onClick={() => setPenEraser(true)}
                                 >
                                     消しゴム
                                 </button>
-                                <Show when={penMode() !== "eraser"}>
-                                    <For each={PEN_PALETTE}>
-                                        {(color) => (
-                                            <button
-                                                type="button"
-                                                aria-label={`ペン色 ${color}`}
-                                                onClick={() => setPenColor(color)}
-                                                style={{
-                                                    width: "22px",
-                                                    height: "22px",
-                                                    "border-radius": "9999px",
-                                                    background: color,
-                                                    border:
-                                                        penColor() === color
-                                                            ? "3px solid var(--ba-primary)"
-                                                            : "1px solid var(--ba-border)",
-                                                }}
-                                            />
-                                        )}
-                                    </For>
-                                    <input
-                                        type="color"
-                                        value={penColor()}
-                                        aria-label="カスタムペン色"
-                                        onInput={(e) => setPenColor(e.currentTarget.value)}
-                                    />
-                                </Show>
+                                <For each={PEN_PALETTE}>
+                                    {(color) => (
+                                        <button
+                                            type="button"
+                                            aria-label={`ペン色 ${color}`}
+                                            onClick={() => {
+                                                setPenEraser(false);
+                                                setPenColor(color);
+                                            }}
+                                            style={{
+                                                width: "24px",
+                                                height: "24px",
+                                                "border-radius": "9999px",
+                                                background: color,
+                                                border:
+                                                    !penEraser() && penColor() === color
+                                                        ? "3px solid var(--ba-primary)"
+                                                        : "1px solid var(--ba-border)",
+                                            }}
+                                        />
+                                    )}
+                                </For>
                                 <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
                                     <span>太さ: {penSize()}px</span>
                                     <input
@@ -1262,7 +1594,7 @@ export default function ImageEditor() {
                                     class="ba-btn ba-btn--ghost ba-btn--sm"
                                     disabled={editorState().penStrokes.length === 0}
                                     onClick={() =>
-                                        setEditorState((prev) => ({
+                                        updateEditorWithHistory((prev) => ({
                                             ...prev,
                                             penStrokes: prev.penStrokes.slice(0, -1),
                                         }))
@@ -1270,19 +1602,81 @@ export default function ImageEditor() {
                                 >
                                     1手戻す
                                 </button>
-                                <button
-                                    type="button"
-                                    class="ba-btn ba-btn--ghost ba-btn--sm"
-                                    disabled={editorState().penStrokes.length === 0}
-                                    onClick={() =>
-                                        setEditorState((prev) => ({
-                                            ...prev,
-                                            penStrokes: [],
-                                        }))
-                                    }
-                                >
-                                    全消去
-                                </button>
+                            </div>
+                        </Show>
+
+                        <Show when={activeTool() === "shape"}>
+                            <div class="ba-stack-2">
+                                <h2 class="ba-sr-only">図形・矢印・吹き出し設定</h2>
+                                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                                    <For each={SHAPE_KINDS}>
+                                        {(sk) => (
+                                            <button
+                                                type="button"
+                                                class={`ba-btn ba-btn--sm ${shapeKind() === sk.id ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                                onClick={() => setShapeKind(sk.id)}
+                                            >
+                                                {sk.label}
+                                            </button>
+                                        )}
+                                    </For>
+                                    <For each={PEN_PALETTE.slice(0, 5)}>
+                                        {(color) => (
+                                            <button
+                                                type="button"
+                                                aria-label={`図形色 ${color}`}
+                                                onClick={() => setShapeColor(color)}
+                                                style={{
+                                                    width: "22px",
+                                                    height: "22px",
+                                                    "border-radius": "9999px",
+                                                    background: color,
+                                                    border:
+                                                        shapeColor() === color
+                                                            ? "3px solid var(--ba-primary)"
+                                                            : "1px solid var(--ba-border)",
+                                                }}
+                                            />
+                                        )}
+                                    </For>
+                                    <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
+                                        <span>太さ {shapeStrokeWidth()}px</span>
+                                        <input
+                                            type="range"
+                                            min="2"
+                                            max="20"
+                                            value={shapeStrokeWidth()}
+                                            aria-label="図形の線の太さ"
+                                            onInput={(e) =>
+                                                setShapeStrokeWidth(clampNumber(Number(e.currentTarget.value), 2, 20, 6))
+                                            }
+                                        />
+                                    </label>
+                                    <Show when={shapeKind() === "bubble"}>
+                                        <input
+                                            type="text"
+                                            class="ba-input ba-input--sm"
+                                            style={{ "max-width": "10rem" }}
+                                            value={bubbleLabelInput()}
+                                            aria-label="吹き出しテキスト"
+                                            onInput={(e) => setBubbleLabelInput(e.currentTarget.value)}
+                                        />
+                                    </Show>
+                                    <Show when={editorState().shapeLayers.length > 0}>
+                                        <button
+                                            type="button"
+                                            class="ba-btn ba-btn--ghost ba-btn--xs"
+                                            onClick={() =>
+                                                updateEditorWithHistory((prev) => ({
+                                                    ...prev,
+                                                    shapeLayers: prev.shapeLayers.slice(0, -1),
+                                                }))
+                                            }
+                                        >
+                                            1つ戻す
+                                        </button>
+                                    </Show>
+                                </div>
                             </div>
                         </Show>
 
@@ -1308,44 +1702,6 @@ export default function ImageEditor() {
                                     <Show when={selectedTextLayer()}>
                                         {(layer) => (
                                             <>
-                                                <input
-                                                    type="text"
-                                                    class="ba-input ba-input--sm"
-                                                    style={{ "max-width": "11rem" }}
-                                                    value={layer().text}
-                                                    aria-label="選択テキストの編集"
-                                                    onInput={(e) => updateSelectedText({ text: e.currentTarget.value })}
-                                                />
-                                                <For each={TEXT_STYLES}>
-                                                    {(st) => (
-                                                        <button
-                                                            type="button"
-                                                            class={`ba-btn ba-btn--xs ${(layer().style ?? "fill-stroke") === st.id ? "ba-btn--primary" : "ba-btn--outline"}`}
-                                                            onClick={() => updateSelectedText({ style: st.id })}
-                                                        >
-                                                            {st.label}
-                                                        </button>
-                                                    )}
-                                                </For>
-                                                <For each={PEN_PALETTE}>
-                                                    {(color) => (
-                                                        <button
-                                                            type="button"
-                                                            aria-label={`文字色 ${color}`}
-                                                            onClick={() => updateSelectedText({ color })}
-                                                            style={{
-                                                                width: "20px",
-                                                                height: "20px",
-                                                                "border-radius": "9999px",
-                                                                background: color,
-                                                                border:
-                                                                    layer().color === color
-                                                                        ? "3px solid var(--ba-primary)"
-                                                                        : "1px solid var(--ba-border)",
-                                                            }}
-                                                        />
-                                                    )}
-                                                </For>
                                                 <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
                                                     <span>色</span>
                                                     <input
@@ -1384,6 +1740,143 @@ export default function ImageEditor() {
                             </div>
                         </Show>
 
+                        <Show when={activeTool() === "sticker"}>
+                            <div class="ba-stack-2">
+                                <h2 class="ba-sr-only">装飾ステッカー設定</h2>
+                                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-1">
+                                    <For each={STICKER_PRESETS}>
+                                        {(st) => (
+                                            <button
+                                                type="button"
+                                                class="ba-btn ba-btn--outline ba-btn--xs"
+                                                aria-label={`ステッカー ${st.label} を追加`}
+                                                onClick={() => addStickerLayer(st.id)}
+                                            >
+                                                {st.label}
+                                            </button>
+                                        )}
+                                    </For>
+                                    <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs" style={{ "margin-left": "0.5rem" }}>
+                                        <span>サイズ {selectedStickerLayer()?.size ?? stickerSize()}px</span>
+                                        <input
+                                            type="range"
+                                            min="24"
+                                            max="160"
+                                            value={selectedStickerLayer()?.size ?? stickerSize()}
+                                            aria-label="ステッカーサイズ"
+                                            onInput={(e) => {
+                                                const size = clampNumber(Number(e.currentTarget.value), 24, 160, 64);
+                                                setStickerSize(size);
+                                                const id = selectedStickerId();
+                                                if (id) {
+                                                    setEditorState((prev) => ({
+                                                        ...prev,
+                                                        stickerLayers: prev.stickerLayers.map((s) =>
+                                                            s.id === id ? { ...s, size } : s,
+                                                        ),
+                                                    }));
+                                                }
+                                            }}
+                                        />
+                                    </label>
+                                    <Show when={selectedStickerLayer()}>
+                                        <button
+                                            type="button"
+                                            class="ba-btn ba-btn--ghost ba-btn--xs"
+                                            onClick={removeSelectedSticker}
+                                        >
+                                            削除
+                                        </button>
+                                    </Show>
+                                </div>
+                            </div>
+                        </Show>
+
+                        <Show when={activeTool() === "lines"}>
+                            <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                                <h2 class="ba-sr-only">集中線設定</h2>
+                                <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs ba-font-bold">
+                                    <input
+                                        type="checkbox"
+                                        checked={editorState().concentrationLines.enabled}
+                                        aria-label="集中線を有効にする"
+                                        onChange={(e) =>
+                                            updateEditorWithHistory((prev) => ({
+                                                ...prev,
+                                                concentrationLines: {
+                                                    ...prev.concentrationLines,
+                                                    enabled: e.currentTarget.checked,
+                                                },
+                                            }))
+                                        }
+                                    />
+                                    <span>集中線ON</span>
+                                </label>
+                                <For each={["#0f172a", "#ffffff", "#ef4444"]}>
+                                    {(color) => (
+                                        <button
+                                            type="button"
+                                            aria-label={`集中線色 ${color}`}
+                                            onClick={() =>
+                                                updateEditorWithHistory((prev) => ({
+                                                    ...prev,
+                                                    concentrationLines: {
+                                                        ...prev.concentrationLines,
+                                                        enabled: true,
+                                                        color,
+                                                    },
+                                                }))
+                                            }
+                                            style={{
+                                                width: "22px",
+                                                height: "22px",
+                                                "border-radius": "9999px",
+                                                background: color,
+                                                border:
+                                                    editorState().concentrationLines.color === color
+                                                        ? "3px solid var(--ba-primary)"
+                                                        : "1px solid var(--ba-border)",
+                                            }}
+                                        />
+                                    )}
+                                </For>
+                                <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
+                                    <span>本数 {editorState().concentrationLines.density}</span>
+                                    <input
+                                        type="range"
+                                        min="16"
+                                        max="72"
+                                        value={editorState().concentrationLines.density}
+                                        aria-label="集中線の本数"
+                                        onInput={(e) => {
+                                            const density = clampNumber(Number(e.currentTarget.value), 16, 72, 36);
+                                            setEditorState((prev) => ({
+                                                ...prev,
+                                                concentrationLines: { ...prev.concentrationLines, density },
+                                            }));
+                                        }}
+                                    />
+                                </label>
+                                <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
+                                    <span>余白半径 {editorState().concentrationLines.innerRadius}%</span>
+                                    <input
+                                        type="range"
+                                        min="20"
+                                        max="75"
+                                        value={editorState().concentrationLines.innerRadius}
+                                        aria-label="集中線の余白半径"
+                                        onInput={(e) => {
+                                            const innerRadius = clampNumber(Number(e.currentTarget.value), 20, 75, 42);
+                                            setEditorState((prev) => ({
+                                                ...prev,
+                                                concentrationLines: { ...prev.concentrationLines, innerRadius },
+                                            }));
+                                        }}
+                                    />
+                                </label>
+                            </div>
+                        </Show>
+
                         <Show when={activeTool() === "watermark"}>
                             <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
                                 <h2 class="ba-sr-only">透かし設定</h2>
@@ -1393,7 +1886,7 @@ export default function ImageEditor() {
                                         checked={editorState().watermark.enabled}
                                         aria-label="透かしを有効にする"
                                         onChange={(e) =>
-                                            setEditorState((prev) => ({
+                                            updateEditorWithHistory((prev) => ({
                                                 ...prev,
                                                 watermark: { ...prev.watermark, enabled: e.currentTarget.checked },
                                             }))
@@ -1419,7 +1912,7 @@ export default function ImageEditor() {
                                     value={editorState().watermark.pattern}
                                     aria-label="透かしパターン"
                                     onChange={(e) =>
-                                        setEditorState((prev) => ({
+                                        updateEditorWithHistory((prev) => ({
                                             ...prev,
                                             watermark: {
                                                 ...prev.watermark,
@@ -1478,7 +1971,7 @@ export default function ImageEditor() {
                                         checked={editorState().signature.enabled}
                                         aria-label="署名を有効にする"
                                         onChange={(e) =>
-                                            setEditorState((prev) => ({
+                                            updateEditorWithHistory((prev) => ({
                                                 ...prev,
                                                 signature: { ...prev.signature, enabled: e.currentTarget.checked },
                                             }))
@@ -1505,7 +1998,7 @@ export default function ImageEditor() {
                                     value={editorState().signature.position}
                                     aria-label="署名の配置位置"
                                     onChange={(e) =>
-                                        setEditorState((prev) => ({
+                                        updateEditorWithHistory((prev) => ({
                                             ...prev,
                                             signature: {
                                                 ...prev.signature,
@@ -1554,9 +2047,54 @@ export default function ImageEditor() {
                                 </label>
                             </div>
                         </Show>
+
+                        <Show when={activeTool() === "sns-split"}>
+                            <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2">
+                                <h2 class="ba-sr-only">SNS分割投稿設定</h2>
+                                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-1">
+                                    <For each={SNS_SPLIT_PRESETS}>
+                                        {(preset) => (
+                                            <button
+                                                type="button"
+                                                class={`ba-btn ba-btn--sm ${snsSplitPreset() === preset.id ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                                onClick={() => setSnsSplitPreset(preset.id)}
+                                            >
+                                                {preset.label}
+                                            </button>
+                                        )}
+                                    </For>
+                                </div>
+                                <Show when={snsSplitPreset() !== "none"}>
+                                    <button
+                                        type="button"
+                                        class="ba-btn ba-btn--secondary ba-btn--sm"
+                                        onClick={() => void handleDownloadSnsSplit()}
+                                    >
+                                        分割画像を書き出し
+                                    </button>
+                                </Show>
+                            </div>
+                        </Show>
+
+                        <Show when={activeTool() === "exif"}>
+                            <div class="ba-stack-2">
+                                <h2 class="ba-text-xs ba-font-bold ba-text-muted" style={{ margin: 0 }}>
+                                    EXIF・位置情報 (GPS) 確認 & 自動削除
+                                </h2>
+                                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-3 ba-text-xs">
+                                    <span>撮影機材: <strong>{exifInfo()?.camera ?? "なし"}</strong></span>
+                                    <span>撮影日時: <strong>{exifInfo()?.dateTime ?? "なし"}</strong></span>
+                                    <span>GPS: <strong>{exifInfo()?.gpsSummary ?? "位置情報なし"}</strong></span>
+                                    <span>EXIFタグ数: <strong>{exifInfo()?.tagCount ?? 0}</strong></span>
+                                </div>
+                                <p class="ba-text-xs ba-text-muted" style={{ margin: 0 }}>
+                                    ※ Canvas 書き出し（ダウンロード / Mizuna反映）時にすべての EXIF・GPS 位置情報は完全に削除されます。
+                                </p>
+                            </div>
+                        </Show>
                     </section>
 
-                    {/* 3. 最下部：他ツール共通のスマホ下固定ドック（PCでは画面内スティッキー） */}
+                    {/* 3. 最下部：他ツール共通のスマホ下固定ドック */}
                     <div
                         aria-label="画像編集ツールバー"
                         class="ba-exif-dock"
