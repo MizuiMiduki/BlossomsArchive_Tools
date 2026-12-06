@@ -83,6 +83,41 @@ export interface ShapeLayer {
     label?: string;
 }
 
+export type TextFontPreset = "sans" | "serif" | "rounded" | "mono" | "handwriting";
+
+export const TEXT_FONT_OPTIONS: Array<{ id: TextFontPreset; label: string; css: string }> = [
+    {
+        id: "sans",
+        label: "ゴシック体",
+        css: 'system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif',
+    },
+    {
+        id: "serif",
+        label: "明朝体",
+        css: '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif',
+    },
+    {
+        id: "rounded",
+        label: "丸ゴシック",
+        css: '"Hiragino Maru Gothic ProN", "Rounded Mplus 1c", ui-rounded, sans-serif',
+    },
+    {
+        id: "mono",
+        label: "等幅フォント",
+        css: 'ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace',
+    },
+    {
+        id: "handwriting",
+        label: "手書き風",
+        css: '"Klee One", "Comic Sans MS", cursive, sans-serif',
+    },
+];
+
+export function resolveTextFontFamily(preset?: TextFontPreset | string): string {
+    const found = TEXT_FONT_OPTIONS.find((f) => f.id === preset);
+    return found ? found.css : TEXT_FONT_OPTIONS[0].css;
+}
+
 export interface TextLayer {
     id: string;
     text: string;
@@ -90,6 +125,7 @@ export interface TextLayer {
     y: number;
     color: string;
     fontSize: number;
+    fontFamily?: TextFontPreset;
 }
 
 export type StickerKind = "sparkle" | "heart" | "star" | "flower" | "crown" | "smile" | "cool" | "cat";
@@ -729,6 +765,32 @@ export function drawPenStrokesToContext(
     ctx.drawImage(layer, 0, 0);
 }
 
+export function hitTestShapeLayer(
+    shape: ShapeLayer,
+    px: number,
+    py: number,
+    tolerance = 0.045,
+): boolean {
+    if (shape.kind === "arrow") {
+        const vx = shape.x2 - shape.x1;
+        const vy = shape.y2 - shape.y1;
+        const lenSq = vx * vx + vy * vy;
+        if (lenSq < 1e-6) {
+            return Math.hypot(px - shape.x1, py - shape.y1) <= tolerance;
+        }
+        const t = Math.max(0, Math.min(1, ((px - shape.x1) * vx + (py - shape.y1) * vy) / lenSq));
+        const projX = shape.x1 + t * vx;
+        const projY = shape.y1 + t * vy;
+        return Math.hypot(px - projX, py - projY) <= tolerance;
+    }
+
+    const minX = Math.min(shape.x1, shape.x2) - tolerance;
+    const maxX = Math.max(shape.x1, shape.x2) + tolerance;
+    const minY = Math.min(shape.y1, shape.y2) - tolerance;
+    const maxY = Math.max(shape.y1, shape.y2) + tolerance;
+    return px >= minX && px <= maxX && py >= minY && py <= maxY;
+}
+
 export function drawShapeLayersToContext(
     ctx: CanvasRenderingContext2D,
     canvasWidth: number,
@@ -828,7 +890,7 @@ export function drawTextLayersToContext(
         if (!text) continue;
         const pxSize = Math.max(12, Math.round(layer.fontSize * scale));
         ctx.save();
-        ctx.font = `700 ${pxSize}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+        ctx.font = `700 ${pxSize}px ${resolveTextFontFamily(layer.fontFamily)}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
@@ -1139,6 +1201,96 @@ export async function sliceCanvasForSns(
         }
     }
     return results;
+}
+
+const CRC32_TABLE = (() => {
+    const table = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) {
+            c = (c & 1) !== 0 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+        }
+        table[i] = c >>> 0;
+    }
+    return table;
+})();
+
+function crc32(data: Uint8Array): number {
+    let crc = 0xffffffff;
+    for (let i = 0; i < data.length; i++) {
+        crc = CRC32_TABLE[(crc ^ data[i]) & 0xff] ^ (crc >>> 8);
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+}
+
+export async function createStoredZipBlob(
+    files: Array<{ fileName: string; blob: Blob }>,
+): Promise<Blob> {
+    const encoder = new TextEncoder();
+    const localParts: Uint8Array[] = [];
+    const centralParts: Uint8Array[] = [];
+    let offset = 0;
+
+    for (const file of files) {
+        const nameBytes = encoder.encode(file.fileName);
+        const data = new Uint8Array(await file.blob.arrayBuffer());
+        const checksum = crc32(data);
+
+        const localHeader = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(localHeader.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0, true);
+        lv.setUint32(14, checksum, true);
+        lv.setUint32(18, data.length, true);
+        lv.setUint32(22, data.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        localHeader.set(nameBytes, 30);
+
+        localParts.push(localHeader, data);
+
+        const centralHeader = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(centralHeader.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0, true);
+        cv.setUint32(16, checksum, true);
+        cv.setUint32(20, data.length, true);
+        cv.setUint32(24, data.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        centralHeader.set(nameBytes, 46);
+
+        centralParts.push(centralHeader);
+        offset += localHeader.length + data.length;
+    }
+
+    const centralSize = centralParts.reduce((acc, p) => acc + p.length, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob([...localParts, ...centralParts, eocd] as BlobPart[], { type: "application/zip" });
 }
 
 export function renderEditedCanvas(

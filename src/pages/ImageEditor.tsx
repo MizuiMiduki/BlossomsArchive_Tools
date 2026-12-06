@@ -7,6 +7,7 @@ import {
     detectMizunaQueryParam,
     getMizunaIncomingImage,
     registerMizunaExporter,
+    sendMizunaImageResult,
     useMizunaMode,
     type MizunaEditorPresets,
 } from "../utils/mizunaBridge";
@@ -16,14 +17,17 @@ import {
     clampNumber,
     cloneEditorState,
     createInitialEditorState,
+    createStoredZipBlob,
     DEFAULT_COLOR_ADJUSTMENTS,
     DEFAULT_CROP_RECT,
     detectFaceRegionsInImage,
     getSnsSplitRegions,
     getTransformedDimensions,
+    hitTestShapeLayer,
     inspectImageExif,
     renderEditedCanvas,
     sliceCanvasForSns,
+    TEXT_FONT_OPTIONS,
     type ColorFilterPreset,
     type CropAspectPreset,
     type CropRect,
@@ -39,6 +43,7 @@ import {
     type SnsSplitPreset,
     type StickerKind,
     type StickerLayer,
+    type TextFontPreset,
     type TextLayer,
     type WatermarkPattern,
 } from "../utils/imageEditor";
@@ -269,6 +274,8 @@ type DragInteraction =
     | { kind: "mosaic-draw"; startX: number; startY: number; currentX: number; currentY: number }
     | { kind: "pen-draw"; strokeId: string }
     | { kind: "shape-draw"; shapeId: string }
+    | { kind: "shape-move"; shapeId: string; startX: number; startY: number; origX1: number; origY1: number; origX2: number; origY2: number }
+    | { kind: "shape-handle"; shapeId: string; endpoint: "start" | "end" }
     | { kind: "text-move"; layerId: string; offsetX: number; offsetY: number }
     | { kind: "sticker-move"; stickerId: string; offsetX: number; offsetY: number };
 
@@ -315,14 +322,17 @@ export default function ImageEditor() {
     const [shapeColor, setShapeColor] = createSignal("#ef4444");
     const [shapeStrokeWidth, setShapeStrokeWidth] = createSignal(6);
     const [bubbleLabelInput, setBubbleLabelInput] = createSignal("注目!");
+    const [selectedShapeId, setSelectedShapeId] = createSignal<string | null>(null);
 
     const [newTextInput, setNewTextInput] = createSignal("Sample Text");
+    const [newTextFont, setNewTextFont] = createSignal<TextFontPreset>("sans");
     const [selectedTextId, setSelectedTextId] = createSignal<string | null>(null);
 
     const [stickerSize, setStickerSize] = createSignal(64);
     const [selectedStickerId, setSelectedStickerId] = createSignal<string | null>(null);
 
     const [snsSplitPreset, setSnsSplitPreset] = createSignal<SnsSplitPreset>("none");
+    const [splitSlices, setSplitSlices] = createSignal<Array<{ blob: Blob; fileName: string; previewUrl: string }>>([]);
     const [exifInfo, setExifInfo] = createSignal<ExifInspectionResult | null>(null);
 
     const [dragState, setDragState] = createSignal<DragInteraction | null>(null);
@@ -367,6 +377,12 @@ export default function ImageEditor() {
             img.naturalHeight || img.height || 600,
             editorState().rotation,
         );
+    });
+
+    const selectedShapeLayer = createMemo(() => {
+        const id = selectedShapeId();
+        if (!id) return null;
+        return editorState().shapeLayers.find((s) => s.id === id) ?? null;
     });
 
     const selectedTextLayer = createMemo(() => {
@@ -528,6 +544,9 @@ export default function ImageEditor() {
         return () => {
             unregister();
             revokeActiveUrl();
+            for (const s of splitSlices()) {
+                if (s.previewUrl.startsWith("blob:")) URL.revokeObjectURL(s.previewUrl);
+            }
         };
     });
 
@@ -541,7 +560,14 @@ export default function ImageEditor() {
         setStatusMessage(`「${result.fileName}」をダウンロードしました（EXIF/GPS削除済み）。`);
     };
 
-    const handleDownloadSnsSplit = async () => {
+    const revokeSplitSlices = () => {
+        for (const s of splitSlices()) {
+            if (s.previewUrl.startsWith("blob:")) URL.revokeObjectURL(s.previewUrl);
+        }
+        setSplitSlices([]);
+    };
+
+    const handleGenerateSnsSplit = async (downloadZip: boolean) => {
         const img = sourceImage();
         const preset = snsSplitPreset();
         if (!img || preset === "none") return;
@@ -550,10 +576,21 @@ export default function ImageEditor() {
         const quality = clampNumber(exportQuality(), 10, 100, 92) / 100;
         const baseName = sourceFileName().replace(/\.[^.]+$/, "") || "edited-image";
         const slices = await sliceCanvasForSns(outCanvas, preset, baseName, mime, quality);
-        for (const s of slices) {
-            triggerSafeBlobDownload(s.blob, s.fileName);
+
+        revokeSplitSlices();
+        const withUrls = slices.map((s) => ({
+            ...s,
+            previewUrl: URL.createObjectURL(s.blob),
+        }));
+        setSplitSlices(withUrls);
+
+        if (downloadZip && !isMizunaEmbed() && slices.length > 0) {
+            const zipBlob = await createStoredZipBlob(slices);
+            triggerSafeBlobDownload(zipBlob, `${baseName}_split.zip`);
+            setStatusMessage(`${slices.length} 枚の分割画像を ZIP でダウンロードしました。`);
+        } else {
+            setStatusMessage(`${slices.length} 枚の分割画像を作成しました。各画像から保存または Mizuna に反映できます。`);
         }
-        setStatusMessage(`${slices.length} 枚の分割画像をダウンロードしました。`);
     };
 
     const handleAutoDetectFaces = async () => {
@@ -631,14 +668,34 @@ export default function ImageEditor() {
             setHistoryPast((past) => [...past.slice(-29), snapshot]);
             setHistoryFuture([]);
 
+            const hit = [...editorState().shapeLayers]
+                .reverse()
+                .find((s) => hitTestShapeLayer(s, pos.x, pos.y));
+            if (hit) {
+                setSelectedShapeId(hit.id);
+                setDragState({
+                    kind: "shape-move",
+                    shapeId: hit.id,
+                    startX: pos.x,
+                    startY: pos.y,
+                    origX1: hit.x1,
+                    origY1: hit.y1,
+                    origX2: hit.x2,
+                    origY2: hit.y2,
+                });
+                (e.currentTarget as HTMLElement)?.setPointerCapture?.(e.pointerId);
+                return;
+            }
+
             const shapeId = `shape-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+            const defaultSpan = shapeKind() === "bubble" ? 0.24 : 0.01;
             const newShape: ShapeLayer = {
                 id: shapeId,
                 kind: shapeKind(),
                 x1: pos.x,
                 y1: pos.y,
-                x2: pos.x,
-                y2: pos.y,
+                x2: clampNumber(pos.x + defaultSpan, 0.02, 0.98, pos.x),
+                y2: clampNumber(pos.y + (shapeKind() === "bubble" ? 0.14 : 0.01), 0.02, 0.98, pos.y),
                 color: shapeColor(),
                 strokeWidth: shapeStrokeWidth(),
                 label: shapeKind() === "bubble" ? bubbleLabelInput() : undefined,
@@ -647,6 +704,7 @@ export default function ImageEditor() {
                 ...prev,
                 shapeLayers: [...prev.shapeLayers, newShape],
             }));
+            setSelectedShapeId(shapeId);
             setDragState({ kind: "shape-draw", shapeId });
             (e.currentTarget as HTMLElement)?.setPointerCapture?.(e.pointerId);
             return;
@@ -724,6 +782,40 @@ export default function ImageEditor() {
                 ...prev,
                 shapeLayers: prev.shapeLayers.map((s) =>
                     s.id === drag.shapeId ? { ...s, x2: pos.x, y2: pos.y } : s,
+                ),
+            }));
+            return;
+        }
+
+        if (drag.kind === "shape-move") {
+            const dx = pos.x - drag.startX;
+            const dy = pos.y - drag.startY;
+            setEditorState((prev) => ({
+                ...prev,
+                shapeLayers: prev.shapeLayers.map((s) =>
+                    s.id === drag.shapeId
+                        ? {
+                              ...s,
+                              x1: clampNumber(drag.origX1 + dx, 0, 1, s.x1),
+                              y1: clampNumber(drag.origY1 + dy, 0, 1, s.y1),
+                              x2: clampNumber(drag.origX2 + dx, 0, 1, s.x2),
+                              y2: clampNumber(drag.origY2 + dy, 0, 1, s.y2),
+                          }
+                        : s,
+                ),
+            }));
+            return;
+        }
+
+        if (drag.kind === "shape-handle") {
+            setEditorState((prev) => ({
+                ...prev,
+                shapeLayers: prev.shapeLayers.map((s) =>
+                    s.id === drag.shapeId
+                        ? drag.endpoint === "start"
+                            ? { ...s, x1: pos.x, y1: pos.y }
+                            : { ...s, x2: pos.x, y2: pos.y }
+                        : s,
                 ),
             }));
             return;
@@ -882,6 +974,7 @@ export default function ImageEditor() {
             y: 0.5,
             color: "#ffffff",
             fontSize: 42,
+            fontFamily: newTextFont(),
         };
         updateEditorWithHistory((prev) => ({
             ...prev,
@@ -1267,6 +1360,54 @@ export default function ImageEditor() {
                                     />
                                 )}
                             </For>
+
+                            {/* 選択中の図形・矢印・吹き出しリサイズハンドル */}
+                            <Show when={activeTool() === "shape" && !isComparingOriginal() ? selectedShapeLayer() : null}>
+                                {(sel) => (
+                                    <>
+                                        <Show when={sel().kind !== "arrow"}>
+                                            <div
+                                                style={{
+                                                    position: "absolute",
+                                                    left: `${Math.min(sel().x1, sel().x2) * 100}%`,
+                                                    top: `${Math.min(sel().y1, sel().y2) * 100}%`,
+                                                    width: `${Math.max(0.05, Math.abs(sel().x2 - sel().x1)) * 100}%`,
+                                                    height: `${Math.max(0.05, Math.abs(sel().y2 - sel().y1)) * 100}%`,
+                                                    border: "1.5px dashed var(--ba-primary)",
+                                                    "box-sizing": "border-box",
+                                                    "pointer-events": "none",
+                                                }}
+                                            />
+                                        </Show>
+                                        {(["start", "end"] as const).map((endpoint) => (
+                                            <button
+                                                type="button"
+                                                aria-label={endpoint === "start" ? "図形の始点ハンドル" : "図形の終点ハンドル"}
+                                                onPointerDown={(e) => {
+                                                    e.stopPropagation();
+                                                    const snapshot = cloneEditorState(editorState());
+                                                    setHistoryPast((past) => [...past.slice(-29), snapshot]);
+                                                    setHistoryFuture([]);
+                                                    setDragState({ kind: "shape-handle", shapeId: sel().id, endpoint });
+                                                    stageRef?.setPointerCapture?.(e.pointerId);
+                                                }}
+                                                style={{
+                                                    position: "absolute",
+                                                    width: "20px",
+                                                    height: "20px",
+                                                    padding: 0,
+                                                    background: "var(--ba-primary)",
+                                                    border: "2px solid #ffffff",
+                                                    "border-radius": "9999px",
+                                                    left: `calc(${(endpoint === "start" ? sel().x1 : sel().x2) * 100}% - 10px)`,
+                                                    top: `calc(${(endpoint === "start" ? sel().y1 : sel().y2) * 100}% - 10px)`,
+                                                    cursor: "grab",
+                                                }}
+                                            />
+                                        ))}
+                                    </>
+                                )}
+                            </Show>
 
                             {/* モザイクドラッグプレビュー */}
                             <Show when={activeMosaicPreview()}>
@@ -1707,7 +1848,7 @@ export default function ImageEditor() {
                                             }
                                         />
                                     </label>
-                                    <Show when={shapeKind() === "bubble"}>
+                                    <Show when={shapeKind() === "bubble" && !selectedShapeLayer()}>
                                         <input
                                             type="text"
                                             class="ba-input ba-input--sm"
@@ -1721,17 +1862,105 @@ export default function ImageEditor() {
                                         <button
                                             type="button"
                                             class="ba-btn ba-btn--ghost ba-btn--xs"
-                                            onClick={() =>
+                                            onClick={() => {
                                                 updateEditorWithHistory((prev) => ({
                                                     ...prev,
                                                     shapeLayers: prev.shapeLayers.slice(0, -1),
-                                                }))
-                                            }
+                                                }));
+                                                setSelectedShapeId(null);
+                                            }}
                                         >
                                             1つ戻す
                                         </button>
                                     </Show>
                                 </div>
+                                <Show when={selectedShapeLayer()}>
+                                    {(sel) => (
+                                        <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2" style={{ "padding-top": "0.35rem", "border-top": "1px solid var(--ba-border)" }}>
+                                            <span class="ba-badge ba-badge--primary">選択中: {SHAPE_KINDS.find((k) => k.id === sel().kind)?.label}</span>
+                                            <Show when={sel().kind === "bubble"}>
+                                                <input
+                                                    type="text"
+                                                    class="ba-input ba-input--sm"
+                                                    style={{ "max-width": "10rem" }}
+                                                    value={sel().label ?? ""}
+                                                    aria-label="選択中の吹き出しテキスト"
+                                                    onInput={(e) => {
+                                                        const label = e.currentTarget.value;
+                                                        setEditorState((prev) => ({
+                                                            ...prev,
+                                                            shapeLayers: prev.shapeLayers.map((s) =>
+                                                                s.id === sel().id ? { ...s, label } : s,
+                                                            ),
+                                                        }));
+                                                    }}
+                                                />
+                                            </Show>
+                                            <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
+                                                <span>横幅 {Math.round(Math.abs(sel().x2 - sel().x1) * 100)}%</span>
+                                                <input
+                                                    type="range"
+                                                    min="8"
+                                                    max="90"
+                                                    value={Math.max(8, Math.round(Math.abs(sel().x2 - sel().x1) * 100))}
+                                                    aria-label="選択図形の横幅"
+                                                    onInput={(e) => {
+                                                        const w = clampNumber(Number(e.currentTarget.value), 8, 90, 25) / 100;
+                                                        setEditorState((prev) => ({
+                                                            ...prev,
+                                                            shapeLayers: prev.shapeLayers.map((s) =>
+                                                                s.id === sel().id
+                                                                    ? { ...s, x2: clampNumber(s.x1 + w, 0.02, 0.98, s.x2) }
+                                                                    : s,
+                                                            ),
+                                                        }));
+                                                    }}
+                                                />
+                                            </label>
+                                            <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
+                                                <span>高さ {Math.round(Math.abs(sel().y2 - sel().y1) * 100)}%</span>
+                                                <input
+                                                    type="range"
+                                                    min="5"
+                                                    max="80"
+                                                    value={Math.max(5, Math.round(Math.abs(sel().y2 - sel().y1) * 100))}
+                                                    aria-label="選択図形の高さ"
+                                                    onInput={(e) => {
+                                                        const h = clampNumber(Number(e.currentTarget.value), 5, 80, 15) / 100;
+                                                        setEditorState((prev) => ({
+                                                            ...prev,
+                                                            shapeLayers: prev.shapeLayers.map((s) =>
+                                                                s.id === sel().id
+                                                                    ? { ...s, y2: clampNumber(s.y1 + h, 0.02, 0.98, s.y2) }
+                                                                    : s,
+                                                            ),
+                                                        }));
+                                                    }}
+                                                />
+                                            </label>
+                                            <button
+                                                type="button"
+                                                class="ba-btn ba-btn--outline ba-btn--xs"
+                                                onClick={() => setSelectedShapeId(null)}
+                                            >
+                                                選択解除
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="ba-btn ba-btn--ghost ba-btn--xs"
+                                                onClick={() => {
+                                                    updateEditorWithHistory((prev) => ({
+                                                        ...prev,
+                                                        shapeLayers: prev.shapeLayers.filter((s) => s.id !== sel().id),
+                                                    }));
+                                                    setSelectedShapeId(null);
+                                                }}
+                                            >
+                                                削除
+                                            </button>
+                                        </div>
+                                    )}
+                                </Show>
                             </div>
                         </Show>
 
@@ -1751,12 +1980,36 @@ export default function ImageEditor() {
                                         aria-label="追加するテキスト"
                                         onInput={(e) => setNewTextInput(e.currentTarget.value)}
                                     />
+                                    <select
+                                        class="ba-select ba-select--sm"
+                                        value={newTextFont()}
+                                        aria-label="文字のフォント"
+                                        onChange={(e) => setNewTextFont(e.currentTarget.value as TextFontPreset)}
+                                    >
+                                        <For each={TEXT_FONT_OPTIONS}>
+                                            {(f) => <option value={f.id}>{f.label}</option>}
+                                        </For>
+                                    </select>
                                     <button type="button" class="ba-btn ba-btn--primary ba-btn--sm" onClick={addTextLayer}>
                                         テキスト追加
                                     </button>
                                     <Show when={selectedTextLayer()}>
                                         {(layer) => (
                                             <>
+                                                <select
+                                                    class="ba-select ba-select--sm"
+                                                    value={layer().fontFamily ?? "sans"}
+                                                    aria-label="選択テキストのフォント"
+                                                    onChange={(e) =>
+                                                        updateSelectedText({
+                                                            fontFamily: e.currentTarget.value as TextFontPreset,
+                                                        })
+                                                    }
+                                                >
+                                                    <For each={TEXT_FONT_OPTIONS}>
+                                                        {(f) => <option value={f.id}>{f.label}</option>}
+                                                    </For>
+                                                </select>
                                                 <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
                                                     <span>色</span>
                                                     <input
@@ -2104,29 +2357,106 @@ export default function ImageEditor() {
                         </Show>
 
                         <Show when={activeTool() === "sns-split"}>
-                            <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2">
+                            <div class="ba-stack-2">
                                 <h2 class="ba-sr-only">SNS分割投稿設定</h2>
-                                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-1">
-                                    <For each={SNS_SPLIT_PRESETS}>
-                                        {(preset) => (
-                                            <button
-                                                type="button"
-                                                class={`ba-btn ba-btn--sm ${snsSplitPreset() === preset.id ? "ba-btn--primary" : "ba-btn--outline"}`}
-                                                onClick={() => setSnsSplitPreset(preset.id)}
+                                <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2">
+                                    <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-1">
+                                        <For each={SNS_SPLIT_PRESETS}>
+                                            {(preset) => (
+                                                <button
+                                                    type="button"
+                                                    class={`ba-btn ba-btn--sm ${snsSplitPreset() === preset.id ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                                    onClick={() => {
+                                                        setSnsSplitPreset(preset.id);
+                                                        revokeSplitSlices();
+                                                    }}
+                                                >
+                                                    {preset.label}
+                                                </button>
+                                            )}
+                                        </For>
+                                    </div>
+                                    <Show when={snsSplitPreset() !== "none"}>
+                                        <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                                            <Show
+                                                when={!isMizunaEmbed()}
+                                                fallback={
+                                                    <button
+                                                        type="button"
+                                                        class="ba-btn ba-btn--primary ba-btn--sm"
+                                                        onClick={() => void handleGenerateSnsSplit(false)}
+                                                    >
+                                                        分割画像を作成
+                                                    </button>
+                                                }
                                             >
-                                                {preset.label}
-                                            </button>
-                                        )}
-                                    </For>
+                                                <button
+                                                    type="button"
+                                                    class="ba-btn ba-btn--primary ba-btn--sm"
+                                                    onClick={() => void handleGenerateSnsSplit(true)}
+                                                >
+                                                    ZIPで一括保存
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="ba-btn ba-btn--outline ba-btn--sm"
+                                                    onClick={() => void handleGenerateSnsSplit(false)}
+                                                >
+                                                    個別保存用に作成
+                                                </button>
+                                            </Show>
+                                        </div>
+                                    </Show>
                                 </div>
-                                <Show when={snsSplitPreset() !== "none"}>
-                                    <button
-                                        type="button"
-                                        class="ba-btn ba-btn--secondary ba-btn--sm"
-                                        onClick={() => void handleDownloadSnsSplit()}
-                                    >
-                                        分割画像を書き出し
-                                    </button>
+                                <Show when={splitSlices().length > 0}>
+                                    <div class="ba-flex ba-items-center ba-gap-2 ba-scroll-x" style={{ "padding-top": "0.25rem" }}>
+                                        <For each={splitSlices()}>
+                                            {(slice, idx) => (
+                                                <div
+                                                    class="ba-flex ba-flex-col ba-items-center ba-gap-1 ba-shrink-0"
+                                                    style={{
+                                                        padding: "0.35rem",
+                                                        border: "1px solid var(--ba-border)",
+                                                        "border-radius": "0.5rem",
+                                                        background: "var(--ba-surface-2)",
+                                                    }}
+                                                >
+                                                    <img
+                                                        src={slice.previewUrl}
+                                                        alt={`分割画像 ${idx() + 1}`}
+                                                        style={{ width: "64px", height: "64px", "object-fit": "cover", "border-radius": "0.25rem" }}
+                                                    />
+                                                    <Show
+                                                        when={!isMizunaEmbed()}
+                                                        fallback={
+                                                            <button
+                                                                type="button"
+                                                                class="ba-btn ba-btn--primary ba-btn--xs"
+                                                                onClick={() => {
+                                                                    const sent = sendMizunaImageResult(slice.blob, slice.fileName);
+                                                                    setStatusMessage(
+                                                                        sent
+                                                                            ? `Part ${idx() + 1} を Mizuna に反映しました。`
+                                                                            : "Mizuna 側のウィンドウが見つかりません。",
+                                                                    );
+                                                                }}
+                                                            >
+                                                                Part {idx() + 1} を反映
+                                                            </button>
+                                                        }
+                                                    >
+                                                        <button
+                                                            type="button"
+                                                            class="ba-btn ba-btn--secondary ba-btn--xs"
+                                                            onClick={() => triggerSafeBlobDownload(slice.blob, slice.fileName)}
+                                                        >
+                                                            Part {idx() + 1} 保存
+                                                        </button>
+                                                    </Show>
+                                                </div>
+                                            )}
+                                        </For>
+                                    </div>
                                 </Show>
                             </div>
                         </Show>

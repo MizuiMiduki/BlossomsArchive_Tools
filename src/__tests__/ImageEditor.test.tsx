@@ -6,10 +6,13 @@ import {
     buildCssFilterString,
     clampCropRect,
     createInitialEditorState,
+    createStoredZipBlob,
     getSnsSplitRegions,
     getTransformedDimensions,
+    hitTestShapeLayer,
     inspectImageExif,
     renderEditedCanvas,
+    resolveTextFontFamily,
     sliceCanvasForSns,
 } from "../utils/imageEditor";
 import {
@@ -50,6 +53,8 @@ describe("imageEditor utils", () => {
         expect(
             buildCssFilterString({ brightness: 100, contrast: 100, saturation: 100, filter: "mono" }),
         ).toContain("grayscale(100%)");
+        expect(resolveTextFontFamily("serif")).toContain("Mincho");
+        expect(resolveTextFontFamily("mono")).toContain("monospace");
     });
 
     it("SNS分割リージョン計算とスライス書き出し・EXIF解析が動作すること", async () => {
@@ -71,10 +76,39 @@ describe("imageEditor utils", () => {
         expect(slices).toHaveLength(4);
         expect(slices[0].fileName).toBe("test_part1.png");
 
+        const zipBlob = await createStoredZipBlob(slices);
+        expect(zipBlob.type).toBe("application/zip");
+        const zipBytes = new Uint8Array(await zipBlob.arrayBuffer());
+        // PK\x03\x04 local file header signature
+        expect(zipBytes[0]).toBe(0x50);
+        expect(zipBytes[1]).toBe(0x4b);
+
         const nonJpeg = new File(["png"], "test.png", { type: "image/png" });
         const exif = await inspectImageExif(nonJpeg);
         expect(exif.hasExif).toBe(false);
         expect(exif.hasGps).toBe(false);
+
+        expect(
+            hitTestShapeLayer(
+                { id: "a1", kind: "arrow", x1: 0.2, y1: 0.2, x2: 0.8, y2: 0.2, color: "#ef4444", strokeWidth: 6 },
+                0.5,
+                0.21,
+            ),
+        ).toBe(true);
+        expect(
+            hitTestShapeLayer(
+                { id: "a1", kind: "arrow", x1: 0.2, y1: 0.2, x2: 0.8, y2: 0.2, color: "#ef4444", strokeWidth: 6 },
+                0.5,
+                0.7,
+            ),
+        ).toBe(false);
+        expect(
+            hitTestShapeLayer(
+                { id: "b1", kind: "bubble", x1: 0.2, y1: 0.2, x2: 0.5, y2: 0.4, color: "#ef4444", strokeWidth: 6, label: "Hi" },
+                0.35,
+                0.3,
+            ),
+        ).toBe(true);
 
         ctxSpy.mockRestore();
         blobSpy.mockRestore();
@@ -172,6 +206,36 @@ describe("ImageEditor page", () => {
         vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation((cb) => {
             cb(new Blob(["edited-png"], { type: "image/png" }));
         });
+        vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(function (this: HTMLCanvasElement) {
+            return {
+                save: vi.fn(),
+                restore: vi.fn(),
+                translate: vi.fn(),
+                scale: vi.fn(),
+                rotate: vi.fn(),
+                drawImage: vi.fn(),
+                clearRect: vi.fn(),
+                beginPath: vi.fn(),
+                rect: vi.fn(),
+                clip: vi.fn(),
+                moveTo: vi.fn(),
+                lineTo: vi.fn(),
+                stroke: vi.fn(),
+                fillText: vi.fn(),
+                strokeText: vi.fn(),
+                fillRect: vi.fn(),
+                strokeRect: vi.fn(),
+                ellipse: vi.fn(),
+                roundRect: vi.fn(),
+                closePath: vi.fn(),
+                fill: vi.fn(),
+                arc: vi.fn(),
+                bezierCurveTo: vi.fn(),
+                measureText: vi.fn(() => ({ width: 40 })),
+                createRadialGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
+                canvas: this,
+            } as unknown as CanvasRenderingContext2D;
+        });
     });
 
     afterEach(() => {
@@ -217,10 +281,12 @@ describe("ImageEditor page", () => {
             fireEvent.click(tab);
         }
 
-        // テキスト追加 → 元に戻す (Undo) → やり直す (Redo)
+        // テキスト追加（フォント選択含む） → 元に戻す (Undo) → やり直す (Redo)
         fireEvent.click(screen.getByRole("tab", { name: "文字入れ" }));
+        fireEvent.change(screen.getByLabelText("文字のフォント"), { target: { value: "serif" } });
         fireEvent.click(screen.getByRole("button", { name: "テキスト追加" }));
         expect(screen.getByLabelText("選択テキストの色")).toBeInTheDocument();
+        expect(screen.getByLabelText("選択テキストのフォント")).toHaveValue("serif");
 
         fireEvent.click(screen.getByRole("button", { name: "元に戻す" }));
         expect(screen.queryByLabelText("選択テキストの色")).not.toBeInTheDocument();
@@ -230,6 +296,17 @@ describe("ImageEditor page", () => {
 
         // 長押し比較ボタンが存在すること
         expect(screen.getByRole("button", { name: "長押し比較" })).toBeInTheDocument();
+
+        // 図形・吹き出し選択・リサイズUIが表示されること
+        fireEvent.click(screen.getByRole("tab", { name: "図形・矢印" }));
+        fireEvent.click(screen.getByRole("button", { name: "吹き出し" }));
+        const stage = screen.getByLabelText("画像プレビュー").firstElementChild as HTMLElement;
+        fireEvent.pointerDown(stage, { clientX: 100, clientY: 100 });
+        fireEvent.pointerUp(stage);
+        expect(await screen.findByLabelText("選択中の吹き出しテキスト")).toBeInTheDocument();
+        expect(screen.getByLabelText("選択図形の横幅")).toBeInTheDocument();
+        expect(screen.getByLabelText("図形の始点ハンドル")).toBeInTheDocument();
+        expect(screen.getByLabelText("図形の終点ハンドル")).toBeInTheDocument();
 
         // リセットボタン押下
         fireEvent.click(screen.getByRole("button", { name: "編集をリセット" }));
@@ -277,5 +354,13 @@ describe("ImageEditor page", () => {
         const exported = await exporter?.exportImage();
         expect(exported?.fileName).toBe("mizuna-photo_edited.png");
         expect(exported?.blob).toBeInstanceOf(Blob);
+
+        // Mizuna 連携時の SNS分割タブでは ZIP保存ではなく「分割画像を作成」と「Part X を反映」が表示されること
+        fireEvent.click(screen.getByRole("tab", { name: "SNS分割" }));
+        fireEvent.click(screen.getByRole("button", { name: "2分割 (横)" }));
+        expect(screen.queryByRole("button", { name: "ZIPで一括保存" })).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: "分割画像を作成" }));
+        expect(await screen.findByRole("button", { name: "Part 1 を反映" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Part 2 を反映" })).toBeInTheDocument();
     });
 });
