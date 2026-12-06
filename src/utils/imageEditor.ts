@@ -33,6 +33,14 @@ export interface MosaicRegion {
     strength: number;
 }
 
+export interface MosaicStroke {
+    id: string;
+    mode: "pixelate" | "blur";
+    strength: number;
+    size: number;
+    points: PenPoint[];
+}
+
 export interface PenPoint {
     x: number;
     y: number;
@@ -43,8 +51,11 @@ export interface PenStroke {
     color: string;
     size: number;
     isEraser: boolean;
+    mode?: "pen" | "highlighter" | "eraser";
     points: PenPoint[];
 }
+
+export type TextLayerStyle = "fill-stroke" | "badge" | "fill";
 
 export interface TextLayer {
     id: string;
@@ -53,6 +64,7 @@ export interface TextLayer {
     y: number;
     color: string;
     fontSize: number;
+    style?: TextLayerStyle;
 }
 
 export type WatermarkPattern = "diagonal" | "grid" | "center";
@@ -87,6 +99,7 @@ export interface ImageEditorState {
     cropAspect: CropAspectPreset;
     adjustments: ColorAdjustments;
     mosaicRegions: MosaicRegion[];
+    mosaicStrokes: MosaicStroke[];
     penStrokes: PenStroke[];
     textLayers: TextLayer[];
     watermark: WatermarkConfig;
@@ -109,6 +122,7 @@ export function createInitialEditorState(): ImageEditorState {
         cropAspect: "free",
         adjustments: { ...DEFAULT_COLOR_ADJUSTMENTS },
         mosaicRegions: [],
+        mosaicStrokes: [],
         penStrokes: [],
         textLayers: [],
         watermark: {
@@ -268,6 +282,73 @@ export function applyMosaicRegionToContext(
     ctx.restore();
 }
 
+export function applyMosaicStrokesToContext(
+    ctx: CanvasRenderingContext2D,
+    canvasWidth: number,
+    canvasHeight: number,
+    strokes: MosaicStroke[],
+): void {
+    if (strokes.length === 0) return;
+    const scale = Math.max(0.4, canvasWidth / 1000);
+
+    for (const stroke of strokes) {
+        if (stroke.points.length === 0) continue;
+
+        const filteredCanvas = document.createElement("canvas");
+        filteredCanvas.width = canvasWidth;
+        filteredCanvas.height = canvasHeight;
+        const fCtx = filteredCanvas.getContext("2d");
+        if (!fCtx) continue;
+
+        if (stroke.mode === "blur") {
+            const blurPx = clampNumber(stroke.strength, 4, 40, 14);
+            fCtx.filter = `blur(${blurPx}px)`;
+            fCtx.drawImage(ctx.canvas, 0, 0);
+            fCtx.filter = "none";
+        } else {
+            const blockSize = clampNumber(stroke.strength, 4, 40, 14);
+            const smallW = Math.max(1, Math.floor(canvasWidth / blockSize));
+            const smallH = Math.max(1, Math.floor(canvasHeight / blockSize));
+            const small = document.createElement("canvas");
+            small.width = smallW;
+            small.height = smallH;
+            const sCtx = small.getContext("2d");
+            if (sCtx) {
+                sCtx.imageSmoothingEnabled = false;
+                sCtx.drawImage(ctx.canvas, 0, 0, canvasWidth, canvasHeight, 0, 0, smallW, smallH);
+                fCtx.imageSmoothingEnabled = false;
+                fCtx.drawImage(small, 0, 0, smallW, smallH, 0, 0, canvasWidth, canvasHeight);
+            }
+        }
+
+        const maskCanvas = document.createElement("canvas");
+        maskCanvas.width = canvasWidth;
+        maskCanvas.height = canvasHeight;
+        const mCtx = maskCanvas.getContext("2d");
+        if (!mCtx) continue;
+
+        mCtx.lineCap = "round";
+        mCtx.lineJoin = "round";
+        mCtx.lineWidth = Math.max(4, stroke.size * scale);
+        mCtx.strokeStyle = "#000000";
+        mCtx.beginPath();
+        const first = stroke.points[0];
+        mCtx.moveTo(first.x * canvasWidth, first.y * canvasHeight);
+        if (stroke.points.length === 1) {
+            mCtx.lineTo(first.x * canvasWidth + 0.01, first.y * canvasHeight + 0.01);
+        } else {
+            for (let i = 1; i < stroke.points.length; i++) {
+                mCtx.lineTo(stroke.points[i].x * canvasWidth, stroke.points[i].y * canvasHeight);
+            }
+        }
+        mCtx.stroke();
+
+        fCtx.globalCompositeOperation = "destination-in";
+        fCtx.drawImage(maskCanvas, 0, 0);
+        ctx.drawImage(filteredCanvas, 0, 0);
+    }
+}
+
 export function drawPenStrokesToContext(
     ctx: CanvasRenderingContext2D,
     canvasWidth: number,
@@ -288,11 +369,12 @@ export function drawPenStrokesToContext(
         lCtx.lineCap = "round";
         lCtx.lineJoin = "round";
         lCtx.lineWidth = Math.max(1, stroke.size * scale);
-        if (stroke.isEraser) {
+        if (stroke.isEraser || stroke.mode === "eraser") {
             lCtx.globalCompositeOperation = "destination-out";
             lCtx.strokeStyle = "rgba(0,0,0,1)";
         } else {
             lCtx.globalCompositeOperation = "source-over";
+            lCtx.globalAlpha = stroke.mode === "highlighter" ? 0.42 : 1;
             lCtx.strokeStyle = stroke.color;
         }
         lCtx.beginPath();
@@ -311,6 +393,15 @@ export function drawPenStrokesToContext(
     ctx.drawImage(layer, 0, 0);
 }
 
+function isColorLightHex(hex: string): boolean {
+    const clean = hex.replace("#", "");
+    if (clean.length !== 6) return true;
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 140;
+}
+
 export function drawTextLayersToContext(
     ctx: CanvasRenderingContext2D,
     canvasWidth: number,
@@ -323,14 +414,46 @@ export function drawTextLayersToContext(
         const text = layer.text.trim();
         if (!text) continue;
         const pxSize = Math.max(12, Math.round(layer.fontSize * scale));
+        const style = layer.style ?? "fill-stroke";
+        const cx = layer.x * canvasWidth;
+        const cy = layer.y * canvasHeight;
         ctx.save();
         ctx.font = `700 ${pxSize}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
-        ctx.shadowBlur = Math.max(2, pxSize * 0.12);
-        ctx.fillStyle = layer.color;
-        ctx.fillText(text, layer.x * canvasWidth, layer.y * canvasHeight);
+
+        if (style === "badge") {
+            const metrics = ctx.measureText(text);
+            const padX = Math.max(8, pxSize * 0.45);
+            const padY = Math.max(4, pxSize * 0.25);
+            const bw = metrics.width + padX * 2;
+            const bh = pxSize + padY * 2;
+            const rx = cx - bw / 2;
+            const ry = cy - bh / 2;
+            const radius = Math.min(12 * scale, bh / 2);
+            ctx.fillStyle = isColorLightHex(layer.color)
+                ? "rgba(0, 0, 0, 0.72)"
+                : "rgba(255, 255, 255, 0.88)";
+            ctx.beginPath();
+            ctx.roundRect(rx, ry, bw, bh, radius);
+            ctx.fill();
+            ctx.fillStyle = layer.color;
+            ctx.fillText(text, cx, cy);
+        } else if (style === "fill-stroke") {
+            ctx.lineJoin = "round";
+            ctx.lineWidth = Math.max(2, pxSize * 0.16);
+            ctx.strokeStyle = isColorLightHex(layer.color)
+                ? "rgba(0, 0, 0, 0.85)"
+                : "rgba(255, 255, 255, 0.92)";
+            ctx.strokeText(text, cx, cy);
+            ctx.fillStyle = layer.color;
+            ctx.fillText(text, cx, cy);
+        } else {
+            ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+            ctx.shadowBlur = Math.max(2, pxSize * 0.12);
+            ctx.fillStyle = layer.color;
+            ctx.fillText(text, cx, cy);
+        }
         ctx.restore();
     }
 }
@@ -479,6 +602,7 @@ export function renderEditedCanvas(
     for (const region of state.mosaicRegions) {
         applyMosaicRegionToContext(wCtx, tw, th, region);
     }
+    applyMosaicStrokesToContext(wCtx, tw, th, state.mosaicStrokes);
     drawPenStrokesToContext(wCtx, tw, th, state.penStrokes);
     drawTextLayersToContext(wCtx, tw, th, state.textLayers);
 

@@ -24,9 +24,11 @@ import {
     type EditorToolTab,
     type ImageEditorState,
     type MosaicRegion,
+    type MosaicStroke,
     type PenStroke,
     type SignaturePosition,
     type TextLayer,
+    type TextLayerStyle,
     type WatermarkPattern,
 } from "../utils/imageEditor";
 
@@ -124,7 +126,26 @@ function EditorTabIcon(props: { id: EditorToolTab }) {
     }
 }
 
-const PEN_PALETTE = ["#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#8b5cf6", "#ffffff", "#0f172a"];
+const PEN_PALETTE = [
+    "#ffffff",
+    "#000000",
+    "#94a3b8",
+    "#ef4444",
+    "#f97316",
+    "#f59e0b",
+    "#eab308",
+    "#10b981",
+    "#06b6d4",
+    "#3b82f6",
+    "#8b5cf6",
+    "#ec4899",
+];
+
+const TEXT_STYLES: Array<{ id: TextLayerStyle; label: string }> = [
+    { id: "fill-stroke", label: "縁取り" },
+    { id: "badge", label: "背景帯" },
+    { id: "fill", label: "単色" },
+];
 
 const CROP_ASPECTS: Array<{ id: CropAspectPreset; label: string }> = [
     { id: "free", label: "自由" },
@@ -157,6 +178,7 @@ type DragInteraction =
     | { kind: "crop-move"; startX: number; startY: number; startCrop: CropRect }
     | { kind: "crop-handle"; corner: "nw" | "ne" | "sw" | "se"; startX: number; startY: number; startCrop: CropRect }
     | { kind: "mosaic-draw"; startX: number; startY: number; currentX: number; currentY: number }
+    | { kind: "mosaic-pen-draw"; strokeId: string }
     | { kind: "pen-draw"; strokeId: string }
     | { kind: "text-move"; layerId: string; offsetX: number; offsetY: number };
 
@@ -183,11 +205,14 @@ export default function ImageEditor() {
     const [exportFormat, setExportFormat] = createSignal<"image/png" | "image/jpeg" | "image/webp">("image/png");
     const [exportQuality, setExportQuality] = createSignal(92);
 
+    const [mosaicTool, setMosaicTool] = createSignal<"rect" | "pen">("rect");
     const [mosaicMode, setMosaicMode] = createSignal<"pixelate" | "blur">("pixelate");
     const [mosaicStrength, setMosaicStrength] = createSignal(16);
+    const [mosaicBrushSize, setMosaicBrushSize] = createSignal(28);
     const [penColor, setPenColor] = createSignal("#ef4444");
     const [penSize, setPenSize] = createSignal(10);
-    const [penEraser, setPenEraser] = createSignal(false);
+    const [penMode, setPenMode] = createSignal<"pen" | "highlighter" | "eraser">("pen");
+    const penEraser = () => penMode() === "eraser";
     const [newTextInput, setNewTextInput] = createSignal("Sample Text");
     const [selectedTextId, setSelectedTextId] = createSignal<string | null>(null);
     const [dragState, setDragState] = createSignal<DragInteraction | null>(null);
@@ -378,11 +403,13 @@ export default function ImageEditor() {
 
         if (tool === "pen") {
             const strokeId = `stroke-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+            const mode = penMode();
             const newStroke: PenStroke = {
                 id: strokeId,
                 color: penColor(),
-                size: penSize(),
-                isEraser: penEraser(),
+                size: mode === "highlighter" ? Math.max(16, penSize() * 2) : penSize(),
+                isEraser: mode === "eraser",
+                mode,
                 points: [pos],
             };
             setEditorState((prev) => ({
@@ -395,6 +422,23 @@ export default function ImageEditor() {
         }
 
         if (tool === "mosaic") {
+            if (mosaicTool() === "pen") {
+                const strokeId = `mstroke-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+                const newStroke: MosaicStroke = {
+                    id: strokeId,
+                    mode: mosaicMode(),
+                    strength: mosaicStrength(),
+                    size: mosaicBrushSize(),
+                    points: [pos],
+                };
+                setEditorState((prev) => ({
+                    ...prev,
+                    mosaicStrokes: [...prev.mosaicStrokes, newStroke],
+                }));
+                setDragState({ kind: "mosaic-pen-draw", strokeId });
+                (e.currentTarget as HTMLElement)?.setPointerCapture?.(e.pointerId);
+                return;
+            }
             setDragState({
                 kind: "mosaic-draw",
                 startX: pos.x,
@@ -432,6 +476,16 @@ export default function ImageEditor() {
             setEditorState((prev) => ({
                 ...prev,
                 penStrokes: prev.penStrokes.map((s) =>
+                    s.id === drag.strokeId ? { ...s, points: [...s.points, pos] } : s,
+                ),
+            }));
+            return;
+        }
+
+        if (drag.kind === "mosaic-pen-draw") {
+            setEditorState((prev) => ({
+                ...prev,
+                mosaicStrokes: prev.mosaicStrokes.map((s) =>
                     s.id === drag.strokeId ? { ...s, points: [...s.points, pos] } : s,
                 ),
             }));
@@ -1048,17 +1102,31 @@ export default function ImageEditor() {
                                 <h2 class="ba-sr-only">モザイク設定</h2>
                                 <button
                                     type="button"
+                                    class={`ba-btn ba-btn--sm ${mosaicTool() === "rect" ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                    onClick={() => setMosaicTool("rect")}
+                                >
+                                    矩形
+                                </button>
+                                <button
+                                    type="button"
+                                    class={`ba-btn ba-btn--sm ${mosaicTool() === "pen" ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                    onClick={() => setMosaicTool("pen")}
+                                >
+                                    ペン
+                                </button>
+                                <button
+                                    type="button"
                                     class={`ba-btn ba-btn--sm ${mosaicMode() === "pixelate" ? "ba-btn--primary" : "ba-btn--outline"}`}
                                     onClick={() => setMosaicMode("pixelate")}
                                 >
-                                    ピクセル化
+                                    ブロック
                                 </button>
                                 <button
                                     type="button"
                                     class={`ba-btn ba-btn--sm ${mosaicMode() === "blur" ? "ba-btn--primary" : "ba-btn--outline"}`}
                                     onClick={() => setMosaicMode("blur")}
                                 >
-                                    ぼかし
+                                    すりガラス
                                 </button>
                                 <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
                                     <span>粒度: {mosaicStrength()}px</span>
@@ -1073,18 +1141,53 @@ export default function ImageEditor() {
                                         }
                                     />
                                 </label>
-                                <Show when={editorState().mosaicRegions.length > 0}>
+                                <Show when={mosaicTool() === "pen"}>
+                                    <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
+                                        <span>太さ: {mosaicBrushSize()}px</span>
+                                        <input
+                                            type="range"
+                                            min="8"
+                                            max="80"
+                                            value={mosaicBrushSize()}
+                                            aria-label="モザイクペンの太さ"
+                                            onInput={(e) =>
+                                                setMosaicBrushSize(clampNumber(Number(e.currentTarget.value), 8, 80, 28))
+                                            }
+                                        />
+                                    </label>
+                                </Show>
+                                <Show
+                                    when={
+                                        mosaicTool() === "pen"
+                                            ? editorState().mosaicStrokes.length > 0
+                                            : editorState().mosaicRegions.length > 0
+                                    }
+                                >
                                     <button
                                         type="button"
                                         class="ba-btn ba-btn--ghost ba-btn--sm"
                                         onClick={() =>
-                                            setEditorState((prev) => ({
-                                                ...prev,
-                                                mosaicRegions: prev.mosaicRegions.slice(0, -1),
-                                            }))
+                                            setEditorState((prev) =>
+                                                mosaicTool() === "pen"
+                                                    ? { ...prev, mosaicStrokes: prev.mosaicStrokes.slice(0, -1) }
+                                                    : { ...prev, mosaicRegions: prev.mosaicRegions.slice(0, -1) },
+                                            )
                                         }
                                     >
                                         1つ戻す
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="ba-btn ba-btn--ghost ba-btn--sm"
+                                        onClick={() =>
+                                            setEditorState((prev) =>
+                                                mosaicTool() === "pen"
+                                                    ? { ...prev, mosaicStrokes: [] }
+                                                    : { ...prev, mosaicRegions: [] },
+                                            )
+                                        }
+                                    >
+                                        全消去
                                     </button>
                                 </Show>
                             </div>
@@ -1095,40 +1198,52 @@ export default function ImageEditor() {
                                 <h2 class="ba-sr-only">ペン設定</h2>
                                 <button
                                     type="button"
-                                    class={`ba-btn ba-btn--sm ${!penEraser() ? "ba-btn--primary" : "ba-btn--outline"}`}
-                                    onClick={() => setPenEraser(false)}
+                                    class={`ba-btn ba-btn--sm ${penMode() === "pen" ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                    onClick={() => setPenMode("pen")}
                                 >
                                     ペン
                                 </button>
                                 <button
                                     type="button"
-                                    class={`ba-btn ba-btn--sm ${penEraser() ? "ba-btn--primary" : "ba-btn--outline"}`}
-                                    onClick={() => setPenEraser(true)}
+                                    class={`ba-btn ba-btn--sm ${penMode() === "highlighter" ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                    onClick={() => setPenMode("highlighter")}
+                                >
+                                    マーカー
+                                </button>
+                                <button
+                                    type="button"
+                                    class={`ba-btn ba-btn--sm ${penMode() === "eraser" ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                    onClick={() => setPenMode("eraser")}
                                 >
                                     消しゴム
                                 </button>
-                                <For each={PEN_PALETTE}>
-                                    {(color) => (
-                                        <button
-                                            type="button"
-                                            aria-label={`ペン色 ${color}`}
-                                            onClick={() => {
-                                                setPenEraser(false);
-                                                setPenColor(color);
-                                            }}
-                                            style={{
-                                                width: "24px",
-                                                height: "24px",
-                                                "border-radius": "9999px",
-                                                background: color,
-                                                border:
-                                                    !penEraser() && penColor() === color
-                                                        ? "3px solid var(--ba-primary)"
-                                                        : "1px solid var(--ba-border)",
-                                            }}
-                                        />
-                                    )}
-                                </For>
+                                <Show when={penMode() !== "eraser"}>
+                                    <For each={PEN_PALETTE}>
+                                        {(color) => (
+                                            <button
+                                                type="button"
+                                                aria-label={`ペン色 ${color}`}
+                                                onClick={() => setPenColor(color)}
+                                                style={{
+                                                    width: "22px",
+                                                    height: "22px",
+                                                    "border-radius": "9999px",
+                                                    background: color,
+                                                    border:
+                                                        penColor() === color
+                                                            ? "3px solid var(--ba-primary)"
+                                                            : "1px solid var(--ba-border)",
+                                                }}
+                                            />
+                                        )}
+                                    </For>
+                                    <input
+                                        type="color"
+                                        value={penColor()}
+                                        aria-label="カスタムペン色"
+                                        onInput={(e) => setPenColor(e.currentTarget.value)}
+                                    />
+                                </Show>
                                 <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
                                     <span>太さ: {penSize()}px</span>
                                     <input
@@ -1155,6 +1270,19 @@ export default function ImageEditor() {
                                 >
                                     1手戻す
                                 </button>
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn--ghost ba-btn--sm"
+                                    disabled={editorState().penStrokes.length === 0}
+                                    onClick={() =>
+                                        setEditorState((prev) => ({
+                                            ...prev,
+                                            penStrokes: [],
+                                        }))
+                                    }
+                                >
+                                    全消去
+                                </button>
                             </div>
                         </Show>
 
@@ -1180,6 +1308,44 @@ export default function ImageEditor() {
                                     <Show when={selectedTextLayer()}>
                                         {(layer) => (
                                             <>
+                                                <input
+                                                    type="text"
+                                                    class="ba-input ba-input--sm"
+                                                    style={{ "max-width": "11rem" }}
+                                                    value={layer().text}
+                                                    aria-label="選択テキストの編集"
+                                                    onInput={(e) => updateSelectedText({ text: e.currentTarget.value })}
+                                                />
+                                                <For each={TEXT_STYLES}>
+                                                    {(st) => (
+                                                        <button
+                                                            type="button"
+                                                            class={`ba-btn ba-btn--xs ${(layer().style ?? "fill-stroke") === st.id ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                                            onClick={() => updateSelectedText({ style: st.id })}
+                                                        >
+                                                            {st.label}
+                                                        </button>
+                                                    )}
+                                                </For>
+                                                <For each={PEN_PALETTE}>
+                                                    {(color) => (
+                                                        <button
+                                                            type="button"
+                                                            aria-label={`文字色 ${color}`}
+                                                            onClick={() => updateSelectedText({ color })}
+                                                            style={{
+                                                                width: "20px",
+                                                                height: "20px",
+                                                                "border-radius": "9999px",
+                                                                background: color,
+                                                                border:
+                                                                    layer().color === color
+                                                                        ? "3px solid var(--ba-primary)"
+                                                                        : "1px solid var(--ba-border)",
+                                                            }}
+                                                        />
+                                                    )}
+                                                </For>
                                                 <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
                                                     <span>色</span>
                                                     <input
