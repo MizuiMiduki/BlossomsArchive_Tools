@@ -85,6 +85,16 @@ export default function Home() {
         });
     });
 
+    const isInitialMobileViewport =
+        typeof window !== "undefined" &&
+        window.innerWidth > 0 &&
+        window.innerWidth < 1024;
+    const MOBILE_INITIAL_ITEMS = 7;
+    const MOBILE_BATCH_SIZE = 8;
+    const [mobileVisibleCount, setMobileVisibleCount] = createSignal(
+        isInitialMobileViewport ? MOBILE_INITIAL_ITEMS : Number.POSITIVE_INFINITY,
+    );
+
     const gridItems = createMemo<HomeGridItem[]>(() => {
         const list = filteredRoutes();
         const items: HomeGridItem[] = [];
@@ -99,10 +109,36 @@ export default function Home() {
         return items;
     });
 
+    const visibleGridItems = createMemo<HomeGridItem[]>(() => {
+        const all = gridItems();
+        if (searchQuery().trim() || selectedCategory() !== "all") {
+            return all;
+        }
+        const limit = mobileVisibleCount();
+        return limit >= all.length ? all : all.slice(0, limit);
+    });
+
     onSettled(() => {
         if (containerRef) {
             playPageEntrance(containerRef, ".ba-card");
         }
+        if (!isInitialMobileViewport) return;
+        let timerId: number | undefined;
+        const total = gridItems().length;
+        const scheduleNextBatch = () => {
+            if (mobileVisibleCount() >= total) return;
+            timerId = window.setTimeout(() => {
+                const next = mobileVisibleCount() + MOBILE_BATCH_SIZE;
+                setMobileVisibleCount(next);
+                if (next < total) {
+                    scheduleNextBatch();
+                }
+            }, 24);
+        };
+        scheduleNextBatch();
+        return () => {
+            if (timerId !== undefined) window.clearTimeout(timerId);
+        };
     });
 
     const getLocalizedCategoryName = (id: ToolCategoryId) => {
@@ -257,7 +293,7 @@ export default function Home() {
             {/* ツール一覧グリッド */}
             <Show when={filteredRoutes().length > 0}>
                 <div class="ba-grid-3">
-                    <For each={gridItems()}>
+                    <For each={visibleGridItems()}>
                         {(item) => (
                             <Show
                                 when={item.type === "tool"}

@@ -1,5 +1,5 @@
 import { render, fireEvent, screen } from "@solidjs/testing-library";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import Home from "../pages/Home";
 
 describe("Home page", () => {
@@ -92,5 +92,24 @@ describe("Home page", () => {
         expect(cardBody).not.toBeNull();
         expect(cardBody?.textContent).toContain("日常・便利");
         expect(cardBody?.querySelector("svg")).not.toBeNull();
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+        Object.defineProperty(window, "innerWidth", { value: 1024, configurable: true });
+    });
+
+    it("モバイルビューポート初回描画時はファーストビュー分のみ即時描画し、残りを分割描画すること", async () => {
+        vi.useFakeTimers();
+        Object.defineProperty(window, "innerWidth", { value: 390, configurable: true });
+
+        const { container } = render(() => <Home />);
+        const initialCards = container.querySelectorAll(".ba-tool-card").length;
+        expect(initialCards).toBe(7);
+
+        await Promise.resolve();
+        await vi.advanceTimersByTimeAsync(500);
+        const expandedCards = container.querySelectorAll(".ba-tool-card").length;
+        expect(expandedCards).toBeGreaterThan(initialCards);
     });
 });
