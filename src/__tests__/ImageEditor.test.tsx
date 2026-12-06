@@ -180,6 +180,18 @@ describe("imageEditor utils", () => {
         expect(ufDetected).toHaveLength(2);
         expect(ufDetected[0].x).toBeCloseTo(0.2, 2);
         expect(ufDetected[1].x).toBeCloseTo(0.7, 2);
+
+        // レターボックス補正が正しく元画像座標へ逆変換されること
+        const letterboxed = parseUltraFaceDetections(
+            new Float32Array([0.01, 0.99]),
+            new Float32Array([0.25, 0.2, 0.75, 0.6]),
+            0.82,
+            10,
+            { offsetX: 0.25, offsetY: 0, scaleX: 0.5, scaleY: 1 },
+        );
+        expect(letterboxed).toHaveLength(1);
+        expect(letterboxed[0].x).toBeCloseTo(0, 2);
+        expect(letterboxed[0].width).toBeCloseTo(1, 2);
     });
 
     it("色調補正フィルタ文字列が境界値・NaN を防御して生成されること", () => {

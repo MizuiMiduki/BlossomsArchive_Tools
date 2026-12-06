@@ -913,22 +913,38 @@ export function detectFaceRegionsFromRgba(
         .map(({ x, y, width, height }) => ({ x, y, width, height }));
 }
 
+export interface UltraFaceLetterbox {
+    offsetX: number;
+    offsetY: number;
+    scaleX: number;
+    scaleY: number;
+}
+
 export function parseUltraFaceDetections(
     scores: Float32Array,
     boxes: Float32Array,
-    scoreThreshold = 0.86,
+    scoreThreshold = 0.82,
     maxFaces = 10,
+    letterbox?: UltraFaceLetterbox,
 ): Array<{ x: number; y: number; width: number; height: number }> {
     const count = Math.min(Math.floor(scores.length / 2), Math.floor(boxes.length / 4));
     const candidates: Array<{ x1: number; y1: number; x2: number; y2: number; score: number }> = [];
+    const ox = letterbox?.offsetX ?? 0;
+    const oy = letterbox?.offsetY ?? 0;
+    const sx = letterbox?.scaleX ?? 1;
+    const sy = letterbox?.scaleY ?? 1;
 
     for (let i = 0; i < count; i++) {
         const score = scores[i * 2 + 1];
         if (!Number.isFinite(score) || score < scoreThreshold) continue;
-        const x1 = clampNumber(boxes[i * 4], 0, 1, 0);
-        const y1 = clampNumber(boxes[i * 4 + 1], 0, 1, 0);
-        const x2 = clampNumber(boxes[i * 4 + 2], 0, 1, 0);
-        const y2 = clampNumber(boxes[i * 4 + 3], 0, 1, 0);
+        const rawX1 = clampNumber(boxes[i * 4], 0, 1, 0);
+        const rawY1 = clampNumber(boxes[i * 4 + 1], 0, 1, 0);
+        const rawX2 = clampNumber(boxes[i * 4 + 2], 0, 1, 0);
+        const rawY2 = clampNumber(boxes[i * 4 + 3], 0, 1, 0);
+        const x1 = clampNumber((rawX1 - ox) / Math.max(0.01, sx), 0, 1, 0);
+        const y1 = clampNumber((rawY1 - oy) / Math.max(0.01, sy), 0, 1, 0);
+        const x2 = clampNumber((rawX2 - ox) / Math.max(0.01, sx), 0, 1, 0);
+        const y2 = clampNumber((rawY2 - oy) / Math.max(0.01, sy), 0, 1, 0);
         if (x2 - x1 < 0.02 || y2 - y1 < 0.02) continue;
         candidates.push({ x1, y1, x2, y2, score });
     }
@@ -970,20 +986,28 @@ let ultraFaceSessionPromise: Promise<{
     session: import("onnxruntime-web").InferenceSession;
 } | null> | null = null;
 
+const ORT_WASM_CDN_PATH =
+    "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/";
+
 async function getUltraFaceSession() {
     if (ultraFaceSessionPromise) return ultraFaceSessionPromise;
     ultraFaceSessionPromise = (async () => {
         try {
             const ort = await import("onnxruntime-web");
+            ort.env.wasm.wasmPaths = ORT_WASM_CDN_PATH;
             ort.env.wasm.numThreads = 1;
             const res = await fetch("/models/ultraface-320.onnx");
-            if (!res.ok) return null;
+            if (!res.ok) {
+                ultraFaceSessionPromise = null;
+                return null;
+            }
             const modelBuffer = await res.arrayBuffer();
             const session = await ort.InferenceSession.create(new Uint8Array(modelBuffer), {
                 executionProviders: ["wasm"],
             });
             return { ort, session };
         } catch {
+            ultraFaceSessionPromise = null;
             return null;
         }
     })();
@@ -992,6 +1016,8 @@ async function getUltraFaceSession() {
 
 async function detectFacesWithUltraFace(
     source: CanvasImageSource,
+    srcW: number,
+    srcH: number,
 ): Promise<Array<{ x: number; y: number; width: number; height: number }> | null> {
     const loaded = await getUltraFaceSession();
     if (!loaded) return null;
@@ -1004,7 +1030,16 @@ async function detectFacesWithUltraFace(
     canvas.height = modelH;
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
-    ctx.drawImage(source, 0, 0, modelW, modelH);
+
+    const fitScale = Math.min(modelW / Math.max(1, srcW), modelH / Math.max(1, srcH));
+    const drawW = Math.max(1, Math.round(srcW * fitScale));
+    const drawH = Math.max(1, Math.round(srcH * fitScale));
+    const padX = Math.floor((modelW - drawW) / 2);
+    const padY = Math.floor((modelH - drawH) / 2);
+
+    ctx.fillStyle = "rgb(127, 127, 127)";
+    ctx.fillRect(0, 0, modelW, modelH);
+    ctx.drawImage(source, padX, padY, drawW, drawH);
     const rgba = ctx.getImageData(0, 0, modelW, modelH).data;
 
     const hw = modelW * modelH;
@@ -1021,7 +1056,12 @@ async function detectFacesWithUltraFace(
     const boxes = outputs[session.outputNames[1]]?.data as Float32Array | undefined;
     if (!scores || !boxes) return null;
 
-    return parseUltraFaceDetections(scores, boxes);
+    return parseUltraFaceDetections(scores, boxes, 0.82, 10, {
+        offsetX: padX / modelW,
+        offsetY: padY / modelH,
+        scaleX: drawW / modelW,
+        scaleY: drawH / modelH,
+    });
 }
 
 export async function detectFaceRegionsInImage(
@@ -1057,7 +1097,7 @@ export async function detectFaceRegionsInImage(
 
     // 2. UltraFace-RFB-320 ONNX (1.2MB local same-origin model via onnxruntime-web)
     try {
-        const onnxFaces = await detectFacesWithUltraFace(source);
+        const onnxFaces = await detectFacesWithUltraFace(source, srcW, srcH);
         if (onnxFaces !== null) {
             return onnxFaces;
         }
