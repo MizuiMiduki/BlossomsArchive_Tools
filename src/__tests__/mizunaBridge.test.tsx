@@ -240,4 +240,37 @@ describe("mizunaBridge postMessage protocol", () => {
         expect(screen.getByText("Mizuna から画像を読み込み中...")).toBeInTheDocument();
         vi.unstubAllGlobals();
     });
+
+    it("mizuna:request-result を受け取ると activeExporter を実行して結果を返信すること", async () => {
+        const postMessageMock = vi.fn();
+        vi.stubGlobal("opener", { closed: false, postMessage: postMessageMock });
+        initMizunaBridge("?from=mizuna");
+
+        const resultBlob = new Blob(["exported"], { type: "image/png" });
+        const unregister = registerMizunaExporter({
+            exportImage: async () => ({ blob: resultBlob, fileName: "applied.png" }),
+        });
+        await Promise.resolve();
+
+        window.dispatchEvent(
+            new MessageEvent("message", {
+                origin: "https://mizuna-canary.blossomsarchive.com",
+                data: { type: "mizuna:request-result" },
+            }),
+        );
+
+        await new Promise((r) => setTimeout(r, 0));
+        expect(postMessageMock).toHaveBeenCalledWith(
+            expect.objectContaining({
+                type: "mizuna:image-result",
+                file: resultBlob,
+                name: "applied.png",
+                mimeType: "image/png",
+            }),
+            "https://mizuna-canary.blossomsarchive.com",
+        );
+
+        unregister();
+        vi.unstubAllGlobals();
+    });
 });

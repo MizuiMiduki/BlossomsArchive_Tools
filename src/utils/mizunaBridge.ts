@@ -105,7 +105,52 @@ export function initMizunaBridge(explicitSearch?: string): () => void {
         messageHandler = (event: MessageEvent) => {
             if (!isAllowedMizunaOrigin(event.origin)) return;
             const data = event.data as Record<string, unknown> | null | undefined;
-            if (!data || data.type !== "mizuna:edit-image") return;
+            if (!data) return;
+
+            if (data.type === "mizuna:request-result") {
+                setMizunaOrigin(event.origin);
+                const hostWindow = getMizunaHostWindow();
+                const exporter = activeExporter();
+                if (!exporter) {
+                    hostWindow?.postMessage(
+                        {
+                            type: "mizuna:export-error",
+                            message: "現在表示中のツールは画像書き出しに対応していません。",
+                        },
+                        event.origin,
+                    );
+                    return;
+                }
+                void Promise.resolve(exporter.exportImage())
+                    .then((result) => {
+                        if (!result) {
+                            hostWindow?.postMessage(
+                                {
+                                    type: "mizuna:export-error",
+                                    message: "反映できる画像がありません。編集・生成を実行してからお試しください。",
+                                },
+                                event.origin,
+                            );
+                            return;
+                        }
+                        sendMizunaImageResult(result.blob, result.fileName);
+                    })
+                    .catch((err) => {
+                        hostWindow?.postMessage(
+                            {
+                                type: "mizuna:export-error",
+                                message:
+                                    err instanceof Error
+                                        ? err.message
+                                        : "画像の書き出しに失敗しました。",
+                            },
+                            event.origin,
+                        );
+                    });
+                return;
+            }
+
+            if (data.type !== "mizuna:edit-image") return;
             if (!isBlobLike(data.file)) return;
 
             setMizunaOrigin(event.origin);
