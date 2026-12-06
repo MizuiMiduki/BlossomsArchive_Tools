@@ -40,6 +40,7 @@ export interface MizunaEditorPresets {
 
 export interface MizunaIncomingImage {
     file: File;
+    exifSourceFile?: File;
     name: string;
     mimeType: string;
     receivedAt: number;
@@ -189,12 +190,16 @@ export function initMizunaBridge(explicitSearch?: string): () => void {
 
             setMizunaOrigin(event.origin);
             const file = normalizeToFile(data.file, data.name, data.mimeType);
+            const exifSourceFile = isBlobLike(data.exifSourceFile)
+                ? normalizeToFile(data.exifSourceFile, data.name, data.exifSourceFile.type || data.mimeType)
+                : undefined;
             const presets =
                 data.presets && typeof data.presets === "object"
                     ? (data.presets as MizunaEditorPresets)
                     : undefined;
             setIncomingImage({
                 file,
+                ...(exifSourceFile ? { exifSourceFile } : {}),
                 name: file.name,
                 mimeType: file.type || "image/png",
                 receivedAt: Date.now(),

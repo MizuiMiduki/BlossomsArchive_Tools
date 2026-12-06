@@ -2412,7 +2412,7 @@ export default function ExifFrame() {
         () => getMizunaIncomingImage(),
         (incoming) => {
             if (incoming) {
-                void loadImageFromFile(incoming.file);
+                void loadImageFromFile(incoming.file, incoming.exifSourceFile);
             }
         },
     );
@@ -2450,7 +2450,7 @@ export default function ExifFrame() {
 
     let hasParsedExifOnce = false;
 
-    const loadImageFromFile = async (file: File) => {
+    const loadImageFromFile = async (file: File, exifSourceFile?: File) => {
         setHasImage(false);
         rawFileBase64Str = null;
 
@@ -2464,16 +2464,18 @@ export default function ExifFrame() {
             setSaveFormat(file.type);
         }
 
-        if (file.type === "image/jpeg") {
+        const exifTargetFile = exifSourceFile ?? file;
+
+        if (exifTargetFile.type === "image/jpeg") {
             const base64Reader = new FileReader();
             base64Reader.onload = (event) => {
                 rawFileBase64Str = event.target?.result as string;
             };
-            base64Reader.readAsDataURL(file);
+            base64Reader.readAsDataURL(exifTargetFile);
         }
 
         try {
-            const arrayBuffer = await file.arrayBuffer();
+            const arrayBuffer = await exifTargetFile.arrayBuffer();
             const { default: exifr } = await import("exifr");
             const exif = await exifr.parse(arrayBuffer);
 
