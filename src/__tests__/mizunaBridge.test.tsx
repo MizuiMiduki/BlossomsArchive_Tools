@@ -242,4 +242,36 @@ describe("mizunaBridge postMessage protocol", () => {
         unregister();
         vi.unstubAllGlobals();
     });
+
+    it("mizuna:request-handoff を受け取ると mizuna:handoff-result を返信すること", async () => {
+        const postMessageMock = vi.fn();
+        vi.stubGlobal("opener", { closed: false, postMessage: postMessageMock });
+        initMizunaBridge("?from=mizuna");
+
+        const handoffBlob = new Blob(["handoff"], { type: "image/png" });
+        const unregister = registerMizunaExporter({
+            exportImage: async () => ({ blob: handoffBlob, fileName: "handoff.png" }),
+        });
+
+        window.dispatchEvent(
+            new MessageEvent("message", {
+                origin: "https://mizuna.blossomsarchive.com",
+                data: { type: "mizuna:request-handoff" },
+            }),
+        );
+
+        await new Promise((r) => setTimeout(r, 0));
+        expect(postMessageMock).toHaveBeenCalledWith(
+            expect.objectContaining({
+                type: "mizuna:handoff-result",
+                file: handoffBlob,
+                name: "handoff.png",
+                mimeType: "image/png",
+            }),
+            "https://mizuna.blossomsarchive.com",
+        );
+
+        unregister();
+        vi.unstubAllGlobals();
+    });
 });

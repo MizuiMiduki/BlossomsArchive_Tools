@@ -41,6 +41,7 @@ const [activeExporter, setActiveExporter] = createSignal<MizunaExporter | null>(
 let initialized = false;
 let readySent = false;
 let mizunaModeActive = false;
+let currentExporter: MizunaExporter | null = null;
 let messageHandler: ((event: MessageEvent) => void) | null = null;
 
 export function isAllowedMizunaOrigin(origin: string): boolean {
@@ -107,14 +108,20 @@ export function initMizunaBridge(explicitSearch?: string): () => void {
             const data = event.data as Record<string, unknown> | null | undefined;
             if (!data) return;
 
-            if (data.type === "mizuna:request-result") {
+            if (
+                data.type === "mizuna:request-result" ||
+                data.type === "mizuna:request-handoff"
+            ) {
+                const isHandoff = data.type === "mizuna:request-handoff";
+                const resultType = isHandoff ? "mizuna:handoff-result" : "mizuna:image-result";
+                const errorType = isHandoff ? "mizuna:handoff-error" : "mizuna:export-error";
                 setMizunaOrigin(event.origin);
                 const hostWindow = getMizunaHostWindow();
-                const exporter = activeExporter();
+                const exporter = currentExporter ?? activeExporter();
                 if (!exporter) {
                     hostWindow?.postMessage(
                         {
-                            type: "mizuna:export-error",
+                            type: errorType,
                             message: "現在表示中のツールは画像書き出しに対応していません。",
                         },
                         event.origin,
@@ -126,19 +133,28 @@ export function initMizunaBridge(explicitSearch?: string): () => void {
                         if (!result) {
                             hostWindow?.postMessage(
                                 {
-                                    type: "mizuna:export-error",
+                                    type: errorType,
                                     message: "反映できる画像がありません。編集・生成を実行してからお試しください。",
                                 },
                                 event.origin,
                             );
                             return;
                         }
-                        sendMizunaImageResult(result.blob, result.fileName);
+                        if (!hostWindow || !isAllowedMizunaOrigin(event.origin)) return;
+                        hostWindow.postMessage(
+                            {
+                                type: resultType,
+                                file: result.blob,
+                                name: result.fileName,
+                                mimeType: result.blob.type || "image/png",
+                            },
+                            event.origin,
+                        );
                     })
                     .catch((err) => {
                         hostWindow?.postMessage(
                             {
-                                type: "mizuna:export-error",
+                                type: errorType,
                                 message:
                                     err instanceof Error
                                         ? err.message
@@ -195,6 +211,7 @@ export function resetMizunaBridgeForTest(): void {
     setIsMizunaMode(false);
     setMizunaOrigin(null);
     setIncomingImage(null);
+    currentExporter = null;
     setActiveExporter(null);
 }
 
@@ -211,8 +228,12 @@ export function getMizunaTargetOrigin(): string | null {
 }
 
 export function registerMizunaExporter(exporter: MizunaExporter): () => void {
+    currentExporter = exporter;
     setActiveExporter(() => exporter);
     return () => {
+        if (currentExporter === exporter) {
+            currentExporter = null;
+        }
         setActiveExporter((cur) => (cur === exporter ? null : cur));
     };
 }
