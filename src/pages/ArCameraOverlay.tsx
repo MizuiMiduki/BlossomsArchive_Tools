@@ -9,7 +9,6 @@ import AdSense from "../components/AdSense";
 import ToolIcon from "../components/ToolIcon";
 import { playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
-import { getMizunaIncomingImage, registerMizunaExporter } from "../utils/mizunaBridge";
 import {
     type OverlayMode,
     type CameraFacing,
@@ -188,7 +187,6 @@ export default function ArCameraOverlay() {
 
     // 撮影結果・動画録画・向き設定
     const [capturedUrl, setCapturedUrl] = createSignal<string | null>(null);
-    const [capturedBlob, setCapturedBlob] = createSignal<Blob | null>(null);
     const [captureFormat, setCaptureFormat] = createSignal<"image/png" | "image/jpeg" | "image/webp">("image/png");
     const [frameOrientation, setFrameOrientation] = createSignal<FrameOrientationMode>("auto");
     const [isFlashActive, setIsFlashActive] = createSignal<boolean>(false);
@@ -1586,7 +1584,6 @@ export default function ArCameraOverlay() {
                 if (prev) {
                     URL.revokeObjectURL(prev);
                 }
-                setCapturedBlob(blob);
                 setCapturedUrl(createSafeObjectUrl(blob));
                 setShowCaptureModal(true);
             },
@@ -1803,44 +1800,10 @@ export default function ArCameraOverlay() {
         setScale((prev) => Math.round(clampFinite(prev + delta, 0.1, 4.0, 0.65) * 100) / 100);
     };
 
-    createEffect(
-        () => getMizunaIncomingImage(),
-        (incoming) => {
-            if (incoming) {
-                handleOverlayFile(incoming.file);
-            }
-        },
-    );
-
     onSettled(() => {
         if (containerRef) {
             playPageEntrance(containerRef, ".ba-card");
         }
-        const unregisterExporter = registerMizunaExporter({
-            label: "AR撮影画像をMizunaへ反映",
-            exportImage: async () => {
-                const mime = captureFormat();
-                const ext = mime === "image/jpeg" ? "jpg" : mime === "image/webp" ? "webp" : "png";
-                const existing = capturedBlob();
-                if (existing) {
-                    return { blob: existing, fileName: `ar-overlay-${Date.now()}.${ext}` };
-                }
-                const srcW = videoRef?.videoWidth || previewCanvasRef?.width || 1280;
-                const srcH = videoRef?.videoHeight || previewCanvasRef?.height || 720;
-                const exportCanvas = document.createElement("canvas");
-                exportCanvas.width = srcW;
-                exportCanvas.height = srcH;
-                const ctx = exportCanvas.getContext("2d");
-                if (!ctx) return null;
-                drawCompositeScene(ctx, exportCanvas.width, exportCanvas.height, true);
-                const quality = mime === "image/png" ? undefined : 0.92;
-                const blob = await new Promise<Blob | null>((resolve) => {
-                    exportCanvas.toBlob((b) => resolve(b), mime, quality);
-                });
-                if (!blob) return null;
-                return { blob, fileName: `ar-overlay-${Date.now()}.${ext}` };
-            },
-        });
         if (typeof document !== "undefined") {
             document.addEventListener("fullscreenchange", handleFullscreenChange);
             document.addEventListener("visibilitychange", handleVisibilityOrPageShow);
@@ -1854,7 +1817,6 @@ export default function ArCameraOverlay() {
         startRenderLoop();
 
         return () => {
-            unregisterExporter();
             if (rafId !== null) {
                 cancelAnimationFrame(rafId);
                 rafId = null;

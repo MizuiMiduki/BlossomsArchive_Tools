@@ -11,7 +11,7 @@ import BudouX from "../components/BudouX";
 import ToolIcon from "../components/ToolIcon";
 import { playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
-import { getMizunaIncomingImage, registerMizunaExporter } from "../utils/mizunaBridge";
+import { detectMizunaQueryParam, getMizunaIncomingImage, registerMizunaExporter, useMizunaMode } from "../utils/mizunaBridge";
 import {
     calculateAverageColorFromPixels,
     generateMosaicGridIndices,
@@ -814,7 +814,7 @@ export default function MosaicArt() {
                                             <option value="image/webp">WebP（次世代形式）</option>
                                         </select>
                                     </div>
-                                    <Show when={resultUrl()}>
+                                    <Show when={!(useMizunaMode() || detectMizunaQueryParam()) ? resultUrl() : null}>
                                         {(url) => (
                                             <a
                                                 href={url()}
@@ -1074,15 +1074,17 @@ export default function MosaicArt() {
                             </button>
 
                             <div class="ba-stack-2">
-                                <a
-                                    href={url()}
-                                    download={downloadFileName()}
-                                    class="ba-btn ba-btn--success ba-btn--lg ba-w-full"
-                                    aria-label="モザイクアート画像をダウンロード"
-                                >
-                                    <ToolIcon name="download" class="ba-icon-sm" />
-                                    画像をダウンロード
-                                </a>
+                                <Show when={!(useMizunaMode() || detectMizunaQueryParam())}>
+                                    <a
+                                        href={url()}
+                                        download={downloadFileName()}
+                                        class="ba-btn ba-btn--success ba-btn--lg ba-w-full"
+                                        aria-label="モザイクアート画像をダウンロード"
+                                    >
+                                        <ToolIcon name="download" class="ba-icon-sm" />
+                                        画像をダウンロード
+                                    </a>
+                                </Show>
                                 <button
                                     type="button"
                                     class="ba-btn ba-btn--ghost ba-btn--sm ba-w-full"
@@ -1146,13 +1148,15 @@ export default function MosaicArt() {
                                 </For>
                             </div>
                             <div class="ba-flex ba-items-center ba-gap-2">
-                                <a
-                                    href={url()}
-                                    download={downloadFileName()}
-                                    class="ba-btn ba-btn--success ba-btn--xs"
-                                >
-                                    保存
-                                </a>
+                                <Show when={!(useMizunaMode() || detectMizunaQueryParam())}>
+                                    <a
+                                        href={url()}
+                                        download={downloadFileName()}
+                                        class="ba-btn ba-btn--success ba-btn--xs"
+                                    >
+                                        保存
+                                    </a>
+                                </Show>
                                 <button
                                     type="button"
                                     class="ba-btn ba-btn--secondary ba-btn--xs"

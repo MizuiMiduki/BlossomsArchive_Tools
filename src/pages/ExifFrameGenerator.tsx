@@ -9,7 +9,7 @@ import AdSense from "../components/AdSense";
 import ToolIcon, { type ToolIconName } from "../components/ToolIcon";
 import { delayedCall, playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
-import { getMizunaIncomingImage, registerMizunaExporter } from "../utils/mizunaBridge";
+import { detectMizunaQueryParam, getMizunaIncomingImage, registerMizunaExporter, useMizunaMode } from "../utils/mizunaBridge";
 const isTest = typeof import.meta !== "undefined" && import.meta.env?.MODE === "test";
 
 export default function ExifFrame() {
@@ -4894,14 +4894,16 @@ export default function ExifFrame() {
                                 style={{ "max-width": "100%", "max-height": "55vh", "object-fit": "contain" }}
                             />
                         </div>
-                        <a
-                            href={downloadImageSrc()}
-                            download={downloadFileName()}
-                            onClick={handleDownload}
-                            class="ba-btn ba-btn--success ba-btn--block"
-                        >
-                            画像をダウンロードする
-                        </a>
+                        <Show when={!(useMizunaMode() || detectMizunaQueryParam())}>
+                            <a
+                                href={downloadImageSrc()}
+                                download={downloadFileName()}
+                                onClick={handleDownload}
+                                class="ba-btn ba-btn--success ba-btn--block"
+                            >
+                                画像をダウンロードする
+                            </a>
+                        </Show>
 
                         {/* SNS共有ボタン */}
                         <Show when={"share" in navigator && typeof (navigator as any).canShare === "function"}>

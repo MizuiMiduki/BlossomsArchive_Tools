@@ -21,7 +21,7 @@ import {
     inpaintAcrylicEdgeRegion,
     buildMaskOverlayPixels,
 } from "../utils/acrylicEdgeRemover";
-import { getMizunaIncomingImage, registerMizunaExporter } from "../utils/mizunaBridge";
+import { detectMizunaQueryParam, getMizunaIncomingImage, registerMizunaExporter, useMizunaMode } from "../utils/mizunaBridge";
 
 interface SourcePhotoAsset {
     name: string;
@@ -947,13 +947,15 @@ export default function AcrylicEdgeRemover() {
                         }}
                     />
                     <div class="ba-flex ba-gap-2">
-                        <button
-                            type="button"
-                            class="ba-btn ba-btn--success ba-btn--sm"
-                            onClick={downloadExported}
-                        >
-                            画像をダウンロード
-                        </button>
+                        <Show when={!(useMizunaMode() || detectMizunaQueryParam())}>
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn--success ba-btn--sm"
+                                onClick={downloadExported}
+                            >
+                                画像をダウンロード
+                            </button>
+                        </Show>
                         <button
                             type="button"
                             class="ba-btn ba-btn--secondary ba-btn--sm"
