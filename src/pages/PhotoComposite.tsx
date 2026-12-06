@@ -1526,14 +1526,16 @@ export default function PhotoComposite() {
                                             <span class="ba-truncate">ボケ・層</span>
                                         </button>
                                     </div>
-                                    <button
-                                        type="button"
-                                        onClick={exportCompositeImage}
-                                        class="ba-exif-dock-gen"
-                                    >
-                                        <ToolIcon name="download" class="ba-icon-sm ba-shrink-0" />
-                                        <span class="ba-truncate">生成</span>
-                                    </button>
+                                    <Show when={!(useMizunaMode() || detectMizunaQueryParam())}>
+                                        <button
+                                            type="button"
+                                            onClick={exportCompositeImage}
+                                            class="ba-exif-dock-gen"
+                                        >
+                                            <ToolIcon name="download" class="ba-icon-sm ba-shrink-0" />
+                                            <span class="ba-truncate">生成</span>
+                                        </button>
+                                    </Show>
                                 </div>
                             </div>
 
@@ -1697,13 +1699,15 @@ export default function PhotoComposite() {
                                             <option value="image/jpeg">JPEG</option>
                                             <option value="image/webp">WebP</option>
                                         </select>
-                                        <button
-                                            type="button"
-                                            class="ba-btn ba-btn--success ba-btn--sm ba-flex-1"
-                                            onClick={exportCompositeImage}
-                                        >
-                                            合成画像を保存
-                                        </button>
+                                        <Show when={!(useMizunaMode() || detectMizunaQueryParam())}>
+                                            <button
+                                                type="button"
+                                                class="ba-btn ba-btn--success ba-btn--sm ba-flex-1"
+                                                onClick={exportCompositeImage}
+                                            >
+                                                合成画像を保存
+                                            </button>
+                                        </Show>
                                     </div>
                                     <p class="ba-text-xs ba-text-subtle">
                                         ※ 処理はすべて端末内で完結し、画像が外部送信・AI学習に使われることはありません。

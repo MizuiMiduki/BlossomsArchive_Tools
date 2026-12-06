@@ -2673,7 +2673,7 @@ export default function ExifFrame() {
                                             </button>
                                         )}
                                     </For>
-                                    <Show when={hasImage()}>
+                                    <Show when={hasImage() && !(useMizunaMode() || detectMizunaQueryParam())}>
                                         <button
                                             type="button"
                                             disabled={isProcessing()}
@@ -4566,7 +4566,7 @@ export default function ExifFrame() {
                                             </span>
                                         </Show>
                                     </div>
-                                    <Show when={hasImage()}>
+                                    <Show when={hasImage() && !(useMizunaMode() || detectMizunaQueryParam())}>
                                         <button
                                             type="button"
                                             disabled={isProcessing()}

@@ -210,6 +210,24 @@ describe("mizunaBridge postMessage protocol", () => {
         vi.unstubAllGlobals();
     });
 
+    it("Mizuna 連携時は PhotoComposite の生成・保存ボタンや背景選択ボタンも非表示になること", async () => {
+        vi.stubGlobal("opener", { closed: false, postMessage: vi.fn() });
+        initMizunaBridge("?from=mizuna");
+        const history = memoryHistory();
+        history.set({ value: "/photo-composite?from=mizuna" });
+        const PcRouter = createRouter({
+            history,
+            routes: [{ path: "/photo-composite", component: PhotoComposite }],
+        });
+
+        render(() => <PcRouter />);
+        await Promise.resolve();
+        expect(screen.queryByRole("button", { name: "背景写真を選択" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "合成画像を保存" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "生成" })).not.toBeInTheDocument();
+        vi.unstubAllGlobals();
+    });
+
     it("mizuna:request-result を受け取ると activeExporter を実行して結果を返信すること", async () => {
         const postMessageMock = vi.fn();
         vi.stubGlobal("opener", { closed: false, postMessage: postMessageMock });

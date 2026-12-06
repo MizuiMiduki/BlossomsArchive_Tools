@@ -682,13 +682,15 @@ export default function AcrylicEdgeRemover() {
                                             <option value="image/jpeg">JPEG</option>
                                             <option value="image/webp">WebP</option>
                                         </select>
-                                        <button
-                                            type="button"
-                                            class="ba-btn ba-btn--success ba-btn--sm ba-flex-1"
-                                            onClick={exportRepairedImage}
-                                        >
-                                            加工画像を保存
-                                        </button>
+                                        <Show when={!(useMizunaMode() || detectMizunaQueryParam())}>
+                                            <button
+                                                type="button"
+                                                class="ba-btn ba-btn--success ba-btn--sm ba-flex-1"
+                                                onClick={exportRepairedImage}
+                                            >
+                                                加工画像を保存
+                                            </button>
+                                        </Show>
                                     </div>
                                     <p class="ba-text-xs ba-text-subtle">
                                         ※ 処理はすべて端末内で完結し、写真が外部送信されることはありません。
