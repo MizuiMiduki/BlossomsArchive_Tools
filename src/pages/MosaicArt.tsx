@@ -409,15 +409,20 @@ export default function MosaicArt() {
     return (
         <div ref={containerRef} class="ba-page ba-page--wide">
             {/* ヘッダーエリア */}
-            <div class="ba-card ba-stack-3">
-                <h1 class="ba-title ba-flex ba-items-center ba-gap-2">
-                    <ToolIcon name="grid" class="ba-icon-md" />
-                    {pageTitle()}
-                </h1>
-                <p class="ba-text-sm ba-text-muted" style={{ margin: 0, "line-height": 1.65 }}>
-                    <BudouX text={description()} />
-                </p>
-            </div>
+            <Show
+                when={!(useMizunaMode() || detectMizunaQueryParam())}
+                fallback={<h1 class="ba-sr-only">{pageTitle()}</h1>}
+            >
+                <div class="ba-card ba-stack-3">
+                    <h1 class="ba-title ba-flex ba-items-center ba-gap-2">
+                        <ToolIcon name="grid" class="ba-icon-md" />
+                        {pageTitle()}
+                    </h1>
+                    <p class="ba-text-sm ba-text-muted" style={{ margin: 0, "line-height": 1.65 }}>
+                        <BudouX text={description()} />
+                    </p>
+                </div>
+            </Show>
 
             {/* メイン操作エリア (ExifFrameGenerator と同じフロー) */}
             <div class="ba-card ba-w-full">

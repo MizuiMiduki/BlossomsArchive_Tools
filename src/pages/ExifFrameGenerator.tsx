@@ -2617,17 +2617,22 @@ export default function ExifFrame() {
     return (
         <div ref={containerRef} class="ba-page ba-page--wide">
             {/* ヘッダーセクション */}
-            <div class="ba-card ba-stack-3">
-                <h1 class="ba-title ba-flex ba-items-center ba-gap-2">
-                    <span class="ba-icon-box" aria-hidden="true">
-                        <ToolIcon name="frame" class="ba-icon-md" />
-                    </span>
-                    <span>{title()}</span>
-                </h1>
-                <p class="ba-text-sm ba-text-muted" style={{ margin: 0, "line-height": 1.65 }}>
-                    {description()}
-                </p>
-            </div>
+            <Show
+                when={!(useMizunaMode() || detectMizunaQueryParam())}
+                fallback={<h1 class="ba-sr-only">{title()}</h1>}
+            >
+                <div class="ba-card ba-stack-3">
+                    <h1 class="ba-title ba-flex ba-items-center ba-gap-2">
+                        <span class="ba-icon-box" aria-hidden="true">
+                            <ToolIcon name="frame" class="ba-icon-md" />
+                        </span>
+                        <span>{title()}</span>
+                    </h1>
+                    <p class="ba-text-sm ba-text-muted" style={{ margin: 0, "line-height": 1.65 }}>
+                        {description()}
+                    </p>
+                </div>
+            </Show>
 
             <div class="ba-card ba-w-full">
                 <div class="ba-exif-layout">

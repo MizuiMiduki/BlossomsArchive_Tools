@@ -225,6 +225,7 @@ describe("mizunaBridge postMessage protocol", () => {
         expect(screen.queryByRole("button", { name: "背景写真を選択" })).not.toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "合成画像を保存" })).not.toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "生成" })).not.toBeInTheDocument();
+        expect(screen.getByRole("heading", { level: 1 })).toHaveClass("ba-sr-only");
         vi.unstubAllGlobals();
     });
 
