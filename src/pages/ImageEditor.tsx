@@ -3,7 +3,12 @@ import AdSense from "../components/AdSense";
 import BudouX from "../components/BudouX";
 import { usePageI18n } from "../i18n/index";
 import { playPageEntrance } from "../utils/animations";
-import { getMizunaIncomingImage, registerMizunaExporter } from "../utils/mizunaBridge";
+import {
+    detectMizunaQueryParam,
+    getMizunaIncomingImage,
+    registerMizunaExporter,
+    useMizunaMode,
+} from "../utils/mizunaBridge";
 import {
     applyAspectRatioToCrop,
     clampCropRect,
@@ -30,10 +35,93 @@ const TOOL_TABS: Array<{ id: EditorToolTab; label: string }> = [
     { id: "adjust", label: "色調補正" },
     { id: "mosaic", label: "モザイク" },
     { id: "pen", label: "ペン" },
-    { id: "text", label: "文字" },
+    { id: "text", label: "文字入れ" },
     { id: "watermark", label: "透かし" },
     { id: "signature", label: "署名" },
 ];
+
+function EditorTabIcon(props: { id: EditorToolTab }) {
+    const common = {
+        xmlns: "http://www.w3.org/2000/svg",
+        viewBox: "0 0 24 24",
+        width: "18",
+        height: "18",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-width": "2",
+        "stroke-linecap": "round" as const,
+        "stroke-linejoin": "round" as const,
+        "aria-hidden": "true" as const,
+    };
+
+    switch (props.id) {
+        case "crop":
+            return (
+                <svg {...common}>
+                    <path d="M6 2v14a2 2 0 0 0 2 2h14" />
+                    <path d="M18 22V8a2 2 0 0 0-2-2H2" />
+                </svg>
+            );
+        case "transform":
+            return (
+                <svg {...common}>
+                    <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+                    <path d="M21 3v5h-5" />
+                </svg>
+            );
+        case "adjust":
+            return (
+                <svg {...common}>
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2" />
+                    <path d="M12 20v2" />
+                    <path d="m4.93 4.93 1.41 1.41" />
+                    <path d="m17.66 17.66 1.41 1.41" />
+                    <path d="M2 12h2" />
+                    <path d="M20 12h2" />
+                    <path d="m6.34 17.66-1.41 1.41" />
+                    <path d="m19.07 4.93-1.41 1.41" />
+                </svg>
+            );
+        case "mosaic":
+            return (
+                <svg {...common}>
+                    <rect x="3" y="3" width="7" height="7" />
+                    <rect x="14" y="3" width="7" height="7" />
+                    <rect x="14" y="14" width="7" height="7" />
+                    <rect x="3" y="14" width="7" height="7" />
+                </svg>
+            );
+        case "pen":
+            return (
+                <svg {...common}>
+                    <path d="M12 19l7-7 3 3-7 7-3-3z" />
+                    <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+                </svg>
+            );
+        case "text":
+            return (
+                <svg {...common}>
+                    <polyline points="4 7 4 4 20 4 20 7" />
+                    <line x1="9" y1="20" x2="15" y2="20" />
+                    <line x1="12" y1="4" x2="12" y2="20" />
+                </svg>
+            );
+        case "watermark":
+            return (
+                <svg {...common}>
+                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                </svg>
+            );
+        case "signature":
+            return (
+                <svg {...common}>
+                    <path d="M20 19.5v.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8.5L20 7.5Z" />
+                    <path d="M8 16c1.5-2 2.5-2 3.5 0s2 1.5 4.5-1" />
+                </svg>
+            );
+    }
+}
 
 const PEN_PALETTE = ["#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#8b5cf6", "#ffffff", "#0f172a"];
 
@@ -84,6 +172,8 @@ export default function ImageEditor() {
     let fileInputRef: HTMLInputElement | undefined;
     let activeObjectUrl: string | null = null;
 
+    const isMizunaEmbed = createMemo(() => useMizunaMode() || detectMizunaQueryParam());
+
     const [sourceImage, setSourceImage] = createSignal<HTMLImageElement | null>(null);
     const [sourceFileName, setSourceFileName] = createSignal("edited-image.png");
     const [editorState, setEditorState] = createSignal<ImageEditorState>(createInitialEditorState());
@@ -92,7 +182,6 @@ export default function ImageEditor() {
     const [exportFormat, setExportFormat] = createSignal<"image/png" | "image/jpeg" | "image/webp">("image/png");
     const [exportQuality, setExportQuality] = createSignal(92);
 
-    // ツール別の一時操作状態
     const [mosaicMode, setMosaicMode] = createSignal<"pixelate" | "blur">("pixelate");
     const [mosaicStrength, setMosaicStrength] = createSignal(16);
     const [penColor, setPenColor] = createSignal("#ef4444");
@@ -470,86 +559,114 @@ export default function ImageEditor() {
     });
 
     return (
-        <div ref={containerRef} class="ba-page">
-            <header class="ba-page-header">
-                <h1 class="ba-title">
-                    <BudouX text={title()} />
-                </h1>
-                <p class="ba-text-sm ba-text-muted" style={{ "margin-top": "0.35rem", "margin-bottom": 0 }}>
-                    {description()}
-                </p>
-            </header>
+        <div
+            ref={containerRef}
+            class={isMizunaEmbed() ? "ba-flex ba-flex-col" : "ba-page"}
+            style={
+                isMizunaEmbed()
+                    ? {
+                          "min-height": "calc(100dvh - 5.5rem)",
+                          gap: "0.5rem",
+                      }
+                    : undefined
+            }
+        >
+            {/* 埋め込み時はA11y用のsr-only見出しのみ保持し、通常時はページヘッダーを表示 */}
+            <Show
+                when={!isMizunaEmbed()}
+                fallback={<h1 class="ba-sr-only">{title()}</h1>}
+            >
+                <header class="ba-page-header">
+                    <h1 class="ba-title">
+                        <BudouX text={title()} />
+                    </h1>
+                    <p class="ba-text-sm ba-text-muted" style={{ "margin-top": "0.35rem", "margin-bottom": 0 }}>
+                        {description()}
+                    </p>
+                </header>
+            </Show>
 
-            <section class="ba-card ba-stack-4" aria-label="画像ファイル選択と書き出し">
-                <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-3">
-                    <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
-                        <input
-                            ref={fileInputRef}
-                            id="image-editor-file-input"
-                            type="file"
-                            accept="image/*"
-                            class="ba-sr-only"
-                            aria-label="編集する画像ファイルを選択"
-                            onChange={(e) => {
-                                const file = e.currentTarget.files?.[0];
-                                if (file) loadImageFile(file);
-                                e.currentTarget.value = "";
-                            }}
-                        />
+            {/* ファイル選択・リセット・書き出しアクションバー */}
+            <section
+                aria-label="画像ファイル選択と書き出し"
+                class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2"
+                style={{
+                    padding: isMizunaEmbed() ? "0.25rem 0.5rem" : "0.75rem 1rem",
+                    background: isMizunaEmbed() ? "transparent" : "var(--ba-surface-1)",
+                    "border-radius": isMizunaEmbed() ? "0" : "0.75rem",
+                    border: isMizunaEmbed() ? "none" : "1px solid var(--ba-border)",
+                }}
+            >
+                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                    <input
+                        ref={fileInputRef}
+                        id="image-editor-file-input"
+                        type="file"
+                        accept="image/*"
+                        class="ba-sr-only"
+                        aria-label="編集する画像ファイルを選択"
+                        onChange={(e) => {
+                            const file = e.currentTarget.files?.[0];
+                            if (file) loadImageFile(file);
+                            e.currentTarget.value = "";
+                        }}
+                    />
+                    <button
+                        type="button"
+                        class="ba-btn ba-btn--primary ba-btn--sm"
+                        onClick={() => fileInputRef?.click()}
+                    >
+                        画像を選択
+                    </button>
+                    <Show when={sourceImage()}>
                         <button
                             type="button"
-                            class="ba-btn ba-btn--primary ba-btn--sm"
-                            onClick={() => fileInputRef?.click()}
+                            class="ba-btn ba-btn--outline ba-btn--sm"
+                            onClick={() => {
+                                setEditorState(createInitialEditorState());
+                                setSelectedTextId(null);
+                                setStatusMessage("編集内容をリセットしました。");
+                            }}
                         >
-                            画像を選択
+                            編集をリセット
                         </button>
-                        <Show when={sourceImage()}>
-                            <button
-                                type="button"
-                                class="ba-btn ba-btn--outline ba-btn--sm"
-                                onClick={() => {
-                                    setEditorState(createInitialEditorState());
-                                    setSelectedTextId(null);
-                                }}
-                            >
-                                編集をリセット
-                            </button>
-                        </Show>
-                    </div>
+                    </Show>
+                </div>
 
-                    <Show when={sourceImage()}>
-                        <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
-                            <label for="editor-export-format" class="ba-sr-only">
-                                書き出し形式
+                <Show when={sourceImage()}>
+                    <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                        <label for="editor-export-format" class="ba-sr-only">
+                            書き出し形式
+                        </label>
+                        <select
+                            id="editor-export-format"
+                            class="ba-select ba-select--sm"
+                            value={exportFormat()}
+                            aria-label="書き出し形式"
+                            onChange={(e) =>
+                                setExportFormat(e.currentTarget.value as "image/png" | "image/jpeg" | "image/webp")
+                            }
+                        >
+                            <option value="image/png">PNG</option>
+                            <option value="image/jpeg">JPEG</option>
+                            <option value="image/webp">WebP</option>
+                        </select>
+                        <Show when={exportFormat() !== "image/png"}>
+                            <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
+                                <span>品質 {exportQuality()}%</span>
+                                <input
+                                    type="range"
+                                    min="10"
+                                    max="100"
+                                    value={exportQuality()}
+                                    aria-label="書き出し品質"
+                                    onInput={(e) =>
+                                        setExportQuality(clampNumber(Number(e.currentTarget.value), 10, 100, 92))
+                                    }
+                                />
                             </label>
-                            <select
-                                id="editor-export-format"
-                                class="ba-select ba-select--sm"
-                                value={exportFormat()}
-                                aria-label="書き出し形式"
-                                onChange={(e) =>
-                                    setExportFormat(e.currentTarget.value as "image/png" | "image/jpeg" | "image/webp")
-                                }
-                            >
-                                <option value="image/png">PNG</option>
-                                <option value="image/jpeg">JPEG</option>
-                                <option value="image/webp">WebP</option>
-                            </select>
-                            <Show when={exportFormat() !== "image/png"}>
-                                <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
-                                    <span>品質 {exportQuality()}%</span>
-                                    <input
-                                        type="range"
-                                        min="10"
-                                        max="100"
-                                        value={exportQuality()}
-                                        aria-label="書き出し品質"
-                                        onInput={(e) =>
-                                            setExportQuality(clampNumber(Number(e.currentTarget.value), 10, 100, 92))
-                                        }
-                                    />
-                                </label>
-                            </Show>
+                        </Show>
+                        <Show when={!isMizunaEmbed()}>
                             <button
                                 type="button"
                                 class="ba-btn ba-btn--secondary ba-btn--sm"
@@ -557,23 +674,28 @@ export default function ImageEditor() {
                             >
                                 ダウンロード
                             </button>
-                        </div>
-                    </Show>
-                </div>
-
-                <Show when={statusMessage()}>
-                    <p class="ba-text-xs ba-font-semibold ba-text-primary" role="status" style={{ margin: 0 }}>
-                        {statusMessage()}
-                    </p>
+                        </Show>
+                    </div>
                 </Show>
             </section>
+
+            <Show when={statusMessage()}>
+                <p class="ba-text-xs ba-font-semibold ba-text-primary" role="status" style={{ margin: "0 0.5rem" }}>
+                    {statusMessage()}
+                </p>
+            </Show>
 
             <Show
                 when={sourceImage()}
                 fallback={
                     <section
-                        class="ba-card ba-text-center ba-stack-3"
-                        style={{ padding: "2.5rem 1.25rem", border: "2px dashed var(--ba-border)" }}
+                        class="ba-flex-1 ba-flex ba-flex-col ba-items-center ba-justify-center ba-text-center ba-stack-3"
+                        style={{
+                            padding: "2.5rem 1.25rem",
+                            background: "var(--ba-surface-2)",
+                            border: "2px dashed var(--ba-border)",
+                            "border-radius": "0.75rem",
+                        }}
                         onDragOver={(e) => e.preventDefault()}
                         onDrop={(e) => {
                             e.preventDefault();
@@ -587,142 +709,137 @@ export default function ImageEditor() {
                         <p class="ba-text-sm ba-text-muted" style={{ margin: 0 }}>
                             切り抜き・回転反転・色調補正・モザイク・ペン・文字・透かし・署名をすべてブラウザ内で処理します。
                         </p>
-                        <div class="ba-flex ba-justify-center">
-                            <button
-                                type="button"
-                                class="ba-btn ba-btn--primary"
-                                onClick={() => fileInputRef?.click()}
-                            >
-                                画像ファイルを開く
-                            </button>
-                        </div>
+                        <button
+                            type="button"
+                            class="ba-btn ba-btn--primary"
+                            onClick={() => fileInputRef?.click()}
+                        >
+                            画像ファイルを開く
+                        </button>
                     </section>
                 }
             >
-                <div class="ba-stack-4">
-                    {/* プレビューキャンバス領域 */}
-                    <section class="ba-card" aria-label="画像プレビュー">
-                        <div class="ba-flex ba-justify-center" style={{ overflow: "hidden" }}>
-                            <div
-                                ref={stageRef}
+                <div class="ba-flex ba-flex-col ba-flex-1" style={{ gap: "0.5rem" }}>
+                    {/* 1. 中央ステージ領域（落ち着いたニュートラルサーフェス） */}
+                    <section
+                        aria-label="画像プレビュー"
+                        class="ba-flex-1 ba-flex ba-items-center ba-justify-center"
+                        style={{
+                            background: "var(--ba-surface-2)",
+                            "border-radius": isMizunaEmbed() ? "0.375rem" : "0.75rem",
+                            padding: isMizunaEmbed() ? "0.5rem" : "0.75rem",
+                            "min-height": isMizunaEmbed() ? "48dvh" : "42vh",
+                            overflow: "hidden",
+                        }}
+                    >
+                        <div
+                            ref={stageRef}
+                            style={{
+                                position: "relative",
+                                display: "inline-block",
+                                "max-width": "100%",
+                                "touch-action": "none",
+                                "user-select": "none",
+                            }}
+                            onPointerDown={handleStagePointerDown}
+                            onPointerMove={handleStagePointerMove}
+                            onPointerUp={handleStagePointerUp}
+                            onPointerCancel={handleStagePointerUp}
+                        >
+                            <canvas
+                                ref={previewCanvasRef}
                                 style={{
-                                    position: "relative",
-                                    display: "inline-block",
+                                    display: "block",
                                     "max-width": "100%",
-                                    "touch-action": "none",
-                                    "user-select": "none",
+                                    "max-height": isMizunaEmbed() ? "54dvh" : "52vh",
+                                    width: "auto",
+                                    height: "auto",
+                                    "border-radius": "0.25rem",
                                 }}
-                                onPointerDown={handleStagePointerDown}
-                                onPointerMove={handleStagePointerMove}
-                                onPointerUp={handleStagePointerUp}
-                                onPointerCancel={handleStagePointerUp}
-                            >
-                                <canvas
-                                    ref={previewCanvasRef}
-                                    style={{
-                                        display: "block",
-                                        "max-width": "100%",
-                                        "max-height": "55vh",
-                                        width: "auto",
-                                        height: "auto",
-                                        "border-radius": "0.5rem",
-                                    }}
-                                />
+                            />
 
-                                {/* 切り抜きオーバーレイ */}
-                                <Show when={activeTool() === "crop"}>
-                                    {(() => {
-                                        const c = () => editorState().crop;
-                                        return (
-                                            <div
-                                                aria-label="切り抜き範囲"
-                                                onPointerDown={(e) => startCropDrag(e, "move")}
-                                                style={{
-                                                    position: "absolute",
-                                                    left: `${c().x * 100}%`,
-                                                    top: `${c().y * 100}%`,
-                                                    width: `${c().width * 100}%`,
-                                                    height: `${c().height * 100}%`,
-                                                    border: "2px solid #ffffff",
-                                                    "box-shadow": "0 0 0 9999px rgba(15, 23, 42, 0.48)",
-                                                    cursor: "move",
-                                                    "box-sizing": "border-box",
-                                                }}
-                                            >
-                                                {(["nw", "ne", "sw", "se"] as const).map((corner) => (
-                                                    <button
-                                                        type="button"
-                                                        aria-label={`切り抜きハンドル ${corner}`}
-                                                        onPointerDown={(e) => startCropDrag(e, corner)}
-                                                        style={{
-                                                            position: "absolute",
-                                                            width: "18px",
-                                                            height: "18px",
-                                                            padding: 0,
-                                                            background: "var(--ba-primary)",
-                                                            border: "2px solid #ffffff",
-                                                            "border-radius": "9999px",
-                                                            top: corner.startsWith("n") ? "-9px" : "auto",
-                                                            bottom: corner.startsWith("s") ? "-9px" : "auto",
-                                                            left: corner.endsWith("w") ? "-9px" : "auto",
-                                                            right: corner.endsWith("e") ? "-9px" : "auto",
-                                                            cursor:
-                                                                corner === "nw" || corner === "se"
-                                                                    ? "nwse-resize"
-                                                                    : "nesw-resize",
-                                                        }}
-                                                    />
-                                                ))}
-                                            </div>
-                                        );
-                                    })()}
-                                </Show>
-
-                                {/* モザイクドラッグプレビュー */}
-                                <Show when={activeMosaicPreview()}>
-                                    {(box) => (
+                            {/* 切り抜きオーバーレイ */}
+                            <Show when={activeTool() === "crop"}>
+                                {(() => {
+                                    const c = () => editorState().crop;
+                                    return (
                                         <div
+                                            aria-label="切り抜き範囲"
+                                            onPointerDown={(e) => startCropDrag(e, "move")}
                                             style={{
                                                 position: "absolute",
-                                                left: `${box().x * 100}%`,
-                                                top: `${box().y * 100}%`,
-                                                width: `${box().width * 100}%`,
-                                                height: `${box().height * 100}%`,
-                                                border: "2px dashed #ffffff",
-                                                background: "rgba(59, 130, 246, 0.25)",
-                                                "pointer-events": "none",
+                                                left: `${c().x * 100}%`,
+                                                top: `${c().y * 100}%`,
+                                                width: `${c().width * 100}%`,
+                                                height: `${c().height * 100}%`,
+                                                border: "2px solid #ffffff",
+                                                "box-shadow": "0 0 0 9999px rgba(15, 23, 42, 0.5)",
+                                                cursor: "move",
+                                                "box-sizing": "border-box",
                                             }}
-                                        />
-                                    )}
-                                </Show>
-                            </div>
+                                        >
+                                            {(["nw", "ne", "sw", "se"] as const).map((corner) => (
+                                                <button
+                                                    type="button"
+                                                    aria-label={`切り抜きハンドル ${corner}`}
+                                                    onPointerDown={(e) => startCropDrag(e, corner)}
+                                                    style={{
+                                                        position: "absolute",
+                                                        width: "22px",
+                                                        height: "22px",
+                                                        padding: 0,
+                                                        background: "var(--ba-primary)",
+                                                        border: "2px solid #ffffff",
+                                                        "border-radius": "9999px",
+                                                        top: corner.startsWith("n") ? "-11px" : "auto",
+                                                        bottom: corner.startsWith("s") ? "-11px" : "auto",
+                                                        left: corner.endsWith("w") ? "-11px" : "auto",
+                                                        right: corner.endsWith("e") ? "-11px" : "auto",
+                                                        cursor:
+                                                            corner === "nw" || corner === "se"
+                                                                ? "nwse-resize"
+                                                                : "nesw-resize",
+                                                    }}
+                                                />
+                                            ))}
+                                        </div>
+                                    );
+                                })()}
+                            </Show>
+
+                            {/* モザイクドラッグプレビュー */}
+                            <Show when={activeMosaicPreview()}>
+                                {(box) => (
+                                    <div
+                                        style={{
+                                            position: "absolute",
+                                            left: `${box().x * 100}%`,
+                                            top: `${box().y * 100}%`,
+                                            width: `${box().width * 100}%`,
+                                            height: `${box().height * 100}%`,
+                                            border: "2px dashed #ffffff",
+                                            background: "rgba(59, 130, 246, 0.25)",
+                                            "pointer-events": "none",
+                                        }}
+                                    />
+                                )}
+                            </Show>
                         </div>
                     </section>
 
-                    {/* ツールタブ */}
-                    <section class="ba-card ba-stack-4" aria-label="編集ツールパネル">
-                        <div class="ba-flex ba-items-center ba-gap-2 ba-scroll-x" role="tablist" aria-label="画像編集ツール切り替え">
-                            <For each={TOOL_TABS}>
-                                {(tab) => (
-                                    <button
-                                        type="button"
-                                        role="tab"
-                                        aria-selected={activeTool() === tab.id ? "true" : "false"}
-                                        class={`ba-btn ba-btn--sm ba-shrink-0 ${
-                                            activeTool() === tab.id ? "ba-btn--primary" : "ba-btn--secondary"
-                                        }`}
-                                        onClick={() => setActiveTool(tab.id)}
-                                    >
-                                        {tab.label}
-                                    </button>
-                                )}
-                            </For>
-                        </div>
-
-                        {/* 1. 切り抜き */}
+                    {/* 2. ステージ直下のコンパクトな選択中ツール操作パネル */}
+                    <section
+                        aria-label="編集ツール操作パネル"
+                        style={{
+                            background: "var(--ba-surface-1)",
+                            border: "1px solid var(--ba-border)",
+                            "border-radius": "0.625rem",
+                            padding: "0.75rem 0.875rem",
+                        }}
+                    >
                         <Show when={activeTool() === "crop"}>
-                            <div class="ba-stack-3">
-                                <h2 class="ba-section-title" style={{ margin: 0 }}>切り抜き（アスペクト比・ドラッグ調整）</h2>
+                            <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2">
+                                <h2 class="ba-sr-only">切り抜き設定</h2>
                                 <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
                                     <For each={CROP_ASPECTS}>
                                         {(preset) => (
@@ -739,50 +856,46 @@ export default function ImageEditor() {
                                             </button>
                                         )}
                                     </For>
-                                    <button
-                                        type="button"
-                                        class="ba-btn ba-btn--ghost ba-btn--sm"
-                                        onClick={() =>
-                                            setEditorState((prev) => ({
-                                                ...prev,
-                                                cropAspect: "free",
-                                                crop: { ...DEFAULT_CROP_RECT },
-                                            }))
-                                        }
-                                    >
-                                        範囲リセット
-                                    </button>
                                 </div>
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn--ghost ba-btn--sm"
+                                    onClick={() =>
+                                        setEditorState((prev) => ({
+                                            ...prev,
+                                            cropAspect: "free",
+                                            crop: { ...DEFAULT_CROP_RECT },
+                                        }))
+                                    }
+                                >
+                                    範囲リセット
+                                </button>
                             </div>
                         </Show>
 
-                        {/* 2. 回転・反転 */}
                         <Show when={activeTool() === "transform"}>
-                            <div class="ba-stack-3">
-                                <h2 class="ba-section-title" style={{ margin: 0 }}>回転・反転</h2>
-                                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
-                                    <button type="button" class="ba-btn ba-btn--outline ba-btn--sm" onClick={() => rotateBy(-90)}>
-                                        左に90°回転
-                                    </button>
-                                    <button type="button" class="ba-btn ba-btn--outline ba-btn--sm" onClick={() => rotateBy(90)}>
-                                        右に90°回転
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class={`ba-btn ba-btn--sm ${editorState().flipX ? "ba-btn--primary" : "ba-btn--outline"}`}
-                                        onClick={() => setEditorState((prev) => ({ ...prev, flipX: !prev.flipX }))}
-                                    >
-                                        左右反転
-                                    </button>
-                                </div>
+                            <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                                <h2 class="ba-sr-only">回転・反転設定</h2>
+                                <button type="button" class="ba-btn ba-btn--outline ba-btn--sm" onClick={() => rotateBy(-90)}>
+                                    左に90°回転
+                                </button>
+                                <button type="button" class="ba-btn ba-btn--outline ba-btn--sm" onClick={() => rotateBy(90)}>
+                                    右に90°回転
+                                </button>
+                                <button
+                                    type="button"
+                                    class={`ba-btn ba-btn--sm ${editorState().flipX ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                    onClick={() => setEditorState((prev) => ({ ...prev, flipX: !prev.flipX }))}
+                                >
+                                    左右反転
+                                </button>
                             </div>
                         </Show>
 
-                        {/* 3. 色調補正 */}
                         <Show when={activeTool() === "adjust"}>
-                            <div class="ba-stack-3">
+                            <div class="ba-stack-2">
                                 <div class="ba-flex ba-items-center ba-justify-between">
-                                    <h2 class="ba-section-title" style={{ margin: 0 }}>色調補正</h2>
+                                    <h2 class="ba-text-xs ba-font-bold ba-text-muted" style={{ margin: 0 }}>色調補正</h2>
                                     <button
                                         type="button"
                                         class="ba-btn ba-btn--ghost ba-btn--xs"
@@ -796,7 +909,7 @@ export default function ImageEditor() {
                                         リセット
                                     </button>
                                 </div>
-                                <div class="ba-grid-3">
+                                <div class="ba-grid-3" style={{ gap: "0.5rem" }}>
                                     <label class="ba-stack-1 ba-text-xs">
                                         <span>明るさ: {editorState().adjustments.brightness}%</span>
                                         <input
@@ -852,131 +965,124 @@ export default function ImageEditor() {
                             </div>
                         </Show>
 
-                        {/* 4. モザイク / ぼかし */}
                         <Show when={activeTool() === "mosaic"}>
-                            <div class="ba-stack-3">
-                                <h2 class="ba-section-title" style={{ margin: 0 }}>モザイク / ぼかし（画像上をドラッグして範囲指定）</h2>
-                                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-3">
-                                    <button
-                                        type="button"
-                                        class={`ba-btn ba-btn--sm ${mosaicMode() === "pixelate" ? "ba-btn--primary" : "ba-btn--outline"}`}
-                                        onClick={() => setMosaicMode("pixelate")}
-                                    >
-                                        ピクセル化
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class={`ba-btn ba-btn--sm ${mosaicMode() === "blur" ? "ba-btn--primary" : "ba-btn--outline"}`}
-                                        onClick={() => setMosaicMode("blur")}
-                                    >
-                                        ぼかし
-                                    </button>
-                                    <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
-                                        <span>粒度: {mosaicStrength()}px</span>
-                                        <input
-                                            type="range"
-                                            min="4"
-                                            max="40"
-                                            value={mosaicStrength()}
-                                            aria-label="モザイク粒度"
-                                            onInput={(e) =>
-                                                setMosaicStrength(clampNumber(Number(e.currentTarget.value), 4, 40, 16))
-                                            }
-                                        />
-                                    </label>
-                                    <Show when={editorState().mosaicRegions.length > 0}>
-                                        <button
-                                            type="button"
-                                            class="ba-btn ba-btn--ghost ba-btn--sm"
-                                            onClick={() =>
-                                                setEditorState((prev) => ({
-                                                    ...prev,
-                                                    mosaicRegions: prev.mosaicRegions.slice(0, -1),
-                                                }))
-                                            }
-                                        >
-                                            1つ戻す
-                                        </button>
-                                    </Show>
-                                </div>
-                            </div>
-                        </Show>
-
-                        {/* 5. ペン描画 */}
-                        <Show when={activeTool() === "pen"}>
-                            <div class="ba-stack-3">
-                                <h2 class="ba-section-title" style={{ margin: 0 }}>ペン描画・消しゴム</h2>
-                                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
-                                    <button
-                                        type="button"
-                                        class={`ba-btn ba-btn--sm ${!penEraser() ? "ba-btn--primary" : "ba-btn--outline"}`}
-                                        onClick={() => setPenEraser(false)}
-                                    >
-                                        ペン
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class={`ba-btn ba-btn--sm ${penEraser() ? "ba-btn--primary" : "ba-btn--outline"}`}
-                                        onClick={() => setPenEraser(true)}
-                                    >
-                                        消しゴム
-                                    </button>
-                                    <For each={PEN_PALETTE}>
-                                        {(color) => (
-                                            <button
-                                                type="button"
-                                                aria-label={`ペン色 ${color}`}
-                                                onClick={() => {
-                                                    setPenEraser(false);
-                                                    setPenColor(color);
-                                                }}
-                                                style={{
-                                                    width: "24px",
-                                                    height: "24px",
-                                                    "border-radius": "9999px",
-                                                    background: color,
-                                                    border:
-                                                        !penEraser() && penColor() === color
-                                                            ? "3px solid var(--ba-primary)"
-                                                            : "1px solid var(--ba-border)",
-                                                }}
-                                            />
-                                        )}
-                                    </For>
-                                    <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
-                                        <span>太さ: {penSize()}px</span>
-                                        <input
-                                            type="range"
-                                            min="2"
-                                            max="40"
-                                            value={penSize()}
-                                            aria-label="ペンの太さ"
-                                            onInput={(e) =>
-                                                setPenSize(clampNumber(Number(e.currentTarget.value), 2, 40, 10))
-                                            }
-                                        />
-                                    </label>
+                            <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                                <h2 class="ba-sr-only">モザイク設定</h2>
+                                <button
+                                    type="button"
+                                    class={`ba-btn ba-btn--sm ${mosaicMode() === "pixelate" ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                    onClick={() => setMosaicMode("pixelate")}
+                                >
+                                    ピクセル化
+                                </button>
+                                <button
+                                    type="button"
+                                    class={`ba-btn ba-btn--sm ${mosaicMode() === "blur" ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                    onClick={() => setMosaicMode("blur")}
+                                >
+                                    ぼかし
+                                </button>
+                                <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
+                                    <span>粒度: {mosaicStrength()}px</span>
+                                    <input
+                                        type="range"
+                                        min="4"
+                                        max="40"
+                                        value={mosaicStrength()}
+                                        aria-label="モザイク粒度"
+                                        onInput={(e) =>
+                                            setMosaicStrength(clampNumber(Number(e.currentTarget.value), 4, 40, 16))
+                                        }
+                                    />
+                                </label>
+                                <Show when={editorState().mosaicRegions.length > 0}>
                                     <button
                                         type="button"
                                         class="ba-btn ba-btn--ghost ba-btn--sm"
-                                        disabled={editorState().penStrokes.length === 0}
                                         onClick={() =>
                                             setEditorState((prev) => ({
                                                 ...prev,
-                                                penStrokes: prev.penStrokes.slice(0, -1),
+                                                mosaicRegions: prev.mosaicRegions.slice(0, -1),
                                             }))
                                         }
                                     >
-                                        1手戻す
+                                        1つ戻す
                                     </button>
-                                </div>
+                                </Show>
                             </div>
                         </Show>
 
-                        {/* 6. 文字入れ */}
+                        <Show when={activeTool() === "pen"}>
+                            <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                                <h2 class="ba-sr-only">ペン設定</h2>
+                                <button
+                                    type="button"
+                                    class={`ba-btn ba-btn--sm ${!penEraser() ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                    onClick={() => setPenEraser(false)}
+                                >
+                                    ペン
+                                </button>
+                                <button
+                                    type="button"
+                                    class={`ba-btn ba-btn--sm ${penEraser() ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                    onClick={() => setPenEraser(true)}
+                                >
+                                    消しゴム
+                                </button>
+                                <For each={PEN_PALETTE}>
+                                    {(color) => (
+                                        <button
+                                            type="button"
+                                            aria-label={`ペン色 ${color}`}
+                                            onClick={() => {
+                                                setPenEraser(false);
+                                                setPenColor(color);
+                                            }}
+                                            style={{
+                                                width: "24px",
+                                                height: "24px",
+                                                "border-radius": "9999px",
+                                                background: color,
+                                                border:
+                                                    !penEraser() && penColor() === color
+                                                        ? "3px solid var(--ba-primary)"
+                                                        : "1px solid var(--ba-border)",
+                                            }}
+                                        />
+                                    )}
+                                </For>
+                                <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
+                                    <span>太さ: {penSize()}px</span>
+                                    <input
+                                        type="range"
+                                        min="2"
+                                        max="40"
+                                        value={penSize()}
+                                        aria-label="ペンの太さ"
+                                        onInput={(e) =>
+                                            setPenSize(clampNumber(Number(e.currentTarget.value), 2, 40, 10))
+                                        }
+                                    />
+                                </label>
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn--ghost ba-btn--sm"
+                                    disabled={editorState().penStrokes.length === 0}
+                                    onClick={() =>
+                                        setEditorState((prev) => ({
+                                            ...prev,
+                                            penStrokes: prev.penStrokes.slice(0, -1),
+                                        }))
+                                    }
+                                >
+                                    1手戻す
+                                </button>
+                            </div>
+                        </Show>
+
                         <Show when={activeTool() === "text"}>
-                            <div class="ba-stack-3">
-                                <h2 class="ba-section-title" style={{ margin: 0 }}>文字入れ（画像上でドラッグ移動）</h2>
+                            <div class="ba-stack-2">
+                                <h2 class="ba-sr-only">文字入れ設定</h2>
                                 <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
                                     <label for="editor-new-text" class="ba-sr-only">
                                         追加するテキスト
@@ -985,7 +1091,7 @@ export default function ImageEditor() {
                                         id="editor-new-text"
                                         type="text"
                                         class="ba-input ba-input--sm"
-                                        style={{ "max-width": "14rem" }}
+                                        style={{ "max-width": "13rem" }}
                                         value={newTextInput()}
                                         aria-label="追加するテキスト"
                                         onInput={(e) => setNewTextInput(e.currentTarget.value)}
@@ -993,228 +1099,259 @@ export default function ImageEditor() {
                                     <button type="button" class="ba-btn ba-btn--primary ba-btn--sm" onClick={addTextLayer}>
                                         テキスト追加
                                     </button>
+                                    <Show when={selectedTextLayer()}>
+                                        {(layer) => (
+                                            <>
+                                                <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
+                                                    <span>色</span>
+                                                    <input
+                                                        type="color"
+                                                        value={layer().color}
+                                                        aria-label="選択テキストの色"
+                                                        onInput={(e) => updateSelectedText({ color: e.currentTarget.value })}
+                                                    />
+                                                </label>
+                                                <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
+                                                    <span>{layer().fontSize}px</span>
+                                                    <input
+                                                        type="range"
+                                                        min="14"
+                                                        max="96"
+                                                        value={layer().fontSize}
+                                                        aria-label="選択テキストのサイズ"
+                                                        onInput={(e) =>
+                                                            updateSelectedText({
+                                                                fontSize: clampNumber(Number(e.currentTarget.value), 14, 96, 42),
+                                                            })
+                                                        }
+                                                    />
+                                                </label>
+                                                <button
+                                                    type="button"
+                                                    class="ba-btn ba-btn--ghost ba-btn--sm"
+                                                    onClick={removeSelectedText}
+                                                >
+                                                    削除
+                                                </button>
+                                            </>
+                                        )}
+                                    </Show>
                                 </div>
-                                <Show when={selectedTextLayer()}>
-                                    {(layer) => (
-                                        <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-3">
-                                            <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
-                                                <span>色</span>
-                                                <input
-                                                    type="color"
-                                                    value={layer().color}
-                                                    aria-label="選択テキストの色"
-                                                    onInput={(e) => updateSelectedText({ color: e.currentTarget.value })}
-                                                />
-                                            </label>
-                                            <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
-                                                <span>サイズ: {layer().fontSize}px</span>
-                                                <input
-                                                    type="range"
-                                                    min="14"
-                                                    max="96"
-                                                    value={layer().fontSize}
-                                                    aria-label="選択テキストのサイズ"
-                                                    onInput={(e) =>
-                                                        updateSelectedText({
-                                                            fontSize: clampNumber(Number(e.currentTarget.value), 14, 96, 42),
-                                                        })
-                                                    }
-                                                />
-                                            </label>
-                                            <button
-                                                type="button"
-                                                class="ba-btn ba-btn--ghost ba-btn--sm"
-                                                onClick={removeSelectedText}
-                                            >
-                                                削除
-                                            </button>
-                                        </div>
-                                    )}
-                                </Show>
                             </div>
                         </Show>
 
-                        {/* 7. 透かし */}
                         <Show when={activeTool() === "watermark"}>
-                            <div class="ba-stack-3">
-                                <div class="ba-flex ba-items-center ba-justify-between">
-                                    <h2 class="ba-section-title" style={{ margin: 0 }}>透かし（Watermark）</h2>
-                                    <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs ba-font-bold">
-                                        <input
-                                            type="checkbox"
-                                            checked={editorState().watermark.enabled}
-                                            aria-label="透かしを有効にする"
-                                            onChange={(e) =>
-                                                setEditorState((prev) => ({
-                                                    ...prev,
-                                                    watermark: { ...prev.watermark, enabled: e.currentTarget.checked },
-                                                }))
-                                            }
-                                        />
-                                        <span>有効</span>
-                                    </label>
-                                </div>
-                                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-3">
+                            <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                                <h2 class="ba-sr-only">透かし設定</h2>
+                                <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs ba-font-bold">
                                     <input
-                                        type="text"
-                                        class="ba-input ba-input--sm"
-                                        style={{ "max-width": "14rem" }}
-                                        value={editorState().watermark.text}
-                                        aria-label="透かしテキスト"
-                                        onInput={(e) =>
-                                            setEditorState((prev) => ({
-                                                ...prev,
-                                                watermark: { ...prev.watermark, text: e.currentTarget.value },
-                                            }))
-                                        }
-                                    />
-                                    <select
-                                        class="ba-select ba-select--sm"
-                                        value={editorState().watermark.pattern}
-                                        aria-label="透かしパターン"
+                                        type="checkbox"
+                                        checked={editorState().watermark.enabled}
+                                        aria-label="透かしを有効にする"
                                         onChange={(e) =>
                                             setEditorState((prev) => ({
                                                 ...prev,
-                                                watermark: {
-                                                    ...prev.watermark,
-                                                    pattern: e.currentTarget.value as WatermarkPattern,
-                                                },
+                                                watermark: { ...prev.watermark, enabled: e.currentTarget.checked },
                                             }))
                                         }
-                                    >
-                                        <option value="diagonal">斜め</option>
-                                        <option value="grid">グリッド</option>
-                                        <option value="center">中央大</option>
-                                    </select>
-                                    <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
-                                        <span>不透明度: {Math.round(editorState().watermark.opacity * 100)}%</span>
-                                        <input
-                                            type="range"
-                                            min="5"
-                                            max="80"
-                                            value={Math.round(editorState().watermark.opacity * 100)}
-                                            aria-label="透かし不透明度"
-                                            onInput={(e) => {
-                                                const opacity = clampNumber(Number(e.currentTarget.value), 5, 80, 28) / 100;
-                                                setEditorState((prev) => ({
-                                                    ...prev,
-                                                    watermark: { ...prev.watermark, opacity },
-                                                }));
-                                            }}
-                                        />
-                                    </label>
-                                    <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
-                                        <span>サイズ: {editorState().watermark.size}px</span>
-                                        <input
-                                            type="range"
-                                            min="16"
-                                            max="80"
-                                            value={editorState().watermark.size}
-                                            aria-label="透かしサイズ"
-                                            onInput={(e) => {
-                                                const size = clampNumber(Number(e.currentTarget.value), 16, 80, 28);
-                                                setEditorState((prev) => ({
-                                                    ...prev,
-                                                    watermark: { ...prev.watermark, size },
-                                                }));
-                                            }}
-                                        />
-                                    </label>
-                                </div>
+                                    />
+                                    <span>有効</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    class="ba-input ba-input--sm"
+                                    style={{ "max-width": "12rem" }}
+                                    value={editorState().watermark.text}
+                                    aria-label="透かしテキスト"
+                                    onInput={(e) =>
+                                        setEditorState((prev) => ({
+                                            ...prev,
+                                            watermark: { ...prev.watermark, text: e.currentTarget.value },
+                                        }))
+                                    }
+                                />
+                                <select
+                                    class="ba-select ba-select--sm"
+                                    value={editorState().watermark.pattern}
+                                    aria-label="透かしパターン"
+                                    onChange={(e) =>
+                                        setEditorState((prev) => ({
+                                            ...prev,
+                                            watermark: {
+                                                ...prev.watermark,
+                                                pattern: e.currentTarget.value as WatermarkPattern,
+                                            },
+                                        }))
+                                    }
+                                >
+                                    <option value="diagonal">斜め</option>
+                                    <option value="grid">グリッド</option>
+                                    <option value="center">中央大</option>
+                                </select>
+                                <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
+                                    <span>不透明度 {Math.round(editorState().watermark.opacity * 100)}%</span>
+                                    <input
+                                        type="range"
+                                        min="5"
+                                        max="80"
+                                        value={Math.round(editorState().watermark.opacity * 100)}
+                                        aria-label="透かし不透明度"
+                                        onInput={(e) => {
+                                            const opacity = clampNumber(Number(e.currentTarget.value), 5, 80, 28) / 100;
+                                            setEditorState((prev) => ({
+                                                ...prev,
+                                                watermark: { ...prev.watermark, opacity },
+                                            }));
+                                        }}
+                                    />
+                                </label>
+                                <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
+                                    <span>{editorState().watermark.size}px</span>
+                                    <input
+                                        type="range"
+                                        min="16"
+                                        max="80"
+                                        value={editorState().watermark.size}
+                                        aria-label="透かしサイズ"
+                                        onInput={(e) => {
+                                            const size = clampNumber(Number(e.currentTarget.value), 16, 80, 28);
+                                            setEditorState((prev) => ({
+                                                ...prev,
+                                                watermark: { ...prev.watermark, size },
+                                            }));
+                                        }}
+                                    />
+                                </label>
                             </div>
                         </Show>
 
-                        {/* 8. 署名 */}
                         <Show when={activeTool() === "signature"}>
-                            <div class="ba-stack-3">
-                                <div class="ba-flex ba-items-center ba-justify-between">
-                                    <h2 class="ba-section-title" style={{ margin: 0 }}>署名（Signature）</h2>
-                                    <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs ba-font-bold">
-                                        <input
-                                            type="checkbox"
-                                            checked={editorState().signature.enabled}
-                                            aria-label="署名を有効にする"
-                                            onChange={(e) =>
-                                                setEditorState((prev) => ({
-                                                    ...prev,
-                                                    signature: { ...prev.signature, enabled: e.currentTarget.checked },
-                                                }))
-                                            }
-                                        />
-                                        <span>有効</span>
-                                    </label>
-                                </div>
-                                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-3">
+                            <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                                <h2 class="ba-sr-only">署名設定</h2>
+                                <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs ba-font-bold">
                                     <input
-                                        type="text"
-                                        class="ba-input ba-input--sm"
-                                        style={{ "max-width": "14rem" }}
-                                        placeholder="© Your Name"
-                                        value={editorState().signature.text}
-                                        aria-label="署名テキスト"
-                                        onInput={(e) =>
-                                            setEditorState((prev) => ({
-                                                ...prev,
-                                                signature: { ...prev.signature, text: e.currentTarget.value },
-                                            }))
-                                        }
-                                    />
-                                    <select
-                                        class="ba-select ba-select--sm"
-                                        value={editorState().signature.position}
-                                        aria-label="署名の配置位置"
+                                        type="checkbox"
+                                        checked={editorState().signature.enabled}
+                                        aria-label="署名を有効にする"
                                         onChange={(e) =>
                                             setEditorState((prev) => ({
                                                 ...prev,
-                                                signature: {
-                                                    ...prev.signature,
-                                                    position: e.currentTarget.value as SignaturePosition,
-                                                },
+                                                signature: { ...prev.signature, enabled: e.currentTarget.checked },
                                             }))
                                         }
-                                    >
-                                        <For each={SIGNATURE_POSITIONS}>
-                                            {(pos) => <option value={pos.id}>{pos.label}</option>}
-                                        </For>
-                                    </select>
-                                    <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
-                                        <span>不透明度: {Math.round(editorState().signature.opacity * 100)}%</span>
-                                        <input
-                                            type="range"
-                                            min="10"
-                                            max="100"
-                                            value={Math.round(editorState().signature.opacity * 100)}
-                                            aria-label="署名不透明度"
-                                            onInput={(e) => {
-                                                const opacity = clampNumber(Number(e.currentTarget.value), 10, 100, 85) / 100;
-                                                setEditorState((prev) => ({
-                                                    ...prev,
-                                                    signature: { ...prev.signature, opacity },
-                                                }));
-                                            }}
-                                        />
-                                    </label>
-                                    <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
-                                        <span>サイズ: {editorState().signature.size}px</span>
-                                        <input
-                                            type="range"
-                                            min="14"
-                                            max="64"
-                                            value={editorState().signature.size}
-                                            aria-label="署名サイズ"
-                                            onInput={(e) => {
-                                                const size = clampNumber(Number(e.currentTarget.value), 14, 64, 24);
-                                                setEditorState((prev) => ({
-                                                    ...prev,
-                                                    signature: { ...prev.signature, size },
-                                                }));
-                                            }}
-                                        />
-                                    </label>
-                                </div>
+                                    />
+                                    <span>有効</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    class="ba-input ba-input--sm"
+                                    style={{ "max-width": "12rem" }}
+                                    placeholder="© Your Name"
+                                    value={editorState().signature.text}
+                                    aria-label="署名テキスト"
+                                    onInput={(e) =>
+                                        setEditorState((prev) => ({
+                                            ...prev,
+                                            signature: { ...prev.signature, text: e.currentTarget.value },
+                                        }))
+                                    }
+                                />
+                                <select
+                                    class="ba-select ba-select--sm"
+                                    value={editorState().signature.position}
+                                    aria-label="署名の配置位置"
+                                    onChange={(e) =>
+                                        setEditorState((prev) => ({
+                                            ...prev,
+                                            signature: {
+                                                ...prev.signature,
+                                                position: e.currentTarget.value as SignaturePosition,
+                                            },
+                                        }))
+                                    }
+                                >
+                                    <For each={SIGNATURE_POSITIONS}>
+                                        {(pos) => <option value={pos.id}>{pos.label}</option>}
+                                    </For>
+                                </select>
+                                <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
+                                    <span>不透明度 {Math.round(editorState().signature.opacity * 100)}%</span>
+                                    <input
+                                        type="range"
+                                        min="10"
+                                        max="100"
+                                        value={Math.round(editorState().signature.opacity * 100)}
+                                        aria-label="署名不透明度"
+                                        onInput={(e) => {
+                                            const opacity = clampNumber(Number(e.currentTarget.value), 10, 100, 85) / 100;
+                                            setEditorState((prev) => ({
+                                                ...prev,
+                                                signature: { ...prev.signature, opacity },
+                                            }));
+                                        }}
+                                    />
+                                </label>
+                                <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
+                                    <span>{editorState().signature.size}px</span>
+                                    <input
+                                        type="range"
+                                        min="14"
+                                        max="64"
+                                        value={editorState().signature.size}
+                                        aria-label="署名サイズ"
+                                        onInput={(e) => {
+                                            const size = clampNumber(Number(e.currentTarget.value), 14, 64, 24);
+                                            setEditorState((prev) => ({
+                                                ...prev,
+                                                signature: { ...prev.signature, size },
+                                            }));
+                                        }}
+                                    />
+                                </label>
                             </div>
                         </Show>
                     </section>
+
+                    {/* 3. 最下部：アイコン＋ラベルの横スクロール可能なタブバー */}
+                    <nav
+                        aria-label="画像編集ツールバー"
+                        class="ba-flex ba-items-center ba-gap-1 ba-scroll-x"
+                        role="tablist"
+                        style={{
+                            background: "var(--ba-surface-1)",
+                            border: "1px solid var(--ba-border)",
+                            "border-radius": "0.625rem",
+                            padding: "0.35rem",
+                        }}
+                    >
+                        <For each={TOOL_TABS}>
+                            {(tab) => {
+                                const isSelected = () => activeTool() === tab.id;
+                                return (
+                                    <button
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={isSelected() ? "true" : "false"}
+                                        class={`ba-btn ba-btn--sm ba-shrink-0 ba-flex ba-flex-col ba-items-center ba-justify-center ${
+                                            isSelected() ? "ba-btn--primary" : "ba-btn--ghost"
+                                        }`}
+                                        style={{
+                                            "min-width": "4.25rem",
+                                            height: "auto",
+                                            padding: "0.4rem 0.65rem",
+                                            gap: "0.2rem",
+                                            "font-size": "0.7rem",
+                                            "line-height": 1.15,
+                                        }}
+                                        onClick={() => setActiveTool(tab.id)}
+                                    >
+                                        <EditorTabIcon id={tab.id} />
+                                        <span>{tab.label}</span>
+                                    </button>
+                                );
+                            }}
+                        </For>
+                    </nav>
                 </div>
             </Show>
 

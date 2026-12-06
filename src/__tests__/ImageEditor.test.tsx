@@ -143,26 +143,35 @@ describe("ImageEditor page", () => {
 
         expect(await screen.findByRole("tab", { name: "切り抜き" })).toBeInTheDocument();
 
-        for (const tabLabel of ["回転・反転", "色調補正", "モザイク", "ペン", "文字", "透かし", "署名"]) {
-            fireEvent.click(screen.getByRole("tab", { name: tabLabel }));
+        for (const tabLabel of ["回転・反転", "色調補正", "モザイク", "ペン", "文字入れ", "透かし", "署名"]) {
+            const tab = screen.getByRole("tab", { name: tabLabel });
+            expect(tab.querySelector("svg")).not.toBeNull();
+            fireEvent.click(tab);
         }
 
         // テキスト追加操作
-        fireEvent.click(screen.getByRole("tab", { name: "文字" }));
+        fireEvent.click(screen.getByRole("tab", { name: "文字入れ" }));
         fireEvent.click(screen.getByRole("button", { name: "テキスト追加" }));
         expect(screen.getByLabelText("選択テキストの色")).toBeInTheDocument();
+
+        // リセットボタン押下
+        fireEvent.click(screen.getByRole("button", { name: "編集をリセット" }));
+        expect(screen.queryByLabelText("選択テキストの色")).not.toBeInTheDocument();
 
         // ダウンロードボタン押下
         fireEvent.click(screen.getByRole("button", { name: "ダウンロード" }));
         expect(await screen.findByText("「sample_edited.png」をダウンロードしました。")).toBeInTheDocument();
     });
 
-    it("Mizuna 連携時に受信画像を自動読込し、エクスポーターから Blob を書き出せること", async () => {
+    it("Mizuna 連携時に受信画像を自動読込し、埋め込み用フルビューポートレイアウトとエクスポーターが動作すること", async () => {
         vi.stubGlobal("opener", { closed: false, postMessage: vi.fn() });
         initMizunaBridge("?from=mizuna");
 
-        render(() => <ImageEditor />);
+        const { container } = render(() => <ImageEditor />);
         await Promise.resolve();
+
+        expect(container.querySelector("header.ba-page-header")).toBeNull();
+        expect(screen.getByRole("heading", { level: 1, name: "画像エディタ" })).toBeInTheDocument();
 
         const incoming = new File(["mizuna"], "mizuna-photo.png", { type: "image/png" });
         window.dispatchEvent(
