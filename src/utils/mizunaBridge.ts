@@ -5,11 +5,27 @@ export const ALLOWED_MIZUNA_ORIGINS = new Set<string>([
     "https://mizuna-canary.blossomsarchive.com",
 ]);
 
+export interface MizunaEditorPresets {
+    watermark?: {
+        enabled?: boolean;
+        text?: string;
+        pattern?: "diagonal" | "grid" | "center-huge";
+        opacity?: number;
+    };
+    signature?: {
+        enabled?: boolean;
+        text?: string;
+        position?: "top-left" | "top-right" | "bottom-left" | "bottom-right" | "center";
+        opacity?: number;
+    };
+}
+
 export interface MizunaIncomingImage {
     file: File;
     name: string;
     mimeType: string;
     receivedAt: number;
+    presets?: MizunaEditorPresets;
 }
 
 export interface MizunaExporter {
@@ -94,11 +110,16 @@ export function initMizunaBridge(explicitSearch?: string): () => void {
 
             setMizunaOrigin(event.origin);
             const file = normalizeToFile(data.file, data.name, data.mimeType);
+            const presets =
+                data.presets && typeof data.presets === "object"
+                    ? (data.presets as MizunaEditorPresets)
+                    : undefined;
             setIncomingImage({
                 file,
                 name: file.name,
                 mimeType: file.type || "image/png",
                 receivedAt: Date.now(),
+                presets,
             });
         };
         window.addEventListener("message", messageHandler);
