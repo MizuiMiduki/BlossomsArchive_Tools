@@ -1968,7 +1968,18 @@ export default function ImageEditor() {
                                             <button
                                                 type="button"
                                                 aria-label={`図形色 ${color}`}
-                                                onClick={() => setShapeColor(color)}
+                                                onClick={() => {
+                                                    setShapeColor(color);
+                                                    const sel = selectedShapeLayer();
+                                                    if (sel) {
+                                                        setEditorState((prev) => ({
+                                                            ...prev,
+                                                            shapeLayers: prev.shapeLayers.map((s) =>
+                                                                s.id === sel.id ? { ...s, color } : s,
+                                                            ),
+                                                        }));
+                                                    }
+                                                }}
                                                 style={{
                                                     width: "22px",
                                                     height: "22px",
@@ -1990,9 +2001,19 @@ export default function ImageEditor() {
                                             max="20"
                                             value={shapeStrokeWidth()}
                                             aria-label="図形の線の太さ"
-                                            onInput={(e) =>
-                                                setShapeStrokeWidth(clampNumber(Number(e.currentTarget.value), 2, 20, 6))
-                                            }
+                                            onInput={(e) => {
+                                                const nextWidth = clampNumber(Number(e.currentTarget.value), 2, 20, 6);
+                                                setShapeStrokeWidth(nextWidth);
+                                                const sel = selectedShapeLayer();
+                                                if (sel) {
+                                                    setEditorState((prev) => ({
+                                                        ...prev,
+                                                        shapeLayers: prev.shapeLayers.map((s) =>
+                                                            s.id === sel.id ? { ...s, strokeWidth: nextWidth } : s,
+                                                        ),
+                                                    }));
+                                                }
+                                            }}
                                         />
                                     </label>
                                     <Show when={shapeKind() === "bubble" && !selectedShapeLayer()}>
@@ -2043,6 +2064,31 @@ export default function ImageEditor() {
                                                     }}
                                                 />
                                             </Show>
+                                            <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
+                                                <span>太さ {sel().strokeWidth}px</span>
+                                                <input
+                                                    type="range"
+                                                    min="2"
+                                                    max="20"
+                                                    value={sel().strokeWidth}
+                                                    aria-label="選択図形の太さ"
+                                                    onInput={(e) => {
+                                                        const strokeWidth = clampNumber(
+                                                            Number(e.currentTarget.value),
+                                                            2,
+                                                            20,
+                                                            6,
+                                                        );
+                                                        setShapeStrokeWidth(strokeWidth);
+                                                        setEditorState((prev) => ({
+                                                            ...prev,
+                                                            shapeLayers: prev.shapeLayers.map((s) =>
+                                                                s.id === sel().id ? { ...s, strokeWidth } : s,
+                                                            ),
+                                                        }));
+                                                    }}
+                                                />
+                                            </label>
                                             <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
                                                 <span>横幅 {Math.round(Math.abs(sel().x2 - sel().x1) * 100)}%</span>
                                                 <input

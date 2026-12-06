@@ -433,6 +433,9 @@ describe("ImageEditor page", () => {
         fireEvent.pointerDown(stage, { clientX: 100, clientY: 100 });
         fireEvent.pointerUp(stage);
         expect(await screen.findByLabelText("選択中の吹き出しテキスト")).toBeInTheDocument();
+        const selectedWidthRange = screen.getByLabelText("選択図形の太さ") as HTMLInputElement;
+        fireEvent.input(selectedWidthRange, { target: { value: "14" } });
+        expect(selectedWidthRange.value).toBe("14");
         expect(screen.getByLabelText("選択図形の横幅")).toBeInTheDocument();
         expect(screen.getByLabelText("図形の始点ハンドル")).toBeInTheDocument();
         expect(screen.getByLabelText("図形の終点ハンドル")).toBeInTheDocument();
