@@ -2707,16 +2707,18 @@ export default function ExifFrame() {
                                     >
                                         写真の読み込み・回転
                                     </span>
-                                    <label class="ba-btn ba-btn--primary ba-btn--lg ba-btn--block">
-                                        <span>写真を選択する</span>
-                                        <input
-                                            type="file"
-                                            accept="image/*"
-                                            aria-label="写真画像ファイルを選択"
-                                            onChange={handleFileChange}
-                                            style={{ display: "none" }}
-                                        />
-                                    </label>
+                                    <Show when={!(useMizunaMode() || detectMizunaQueryParam())}>
+                                        <label class="ba-btn ba-btn--primary ba-btn--lg ba-btn--block">
+                                            <span>写真を選択する</span>
+                                            <input
+                                                type="file"
+                                                accept="image/*"
+                                                aria-label="写真画像ファイルを選択"
+                                                onChange={handleFileChange}
+                                                style={{ display: "none" }}
+                                            />
+                                        </label>
+                                    </Show>
                                     <Show when={fileName()}>
                                         <div
                                             class="ba-text-xs ba-text-muted ba-truncate"

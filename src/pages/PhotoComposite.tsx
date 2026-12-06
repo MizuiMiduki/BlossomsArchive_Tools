@@ -1547,24 +1547,26 @@ export default function PhotoComposite() {
                             >
                                 <div class="ba-panel ba-stack-2">
                                     <span class="ba-text-xs ba-font-bold">1. 素材の読み込み & AI解析</span>
-                                    <input
-                                        ref={bgInputRef}
-                                        type="file"
-                                        class="ba-sr-only"
-                                        aria-label="写真ライブラリやドライブから背景写真を選択"
-                                        onChange={(e) => {
-                                            const file = e.currentTarget.files?.[0];
-                                            if (file) handleBackgroundFile(file);
-                                            e.currentTarget.value = "";
-                                        }}
-                                    />
-                                    <button
-                                        type="button"
-                                        class="ba-btn ba-btn--primary ba-btn--sm ba-btn--block"
-                                        onClick={() => bgInputRef?.click()}
-                                    >
-                                        背景写真を選択
-                                    </button>
+                                    <Show when={!(useMizunaMode() || detectMizunaQueryParam())}>
+                                        <input
+                                            ref={bgInputRef}
+                                            type="file"
+                                            class="ba-sr-only"
+                                            aria-label="写真ライブラリやドライブから背景写真を選択"
+                                            onChange={(e) => {
+                                                const file = e.currentTarget.files?.[0];
+                                                if (file) handleBackgroundFile(file);
+                                                e.currentTarget.value = "";
+                                            }}
+                                        />
+                                        <button
+                                            type="button"
+                                            class="ba-btn ba-btn--primary ba-btn--sm ba-btn--block"
+                                            onClick={() => bgInputRef?.click()}
+                                        >
+                                            背景写真を選択
+                                        </button>
+                                    </Show>
 
                                     <input
                                         ref={charInputRef}

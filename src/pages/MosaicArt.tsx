@@ -468,7 +468,7 @@ export default function MosaicArt() {
                                 <div role="tabpanel" hidden={activeTab() !== "target"} class="ba-stack-4">
                                     <div class="ba-flex ba-items-center ba-justify-between">
                                         <h2 class="ba-title-h2 ba-text-base">1. 完成させたい画像（ターゲット）</h2>
-                                        <Show when={targetImage()}>
+                                        <Show when={targetImage() && !(useMizunaMode() || detectMizunaQueryParam())}>
                                             <button
                                                 type="button"
                                                 class="ba-btn ba-btn--ghost ba-btn--xs"
@@ -483,32 +483,41 @@ export default function MosaicArt() {
                                     <Show
                                         when={targetImage()}
                                         fallback={
-                                            <div
-                                                class="ba-border-dashed ba-p-6 ba-text-center ba-rounded-lg ba-stack-2"
-                                                onDragOver={(e) => e.preventDefault()}
-                                                onDrop={(e) => {
-                                                    e.preventDefault();
-                                                    if (e.dataTransfer?.files?.[0]) {
-                                                        handleTargetFile(e.dataTransfer.files[0]);
-                                                    }
-                                                }}
+                                            <Show
+                                                when={!(useMizunaMode() || detectMizunaQueryParam())}
+                                                fallback={
+                                                    <div class="ba-p-4 ba-text-center ba-text-xs ba-text-muted">
+                                                        Mizuna から渡されたベース画像を読み込み中です...
+                                                    </div>
+                                                }
                                             >
-                                                <div class="ba-flex ba-justify-center">
-                                                    <ToolIcon name="image" class="ba-icon-xl ba-text-subtle" />
+                                                <div
+                                                    class="ba-border-dashed ba-p-6 ba-text-center ba-rounded-lg ba-stack-2"
+                                                    onDragOver={(e) => e.preventDefault()}
+                                                    onDrop={(e) => {
+                                                        e.preventDefault();
+                                                        if (e.dataTransfer?.files?.[0]) {
+                                                            handleTargetFile(e.dataTransfer.files[0]);
+                                                        }
+                                                    }}
+                                                >
+                                                    <div class="ba-flex ba-justify-center">
+                                                        <ToolIcon name="image" class="ba-icon-xl ba-text-subtle" />
+                                                    </div>
+                                                    <p class="ba-text-sm ba-font-medium">完成目標のメイン画像をドロップ</p>
+                                                    <p class="ba-text-xs ba-text-subtle">PNG, JPG, WebP に対応</p>
+                                                    <div>
+                                                        <button
+                                                            type="button"
+                                                            class="ba-btn ba-btn--secondary ba-btn--sm"
+                                                            onClick={() => targetInputRef?.click()}
+                                                            aria-label="完成させたい画像を選択"
+                                                        >
+                                                            画像ファイルを選択
+                                                        </button>
+                                                    </div>
                                                 </div>
-                                                <p class="ba-text-sm ba-font-medium">完成目標のメイン画像をドロップ</p>
-                                                <p class="ba-text-xs ba-text-subtle">PNG, JPG, WebP に対応</p>
-                                                <div>
-                                                    <button
-                                                        type="button"
-                                                        class="ba-btn ba-btn--secondary ba-btn--sm"
-                                                        onClick={() => targetInputRef?.click()}
-                                                        aria-label="完成させたい画像を選択"
-                                                    >
-                                                        画像ファイルを選択
-                                                    </button>
-                                                </div>
-                                            </div>
+                                            </Show>
                                         }
                                     >
                                         {(target) => (
@@ -519,30 +528,34 @@ export default function MosaicArt() {
                                                         {target().width} × {target().height} px
                                                     </span>
                                                 </div>
-                                                <button
-                                                    type="button"
-                                                    class="ba-btn ba-btn--outline ba-btn--sm ba-w-full"
-                                                    onClick={() => targetInputRef?.click()}
-                                                    aria-label="完成させたい画像を変更"
-                                                >
-                                                    別の画像に変更
-                                                </button>
+                                                <Show when={!(useMizunaMode() || detectMizunaQueryParam())}>
+                                                    <button
+                                                        type="button"
+                                                        class="ba-btn ba-btn--outline ba-btn--sm ba-w-full"
+                                                        onClick={() => targetInputRef?.click()}
+                                                        aria-label="完成させたい画像を変更"
+                                                    >
+                                                        別の画像に変更
+                                                    </button>
+                                                </Show>
                                             </div>
                                         )}
                                     </Show>
 
-                                    <input
-                                        ref={targetInputRef}
-                                        type="file"
-                                        accept="image/*"
-                                        class="ba-hidden"
-                                        onChange={(e) => {
-                                            if (e.currentTarget.files?.[0]) {
-                                                handleTargetFile(e.currentTarget.files[0]);
-                                            }
-                                        }}
-                                        aria-label="ターゲット画像ファイル"
-                                    />
+                                    <Show when={!(useMizunaMode() || detectMizunaQueryParam())}>
+                                        <input
+                                            ref={targetInputRef}
+                                            type="file"
+                                            accept="image/*"
+                                            class="ba-hidden"
+                                            onChange={(e) => {
+                                                if (e.currentTarget.files?.[0]) {
+                                                    handleTargetFile(e.currentTarget.files[0]);
+                                                }
+                                            }}
+                                            aria-label="ターゲット画像ファイル"
+                                        />
+                                    </Show>
                                 </div>
 
                                 {/* タブ2: 構成する画像群 */}

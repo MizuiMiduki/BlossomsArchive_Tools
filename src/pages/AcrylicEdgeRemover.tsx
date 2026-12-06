@@ -576,24 +576,26 @@ export default function AcrylicEdgeRemover() {
                             >
                                 <section class="ba-panel ba-stack-2" aria-label="写真選択と自動縁検出">
                                     <h2 class="ba-h3">1. 写真選択 & 自動検出</h2>
-                                    <input
-                                        ref={fileInputRef}
-                                        type="file"
-                                        class="ba-sr-only"
-                                        aria-label="アクスタ・アクリルフィギュアの写真を選択"
-                                        onChange={(e) => {
-                                            const file = e.currentTarget.files?.[0];
-                                            if (file) handleFileSelect(file);
-                                            e.currentTarget.value = "";
-                                        }}
-                                    />
-                                    <button
-                                        type="button"
-                                        class="ba-btn ba-btn--primary ba-btn--sm ba-btn--block"
-                                        onClick={() => fileInputRef?.click()}
-                                    >
-                                        写真を選択
-                                    </button>
+                                    <Show when={!(useMizunaMode() || detectMizunaQueryParam())}>
+                                        <input
+                                            ref={fileInputRef}
+                                            type="file"
+                                            class="ba-sr-only"
+                                            aria-label="アクスタ・アクリルフィギュアの写真を選択"
+                                            onChange={(e) => {
+                                                const file = e.currentTarget.files?.[0];
+                                                if (file) handleFileSelect(file);
+                                                e.currentTarget.value = "";
+                                            }}
+                                        />
+                                        <button
+                                            type="button"
+                                            class="ba-btn ba-btn--primary ba-btn--sm ba-btn--block"
+                                            onClick={() => fileInputRef?.click()}
+                                        >
+                                            写真を選択
+                                        </button>
+                                    </Show>
 
                                     <button
                                         type="button"

@@ -6,6 +6,7 @@ import MizunaBridgeBanner from "../components/MizunaBridgeBanner";
 import MosaicArt from "../pages/MosaicArt";
 import PhotoComposite from "../pages/PhotoComposite";
 import ArCameraOverlay from "../pages/ArCameraOverlay";
+import ImageEditor from "../pages/ImageEditor";
 import {
     ALLOWED_MIZUNA_ORIGINS,
     getMizunaActiveExporter,
@@ -204,7 +205,6 @@ describe("mizunaBridge postMessage protocol", () => {
         expect(container.querySelector(".ba-adsense")).toBeNull();
 
         vi.unstubAllEnvs();
-        vi.resetModules();
     });
 
     it("MosaicArt / PhotoComposite がマウント時に Mizuna エクスポーターを登録し、ArCameraOverlay は登録しないこと", async () => {
@@ -222,10 +222,9 @@ describe("mizunaBridge postMessage protocol", () => {
         unmount();
     });
 
-    it("Mizuna 連携時は重複するローカルダウンロードボタンが非表示になること", async () => {
+    it("Mizuna 連携時は重複するローカルダウンロードボタンや画像選択UIが非表示になること", async () => {
         vi.stubGlobal("opener", { closed: false, postMessage: vi.fn() });
         initMizunaBridge("?from=mizuna");
-        const { default: ImageEditor } = await import("../pages/ImageEditor");
         const history = memoryHistory();
         history.set({ value: "/image-editor?from=mizuna" });
         const EditorRouter = createRouter({
@@ -236,6 +235,9 @@ describe("mizunaBridge postMessage protocol", () => {
         render(() => <EditorRouter />);
         await Promise.resolve();
         expect(screen.queryByRole("button", { name: "ダウンロード" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "画像を選択" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "画像ファイルを開く" })).not.toBeInTheDocument();
+        expect(screen.getByText("Mizuna から画像を読み込み中...")).toBeInTheDocument();
         vi.unstubAllGlobals();
     });
 });

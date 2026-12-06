@@ -653,26 +653,28 @@ export default function ImageEditor() {
                 }}
             >
                 <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
-                    <input
-                        ref={fileInputRef}
-                        id="image-editor-file-input"
-                        type="file"
-                        accept="image/*"
-                        class="ba-sr-only"
-                        aria-label="編集する画像ファイルを選択"
-                        onChange={(e) => {
-                            const file = e.currentTarget.files?.[0];
-                            if (file) loadImageFile(file);
-                            e.currentTarget.value = "";
-                        }}
-                    />
-                    <button
-                        type="button"
-                        class="ba-btn ba-btn--primary ba-btn--sm"
-                        onClick={() => fileInputRef?.click()}
-                    >
-                        画像を選択
-                    </button>
+                    <Show when={!isMizunaEmbed()}>
+                        <input
+                            ref={fileInputRef}
+                            id="image-editor-file-input"
+                            type="file"
+                            accept="image/*"
+                            class="ba-sr-only"
+                            aria-label="編集する画像ファイルを選択"
+                            onChange={(e) => {
+                                const file = e.currentTarget.files?.[0];
+                                if (file) loadImageFile(file);
+                                e.currentTarget.value = "";
+                            }}
+                        />
+                        <button
+                            type="button"
+                            class="ba-btn ba-btn--primary ba-btn--sm"
+                            onClick={() => fileInputRef?.click()}
+                        >
+                            画像を選択
+                        </button>
+                    </Show>
                     <Show when={sourceImage()}>
                         <button
                             type="button"
@@ -743,35 +745,56 @@ export default function ImageEditor() {
             <Show
                 when={sourceImage()}
                 fallback={
-                    <section
-                        class="ba-flex-1 ba-flex ba-flex-col ba-items-center ba-justify-center ba-text-center ba-stack-3"
-                        style={{
-                            padding: "2.5rem 1.25rem",
-                            background: "var(--ba-surface-2)",
-                            border: "2px dashed var(--ba-border)",
-                            "border-radius": "0.75rem",
-                        }}
-                        onDragOver={(e) => e.preventDefault()}
-                        onDrop={(e) => {
-                            e.preventDefault();
-                            const file = e.dataTransfer?.files?.[0];
-                            if (file) loadImageFile(file);
-                        }}
+                    <Show
+                        when={!isMizunaEmbed()}
+                        fallback={
+                            <section
+                                class="ba-flex-1 ba-flex ba-flex-col ba-items-center ba-justify-center ba-text-center ba-stack-2"
+                                style={{
+                                    padding: "2.5rem 1.25rem",
+                                    background: "var(--ba-surface-2)",
+                                    "border-radius": "0.5rem",
+                                }}
+                            >
+                                <h2 class="ba-section-title" style={{ margin: 0 }}>
+                                    Mizuna から画像を読み込み中...
+                                </h2>
+                                <p class="ba-text-sm ba-text-muted" style={{ margin: 0 }}>
+                                    画像が渡されると自動的にエディタへ表示されます。
+                                </p>
+                            </section>
+                        }
                     >
-                        <h2 class="ba-section-title" style={{ margin: 0 }}>
-                            画像をドラッグ＆ドロップ、または選択して編集を開始
-                        </h2>
-                        <p class="ba-text-sm ba-text-muted" style={{ margin: 0 }}>
-                            切り抜き・回転反転・色調補正・モザイク・ペン・文字・透かし・署名をすべてブラウザ内で処理します。
-                        </p>
-                        <button
-                            type="button"
-                            class="ba-btn ba-btn--primary"
-                            onClick={() => fileInputRef?.click()}
+                        <section
+                            class="ba-flex-1 ba-flex ba-flex-col ba-items-center ba-justify-center ba-text-center ba-stack-3"
+                            style={{
+                                padding: "2.5rem 1.25rem",
+                                background: "var(--ba-surface-2)",
+                                border: "2px dashed var(--ba-border)",
+                                "border-radius": "0.75rem",
+                            }}
+                            onDragOver={(e) => e.preventDefault()}
+                            onDrop={(e) => {
+                                e.preventDefault();
+                                const file = e.dataTransfer?.files?.[0];
+                                if (file) loadImageFile(file);
+                            }}
                         >
-                            画像ファイルを開く
-                        </button>
-                    </section>
+                            <h2 class="ba-section-title" style={{ margin: 0 }}>
+                                画像をドラッグ＆ドロップ、または選択して編集を開始
+                            </h2>
+                            <p class="ba-text-sm ba-text-muted" style={{ margin: 0 }}>
+                                切り抜き・回転反転・色調補正・モザイク・ペン・文字・透かし・署名をすべてブラウザ内で処理します。
+                            </p>
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn--primary"
+                                onClick={() => fileInputRef?.click()}
+                            >
+                                画像ファイルを開く
+                            </button>
+                        </section>
+                    </Show>
                 }
             >
                 <div class="ba-flex ba-flex-col ba-flex-1" style={{ gap: "0.5rem" }}>
