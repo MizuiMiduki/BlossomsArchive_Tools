@@ -218,7 +218,7 @@ export interface ExifInspectionResult {
 }
 
 export interface ImageEditorState {
-    rotation: 0 | 90 | 180 | 270;
+    rotation: number;
     flipX: boolean;
     crop: CropRect;
     cropAspect: CropAspectPreset;
@@ -305,17 +305,34 @@ export function clampNumber(value: number, min: number, max: number, fallback: n
     return Math.min(max, Math.max(min, value));
 }
 
+export function normalizeRotationDegrees(deg: number): number {
+    if (!Number.isFinite(deg)) return 0;
+    let normalized = ((deg % 360) + 360) % 360;
+    if (normalized > 180) normalized -= 360;
+    return Math.round(normalized * 10) / 10;
+}
+
 export function getTransformedDimensions(
     width: number,
     height: number,
-    rotation: 0 | 90 | 180 | 270,
+    rotation: number,
 ): { width: number; height: number } {
     const safeW = Math.max(1, Math.round(Number.isFinite(width) ? width : 1));
     const safeH = Math.max(1, Math.round(Number.isFinite(height) ? height : 1));
-    if (rotation === 90 || rotation === 270) {
+    const deg = Number.isFinite(rotation) ? ((rotation % 360) + 360) % 360 : 0;
+    if (deg === 0 || deg === 180) {
+        return { width: safeW, height: safeH };
+    }
+    if (deg === 90 || deg === 270) {
         return { width: safeH, height: safeW };
     }
-    return { width: safeW, height: safeH };
+    const rad = (deg * Math.PI) / 180;
+    const cos = Math.abs(Math.cos(rad));
+    const sin = Math.abs(Math.sin(rad));
+    return {
+        width: Math.max(1, Math.round(safeW * cos + safeH * sin)),
+        height: Math.max(1, Math.round(safeW * sin + safeH * cos)),
+    };
 }
 
 export function clampCropRect(rect: CropRect, minSize = 0.05): CropRect {

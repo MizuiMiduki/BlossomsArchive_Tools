@@ -27,6 +27,7 @@ import {
     getTransformedDimensions,
     hitTestShapeLayer,
     inspectImageExif,
+    normalizeRotationDegrees,
     renderEditedCanvas,
     resizeCropWithCornerHandle,
     sliceCanvasForSns,
@@ -969,11 +970,19 @@ export default function ImageEditor() {
         }));
     };
 
-    const rotateBy = (delta: 90 | -90) => {
-        updateEditorWithHistory((prev) => {
-            const nextRot = (((prev.rotation + delta) % 360) + 360) % 360 as 0 | 90 | 180 | 270;
-            return { ...prev, rotation: nextRot };
-        });
+    const rotateBy = (delta: number) => {
+        updateEditorWithHistory((prev) => ({
+            ...prev,
+            rotation: normalizeRotationDegrees(prev.rotation + delta),
+        }));
+    };
+
+    const setRotationAngle = (angle: number) => {
+        const clamped = clampNumber(angle, -180, 180, 0);
+        setEditorState((prev) => ({
+            ...prev,
+            rotation: normalizeRotationDegrees(clamped),
+        }));
     };
 
     const addTextLayer = () => {
@@ -1489,23 +1498,64 @@ export default function ImageEditor() {
                         </Show>
 
                         <Show when={activeTool() === "transform"}>
-                            <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
-                                <h2 class="ba-sr-only">回転・反転設定</h2>
-                                <button type="button" class="ba-btn ba-btn--outline ba-btn--sm" onClick={() => rotateBy(-90)}>
-                                    左に90°回転
-                                </button>
-                                <button type="button" class="ba-btn ba-btn--outline ba-btn--sm" onClick={() => rotateBy(90)}>
-                                    右に90°回転
-                                </button>
-                                <button
-                                    type="button"
-                                    class={`ba-btn ba-btn--sm ${editorState().flipX ? "ba-btn--primary" : "ba-btn--outline"}`}
-                                    onClick={() =>
-                                        updateEditorWithHistory((prev) => ({ ...prev, flipX: !prev.flipX }))
-                                    }
-                                >
-                                    左右反転
-                                </button>
+                            <div class="ba-stack-2">
+                                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                                    <h2 class="ba-sr-only">回転・反転設定</h2>
+                                    <button type="button" class="ba-btn ba-btn--outline ba-btn--sm" onClick={() => rotateBy(-90)}>
+                                        左に90°回転
+                                    </button>
+                                    <button type="button" class="ba-btn ba-btn--outline ba-btn--sm" onClick={() => rotateBy(90)}>
+                                        右に90°回転
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class={`ba-btn ba-btn--sm ${editorState().flipX ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                        onClick={() =>
+                                            updateEditorWithHistory((prev) => ({ ...prev, flipX: !prev.flipX }))
+                                        }
+                                    >
+                                        左右反転
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="ba-btn ba-btn--ghost ba-btn--sm"
+                                        onClick={() =>
+                                            updateEditorWithHistory((prev) => ({ ...prev, rotation: 0 }))
+                                        }
+                                    >
+                                        角度リセット
+                                    </button>
+                                </div>
+                                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                                    <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
+                                        <span class="ba-font-bold">任意角度:</span>
+                                        <input
+                                            type="range"
+                                            aria-label="任意角度スライダー"
+                                            min="-180"
+                                            max="180"
+                                            step="0.5"
+                                            value={editorState().rotation}
+                                            onInput={(e) => setRotationAngle(Number(e.currentTarget.value))}
+                                            class="ba-range ba-range-xs"
+                                            style={{ width: "160px" }}
+                                        />
+                                    </label>
+                                    <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
+                                        <input
+                                            type="number"
+                                            aria-label="回転角度（度）"
+                                            min="-180"
+                                            max="180"
+                                            step="0.5"
+                                            value={editorState().rotation}
+                                            onInput={(e) => setRotationAngle(Number(e.currentTarget.value))}
+                                            class="ba-input ba-input--xs ba-mono"
+                                            style={{ width: "74px" }}
+                                        />
+                                        <span>°</span>
+                                    </label>
+                                </div>
                             </div>
                         </Show>
 

@@ -12,6 +12,7 @@ import {
     getTransformedDimensions,
     hitTestShapeLayer,
     inspectImageExif,
+    normalizeRotationDegrees,
     renderEditedCanvas,
     resizeCropWithCornerHandle,
     resolveTextFontFamily,
@@ -29,6 +30,9 @@ describe("imageEditor utils", () => {
         expect(getTransformedDimensions(800, 600, 90)).toEqual({ width: 600, height: 800 });
         expect(getTransformedDimensions(800, 600, 180)).toEqual({ width: 800, height: 600 });
         expect(getTransformedDimensions(800, 600, 270)).toEqual({ width: 600, height: 800 });
+        expect(getTransformedDimensions(100, 100, 45)).toEqual({ width: 141, height: 141 });
+        expect(normalizeRotationDegrees(270)).toBe(-90);
+        expect(normalizeRotationDegrees(Number.NaN)).toBe(0);
     });
 
     it("切り抜き矩形クランプとアスペクト比プリセットが有効範囲内に収まること", () => {
@@ -468,5 +472,13 @@ describe("ImageEditor page", () => {
         fireEvent.click(screen.getByRole("button", { name: "すべて削除" }));
         expect(gpsCheckbox.checked).toBe(true);
         expect(cameraCheckbox.checked).toBe(true);
+
+        // 回転・反転タブで任意角度指定ができること
+        fireEvent.click(screen.getByRole("tab", { name: "回転・反転" }));
+        const angleInput = screen.getByLabelText("回転角度（度）") as HTMLInputElement;
+        fireEvent.input(angleInput, { target: { value: "22.5" } });
+        expect(angleInput.value).toBe("22.5");
+        fireEvent.click(screen.getByRole("button", { name: "角度リセット" }));
+        expect(angleInput.value).toBe("0");
     });
 });
