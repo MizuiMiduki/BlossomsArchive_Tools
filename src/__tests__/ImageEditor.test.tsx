@@ -18,6 +18,7 @@ import {
     parseUltraFaceDetections,
     renderEditedCanvas,
     resizeCropWithCornerHandle,
+    resizeFaceRegionAroundCenter,
     resolveTextFontFamily,
     sliceCanvasForSns,
 } from "../utils/imageEditor";
@@ -192,6 +193,16 @@ describe("imageEditor utils", () => {
         expect(letterboxed).toHaveLength(1);
         expect(letterboxed[0].x).toBeCloseTo(0, 2);
         expect(letterboxed[0].width).toBeCloseTo(1, 2);
+
+        // 顔隠し領域の中心維持リサイズ
+        const resizedFace = resizeFaceRegionAroundCenter(
+            { id: "f1", x: 0.4, y: 0.4, width: 0.1, height: 0.1, style: "pixelate", stamp: "smile", strength: 18 },
+            0.2,
+        );
+        expect(resizedFace.width).toBeCloseTo(0.2, 5);
+        expect(resizedFace.height).toBeCloseTo(0.2, 5);
+        expect(resizedFace.x + resizedFace.width / 2).toBeCloseTo(0.45, 5);
+        expect(resizedFace.y + resizedFace.height / 2).toBeCloseTo(0.45, 5);
     });
 
     it("色調補正フィルタ文字列が境界値・NaN を防御して生成されること", () => {
@@ -494,6 +505,26 @@ describe("ImageEditor page", () => {
         expect(screen.getByLabelText("選択図形の横幅")).toBeInTheDocument();
         expect(screen.getByLabelText("図形の始点ハンドル")).toBeInTheDocument();
         expect(screen.getByLabelText("図形の終点ハンドル")).toBeInTheDocument();
+
+        // 顔隠しタブ: 自動検出後に大きさと種類（スタンプ等）を後から変更できること
+        vi.stubGlobal(
+            "FaceDetector",
+            class {
+                async detect() {
+                    return [{ boundingBox: { x: 200, y: 120, width: 100, height: 100 } }];
+                }
+            },
+        );
+        fireEvent.click(screen.getByRole("tab", { name: "顔隠し" }));
+        fireEvent.click(screen.getByRole("button", { name: "自動検出して隠す" }));
+        const faceSizeRange = (await screen.findByLabelText("顔隠しの大きさ")) as HTMLInputElement;
+        fireEvent.input(faceSizeRange, { target: { value: "30" } });
+        expect(faceSizeRange.value).toBe("30");
+        fireEvent.click(screen.getByRole("button", { name: "スタンプ" }));
+        expect(screen.getByRole("button", { name: "ハート" })).toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: "領域 1" }));
+        expect(screen.getByLabelText("顔隠しサイズハンドル")).toBeInTheDocument();
+        vi.unstubAllGlobals();
 
         // リセットボタン押下
         fireEvent.click(screen.getByRole("button", { name: "編集をリセット" }));

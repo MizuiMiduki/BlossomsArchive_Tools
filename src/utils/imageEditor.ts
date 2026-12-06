@@ -742,6 +742,33 @@ export function applyFacePrivacyRegionsToContext(
     }
 }
 
+export function resizeFaceRegionAroundCenter(
+    region: FacePrivacyRegion,
+    nextWidthNorm: number,
+): FacePrivacyRegion {
+    const safeOrigW = Math.max(0.02, region.width);
+    const safeOrigH = Math.max(0.02, region.height);
+    const aspect = safeOrigH / safeOrigW;
+    const cx = region.x + safeOrigW / 2;
+    const cy = region.y + safeOrigH / 2;
+
+    let width = clampNumber(nextWidthNorm, 0.03, 0.75, safeOrigW);
+    let height = width * aspect;
+    if (height > 0.75) {
+        height = 0.75;
+        width = clampNumber(height / aspect, 0.03, 0.75, width);
+    }
+    const x = clampNumber(cx - width / 2, 0, Math.max(0, 1 - width), region.x);
+    const y = clampNumber(cy - height / 2, 0, Math.max(0, 1 - height), region.y);
+    return {
+        ...region,
+        x,
+        y,
+        width,
+        height,
+    };
+}
+
 export function detectFaceRegionsFromRgba(
     data: Uint8ClampedArray,
     sampleW: number,

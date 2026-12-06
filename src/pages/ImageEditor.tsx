@@ -33,6 +33,7 @@ import {
     normalizeRotationDegrees,
     renderEditedCanvas,
     resizeCropWithCornerHandle,
+    resizeFaceRegionAroundCenter,
     sliceCanvasForSns,
     TEXT_FONT_OPTIONS,
     type BubbleTailEdge,
@@ -294,6 +295,8 @@ type DragInteraction =
     | { kind: "shape-move"; shapeId: string; startX: number; startY: number; origX1: number; origY1: number; origX2: number; origY2: number }
     | { kind: "shape-handle"; shapeId: string; endpoint: "start" | "end" }
     | { kind: "shape-tail"; shapeId: string }
+    | { kind: "face-move"; faceId: string; offsetX: number; offsetY: number }
+    | { kind: "face-resize"; faceId: string }
     | { kind: "text-move"; layerId: string; offsetX: number; offsetY: number }
     | { kind: "sticker-move"; stickerId: string; offsetX: number; offsetY: number };
 
@@ -330,6 +333,7 @@ export default function ImageEditor() {
     const [faceStyle, setFaceStyle] = createSignal<"pixelate" | "blur" | "stamp">("pixelate");
     const [faceStamp, setFaceStamp] = createSignal<StickerKind>("smile");
     const [faceStrength, setFaceStrength] = createSignal(18);
+    const [selectedFaceId, setSelectedFaceId] = createSignal<string | null>(null);
     const [isDetectingFaces, setIsDetectingFaces] = createSignal(false);
 
     const [penColor, setPenColor] = createSignal("#ef4444");
@@ -404,6 +408,12 @@ export default function ImageEditor() {
         const id = selectedShapeId();
         if (!id) return null;
         return editorState().shapeLayers.find((s) => s.id === id) ?? null;
+    });
+
+    const selectedFaceRegion = createMemo(() => {
+        const id = selectedFaceId();
+        if (!id) return null;
+        return editorState().faceRegions.find((r) => r.id === id) ?? null;
     });
 
     const selectedTextLayer = createMemo(() => {
@@ -822,6 +832,31 @@ export default function ImageEditor() {
             return;
         }
 
+        if (tool === "face") {
+            const hit = [...editorState().faceRegions].reverse().find(
+                (r) => pos.x >= r.x && pos.x <= r.x + r.width && pos.y >= r.y && pos.y <= r.y + r.height,
+            );
+            if (hit) {
+                const snapshot = cloneEditorState(editorState());
+                setHistoryPast((past) => [...past.slice(-29), snapshot]);
+                setHistoryFuture([]);
+                setSelectedFaceId(hit.id);
+                setFaceStyle(hit.style);
+                setFaceStamp(hit.stamp as StickerKind);
+                setFaceStrength(hit.strength);
+                setDragState({
+                    kind: "face-move",
+                    faceId: hit.id,
+                    offsetX: pos.x - hit.x,
+                    offsetY: pos.y - hit.y,
+                });
+                (e.currentTarget as HTMLElement)?.setPointerCapture?.(e.pointerId);
+            } else {
+                setSelectedFaceId(null);
+            }
+            return;
+        }
+
         if (tool === "text") {
             const hit = [...editorState().textLayers].reverse().find(
                 (l) => Math.abs(l.x - pos.x) < 0.14 && Math.abs(l.y - pos.y) < 0.08,
@@ -965,6 +1000,35 @@ export default function ImageEditor() {
                 currentX: pos.x,
                 currentY: pos.y,
             });
+            return;
+        }
+
+        if (drag.kind === "face-move") {
+            setEditorState((prev) => ({
+                ...prev,
+                faceRegions: prev.faceRegions.map((r) =>
+                    r.id === drag.faceId
+                        ? {
+                              ...r,
+                              x: clampNumber(pos.x - drag.offsetX, 0, Math.max(0, 1 - r.width), r.x),
+                              y: clampNumber(pos.y - drag.offsetY, 0, Math.max(0, 1 - r.height), r.y),
+                          }
+                        : r,
+                ),
+            }));
+            return;
+        }
+
+        if (drag.kind === "face-resize") {
+            setEditorState((prev) => ({
+                ...prev,
+                faceRegions: prev.faceRegions.map((r) => {
+                    if (r.id !== drag.faceId) return r;
+                    const cx = r.x + r.width / 2;
+                    const nextW = Math.abs(pos.x - cx) * 2;
+                    return resizeFaceRegionAroundCenter(r, nextW);
+                }),
+            }));
             return;
         }
 
@@ -1487,6 +1551,50 @@ export default function ImageEditor() {
                                 )}
                             </For>
 
+                            {/* 選択中の顔隠しリサイズハンドル */}
+                            <Show when={activeTool() === "face" && !isComparingOriginal() ? selectedFaceRegion() : null}>
+                                {(sel) => (
+                                    <div
+                                        style={{
+                                            position: "absolute",
+                                            left: `${sel().x * 100}%`,
+                                            top: `${sel().y * 100}%`,
+                                            width: `${sel().width * 100}%`,
+                                            height: `${sel().height * 100}%`,
+                                            border: "2px dashed var(--ba-primary)",
+                                            "box-sizing": "border-box",
+                                            "pointer-events": "none",
+                                        }}
+                                    >
+                                        <button
+                                            type="button"
+                                            aria-label="顔隠しサイズハンドル"
+                                            onPointerDown={(e) => {
+                                                e.stopPropagation();
+                                                const snapshot = cloneEditorState(editorState());
+                                                setHistoryPast((past) => [...past.slice(-29), snapshot]);
+                                                setHistoryFuture([]);
+                                                setDragState({ kind: "face-resize", faceId: sel().id });
+                                                stageRef?.setPointerCapture?.(e.pointerId);
+                                            }}
+                                            style={{
+                                                position: "absolute",
+                                                right: "-10px",
+                                                bottom: "-10px",
+                                                width: "20px",
+                                                height: "20px",
+                                                padding: 0,
+                                                background: "var(--ba-primary)",
+                                                border: "2px solid #ffffff",
+                                                "border-radius": "9999px",
+                                                cursor: "nwse-resize",
+                                                "pointer-events": "auto",
+                                            }}
+                                        />
+                                    </div>
+                                )}
+                            </Show>
+
                             {/* 選択中の図形・矢印・吹き出しリサイズハンドル */}
                             <Show when={activeTool() === "shape" && !isComparingOriginal() ? selectedShapeLayer() : null}>
                                 {(sel) => (
@@ -1864,100 +1972,192 @@ export default function ImageEditor() {
                         </Show>
 
                         <Show when={activeTool() === "face"}>
-                            <div class="ba-stack-2">
-                                <h2 class="ba-sr-only">自動顔ぼかし・スタンプ隠し設定</h2>
-                                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
-                                    <button
-                                        type="button"
-                                        class="ba-btn ba-btn--primary ba-btn--sm"
-                                        disabled={isDetectingFaces()}
-                                        onClick={() => void handleAutoDetectFaces()}
-                                    >
-                                        {isDetectingFaces() ? "検出中..." : "自動検出して隠す"}
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class={`ba-btn ba-btn--sm ${faceStyle() === "pixelate" ? "ba-btn--primary" : "ba-btn--outline"}`}
-                                        onClick={() => setFaceStyle("pixelate")}
-                                    >
-                                        モザイク
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class={`ba-btn ba-btn--sm ${faceStyle() === "blur" ? "ba-btn--primary" : "ba-btn--outline"}`}
-                                        onClick={() => setFaceStyle("blur")}
-                                    >
-                                        ぼかし
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class={`ba-btn ba-btn--sm ${faceStyle() === "stamp" ? "ba-btn--primary" : "ba-btn--outline"}`}
-                                        onClick={() => setFaceStyle("stamp")}
-                                    >
-                                        スタンプ
-                                    </button>
-                                    <Show when={faceStyle() === "stamp"}>
-                                        <For each={FACE_STAMPS}>
-                                            {(st) => (
+                            {(() => {
+                                const targetFace = () =>
+                                    selectedFaceRegion() ?? editorState().faceRegions[0] ?? null;
+                                const activeFaceStyle = () => selectedFaceRegion()?.style ?? faceStyle();
+                                const activeFaceStamp = () => selectedFaceRegion()?.stamp ?? faceStamp();
+                                const activeFaceStrength = () =>
+                                    selectedFaceRegion()?.strength ?? faceStrength();
+                                const updateTargetFaceRegions = (
+                                    patchFn: (r: FacePrivacyRegion) => FacePrivacyRegion,
+                                ) => {
+                                    const selId = selectedFaceId();
+                                    setEditorState((prev) => ({
+                                        ...prev,
+                                        faceRegions: prev.faceRegions.map((r) =>
+                                            !selId || r.id === selId ? patchFn(r) : r,
+                                        ),
+                                    }));
+                                };
+                                return (
+                                    <div class="ba-stack-2">
+                                        <h2 class="ba-sr-only">自動顔ぼかし・スタンプ隠し設定</h2>
+                                        <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                                            <button
+                                                type="button"
+                                                class="ba-btn ba-btn--primary ba-btn--sm"
+                                                disabled={isDetectingFaces()}
+                                                onClick={() => void handleAutoDetectFaces()}
+                                            >
+                                                {isDetectingFaces() ? "検出中..." : "自動検出して隠す"}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class={`ba-btn ba-btn--sm ${activeFaceStyle() === "pixelate" ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                                onClick={() => {
+                                                    setFaceStyle("pixelate");
+                                                    updateTargetFaceRegions((r) => ({ ...r, style: "pixelate" }));
+                                                }}
+                                            >
+                                                モザイク
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class={`ba-btn ba-btn--sm ${activeFaceStyle() === "blur" ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                                onClick={() => {
+                                                    setFaceStyle("blur");
+                                                    updateTargetFaceRegions((r) => ({ ...r, style: "blur" }));
+                                                }}
+                                            >
+                                                ぼかし
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class={`ba-btn ba-btn--sm ${activeFaceStyle() === "stamp" ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                                onClick={() => {
+                                                    setFaceStyle("stamp");
+                                                    updateTargetFaceRegions((r) => ({ ...r, style: "stamp" }));
+                                                }}
+                                            >
+                                                スタンプ
+                                            </button>
+                                            <Show when={activeFaceStyle() === "stamp"}>
+                                                <For each={FACE_STAMPS}>
+                                                    {(st) => (
+                                                        <button
+                                                            type="button"
+                                                            class={`ba-btn ba-btn--xs ${activeFaceStamp() === st.id ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                                            onClick={() => {
+                                                                setFaceStamp(st.id);
+                                                                updateTargetFaceRegions((r) => ({
+                                                                    ...r,
+                                                                    style: "stamp",
+                                                                    stamp: st.id,
+                                                                }));
+                                                            }}
+                                                        >
+                                                            {st.label}
+                                                        </button>
+                                                    )}
+                                                </For>
+                                            </Show>
+                                            <Show when={activeFaceStyle() !== "stamp"}>
+                                                <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
+                                                    <span>強さ {activeFaceStrength()}</span>
+                                                    <input
+                                                        type="range"
+                                                        min="6"
+                                                        max="40"
+                                                        value={activeFaceStrength()}
+                                                        aria-label="顔ぼかし強さ"
+                                                        onInput={(e) => {
+                                                            const strength = clampNumber(
+                                                                Number(e.currentTarget.value),
+                                                                6,
+                                                                40,
+                                                                18,
+                                                            );
+                                                            setFaceStrength(strength);
+                                                            updateTargetFaceRegions((r) => ({ ...r, strength }));
+                                                        }}
+                                                    />
+                                                </label>
+                                            </Show>
+                                            <Show when={targetFace()}>
+                                                {(tf) => (
+                                                    <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
+                                                        <span>大きさ {Math.round(tf().width * 100)}%</span>
+                                                        <input
+                                                            type="range"
+                                                            min="3"
+                                                            max="60"
+                                                            value={Math.max(3, Math.round(tf().width * 100))}
+                                                            aria-label="顔隠しの大きさ"
+                                                            onInput={(e) => {
+                                                                const nextW =
+                                                                    clampNumber(
+                                                                        Number(e.currentTarget.value),
+                                                                        3,
+                                                                        60,
+                                                                        15,
+                                                                    ) / 100;
+                                                                updateTargetFaceRegions((r) =>
+                                                                    resizeFaceRegionAroundCenter(r, nextW),
+                                                                );
+                                                            }}
+                                                        />
+                                                    </label>
+                                                )}
+                                            </Show>
+                                            <Show when={editorState().faceRegions.length > 0}>
                                                 <button
                                                     type="button"
-                                                    class={`ba-btn ba-btn--xs ${faceStamp() === st.id ? "ba-btn--primary" : "ba-btn--outline"}`}
-                                                    onClick={() => setFaceStamp(st.id)}
-                                                >
-                                                    {st.label}
-                                                </button>
-                                            )}
-                                        </For>
-                                    </Show>
-                                    <Show when={faceStyle() !== "stamp"}>
-                                        <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
-                                            <span>強さ {faceStrength()}</span>
-                                            <input
-                                                type="range"
-                                                min="6"
-                                                max="40"
-                                                value={faceStrength()}
-                                                aria-label="顔ぼかし強さ"
-                                                onInput={(e) =>
-                                                    setFaceStrength(clampNumber(Number(e.currentTarget.value), 6, 40, 18))
-                                                }
-                                            />
-                                        </label>
-                                    </Show>
-                                    <Show when={editorState().faceRegions.length > 0}>
-                                        <button
-                                            type="button"
-                                            class="ba-btn ba-btn--ghost ba-btn--xs"
-                                            onClick={() =>
-                                                updateEditorWithHistory((prev) => ({ ...prev, faceRegions: [] }))
-                                            }
-                                        >
-                                            顔隠しクリア
-                                        </button>
-                                    </Show>
-                                </div>
-                                <Show when={editorState().faceRegions.length > 0}>
-                                    <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-1">
-                                        <For each={editorState().faceRegions}>
-                                            {(region, idx) => (
-                                                <button
-                                                    type="button"
-                                                    class="ba-btn ba-btn--outline ba-btn--xs"
-                                                    aria-label={`顔領域 ${idx() + 1} を削除`}
-                                                    onClick={() =>
+                                                    class="ba-btn ba-btn--ghost ba-btn--xs"
+                                                    onClick={() => {
                                                         updateEditorWithHistory((prev) => ({
                                                             ...prev,
-                                                            faceRegions: prev.faceRegions.filter((r) => r.id !== region.id),
-                                                        }))
-                                                    }
+                                                            faceRegions: [],
+                                                        }));
+                                                        setSelectedFaceId(null);
+                                                    }}
                                                 >
-                                                    領域 {idx() + 1} 削除
+                                                    顔隠しクリア
                                                 </button>
-                                            )}
-                                        </For>
+                                            </Show>
+                                        </div>
+                                        <Show when={editorState().faceRegions.length > 0}>
+                                            <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-1">
+                                                <For each={editorState().faceRegions}>
+                                                    {(region, idx) => (
+                                                        <div class="ba-inline-flex ba-items-center ba-gap-1">
+                                                            <button
+                                                                type="button"
+                                                                class={`ba-btn ba-btn--xs ${selectedFaceId() === region.id ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                                                onClick={() =>
+                                                                    setSelectedFaceId((cur) =>
+                                                                        cur === region.id ? null : region.id,
+                                                                    )
+                                                                }
+                                                            >
+                                                                領域 {idx() + 1}
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                class="ba-btn ba-btn--ghost ba-btn--xs"
+                                                                aria-label={`顔領域 ${idx() + 1} を削除`}
+                                                                onClick={() => {
+                                                                    updateEditorWithHistory((prev) => ({
+                                                                        ...prev,
+                                                                        faceRegions: prev.faceRegions.filter(
+                                                                            (r) => r.id !== region.id,
+                                                                        ),
+                                                                    }));
+                                                                    if (selectedFaceId() === region.id) {
+                                                                        setSelectedFaceId(null);
+                                                                    }
+                                                                }}
+                                                            >
+                                                                ×
+                                                            </button>
+                                                        </div>
+                                                    )}
+                                                </For>
+                                            </div>
+                                        </Show>
                                     </div>
-                                </Show>
-                            </div>
+                                );
+                            })()}
                         </Show>
 
                         <Show when={activeTool() === "pen"}>
