@@ -401,4 +401,18 @@ describe("Layout Component", () => {
         expect(screen.getAllByText("完全ブラウザ完結・外部送信なし").length).toBe(1);
         unmountObs();
     });
+
+    it("Mizuna連携モード(?from=mizuna)時はサイドバー非表示でも画面下部にコピーライトが表示されること", () => {
+        const TestRouter = createRouter({
+            history: memoryHistory("/image-editor?from=mizuna"),
+            routes: [{ path: "/image-editor", component: () => <div>Tool Body</div> }],
+        });
+        render(() => (
+            <TestRouter>
+                {(props) => <Layout>{props.children}</Layout>}
+            </TestRouter>
+        ));
+        expect(screen.getByText("© BlossomsArchive")).toBeInTheDocument();
+        expect(screen.queryByText("BA Tools")).not.toBeInTheDocument();
+    });
 });

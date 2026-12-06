@@ -821,6 +821,14 @@ export default function Layout(props: LayoutProps) {
                                 search={location.search}
                             />
                         </Show>
+                        <Show when={isMizunaEmbed()}>
+                            <footer
+                                class="ba-text-center ba-text-xs ba-text-muted"
+                                style={{ padding: "0.75rem 1rem 1rem" }}
+                            >
+                                <p style={{ margin: 0 }}>© BlossomsArchive</p>
+                            </footer>
+                        </Show>
                     </div>
                 </main>
             </div>
