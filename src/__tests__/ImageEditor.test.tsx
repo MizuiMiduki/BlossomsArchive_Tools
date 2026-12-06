@@ -15,6 +15,7 @@ import {
     hitTestShapeLayer,
     inspectImageExif,
     normalizeRotationDegrees,
+    parseUltraFaceDetections,
     renderEditedCanvas,
     resizeCropWithCornerHandle,
     resolveTextFontFamily,
@@ -161,6 +162,24 @@ describe("imageEditor utils", () => {
             tailLength: 30,
         });
         expect(rightTail.tip.x).toBe(330);
+
+        // UltraFace ONNX 出力パーサー: 閾値フィルタと NMS が正しく動作すること
+        const ufScores = new Float32Array([
+            0.01, 0.99, // face 1 (high)
+            0.05, 0.92, // overlapping face 1 (suppressed by NMS)
+            0.25, 0.75, // below threshold 0.86 (e.g. non-face/animal)
+            0.02, 0.97, // face 2 (separate)
+        ]);
+        const ufBoxes = new Float32Array([
+            0.2, 0.1, 0.4, 0.4,
+            0.21, 0.11, 0.41, 0.41,
+            0.6, 0.1, 0.7, 0.2,
+            0.7, 0.15, 0.85, 0.45,
+        ]);
+        const ufDetected = parseUltraFaceDetections(ufScores, ufBoxes);
+        expect(ufDetected).toHaveLength(2);
+        expect(ufDetected[0].x).toBeCloseTo(0.2, 2);
+        expect(ufDetected[1].x).toBeCloseTo(0.7, 2);
     });
 
     it("色調補正フィルタ文字列が境界値・NaN を防御して生成されること", () => {

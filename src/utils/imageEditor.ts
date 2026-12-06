@@ -913,6 +913,117 @@ export function detectFaceRegionsFromRgba(
         .map(({ x, y, width, height }) => ({ x, y, width, height }));
 }
 
+export function parseUltraFaceDetections(
+    scores: Float32Array,
+    boxes: Float32Array,
+    scoreThreshold = 0.86,
+    maxFaces = 10,
+): Array<{ x: number; y: number; width: number; height: number }> {
+    const count = Math.min(Math.floor(scores.length / 2), Math.floor(boxes.length / 4));
+    const candidates: Array<{ x1: number; y1: number; x2: number; y2: number; score: number }> = [];
+
+    for (let i = 0; i < count; i++) {
+        const score = scores[i * 2 + 1];
+        if (!Number.isFinite(score) || score < scoreThreshold) continue;
+        const x1 = clampNumber(boxes[i * 4], 0, 1, 0);
+        const y1 = clampNumber(boxes[i * 4 + 1], 0, 1, 0);
+        const x2 = clampNumber(boxes[i * 4 + 2], 0, 1, 0);
+        const y2 = clampNumber(boxes[i * 4 + 3], 0, 1, 0);
+        if (x2 - x1 < 0.02 || y2 - y1 < 0.02) continue;
+        candidates.push({ x1, y1, x2, y2, score });
+    }
+
+    candidates.sort((a, b) => b.score - a.score);
+    const picked: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
+
+    for (const c of candidates) {
+        const overlaps = picked.some((p) => {
+            const ix0 = Math.max(p.x1, c.x1);
+            const iy0 = Math.max(p.y1, c.y1);
+            const ix1 = Math.min(p.x2, c.x2);
+            const iy1 = Math.min(p.y2, c.y2);
+            const inter = Math.max(0, ix1 - ix0) * Math.max(0, iy1 - iy0);
+            const union = (p.x2 - p.x1) * (p.y2 - p.y1) + (c.x2 - c.x1) * (c.y2 - c.y1) - inter;
+            return inter / Math.max(1e-6, union) > 0.3;
+        });
+        if (!overlaps) {
+            picked.push({ x1: c.x1, y1: c.y1, x2: c.x2, y2: c.y2 });
+            if (picked.length >= maxFaces) break;
+        }
+    }
+
+    return picked.map((p) =>
+        clampCropRect(
+            {
+                x: p.x1,
+                y: p.y1,
+                width: p.x2 - p.x1,
+                height: p.y2 - p.y1,
+            },
+            0.03,
+        ),
+    );
+}
+
+let ultraFaceSessionPromise: Promise<{
+    ort: typeof import("onnxruntime-web");
+    session: import("onnxruntime-web").InferenceSession;
+} | null> | null = null;
+
+async function getUltraFaceSession() {
+    if (ultraFaceSessionPromise) return ultraFaceSessionPromise;
+    ultraFaceSessionPromise = (async () => {
+        try {
+            const ort = await import("onnxruntime-web");
+            ort.env.wasm.numThreads = 1;
+            const res = await fetch("/models/ultraface-320.onnx");
+            if (!res.ok) return null;
+            const modelBuffer = await res.arrayBuffer();
+            const session = await ort.InferenceSession.create(new Uint8Array(modelBuffer), {
+                executionProviders: ["wasm"],
+            });
+            return { ort, session };
+        } catch {
+            return null;
+        }
+    })();
+    return ultraFaceSessionPromise;
+}
+
+async function detectFacesWithUltraFace(
+    source: CanvasImageSource,
+): Promise<Array<{ x: number; y: number; width: number; height: number }> | null> {
+    const loaded = await getUltraFaceSession();
+    if (!loaded) return null;
+    const { ort, session } = loaded;
+
+    const modelW = 320;
+    const modelH = 240;
+    const canvas = document.createElement("canvas");
+    canvas.width = modelW;
+    canvas.height = modelH;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.drawImage(source, 0, 0, modelW, modelH);
+    const rgba = ctx.getImageData(0, 0, modelW, modelH).data;
+
+    const hw = modelW * modelH;
+    const inputData = new Float32Array(3 * hw);
+    for (let i = 0; i < hw; i++) {
+        inputData[i] = (rgba[i * 4] - 127) / 128;
+        inputData[hw + i] = (rgba[i * 4 + 1] - 127) / 128;
+        inputData[hw * 2 + i] = (rgba[i * 4 + 2] - 127) / 128;
+    }
+
+    const inputTensor = new ort.Tensor("float32", inputData, [1, 3, modelH, modelW]);
+    const outputs = await session.run({ [session.inputNames[0]]: inputTensor });
+    const scores = outputs[session.outputNames[0]]?.data as Float32Array | undefined;
+    const boxes = outputs[session.outputNames[1]]?.data as Float32Array | undefined;
+    if (!scores || !boxes) return null;
+
+    return parseUltraFaceDetections(scores, boxes);
+}
+
 export async function detectFaceRegionsInImage(
     source: CanvasImageSource & { naturalWidth?: number; width: number; naturalHeight?: number; height: number },
 ): Promise<Array<{ x: number; y: number; width: number; height: number }>> {
@@ -940,11 +1051,21 @@ export async function detectFaceRegionsInImage(
                 );
             }
         } catch {
-            // Fall back to heuristic skin-region detection
+            // Fall through to UltraFace ONNX
         }
     }
 
-    // 2. Lightweight client-side face-region heuristic (100% offline, zero extra model)
+    // 2. UltraFace-RFB-320 ONNX (1.2MB local same-origin model via onnxruntime-web)
+    try {
+        const onnxFaces = await detectFacesWithUltraFace(source);
+        if (onnxFaces !== null) {
+            return onnxFaces;
+        }
+    } catch {
+        // Fall back to lightweight heuristic only if ONNX runtime is unavailable
+    }
+
+    // 3. Lightweight client-side face-region heuristic (offline/fallback)
     const sampleW = 128;
     const sampleH = 128;
     const canvas = document.createElement("canvas");
