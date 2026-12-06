@@ -1390,46 +1390,34 @@ export default function ImageEditor() {
                         </Show>
                     </section>
 
-                    {/* 3. 最下部：アイコン＋ラベルの横スクロール可能なタブバー */}
-                    <nav
+                    {/* 3. 最下部：他ツール共通のスマホ下固定ドック（PCでは画面内スティッキー） */}
+                    <div
                         aria-label="画像編集ツールバー"
-                        class="ba-flex ba-items-center ba-gap-1 ba-scroll-x"
+                        class="ba-exif-dock"
                         role="tablist"
-                        style={{
-                            background: "var(--ba-surface-1)",
-                            border: "1px solid var(--ba-border)",
-                            "border-radius": "0.625rem",
-                            padding: "0.35rem",
-                        }}
                     >
-                        <For each={TOOL_TABS}>
-                            {(tab) => {
-                                const isSelected = () => activeTool() === tab.id;
-                                return (
-                                    <button
-                                        type="button"
-                                        role="tab"
-                                        aria-selected={isSelected() ? "true" : "false"}
-                                        class={`ba-btn ba-btn--sm ba-shrink-0 ba-flex ba-flex-col ba-items-center ba-justify-center ${
-                                            isSelected() ? "ba-btn--primary" : "ba-btn--ghost"
-                                        }`}
-                                        style={{
-                                            "min-width": "4.25rem",
-                                            height: "auto",
-                                            padding: "0.4rem 0.65rem",
-                                            gap: "0.2rem",
-                                            "font-size": "0.7rem",
-                                            "line-height": 1.15,
-                                        }}
-                                        onClick={() => setActiveTool(tab.id)}
-                                    >
-                                        <EditorTabIcon id={tab.id} />
-                                        <span>{tab.label}</span>
-                                    </button>
-                                );
-                            }}
-                        </For>
-                    </nav>
+                        <div class="ba-exif-dock-inner ba-scroll-x">
+                            <For each={TOOL_TABS}>
+                                {(tab) => {
+                                    const isSelected = () => activeTool() === tab.id;
+                                    return (
+                                        <button
+                                            type="button"
+                                            role="tab"
+                                            aria-selected={isSelected() ? "true" : "false"}
+                                            class={`ba-exif-dock-btn ${isSelected() ? "is-active" : ""}`}
+                                            style={{ "min-width": "4.25rem", flex: "0 0 auto" }}
+                                            onClick={() => setActiveTool(tab.id)}
+                                        >
+                                            <EditorTabIcon id={tab.id} />
+                                            <span class="ba-truncate">{tab.label}</span>
+                                        </button>
+                                    );
+                                }}
+                            </For>
+                        </div>
+                    </div>
+                    <div class="ba-exif-dock-spacer" aria-hidden="true" />
                 </div>
             </Show>
 

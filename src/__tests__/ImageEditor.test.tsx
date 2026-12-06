@@ -142,6 +142,10 @@ describe("ImageEditor page", () => {
         await Promise.resolve();
 
         expect(await screen.findByRole("tab", { name: "切り抜き" })).toBeInTheDocument();
+        const toolbar = screen.getByRole("tablist", { name: "画像編集ツールバー" });
+        expect(toolbar.classList.contains("ba-exif-dock")).toBe(true);
+        expect(toolbar.querySelector(".ba-exif-dock-inner")).not.toBeNull();
+        expect(document.querySelector(".ba-exif-dock-spacer")).not.toBeNull();
 
         for (const tabLabel of ["回転・反転", "色調補正", "モザイク", "ペン", "文字入れ", "透かし", "署名"]) {
             const tab = screen.getByRole("tab", { name: tabLabel });
@@ -190,6 +194,10 @@ describe("ImageEditor page", () => {
         await Promise.resolve();
 
         expect(await screen.findByRole("tab", { name: "切り抜き" })).toBeInTheDocument();
+        const toolbar = screen.getByRole("tablist", { name: "画像編集ツールバー" });
+        expect(toolbar.classList.contains("ba-exif-dock")).toBe(true);
+        expect(toolbar.querySelector(".ba-exif-dock-inner")).not.toBeNull();
+        expect(document.querySelector(".ba-exif-dock-spacer")).not.toBeNull();
 
         const exporter = getMizunaActiveExporter();
         expect(exporter).not.toBeNull();
