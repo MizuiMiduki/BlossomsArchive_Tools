@@ -737,6 +737,142 @@ export function applyFacePrivacyRegionsToContext(
     }
 }
 
+export function detectFaceRegionsFromRgba(
+    data: Uint8ClampedArray,
+    sampleW: number,
+    sampleH: number,
+    srcW: number,
+    srcH: number,
+): Array<{ x: number; y: number; width: number; height: number }> {
+    const total = sampleW * sampleH;
+    const isSkin = new Uint8Array(total);
+    const luma = new Float32Array(total);
+
+    for (let i = 0; i < total; i++) {
+        const r = data[i * 4];
+        const g = data[i * 4 + 1];
+        const b = data[i * 4 + 2];
+        luma[i] = 0.299 * r + 0.587 * g + 0.114 * b;
+        const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+        const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+        if (
+            r > 80 &&
+            g > 45 &&
+            b > 25 &&
+            r > g &&
+            r > b &&
+            r - g >= 15 &&
+            r - b >= 20 &&
+            cb >= 82 &&
+            cb <= 125 &&
+            cr >= 136 &&
+            cr <= 170
+        ) {
+            isSkin[i] = 1;
+        }
+    }
+
+    const visited = new Uint8Array(total);
+    const boxes: Array<{ x: number; y: number; width: number; height: number; area: number }> = [];
+    const stack: number[] = [];
+
+    for (let idx = 0; idx < total; idx++) {
+        if (!isSkin[idx] || visited[idx]) continue;
+        let minX = sampleW;
+        let minY = sampleH;
+        let maxX = 0;
+        let maxY = 0;
+        let count = 0;
+        let skinLumaSum = 0;
+        stack.push(idx);
+        visited[idx] = 1;
+
+        while (stack.length > 0) {
+            const cur = stack.pop()!;
+            const cx = cur % sampleW;
+            const cy = Math.floor(cur / sampleW);
+            count++;
+            skinLumaSum += luma[cur];
+            if (cx < minX) minX = cx;
+            if (cx > maxX) maxX = cx;
+            if (cy < minY) minY = cy;
+            if (cy > maxY) maxY = cy;
+
+            const neighbors = [cur - 1, cur + 1, cur - sampleW, cur + sampleW];
+            for (const n of neighbors) {
+                if (n >= 0 && n < total && !visited[n] && isSkin[n]) {
+                    visited[n] = 1;
+                    stack.push(n);
+                }
+            }
+        }
+
+        const boxW = maxX - minX + 1;
+        const boxH = maxY - minY + 1;
+        const boxArea = boxW * boxH;
+        const bw = boxW / sampleW;
+        const bh = boxH / sampleH;
+        const actualAspect = (bw * srcW) / Math.max(1, bh * srcH);
+        const fillRatio = count / Math.max(1, boxArea);
+
+        if (
+            count < 25 ||
+            bw < 0.05 ||
+            bh < 0.05 ||
+            bw > 0.5 ||
+            bh > 0.55 ||
+            actualAspect < 0.55 ||
+            actualAspect > 1.55 ||
+            fillRatio < 0.42
+        ) {
+            continue;
+        }
+
+        // 顔の内部構造（目・眉・口などの輝度変化と暗部特徴）を検証し、壁・木目・肌単色領域を除外
+        const skinMeanY = skinLumaSum / count;
+        let sumY = 0;
+        let sumY2 = 0;
+        let darkFeatureCount = 0;
+        const eyeTop = minY + boxH * 0.15;
+        const eyeBottom = minY + boxH * 0.68;
+        const eyeLeft = minX + boxW * 0.15;
+        const eyeRight = maxX - boxW * 0.15;
+
+        for (let py = minY; py <= maxY; py++) {
+            for (let px = minX; px <= maxX; px++) {
+                const yVal = luma[py * sampleW + px];
+                sumY += yVal;
+                sumY2 += yVal * yVal;
+                if (
+                    px >= eyeLeft &&
+                    px <= eyeRight &&
+                    py >= eyeTop &&
+                    py <= eyeBottom &&
+                    yVal < skinMeanY - 18
+                ) {
+                    darkFeatureCount++;
+                }
+            }
+        }
+
+        const meanY = sumY / boxArea;
+        const stdY = Math.sqrt(Math.max(0, sumY2 / boxArea - meanY * meanY));
+        if (stdY < 9 || darkFeatureCount < 2) {
+            continue;
+        }
+
+        boxes.push({
+            ...clampCropRect({ x: minX / sampleW, y: minY / sampleH, width: bw, height: bh }, 0.04),
+            area: count,
+        });
+    }
+
+    return boxes
+        .sort((a, b) => b.area - a.area)
+        .slice(0, 6)
+        .map(({ x, y, width, height }) => ({ x, y, width, height }));
+}
+
 export async function detectFaceRegionsInImage(
     source: CanvasImageSource & { naturalWidth?: number; width: number; naturalHeight?: number; height: number },
 ): Promise<Array<{ x: number; y: number; width: number; height: number }>> {
@@ -768,9 +904,9 @@ export async function detectFaceRegionsInImage(
         }
     }
 
-    // 2. Lightweight client-side skin-tone cluster heuristic (100% offline, zero extra model)
-    const sampleW = 64;
-    const sampleH = 64;
+    // 2. Lightweight client-side face-region heuristic (100% offline, zero extra model)
+    const sampleW = 128;
+    const sampleH = 128;
     const canvas = document.createElement("canvas");
     canvas.width = sampleW;
     canvas.height = sampleH;
@@ -778,66 +914,7 @@ export async function detectFaceRegionsInImage(
     if (!ctx) return [];
     ctx.drawImage(source, 0, 0, sampleW, sampleH);
     const data = ctx.getImageData(0, 0, sampleW, sampleH).data;
-
-    const isSkin = new Uint8Array(sampleW * sampleH);
-    for (let i = 0; i < sampleW * sampleH; i++) {
-        const r = data[i * 4];
-        const g = data[i * 4 + 1];
-        const b = data[i * 4 + 2];
-        const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
-        const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
-        if (r > 60 && g > 40 && b > 20 && r > g && r > b && Math.abs(r - g) > 12 && cb >= 77 && cb <= 127 && cr >= 133 && cr <= 173) {
-            isSkin[i] = 1;
-        }
-    }
-
-    const visited = new Uint8Array(sampleW * sampleH);
-    const boxes: Array<{ x: number; y: number; width: number; height: number; area: number }> = [];
-    const stack: number[] = [];
-
-    for (let idx = 0; idx < sampleW * sampleH; idx++) {
-        if (!isSkin[idx] || visited[idx]) continue;
-        let minX = sampleW;
-        let minY = sampleH;
-        let maxX = 0;
-        let maxY = 0;
-        let count = 0;
-        stack.push(idx);
-        visited[idx] = 1;
-
-        while (stack.length > 0) {
-            const cur = stack.pop()!;
-            const cx = cur % sampleW;
-            const cy = Math.floor(cur / sampleW);
-            count++;
-            if (cx < minX) minX = cx;
-            if (cx > maxX) maxX = cx;
-            if (cy < minY) minY = cy;
-            if (cy > maxY) maxY = cy;
-
-            const neighbors = [cur - 1, cur + 1, cur - sampleW, cur + sampleW];
-            for (const n of neighbors) {
-                if (n >= 0 && n < sampleW * sampleH && !visited[n] && isSkin[n]) {
-                    visited[n] = 1;
-                    stack.push(n);
-                }
-            }
-        }
-
-        const bw = (maxX - minX + 1) / sampleW;
-        const bh = (maxY - minY + 1) / sampleH;
-        if (count >= 12 && bw >= 0.06 && bh >= 0.06 && bw <= 0.65 && bh <= 0.65) {
-            boxes.push({
-                ...clampCropRect({ x: minX / sampleW, y: minY / sampleH, width: bw, height: bh }, 0.04),
-                area: count,
-            });
-        }
-    }
-
-    return boxes
-        .sort((a, b) => b.area - a.area)
-        .slice(0, 6)
-        .map(({ x, y, width, height }) => ({ x, y, width, height }));
+    return detectFaceRegionsFromRgba(data, sampleW, sampleH, srcW, srcH);
 }
 
 export function drawPenStrokesToContext(

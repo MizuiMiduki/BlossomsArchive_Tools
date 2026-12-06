@@ -7,6 +7,7 @@ import {
     clampCropRect,
     createInitialEditorState,
     createStoredZipBlob,
+    detectFaceRegionsFromRgba,
     filterExifObject,
     getSnsSplitRegions,
     getTransformedDimensions,
@@ -102,6 +103,34 @@ describe("imageEditor utils", () => {
         expect(nwResized.y + nwResized.height).toBeCloseTo(0.6, 5);
         expect(nwResized.x).toBeCloseTo(0.1, 5);
         expect(nwResized.y).toBeCloseTo(0.1, 5);
+
+        // 顔検出ヒューリスティック: 単色の肌色領域（壁・机など）を除外し、目・口等の暗部特徴がある顔領域のみ検出すること
+        const w = 128;
+        const h = 128;
+        const flatSkinRgba = new Uint8ClampedArray(w * h * 4);
+        for (let y = 20; y < 50; y++) {
+            for (let x = 20; x < 50; x++) {
+                const idx = (y * w + x) * 4;
+                flatSkinRgba[idx] = 220;
+                flatSkinRgba[idx + 1] = 175;
+                flatSkinRgba[idx + 2] = 145;
+                flatSkinRgba[idx + 3] = 255;
+            }
+        }
+        expect(detectFaceRegionsFromRgba(flatSkinRgba, w, h, 800, 800)).toHaveLength(0);
+
+        // 目元の暗部特徴を含む顔領域は検出されること
+        const faceRgba = new Uint8ClampedArray(flatSkinRgba);
+        for (let y = 28; y <= 31; y++) {
+            for (const x of [28, 29, 39, 40]) {
+                const idx = (y * w + x) * 4;
+                faceRgba[idx] = 45;
+                faceRgba[idx + 1] = 35;
+                faceRgba[idx + 2] = 30;
+                faceRgba[idx + 3] = 255;
+            }
+        }
+        expect(detectFaceRegionsFromRgba(faceRgba, w, h, 800, 800)).toHaveLength(1);
     });
 
     it("色調補正フィルタ文字列が境界値・NaN を防御して生成されること", () => {

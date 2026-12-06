@@ -1793,6 +1793,27 @@ export default function ImageEditor() {
                                         </button>
                                     </Show>
                                 </div>
+                                <Show when={editorState().faceRegions.length > 0}>
+                                    <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-1">
+                                        <For each={editorState().faceRegions}>
+                                            {(region, idx) => (
+                                                <button
+                                                    type="button"
+                                                    class="ba-btn ba-btn--outline ba-btn--xs"
+                                                    aria-label={`顔領域 ${idx() + 1} を削除`}
+                                                    onClick={() =>
+                                                        updateEditorWithHistory((prev) => ({
+                                                            ...prev,
+                                                            faceRegions: prev.faceRegions.filter((r) => r.id !== region.id),
+                                                        }))
+                                                    }
+                                                >
+                                                    領域 {idx() + 1} 削除
+                                                </button>
+                                            )}
+                                        </For>
+                                    </div>
+                                </Show>
                             </div>
                         </Show>
 
