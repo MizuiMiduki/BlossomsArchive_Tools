@@ -119,6 +119,19 @@ describe("imageEditor utils", () => {
         }
         expect(detectFaceRegionsFromRgba(flatSkinRgba, w, h, 800, 800)).toHaveLength(0);
 
+        // 横縞（木目・影など鼻梁が暗い非顔領域）や片側だけの暗部は除外されること
+        const stripeRgba = new Uint8ClampedArray(flatSkinRgba);
+        for (let y = 28; y <= 30; y++) {
+            for (let x = 22; x <= 47; x++) {
+                const idx = (y * w + x) * 4;
+                stripeRgba[idx] = 45;
+                stripeRgba[idx + 1] = 35;
+                stripeRgba[idx + 2] = 30;
+                stripeRgba[idx + 3] = 255;
+            }
+        }
+        expect(detectFaceRegionsFromRgba(stripeRgba, w, h, 800, 800)).toHaveLength(0);
+
         // 目元の暗部特徴を含む顔領域は検出されること
         const faceRgba = new Uint8ClampedArray(flatSkinRgba);
         for (let y = 28; y <= 31; y++) {

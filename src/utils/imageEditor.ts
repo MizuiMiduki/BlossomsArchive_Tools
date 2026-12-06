@@ -816,48 +816,83 @@ export function detectFaceRegionsFromRgba(
         const fillRatio = count / Math.max(1, boxArea);
 
         if (
-            count < 25 ||
+            count < 36 ||
             bw < 0.05 ||
             bh < 0.05 ||
-            bw > 0.5 ||
-            bh > 0.55 ||
+            bw > 0.48 ||
+            bh > 0.52 ||
             actualAspect < 0.55 ||
             actualAspect > 1.55 ||
-            fillRatio < 0.42
+            fillRatio < 0.45
         ) {
             continue;
         }
 
-        // 顔の内部構造（目・眉・口などの輝度変化と暗部特徴）を検証し、壁・木目・肌単色領域を除外
+        // 左右の目の暗部ペア・鼻梁の肌領域・左右対称性を検証し、木目・壁・手など非顔領域の誤検出を除外
         const skinMeanY = skinLumaSum / count;
-        let sumY = 0;
-        let sumY2 = 0;
-        let darkFeatureCount = 0;
-        const eyeTop = minY + boxH * 0.15;
-        const eyeBottom = minY + boxH * 0.68;
-        const eyeLeft = minX + boxW * 0.15;
-        const eyeRight = maxX - boxW * 0.15;
+        const eyeTop = minY + boxH * 0.18;
+        const eyeBottom = minY + boxH * 0.58;
+        const leftEyeMinX = minX + boxW * 0.15;
+        const leftEyeMaxX = minX + boxW * 0.44;
+        const rightEyeMinX = minX + boxW * 0.56;
+        const rightEyeMaxX = minX + boxW * 0.85;
+        const bridgeMinX = minX + boxW * 0.44;
+        const bridgeMaxX = minX + boxW * 0.56;
+
+        let leftEyeDark = 0;
+        let rightEyeDark = 0;
+        let leftEyeMinY = 255;
+        let rightEyeMinY = 255;
+        let bridgeSumY = 0;
+        let bridgeCount = 0;
+        let bridgeDark = 0;
 
         for (let py = minY; py <= maxY; py++) {
             for (let px = minX; px <= maxX; px++) {
-                const yVal = luma[py * sampleW + px];
-                sumY += yVal;
-                sumY2 += yVal * yVal;
-                if (
-                    px >= eyeLeft &&
-                    px <= eyeRight &&
-                    py >= eyeTop &&
-                    py <= eyeBottom &&
-                    yVal < skinMeanY - 18
-                ) {
-                    darkFeatureCount++;
+                const idxPx = py * sampleW + px;
+                const yVal = luma[idxPx];
+                if (py >= eyeTop && py <= eyeBottom) {
+                    if (px >= leftEyeMinX && px <= leftEyeMaxX) {
+                        if (yVal < leftEyeMinY) leftEyeMinY = yVal;
+                        if (!isSkin[idxPx] && yVal < skinMeanY - 20) leftEyeDark++;
+                    } else if (px >= rightEyeMinX && px <= rightEyeMaxX) {
+                        if (yVal < rightEyeMinY) rightEyeMinY = yVal;
+                        if (!isSkin[idxPx] && yVal < skinMeanY - 20) rightEyeDark++;
+                    } else if (px >= bridgeMinX && px <= bridgeMaxX) {
+                        bridgeSumY += yVal;
+                        bridgeCount++;
+                        if (!isSkin[idxPx] && yVal < skinMeanY - 20) bridgeDark++;
+                    }
                 }
             }
         }
 
-        const meanY = sumY / boxArea;
-        const stdY = Math.sqrt(Math.max(0, sumY2 / boxArea - meanY * meanY));
-        if (stdY < 9 || darkFeatureCount < 2) {
+        if (
+            leftEyeDark < 1 ||
+            rightEyeDark < 1 ||
+            bridgeCount === 0 ||
+            bridgeDark > Math.floor(bridgeCount * 0.15)
+        ) {
+            continue;
+        }
+        const bridgeMeanY = bridgeSumY / bridgeCount;
+        if (bridgeMeanY <= Math.max(leftEyeMinY, rightEyeMinY) + 12) {
+            continue;
+        }
+
+        let symDiffSum = 0;
+        let symCount = 0;
+        const halfW = Math.floor(boxW / 2);
+        for (let py = minY; py <= maxY; py++) {
+            for (let dx = 0; dx < halfW; dx++) {
+                const lVal = luma[py * sampleW + (minX + dx)];
+                const rVal = luma[py * sampleW + (maxX - dx)];
+                symDiffSum += Math.abs(lVal - rVal);
+                symCount++;
+            }
+        }
+        const symDiffMean = symCount > 0 ? symDiffSum / symCount : 255;
+        if (symDiffMean > 38) {
             continue;
         }
 
