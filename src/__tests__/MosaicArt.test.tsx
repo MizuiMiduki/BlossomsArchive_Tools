@@ -233,4 +233,13 @@ describe("MosaicArt Page Component", () => {
         fireEvent.click(saveTab);
         expect(saveTab).toHaveAttribute("aria-selected", "true");
     });
+
+    it("下部メニューの各タブにアイコン(svg)が表示されること", () => {
+        render(() => <MosaicArt />);
+        const tabs = screen.getAllByRole("tab");
+        expect(tabs).toHaveLength(4);
+        for (const tab of tabs) {
+            expect(tab.querySelector("svg")).not.toBeNull();
+        }
+    });
 });

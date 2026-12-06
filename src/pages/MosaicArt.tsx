@@ -8,7 +8,7 @@ import {
 } from "solid-js";
 import AdSense from "../components/AdSense";
 import BudouX from "../components/BudouX";
-import ToolIcon from "../components/ToolIcon";
+import ToolIcon, { type ToolIconName } from "../components/ToolIcon";
 import { playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
 import { detectMizunaQueryParam, getMizunaIncomingImage, registerMizunaExporter, useMizunaMode } from "../utils/mizunaBridge";
@@ -70,11 +70,11 @@ export default function MosaicArt() {
     const [activeTab, setActiveTab] = createSignal<"target" | "tiles" | "options" | "save">("target");
     const [showSaveModal, setShowSaveModal] = createSignal<boolean>(false);
 
-    const settingTabs: { id: "target" | "tiles" | "options" | "save"; label: string }[] = [
-        { id: "target", label: "ベース" },
-        { id: "tiles", label: "素材" },
-        { id: "options", label: "設定" },
-        { id: "save", label: "保存" },
+    const settingTabs: { id: "target" | "tiles" | "options" | "save"; icon: ToolIconName; label: string }[] = [
+        { id: "target", icon: "image", label: "ベース" },
+        { id: "tiles", icon: "grid", label: "素材" },
+        { id: "options", icon: "sliders", label: "設定" },
+        { id: "save", icon: "download", label: "保存" },
     ];
 
     const openLightbox = () => {
@@ -452,7 +452,8 @@ export default function MosaicArt() {
                                                     class={`ba-exif-dock-btn ${activeTab() === tab.id ? "is-active" : ""}`}
                                                     onClick={() => setActiveTab(tab.id)}
                                                 >
-                                                    <span style={{ "font-size": "0.875rem", "font-weight": "700" }}>{tab.label}</span>
+                                                    <ToolIcon name={tab.icon} class="ba-icon-sm ba-shrink-0" />
+                                                    <span class="ba-truncate">{tab.label}</span>
                                                 </button>
                                             )}
                                         </For>
@@ -463,7 +464,10 @@ export default function MosaicArt() {
                                                 class="ba-exif-dock-gen"
                                                 aria-label="モザイクアートをクイック生成"
                                             >
-                                                {isProcessing() ? `${progress()}%` : "生成"}
+                                                <ToolIcon name="download" class="ba-icon-sm ba-shrink-0" />
+                                                <span class="ba-truncate">
+                                                    {isProcessing() ? `${progress()}%` : "生成"}
+                                                </span>
                                             </button>
                                         </Show>
                                     </div>
