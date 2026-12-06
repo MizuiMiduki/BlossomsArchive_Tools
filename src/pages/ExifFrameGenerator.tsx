@@ -104,6 +104,68 @@ export default function ExifFrame() {
     const [fontSizeScale, setFontSizeScale] = createSignal(100);
     const [imageRotation, setImageRotation] = createSignal(0);
 
+    const EXIF_PREFS_STORAGE_KEY = "ba_exif_frame_prefs_v1";
+    let hasRestoredPrefs = false;
+    if (!isTest && typeof localStorage !== "undefined") {
+        try {
+            const rawPrefs = localStorage.getItem(EXIF_PREFS_STORAGE_KEY);
+            if (rawPrefs) {
+                const p = JSON.parse(rawPrefs) as Record<string, unknown>;
+                if (typeof p.frameColor === "string") setFrameColor(p.frameColor);
+                if (typeof p.framePosition === "string") setFramePosition(p.framePosition);
+                if (typeof p.textAlign === "string") setTextAlign(p.textAlign);
+                if (typeof p.isChekiMode === "boolean") setIsChekiMode(p.isChekiMode);
+                if (typeof p.selectedFont === "string") setSelectedFont(p.selectedFont);
+                if (typeof p.fontSizeScale === "number") setFontSizeScale(p.fontSizeScale);
+                if (typeof p.useCustomTitle === "boolean") setUseCustomTitle(p.useCustomTitle);
+                if (typeof p.customTitleLine1 === "string") setCustomTitleLine1(p.customTitleLine1);
+                if (typeof p.customTitleLine2 === "string") setCustomTitleLine2(p.customTitleLine2);
+                if (typeof p.prefixText === "string") setPrefixText(p.prefixText);
+                if (typeof p.showPrefix === "boolean") setShowPrefix(p.showPrefix);
+                if (typeof p.isAdvancedMode === "boolean") setIsAdvancedMode(p.isAdvancedMode);
+                if (typeof p.customFrameColor === "string") setCustomFrameColor(p.customFrameColor);
+                if (typeof p.customTextColor === "string") setCustomTextColor(p.customTextColor);
+                if (typeof p.imageBorderRadius === "number") setImageBorderRadius(p.imageBorderRadius);
+                if (typeof p.frameStyle === "string") setFrameStyle(p.frameStyle);
+                if (typeof p.textPlateStyle === "string") setTextPlateStyle(p.textPlateStyle);
+                hasRestoredPrefs = true;
+            }
+        } catch {
+            // ignore storage errors
+        }
+    }
+    void hasRestoredPrefs;
+
+    createEffect(
+        () => ({
+            frameColor: frameColor(),
+            framePosition: framePosition(),
+            textAlign: textAlign(),
+            isChekiMode: isChekiMode(),
+            selectedFont: selectedFont(),
+            fontSizeScale: fontSizeScale(),
+            useCustomTitle: useCustomTitle(),
+            customTitleLine1: customTitleLine1(),
+            customTitleLine2: customTitleLine2(),
+            prefixText: prefixText(),
+            showPrefix: showPrefix(),
+            isAdvancedMode: isAdvancedMode(),
+            customFrameColor: customFrameColor(),
+            customTextColor: customTextColor(),
+            imageBorderRadius: imageBorderRadius(),
+            frameStyle: frameStyle(),
+            textPlateStyle: textPlateStyle(),
+        }),
+        (prefs) => {
+            if (isTest || typeof localStorage === "undefined") return;
+            try {
+                localStorage.setItem(EXIF_PREFS_STORAGE_KEY, JSON.stringify(prefs));
+            } catch {
+                // ignore storage errors
+            }
+        },
+    );
+
     type OverlayImageItem = {
         id: string;
         name: string;
@@ -2314,6 +2376,8 @@ export default function ExifFrame() {
     });
 
 
+    let hasParsedExifOnce = false;
+
     const loadImageFromFile = async (file: File) => {
         setHasImage(false);
         rawFileBase64Str = null;
@@ -2341,26 +2405,32 @@ export default function ExifFrame() {
             const { default: exifr } = await import("exifr");
             const exif = await exifr.parse(arrayBuffer);
 
-            setCameraModel(
-                exif?.Model
-                    ? `${exif.Make || ""} ${exif.Model}`.trim()
-                    : "Unknown Camera",
-            );
-            setLensModel(exif?.LensModel || "Standard Lens");
-            setFocalLength(exif?.FocalLength ? String(exif.FocalLength) : "");
-            setFNumber(exif?.FNumber ? String(exif.FNumber) : "");
-            setShutterSpeed(
-                exif?.ExposureTime ? formatShutterSpeed(exif.ExposureTime) : "",
-            );
-            setIsoValue(
-                exif?.ISO || exif?.ISOSpeedRatings
-                    ? String(exif.ISO || exif.ISOSpeedRatings)
-                    : "",
-            );
+            if (exif || !hasParsedExifOnce) {
+                hasParsedExifOnce = true;
+                setCameraModel(
+                    exif?.Model
+                        ? `${exif.Make || ""} ${exif.Model}`.trim()
+                        : "Unknown Camera",
+                );
+                setLensModel(exif?.LensModel || "Standard Lens");
+                setFocalLength(exif?.FocalLength ? String(exif.FocalLength) : "");
+                setFNumber(exif?.FNumber ? String(exif.FNumber) : "");
+                setShutterSpeed(
+                    exif?.ExposureTime ? formatShutterSpeed(exif.ExposureTime) : "",
+                );
+                setIsoValue(
+                    exif?.ISO || exif?.ISOSpeedRatings
+                        ? String(exif.ISO || exif.ISOSpeedRatings)
+                        : "",
+                );
+            }
         } catch (e) {
             console.error("Failed to parse EXIF:", e);
-            setCameraModel("No EXIF data");
-            setLensModel("");
+            if (!hasParsedExifOnce) {
+                hasParsedExifOnce = true;
+                setCameraModel("No EXIF data");
+                setLensModel("");
+            }
         }
 
         const prevUpSrc = uploadedImageSrc();
