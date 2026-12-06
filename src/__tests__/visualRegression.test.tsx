@@ -9,6 +9,7 @@ import QrGenerator from "../pages/QrGenerator";
 import PasswordGenerator from "../pages/PasswordGenerator";
 import Lottery from "../pages/Lottery";
 import ImageConverter from "../pages/ImageConverter";
+import ImageEditor from "../pages/ImageEditor";
 import VideoCompressor from "../pages/VideoCompressor";
 import CharsetConverter from "../pages/CharsetConverter";
 import AccessInfo from "../pages/AccessInfo";
@@ -63,6 +64,11 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/image_conversion",
         name: "ImageConverter",
         component: ImageConverter,
+    },
+    {
+        path: "/image-editor",
+        name: "ImageEditor",
+        component: ImageEditor,
     },
     {
         path: "/video-compressor",

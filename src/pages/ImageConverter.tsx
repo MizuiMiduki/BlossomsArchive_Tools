@@ -4,7 +4,6 @@ import BudouX from "../components/BudouX";
 import ToolIcon from "../components/ToolIcon";
 import { animatePop, playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
-import { getMizunaIncomingImage, registerMizunaExporter } from "../utils/mizunaBridge";
 
 interface ConvertedImageItem {
     id: string;
@@ -50,33 +49,9 @@ export default function ImageConverter() {
         }
     };
 
-    createEffect(
-        () => getMizunaIncomingImage(),
-        (incoming) => {
-            if (incoming) {
-                selectImageFiles([incoming.file]);
-            }
-        },
-    );
-
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef, ".ba-card");
-        const unregisterExporter = registerMizunaExporter({
-            label: "変換画像をMizunaへ反映",
-            exportImage: async () => {
-                const existing = convertedItems()[0];
-                if (existing) {
-                    return { blob: existing.blob, fileName: existing.fileName };
-                }
-                const first = selectedFiles()[0];
-                if (!first) return null;
-                const converted = await convertSingleFile(first, outputFormat(), 0);
-                if (!converted) return null;
-                return { blob: converted.blob, fileName: converted.fileName };
-            },
-        });
         return () => {
-            unregisterExporter();
             if (convertedUrl()) {
                 URL.revokeObjectURL(convertedUrl());
             }

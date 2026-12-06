@@ -3,8 +3,12 @@ import { render, screen, fireEvent } from "@solidjs/testing-library";
 import { createRouter, memoryHistory } from "@solidjs/router";
 import Layout from "../components/Layout";
 import MizunaBridgeBanner from "../components/MizunaBridgeBanner";
+import MosaicArt from "../pages/MosaicArt";
+import PhotoComposite from "../pages/PhotoComposite";
+import ArCameraOverlay from "../pages/ArCameraOverlay";
 import {
     ALLOWED_MIZUNA_ORIGINS,
+    getMizunaActiveExporter,
     getMizunaIncomingImage,
     getMizunaTargetOrigin,
     initMizunaBridge,
@@ -23,12 +27,15 @@ describe("mizunaBridge postMessage protocol", () => {
         vi.restoreAllMocks();
     });
 
-    it("許可リストのオリジンのみ許可すること", () => {
+    it("許可リストのオリジンのみ許可し、localhost や誤ったドメインを拒否すること", () => {
         expect(isAllowedMizunaOrigin("https://mizuna.blossomsarchive.com")).toBe(true);
-        expect(isAllowedMizunaOrigin("https://canary.mizuna.blossomsarchive.com")).toBe(true);
-        expect(isAllowedMizunaOrigin("http://localhost:5173")).toBe(true);
+        expect(isAllowedMizunaOrigin("https://mizuna-canary.blossomsarchive.com")).toBe(true);
+        expect(isAllowedMizunaOrigin("https://canary.mizuna.blossomsarchive.com")).toBe(false);
+        expect(isAllowedMizunaOrigin("http://localhost:5173")).toBe(false);
+        expect(isAllowedMizunaOrigin("http://localhost:3000")).toBe(false);
+        expect(isAllowedMizunaOrigin("http://127.0.0.1:5173")).toBe(false);
         expect(isAllowedMizunaOrigin("https://evil.example.com")).toBe(false);
-        expect(ALLOWED_MIZUNA_ORIGINS.size).toBe(3);
+        expect(ALLOWED_MIZUNA_ORIGINS.size).toBe(2);
     });
 
     it("?from=mizuna がない通常アクセス時は連携モードにならず tools-ready も送信しないこと", () => {
@@ -67,12 +74,12 @@ describe("mizunaBridge postMessage protocol", () => {
         const validFile = new File(["img"], "photo.png", { type: "image/png" });
         window.dispatchEvent(
             new MessageEvent("message", {
-                origin: "https://canary.mizuna.blossomsarchive.com",
+                origin: "https://mizuna-canary.blossomsarchive.com",
                 data: { type: "mizuna:edit-image", file: validFile, name: "photo.png", mimeType: "image/png" },
             }),
         );
         await Promise.resolve();
-        expect(getMizunaTargetOrigin()).toBe("https://canary.mizuna.blossomsarchive.com");
+        expect(getMizunaTargetOrigin()).toBe("https://mizuna-canary.blossomsarchive.com");
         expect(getMizunaIncomingImage()?.name).toBe("photo.png");
 
         // 編集結果の返信
@@ -86,14 +93,14 @@ describe("mizunaBridge postMessage protocol", () => {
                 name: "edited.webp",
                 mimeType: "image/webp",
             },
-            "https://canary.mizuna.blossomsarchive.com",
+            "https://mizuna-canary.blossomsarchive.com",
         );
 
         // キャンセル通知
         expect(sendMizunaCancel()).toBe(true);
         expect(postMessageMock).toHaveBeenLastCalledWith(
             { type: "mizuna:tools-cancel" },
-            "https://canary.mizuna.blossomsarchive.com",
+            "https://mizuna-canary.blossomsarchive.com",
         );
 
         vi.unstubAllGlobals();
@@ -197,5 +204,15 @@ describe("mizunaBridge postMessage protocol", () => {
         expect(container.querySelector(".ba-adsense")).toBeNull();
 
         vi.unstubAllEnvs();
+    });
+
+    it("MosaicArt / PhotoComposite / ArCameraOverlay がマウント時に Mizuna エクスポーターを登録すること", async () => {
+        for (const Page of [MosaicArt, PhotoComposite, ArCameraOverlay]) {
+            resetMizunaBridgeForTest();
+            const { unmount } = render(() => <Page />);
+            await Promise.resolve();
+            expect(getMizunaActiveExporter()).not.toBeNull();
+            unmount();
+        }
     });
 });

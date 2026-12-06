@@ -46,6 +46,7 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/timelapse-calculator": { category: "camera", icon: "hourglass" },
     "/hyperfocal": { category: "camera", icon: "ruler" },
     "/image_conversion": { category: "camera", icon: "image" },
+    "/image-editor": { category: "camera", icon: "image" },
     "/video-compressor": { category: "camera", icon: "video" },
     "/mosaic-art": { category: "camera", icon: "grid" },
     "/sns-avatar-checker": { category: "camera", icon: "image" },

@@ -2,8 +2,7 @@ import { createSignal } from "solid-js";
 
 export const ALLOWED_MIZUNA_ORIGINS = new Set<string>([
     "https://mizuna.blossomsarchive.com",
-    "https://canary.mizuna.blossomsarchive.com",
-    "http://localhost:5173",
+    "https://mizuna-canary.blossomsarchive.com",
 ]);
 
 export interface MizunaIncomingImage {

@@ -10,6 +10,7 @@ const QrGenerator = lazy(() => import("./pages/QrGenerator"));
 const PasswordGenerator = lazy(() => import("./pages/PasswordGenerator"));
 const Lottery = lazy(() => import("./pages/Lottery"));
 const ImageConverter = lazy(() => import("./pages/ImageConverter"));
+const ImageEditor = lazy(() => import("./pages/ImageEditor"));
 const VideoCompressor = lazy(() => import("./pages/VideoCompressor"));
 const CharsetConverter = lazy(() => import("./pages/CharsetConverter"));
 const AccessInfo = lazy(() => import("./pages/AccessInfo"));
@@ -56,6 +57,7 @@ const baseRoutes = [
     { path: "/password-generator", component: PasswordGenerator },
     { path: "/lottery", component: Lottery },
     { path: "/image_conversion", component: ImageConverter },
+    { path: "/image-editor", component: ImageEditor },
     { path: "/video-compressor", component: VideoCompressor },
     { path: "/charset-converter", component: CharsetConverter },
     { path: "/access-info", component: AccessInfo },

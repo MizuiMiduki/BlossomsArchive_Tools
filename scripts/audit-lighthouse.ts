@@ -61,6 +61,7 @@ const ROUTE_SOURCE_MAP: Record<string, string> = {
     "/password-generator": "src/pages/PasswordGenerator.tsx",
     "/lottery": "src/pages/Lottery.tsx",
     "/image_conversion": "src/pages/ImageConverter.tsx",
+    "/image-editor": "src/pages/ImageEditor.tsx",
     "/video-compressor": "src/pages/VideoCompressor.tsx",
     "/charset-converter": "src/pages/CharsetConverter.tsx",
     "/access-info": "src/pages/AccessInfo.tsx",

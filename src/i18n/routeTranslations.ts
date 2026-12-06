@@ -240,6 +240,44 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["конвертер картинок", "png в webp", "jpeg в png", "конвертация фото онлайн"],
         },
     },
+    "/image-editor": {
+        ja: {
+            title: "画像エディタ",
+            description:
+                "切り抜き・回転反転・色調補正・モザイクぼかし・ペン描画・文字入れ・透かし・署名をブラウザ内で完結できる無料画像エディタです。スマホ対応・外部送信なしで安全に編集できます。",
+            keywords: ["画像編集", "画像エディタ", "切り抜き", "モザイク", "透かし", "署名"],
+        },
+        en: {
+            title: "Image Editor",
+            description:
+                "Free browser image editor with crop, rotate, flip, color tuning, mosaic blur, pen, text, watermark, and signature. Runs locally with zero server uploads.",
+            keywords: ["image editor", "crop image", "mosaic blur", "watermark", "photo editor"],
+        },
+        ko: {
+            title: "이미지 편집기",
+            description:
+                "자르기, 회전/반전, 색감 보정, 모자이크/흐림, 펜 그리기, 텍스트, 워터마크, 서명을 서버 업로드 없이 브라우저에서 안전하게 처리하는 무료 이미지 편집기입니다.",
+            keywords: ["이미지 편집기", "사진 자르기", "모자이크", "워터마크", "서명"],
+        },
+        "zh-hans": {
+            title: "图像编辑器",
+            description:
+                "支持裁剪、旋转翻转、色彩调节、马赛克模糊、画笔涂鸦、文字添加、水印与签名的免费在线图像编辑器。全流程浏览器本地处理，无需上传服务器。",
+            keywords: ["图像编辑器", "图片裁剪", "马赛克", "水印", "本地修图"],
+        },
+        "zh-hant": {
+            title: "圖像編輯器",
+            description:
+                "支援裁切、旋轉翻轉、色彩調整、馬賽克模糊、畫筆塗鴉、文字添加、浮水印與簽名的免費線上圖像編輯器。全流程瀏覽器本地處理，無需上傳伺服器。",
+            keywords: ["圖像編輯器", "圖片裁切", "馬賽克", "浮水印", "本地修圖"],
+        },
+        ru: {
+            title: "Редактор изображений",
+            description:
+                "Браузерный редактор изображений: обрезка, поворот, цветокоррекция, мозаика, рисование, текст, водяной знак и подпись без загрузки на сервер.",
+            keywords: ["редактор изображений", "обрезка фото", "мозаика", "водяной знак", "подпись"],
+        },
+    },
     "/video-compressor": {
         ja: {
             title: "動画圧縮",

@@ -1,5 +1,6 @@
 import {
     createSignal,
+    createEffect,
     createMemo,
     onSettled,
     For,
@@ -10,6 +11,7 @@ import BudouX from "../components/BudouX";
 import ToolIcon from "../components/ToolIcon";
 import { playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
+import { getMizunaIncomingImage, registerMizunaExporter } from "../utils/mizunaBridge";
 import {
     calculateAverageColorFromPixels,
     generateMosaicGridIndices,
@@ -59,6 +61,7 @@ export default function MosaicArt() {
 
     // 生成結果
     const [resultUrl, setResultUrl] = createSignal<string | null>(null);
+    const [resultBlob, setResultBlob] = createSignal<Blob | null>(null);
     const [resultDimensions, setResultDimensions] = createSignal<{ width: number; height: number } | null>(null);
     const [zoomLevel, setZoomLevel] = createSignal<number>(1);
     const [showCompare, setShowCompare] = createSignal<boolean>(false);
@@ -79,11 +82,28 @@ export default function MosaicArt() {
         setIsLightboxOpen(true);
     };
 
+    createEffect(
+        () => getMizunaIncomingImage(),
+        (incoming) => {
+            if (incoming) {
+                handleTargetFile(incoming.file);
+            }
+        },
+    );
+
     // リソース解放
     onSettled(() => {
         if (containerRef) {
             playPageEntrance(containerRef, ".ba-card");
         }
+        const unregisterExporter = registerMizunaExporter({
+            label: "モザイクアートをMizunaへ反映",
+            exportImage: async () => {
+                const blob = resultBlob();
+                if (!blob) return null;
+                return { blob, fileName: downloadFileName() };
+            },
+        });
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.key === "Escape" && isLightboxOpen()) {
                 setIsLightboxOpen(false);
@@ -93,6 +113,7 @@ export default function MosaicArt() {
             window.addEventListener("keydown", handleKeyDown);
         }
         return () => {
+            unregisterExporter();
             if (typeof window !== "undefined") {
                 window.removeEventListener("keydown", handleKeyDown);
             }
@@ -348,6 +369,7 @@ export default function MosaicArt() {
                         if (prevResult) URL.revokeObjectURL(prevResult);
 
                         const url = URL.createObjectURL(blob);
+                        setResultBlob(blob);
                         setResultUrl(url);
                         setResultDimensions({ width: outW, height: outH });
                         setShowSaveModal(true);

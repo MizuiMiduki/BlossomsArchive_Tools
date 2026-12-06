@@ -9,6 +9,7 @@ import QrGenerator from "../pages/QrGenerator";
 import PasswordGenerator from "../pages/PasswordGenerator";
 import Lottery from "../pages/Lottery";
 import ImageConverter from "../pages/ImageConverter";
+import ImageEditor from "../pages/ImageEditor";
 import VideoCompressor from "../pages/VideoCompressor";
 import CharsetConverter from "../pages/CharsetConverter";
 import AccessInfo from "../pages/AccessInfo";
@@ -101,6 +102,11 @@ const MONKEY_TARGETS: Array<{
         name: "ImageConverter",
         path: "/image_conversion",
         component: ImageConverter,
+    },
+    {
+        name: "ImageEditor",
+        path: "/image-editor",
+        component: ImageEditor,
     },
     {
         name: "VideoCompressor",

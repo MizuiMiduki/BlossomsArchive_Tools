@@ -164,6 +164,7 @@ const ROUTE_CHUNK_PREFIX: Record<string, string> = {
     "/password-generator": "PasswordGenerator",
     "/lottery": "Lottery",
     "/image_conversion": "ImageConverter",
+    "/image-editor": "ImageEditor",
     "/video-compressor": "VideoCompressor",
     "/charset-converter": "CharsetConverter",
     "/access-info": "AccessInfo",

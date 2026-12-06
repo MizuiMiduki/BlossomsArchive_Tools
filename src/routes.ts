@@ -90,6 +90,14 @@ export const routes: Route[] = [
         keywords: ["画像変換", "WebP変換", "PNG変換", "JPEG変換", "フォーマット変換"],
     },
     {
+        path: "/image-editor",
+        title: "画像エディタ",
+        description:
+            "切り抜き・回転反転・色調補正・モザイクぼかし・ペン描画・文字入れ・透かし・署名をブラウザ内で完結できる無料画像エディタです。スマホ対応・外部送信なしで安全に編集できます。",
+        applicationCategory: "DesignApplication",
+        keywords: ["画像編集", "画像エディタ", "切り抜き", "モザイク", "透かし", "署名"],
+    },
+    {
         path: "/video-compressor",
         title: "動画圧縮",
         description:

@@ -10,6 +10,7 @@ import AdSense from "../components/AdSense";
 import ToolIcon from "../components/ToolIcon";
 import { playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
+import { getMizunaIncomingImage, registerMizunaExporter } from "../utils/mizunaBridge";
 import {
     type AlphaBounds,
     type EnvironmentLighting,
@@ -1373,8 +1374,44 @@ export default function PhotoComposite() {
         },
     );
 
+    createEffect(
+        () => getMizunaIncomingImage(),
+        (incoming) => {
+            if (incoming) {
+                handleBackgroundFile(incoming.file);
+            }
+        },
+    );
+
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef, ".ba-card");
+        const unregisterExporter = registerMizunaExporter({
+            label: "合成画像をMizunaへ反映",
+            exportImage: async () => {
+                const ext = exportFormat() === "image/jpeg" ? "jpg" : exportFormat() === "image/webp" ? "webp" : "png";
+                const existing = exportedBlob();
+                if (existing) {
+                    return { blob: existing, fileName: `photo-composite-${Date.now()}.${ext}` };
+                }
+                const bg = bgAsset();
+                if (!bg && characters().length === 0) return null;
+                const exportW = bg ? Math.min(3200, bg.width) : 1280;
+                const exportH = bg ? Math.max(200, Math.round((exportW / Math.max(1, bg.width)) * bg.height)) : 720;
+                const canvas = document.createElement("canvas");
+                canvas.width = exportW;
+                canvas.height = exportH;
+                const ctx = canvas.getContext("2d");
+                if (!ctx) return null;
+                drawScene(ctx, exportW, exportH, true);
+                const mime = exportFormat();
+                const quality = mime === "image/png" ? undefined : 0.94;
+                const blob = await new Promise<Blob | null>((resolve) => {
+                    canvas.toBlob((b) => resolve(b), mime, quality);
+                });
+                if (!blob) return null;
+                return { blob, fileName: `photo-composite-${Date.now()}.${ext}` };
+            },
+        });
         scheduleRenderPreview();
         const handleVisibilityChange = () => {
             if (typeof document !== "undefined" && document.visibilityState === "visible") {
@@ -1385,6 +1422,7 @@ export default function PhotoComposite() {
             document.addEventListener("visibilitychange", handleVisibilityChange);
         }
         return () => {
+            unregisterExporter();
             if (typeof document !== "undefined") {
                 document.removeEventListener("visibilitychange", handleVisibilityChange);
             }

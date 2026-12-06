@@ -1047,6 +1047,31 @@
         "今年SNSに投稿したベストショット画像を12ヶ月カレンダーやモザイクアートにまとめたい",
         "指定した年の写真投稿から年次ベストショットコラージュ画像を作成したい"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:image-editor",
+      "displayName": "画像エディタ | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/image-editor",
+      "description": "切り抜き・回転反転・色調補正・モザイクぼかし・ペン描画・文字入れ・透かし・署名をブラウザ内で完結できる無料画像エディタです。",
+      "capabilities": [
+        "ImageCropAndTransform",
+        "ColorAdjustmentAndMosaicBlur",
+        "PenTextWatermarkSignature"
+      ],
+      "tags": [
+        "画像編集",
+        "画像エディタ",
+        "切り抜き",
+        "モザイク",
+        "透かし"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-06T00:00:00Z",
+      "representativeQueries": [
+        "ブラウザ内で画像の切り抜きやモザイク処理、透かし・署名入れを行いたい",
+        "サーバーにアップロードせず安全に使えるオンライン画像エディタ"
+      ]
     }
   ]
 }

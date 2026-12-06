@@ -242,7 +242,10 @@ describe("Security Tests (XSS, Sanitization, Code Injection, CSPRNG & Headers)",
         expect(htaccess).toContain("Content-Security-Policy");
         expect(htaccess).toContain("frame-ancestors");
         expect(htaccess).toContain("https://mizuna.blossomsarchive.com");
-        expect(htaccess).toContain("https://canary.mizuna.blossomsarchive.com");
+        expect(htaccess).toContain("https://mizuna-canary.blossomsarchive.com");
+        expect(htaccess).not.toContain("canary.mizuna.blossomsarchive.com");
+        expect(htaccess).not.toContain("localhost");
+        expect(htaccess).not.toContain("127.0.0.1");
         expect(htaccess).toContain("Strict-Transport-Security");
     });
 
