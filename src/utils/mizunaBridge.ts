@@ -49,7 +49,9 @@ export interface MizunaIncomingImage {
 
 export interface MizunaExporter {
     label?: string;
-    exportImage: () => Promise<{ blob: Blob; fileName: string } | null> | { blob: Blob; fileName: string } | null;
+    exportImage: (options?: {
+        forHandoff?: boolean;
+    }) => Promise<{ blob: Blob; fileName: string } | null> | { blob: Blob; fileName: string } | null;
 }
 
 const [isMizunaMode, setIsMizunaMode] = createSignal(false);
@@ -62,6 +64,9 @@ let readySent = false;
 let mizunaModeActive = false;
 let currentExporter: MizunaExporter | null = null;
 let messageHandler: ((event: MessageEvent) => void) | null = null;
+let navigateHandler: ((path: string) => void) | null = null;
+let pendingNavigatePath: string | null = null;
+const toolStateCache = new Map<string, { receivedAt: number; state: unknown }>();
 
 export function isAllowedMizunaOrigin(origin: string): boolean {
     return ALLOWED_MIZUNA_ORIGINS.has(origin);
@@ -127,6 +132,18 @@ export function initMizunaBridge(explicitSearch?: string): () => void {
             const data = event.data as Record<string, unknown> | null | undefined;
             if (!data) return;
 
+            if (data.type === "mizuna:navigate") {
+                if (typeof data.path === "string" && data.path.startsWith("/")) {
+                    setMizunaOrigin(event.origin);
+                    if (navigateHandler) {
+                        navigateHandler(data.path);
+                    } else {
+                        pendingNavigatePath = data.path;
+                    }
+                }
+                return;
+            }
+
             if (
                 data.type === "mizuna:request-result" ||
                 data.type === "mizuna:request-handoff"
@@ -147,7 +164,7 @@ export function initMizunaBridge(explicitSearch?: string): () => void {
                     );
                     return;
                 }
-                void Promise.resolve(exporter.exportImage())
+                void Promise.resolve(exporter.exportImage({ forHandoff: isHandoff }))
                     .then((result) => {
                         if (!result) {
                             hostWindow?.postMessage(
@@ -236,6 +253,33 @@ export function resetMizunaBridgeForTest(): void {
     setIncomingImage(null);
     currentExporter = null;
     setActiveExporter(null);
+    navigateHandler = null;
+    pendingNavigatePath = null;
+    toolStateCache.clear();
+}
+
+export function registerMizunaNavigateHandler(handler: (path: string) => void): () => void {
+    navigateHandler = handler;
+    if (pendingNavigatePath) {
+        const pending = pendingNavigatePath;
+        pendingNavigatePath = null;
+        handler(pending);
+    }
+    return () => {
+        if (navigateHandler === handler) {
+            navigateHandler = null;
+        }
+    };
+}
+
+export function saveMizunaToolState<T>(toolId: string, receivedAt: number, state: T): void {
+    toolStateCache.set(toolId, { receivedAt, state });
+}
+
+export function getMizunaToolState<T>(toolId: string, receivedAt: number): T | null {
+    const entry = toolStateCache.get(toolId);
+    if (!entry || entry.receivedAt !== receivedAt) return null;
+    return entry.state as T;
 }
 
 export function useMizunaMode(): boolean {

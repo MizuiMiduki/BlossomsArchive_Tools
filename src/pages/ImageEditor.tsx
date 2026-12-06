@@ -6,7 +6,9 @@ import { playPageEntrance } from "../utils/animations";
 import {
     detectMizunaQueryParam,
     getMizunaIncomingImage,
+    getMizunaToolState,
     registerMizunaExporter,
+    saveMizunaToolState,
     sendMizunaImageResult,
     useMizunaMode,
     type MizunaEditorPresets,
@@ -413,6 +415,12 @@ export default function ImageEditor() {
         return editorState().stickerLayers.find((s) => s.id === id) ?? null;
     });
 
+    let currentSourceFile: File | null = null;
+    let currentIncomingReceivedAt: number | null = null;
+    let lastExportKey: string | null = null;
+    let lastExportResult: { blob: Blob; fileName: string } | null = null;
+    const initialEditorStateJson = JSON.stringify(createInitialEditorState());
+
     const revokeActiveUrl = () => {
         if (activeObjectUrl && activeObjectUrl.startsWith("blob:")) {
             URL.revokeObjectURL(activeObjectUrl);
@@ -420,11 +428,18 @@ export default function ImageEditor() {
         activeObjectUrl = null;
     };
 
-    const loadImageFile = (file: File, presets?: MizunaEditorPresets) => {
+    const loadImageFile = (
+        file: File,
+        presets?: MizunaEditorPresets,
+        restoredState?: ImageEditorState,
+    ) => {
         if (!file.type.startsWith("image/") && !/\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(file.name)) {
             setStatusMessage("画像ファイルを選択してください。");
             return;
         }
+        currentSourceFile = file;
+        lastExportKey = null;
+        lastExportResult = null;
         revokeActiveUrl();
         const url = URL.createObjectURL(file);
         if (!url.startsWith("blob:")) return;
@@ -436,6 +451,15 @@ export default function ImageEditor() {
         img.onload = () => {
             setSourceImage(img);
             setSourceFileName(file.name || "edited-image.png");
+            if (restoredState) {
+                setEditorState(restoredState);
+                setHistoryPast([]);
+                setHistoryFuture([]);
+                setSelectedTextId(null);
+                setSelectedStickerId(null);
+                setStatusMessage("");
+                return;
+            }
             const baseState = createInitialEditorState();
             if (presets?.watermark) {
                 baseState.watermark = {
@@ -529,16 +553,54 @@ export default function ImageEditor() {
         () => getMizunaIncomingImage(),
         (incoming) => {
             if (incoming) {
-                loadImageFile(incoming.file, incoming.presets);
+                currentIncomingReceivedAt = incoming.receivedAt;
+                const saved = getMizunaToolState<ImageEditorState>(
+                    "image-editor",
+                    incoming.receivedAt,
+                );
+                loadImageFile(incoming.file, incoming.presets, saved ?? undefined);
             }
         },
     );
 
-    const exportEditedBlob = async (): Promise<{ blob: Blob; fileName: string } | null> => {
+    createEffect(
+        () => editorState(),
+        (state) => {
+            if (currentIncomingReceivedAt !== null) {
+                saveMizunaToolState("image-editor", currentIncomingReceivedAt, state);
+            }
+        },
+    );
+
+    const exportEditedBlob = async (options?: {
+        forHandoff?: boolean;
+    }): Promise<{ blob: Blob; fileName: string } | null> => {
         const img = sourceImage();
         if (!img) return null;
-        const outCanvas = renderEditedCanvas(img, editorState(), { applyCrop: true });
+        const state = editorState();
+        const stateJson = JSON.stringify(state);
         const mime = exportFormat();
+        const ext = mime === "image/jpeg" ? "jpg" : mime === "image/webp" ? "webp" : "png";
+        const baseName = sourceFileName().replace(/\.[^.]+$/, "") || "edited-image";
+        if (currentSourceFile && stateJson === initialEditorStateJson) {
+            if (options?.forHandoff) {
+                return {
+                    blob: currentSourceFile,
+                    fileName: currentSourceFile.name || "edited-image.png",
+                };
+            }
+            if (currentSourceFile.type === mime) {
+                return {
+                    blob: currentSourceFile,
+                    fileName: `${baseName}_edited.${ext}`,
+                };
+            }
+        }
+        const exportKey = `${currentIncomingReceivedAt ?? ""}:${sourceFileName()}:${mime}:${exportQuality()}:${stateJson}:${JSON.stringify(exifRemovalSelection())}`;
+        if (lastExportKey === exportKey && lastExportResult) {
+            return lastExportResult;
+        }
+        const outCanvas = renderEditedCanvas(img, state, { applyCrop: true });
         const quality = clampNumber(exportQuality(), 10, 100, 92) / 100;
         const blob = await new Promise<Blob | null>((resolve) => {
             outCanvas.toBlob((b) => resolve(b), mime, mime === "image/png" ? undefined : quality);
@@ -554,9 +616,10 @@ export default function ImageEditor() {
                       outCanvas.height,
                   )
                 : blob;
-        const ext = mime === "image/jpeg" ? "jpg" : mime === "image/webp" ? "webp" : "png";
-        const baseName = sourceFileName().replace(/\.[^.]+$/, "") || "edited-image";
-        return { blob: finalBlob, fileName: `${baseName}_edited.${ext}` };
+        const result = { blob: finalBlob, fileName: `${baseName}_edited.${ext}` };
+        lastExportKey = exportKey;
+        lastExportResult = result;
+        return result;
     };
 
     onSettled(() => {

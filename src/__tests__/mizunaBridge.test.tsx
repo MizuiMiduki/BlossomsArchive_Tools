@@ -13,10 +13,13 @@ import {
     getMizunaActiveExporter,
     getMizunaIncomingImage,
     getMizunaTargetOrigin,
+    getMizunaToolState,
     initMizunaBridge,
     isAllowedMizunaOrigin,
     registerMizunaExporter,
+    registerMizunaNavigateHandler,
     resetMizunaBridgeForTest,
+    saveMizunaToolState,
     sendMizunaCancel,
     sendMizunaImageResult,
     useMizunaMode,
@@ -299,5 +302,27 @@ describe("mizunaBridge postMessage protocol", () => {
 
         unregister();
         vi.unstubAllGlobals();
+    });
+
+    it("mizuna:navigate を受け取ると登録済みナビゲートハンドラが呼ばれること", () => {
+        initMizunaBridge("?from=mizuna");
+        const onNavigate = vi.fn();
+        const unregister = registerMizunaNavigateHandler(onNavigate);
+
+        window.dispatchEvent(
+            new MessageEvent("message", {
+                origin: "https://mizuna.blossomsarchive.com",
+                data: { type: "mizuna:navigate", path: "/exif-frame" },
+            }),
+        );
+
+        expect(onNavigate).toHaveBeenCalledWith("/exif-frame");
+        unregister();
+    });
+
+    it("saveMizunaToolState / getMizunaToolState は同じ receivedAt の状態のみ返すこと", () => {
+        saveMizunaToolState("image-editor", 12345, { zoom: 2 });
+        expect(getMizunaToolState<{ zoom: number }>("image-editor", 12345)).toEqual({ zoom: 2 });
+        expect(getMizunaToolState<{ zoom: number }>("image-editor", 99999)).toBeNull();
     });
 });
