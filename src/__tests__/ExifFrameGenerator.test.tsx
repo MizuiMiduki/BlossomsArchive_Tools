@@ -2,6 +2,7 @@ import { render, fireEvent, screen } from "@solidjs/testing-library";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import ExifFrame from "../pages/ExifFrameGenerator";
 import piexif from "piexifjs";
+import { initMizunaBridge, resetMizunaBridgeForTest } from "../utils/mizunaBridge";
 
 // Canvas API の Mock 設定
 beforeEach(() => {
@@ -288,5 +289,15 @@ describe("ExifFrameGenerator", () => {
         fireEvent.click(overlayTab);
         expect(screen.queryByText("BETA")).not.toBeInTheDocument();
         expect(screen.getByText("重ね画像（透過PNG）＆著作権表記")).toBeInTheDocument();
+    });
+
+    it("Mizuna連携時は保存タブと生成ボタンが非表示になること", () => {
+        window.history.replaceState({}, "", "/exif-frame?from=mizuna");
+        initMizunaBridge();
+        render(() => <ExifFrame />);
+        expect(screen.queryByRole("tab", { name: /保存/ })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "額縁付き画像を生成" })).not.toBeInTheDocument();
+        resetMizunaBridgeForTest();
+        window.history.replaceState({}, "", "/");
     });
 });

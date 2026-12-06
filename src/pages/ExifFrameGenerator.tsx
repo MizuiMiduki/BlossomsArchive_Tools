@@ -362,6 +362,17 @@ export default function ExifFrame() {
         { id: "save", icon: "download", label: "保存" },
     ];
     const [activeTab, setActiveTab] = createSignal<SettingTab>("photo");
+    const isMizunaEmbed = () => useMizunaMode() || detectMizunaQueryParam();
+    const visibleSettingTabs = () =>
+        isMizunaEmbed() ? settingTabs.filter((tab) => tab.id !== "save") : settingTabs;
+    createEffect(
+        () => isMizunaEmbed(),
+        (mizuna) => {
+            if (mizuna && activeTab() === "save") {
+                setActiveTab("photo");
+            }
+        },
+    );
 
     let rawFileBase64Str: string | null = null;
     let canvasRef: HTMLCanvasElement | undefined;
@@ -2778,7 +2789,7 @@ export default function ExifFrame() {
                                 class="ba-exif-dock"
                             >
                                 <div class="ba-exif-dock-inner">
-                                    <For each={settingTabs}>
+                                    <For each={visibleSettingTabs()}>
                                         {(tab) => (
                                             <button
                                                 type="button"
