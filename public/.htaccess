@@ -37,9 +37,9 @@
 </IfModule>
 
 <IfModule mod_headers.c>
-    # セキュリティヘッダー
+    # セキュリティヘッダー（Mizunaからのiframe埋め込みをCSP frame-ancestorsで許可）
     Header set X-Content-Type-Options "nosniff"
-    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Content-Security-Policy "frame-ancestors 'self' https://mizuna.blossomsarchive.com https://canary.mizuna.blossomsarchive.com http://localhost:*;"
     Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
 
     # HTML・JSON・テキスト系マニフェストはキャッシュ検証を強制

@@ -1,16 +1,18 @@
-import { createSignal, createMemo, onSettled, For, Show } from "solid-js";
+import { createSignal, createMemo, createEffect, onSettled, For, Show } from "solid-js";
 import AdSense from "../components/AdSense";
 import BudouX from "../components/BudouX";
 import ToolIcon from "../components/ToolIcon";
 import { playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
-import { clampFinite, createSafeObjectUrl } from "../utils/snsCardCanvas";
+import { clampFinite, createSafeObjectUrl, exportCanvasToPngBlob } from "../utils/snsCardCanvas";
 import {
     type CheckerSnsId,
     SNS_SPECS,
     getSnsSpec,
     exportCroppedCanvasDownload,
+    renderCroppedImageToCanvas,
 } from "../utils/snsAvatarChecker";
+import { getMizunaIncomingImage, registerMizunaExporter } from "../utils/mizunaBridge";
 
 export default function SnsAvatarChecker() {
     const { title: pageTitle, description } = usePageI18n("/sns-avatar-checker", {
@@ -48,9 +50,42 @@ export default function SnsAvatarChecker() {
 
     const activeSpec = createMemo(() => getSnsSpec(selectedSns()));
 
+    createEffect(
+        () => getMizunaIncomingImage(),
+        (incoming) => {
+            if (incoming) {
+                loadImageFile(incoming.file, "avatar");
+            }
+        },
+    );
+
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef, ".ba-card");
+        const unregisterExporter = registerMizunaExporter({
+            label: "アイコンをMizunaへ反映",
+            exportImage: async () => {
+                const img = avatarImg();
+                if (!img) return null;
+                const spec = activeSpec();
+                const canvas = document.createElement("canvas");
+                renderCroppedImageToCanvas(
+                    canvas,
+                    img,
+                    spec.avatarSize,
+                    spec.avatarSize,
+                    { zoom: avatarZoom(), offsetX: avatarX(), offsetY: avatarY() },
+                    circleExportMask(),
+                );
+                const blob = await exportCanvasToPngBlob(canvas);
+                if (!blob) return null;
+                return {
+                    blob,
+                    fileName: `${spec.id}-icon-${spec.avatarSize}x${spec.avatarSize}.png`,
+                };
+            },
+        });
         return () => {
+            unregisterExporter();
             if (avatarUrl().startsWith("blob:")) URL.revokeObjectURL(avatarUrl());
             if (headerUrl().startsWith("blob:")) URL.revokeObjectURL(headerUrl());
         };

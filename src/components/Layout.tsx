@@ -32,6 +32,7 @@ import { getFavorites } from "../utils/favorites";
 import { CATEGORIES, TOOL_CATEGORIES_CONFIG, getToolIcon } from "../utils/categories";
 import ToolIcon from "./ToolIcon";
 import ToolFooterNav from "./ToolFooterNav";
+import MizunaBridgeBanner from "./MizunaBridgeBanner";
 
 interface LayoutProps {
     children?: JSX.Element;
@@ -802,6 +803,7 @@ export default function Layout(props: LayoutProps) {
 
                 <main ref={mainRef} class="ba-main">
                     <div class="google-anno-skip ba-w-full ba-min-w-0">
+                        <MizunaBridgeBanner />
                         {props.children}
                         <ToolFooterNav
                             internalPath={internalPath()}

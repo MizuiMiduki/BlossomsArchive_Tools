@@ -21,6 +21,7 @@ import {
     inpaintAcrylicEdgeRegion,
     buildMaskOverlayPixels,
 } from "../utils/acrylicEdgeRemover";
+import { getMizunaIncomingImage, registerMizunaExporter } from "../utils/mizunaBridge";
 
 interface SourcePhotoAsset {
     name: string;
@@ -432,8 +433,46 @@ export default function AcrylicEdgeRemover() {
         const a = document.createElement("a");
         a.href = url;
         a.download = `acrylic-edge-removed-${Date.now()}.${ext}`;
+        document.body.appendChild(a);
         a.click();
+        document.body.removeChild(a);
     };
+
+    createEffect(
+        () => getMizunaIncomingImage(),
+        (incoming) => {
+            if (incoming) {
+                handleFileSelect(incoming.file);
+            }
+        },
+    );
+
+    onSettled(() => {
+        const unregisterExporter = registerMizunaExporter({
+            label: "編集画像をMizunaへ反映",
+            exportImage: async () => {
+                const url = exportedUrl();
+                const ext = exportFormat() === "image/jpeg" ? "jpg" : exportFormat() === "image/webp" ? "webp" : "png";
+                if (url && url.startsWith("blob:")) {
+                    const res = await fetch(url);
+                    if (res.ok) {
+                        const blob = await res.blob();
+                        return { blob, fileName: `acrylic-edge-removed.${ext}` };
+                    }
+                }
+                const asset = photoAsset();
+                if (!asset) return null;
+                const canvas = previewCanvasRef;
+                if (!canvas) return null;
+                const blob = await new Promise<Blob | null>((resolve) =>
+                    canvas.toBlob((b) => resolve(b), "image/png"),
+                );
+                if (!blob) return null;
+                return { blob, fileName: `acrylic-edge-removed.png` };
+            },
+        });
+        return () => unregisterExporter();
+    });
 
     createEffect(
         () => [photoAsset(), showMaskOverlay(), compareOriginal(), protectStrength()],

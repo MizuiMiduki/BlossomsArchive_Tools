@@ -1,0 +1,198 @@
+import { createSignal } from "solid-js";
+
+export const ALLOWED_MIZUNA_ORIGINS = new Set<string>([
+    "https://mizuna.blossomsarchive.com",
+    "https://canary.mizuna.blossomsarchive.com",
+    "http://localhost:5173",
+]);
+
+export interface MizunaIncomingImage {
+    file: File;
+    name: string;
+    mimeType: string;
+    receivedAt: number;
+}
+
+export interface MizunaExporter {
+    label?: string;
+    exportImage: () => Promise<{ blob: Blob; fileName: string } | null> | { blob: Blob; fileName: string } | null;
+}
+
+const [isMizunaMode, setIsMizunaMode] = createSignal(false);
+const [mizunaOrigin, setMizunaOrigin] = createSignal<string | null>(null);
+const [incomingImage, setIncomingImage] = createSignal<MizunaIncomingImage | null>(null);
+const [activeExporter, setActiveExporter] = createSignal<MizunaExporter | null>(null);
+
+let initialized = false;
+let readySent = false;
+let mizunaModeActive = false;
+let messageHandler: ((event: MessageEvent) => void) | null = null;
+
+export function isAllowedMizunaOrigin(origin: string): boolean {
+    return ALLOWED_MIZUNA_ORIGINS.has(origin);
+}
+
+export function getMizunaHostWindow(): Window | null {
+    if (typeof window === "undefined") return null;
+    if (window.parent && window.parent !== window) {
+        return window.parent;
+    }
+    if (window.opener && !window.opener.closed) {
+        return window.opener as Window;
+    }
+    return null;
+}
+
+export function detectMizunaQueryParam(search?: string): boolean {
+    if (typeof window === "undefined" && search === undefined) return false;
+    const raw = search ?? window.location.search;
+    return new URLSearchParams(raw).get("from") === "mizuna";
+}
+
+function normalizeToFile(blob: Blob, name?: unknown, mimeType?: unknown): File {
+    const resolvedName =
+        typeof name === "string" && name.trim() ? name.trim() : "mizuna-image.png";
+    const resolvedType =
+        typeof mimeType === "string" && mimeType.trim()
+            ? mimeType.trim()
+            : blob.type || "image/png";
+
+    if (blob instanceof File && blob.name === resolvedName) {
+        return blob;
+    }
+    return new File([blob], resolvedName, { type: resolvedType });
+}
+
+function isBlobLike(val: unknown): val is Blob {
+    if (typeof Blob !== "undefined" && val instanceof Blob) return true;
+    return (
+        typeof val === "object" &&
+        val !== null &&
+        typeof (val as Blob).size === "number" &&
+        typeof (val as Blob).slice === "function" &&
+        typeof (val as Blob).type === "string"
+    );
+}
+
+export function initMizunaBridge(explicitSearch?: string): () => void {
+    if (typeof window === "undefined") return () => {};
+
+    if (detectMizunaQueryParam(explicitSearch)) {
+        mizunaModeActive = true;
+        setIsMizunaMode(true);
+    }
+
+    if (!mizunaModeActive) {
+        return () => {};
+    }
+
+    if (!initialized) {
+        messageHandler = (event: MessageEvent) => {
+            if (!isAllowedMizunaOrigin(event.origin)) return;
+            const data = event.data as Record<string, unknown> | null | undefined;
+            if (!data || data.type !== "mizuna:edit-image") return;
+            if (!isBlobLike(data.file)) return;
+
+            setMizunaOrigin(event.origin);
+            const file = normalizeToFile(data.file, data.name, data.mimeType);
+            setIncomingImage({
+                file,
+                name: file.name,
+                mimeType: file.type || "image/png",
+                receivedAt: Date.now(),
+            });
+        };
+        window.addEventListener("message", messageHandler);
+        initialized = true;
+    }
+
+    if (!readySent) {
+        const hostWindow = getMizunaHostWindow();
+        if (hostWindow) {
+            hostWindow.postMessage({ type: "mizuna:tools-ready" }, "*");
+            readySent = true;
+        }
+    }
+
+    return () => {
+        // ルート遷移でLayoutが再評価されてもリスナーを維持するため、テスト時の明示リセット用のみ別関数で提供
+    };
+}
+
+export function resetMizunaBridgeForTest(): void {
+    if (typeof window !== "undefined" && messageHandler) {
+        window.removeEventListener("message", messageHandler);
+    }
+    messageHandler = null;
+    initialized = false;
+    readySent = false;
+    mizunaModeActive = false;
+    setIsMizunaMode(false);
+    setMizunaOrigin(null);
+    setIncomingImage(null);
+    setActiveExporter(null);
+}
+
+export function useMizunaMode(): boolean {
+    return isMizunaMode() || mizunaModeActive;
+}
+
+export function getMizunaIncomingImage(): MizunaIncomingImage | null {
+    return incomingImage();
+}
+
+export function getMizunaTargetOrigin(): string | null {
+    return mizunaOrigin();
+}
+
+export function registerMizunaExporter(exporter: MizunaExporter): () => void {
+    setActiveExporter(() => exporter);
+    return () => {
+        setActiveExporter((cur) => (cur === exporter ? null : cur));
+    };
+}
+
+export function getMizunaActiveExporter(): MizunaExporter | null {
+    return activeExporter();
+}
+
+export function sendMizunaImageResult(editedBlob: Blob, fileName: string): boolean {
+    const hostWindow = getMizunaHostWindow();
+    const targetOrigin = mizunaOrigin();
+    if (!hostWindow || !targetOrigin || !isAllowedMizunaOrigin(targetOrigin)) {
+        return false;
+    }
+    hostWindow.postMessage(
+        {
+            type: "mizuna:image-result",
+            file: editedBlob,
+            name: fileName,
+            mimeType: editedBlob.type || "image/png",
+        },
+        targetOrigin,
+    );
+    return true;
+}
+
+export function sendMizunaCancel(): boolean {
+    const hostWindow = getMizunaHostWindow();
+    const targetOrigin = mizunaOrigin();
+    if (!hostWindow) return false;
+    if (targetOrigin && isAllowedMizunaOrigin(targetOrigin)) {
+        hostWindow.postMessage({ type: "mizuna:tools-cancel" }, targetOrigin);
+        return true;
+    }
+    // まだ mizuna:edit-image を受け取っていない状態でキャンセルする場合、referrer が許可オリジンならそちらへ送信
+    if (typeof document !== "undefined" && document.referrer) {
+        try {
+            const refOrigin = new URL(document.referrer).origin;
+            if (isAllowedMizunaOrigin(refOrigin)) {
+                hostWindow.postMessage({ type: "mizuna:tools-cancel" }, refOrigin);
+                return true;
+            }
+        } catch {
+            // ignore invalid referrer
+        }
+    }
+    return false;
+}

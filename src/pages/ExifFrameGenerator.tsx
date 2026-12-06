@@ -9,6 +9,7 @@ import AdSense from "../components/AdSense";
 import ToolIcon, { type ToolIconName } from "../components/ToolIcon";
 import { delayedCall, playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
+import { getMizunaIncomingImage, registerMizunaExporter } from "../utils/mizunaBridge";
 const isTest = typeof import.meta !== "undefined" && import.meta.env?.MODE === "test";
 
 export default function ExifFrame() {
@@ -2267,15 +2268,56 @@ export default function ExifFrame() {
         }
     };
 
-
     const handleFileChange = async (e: Event) => {
         const target = e.target as HTMLInputElement;
         if (!target.files || target.files.length === 0) return;
+        await loadImageFromFile(target.files[0]);
+    };
 
+    createEffect(
+        () => getMizunaIncomingImage(),
+        (incoming) => {
+            if (incoming) {
+                void loadImageFromFile(incoming.file);
+            }
+        },
+    );
+
+    onSettled(() => {
+        const unregisterExporter = registerMizunaExporter({
+            label: "フレーム画像をMizunaへ反映",
+            exportImage: async () => {
+                const dataUrl = downloadImageSrc();
+                if (preparedDownloadBlob || dataUrl) {
+                    const blob = preparedDownloadBlob ?? dataUrlToBlob(dataUrl);
+                    return {
+                        blob,
+                        fileName: downloadFileName() || `exif-frame-${Date.now()}.png`,
+                    };
+                }
+                if (hasImage() && canvasRef) {
+                    const targetCanvas = canvasRef;
+                    const blob = await new Promise<Blob | null>((resolve) =>
+                        targetCanvas.toBlob((b: Blob | null) => resolve(b), "image/png"),
+                    );
+                    if (blob) {
+                        return {
+                            blob,
+                            fileName: `exif-frame-${Date.now()}.png`,
+                        };
+                    }
+                }
+                return null;
+            },
+        });
+        return () => unregisterExporter();
+    });
+
+
+    const loadImageFromFile = async (file: File) => {
         setHasImage(false);
         rawFileBase64Str = null;
 
-        const file = target.files[0];
         setFileName(file.name);
 
         if (
