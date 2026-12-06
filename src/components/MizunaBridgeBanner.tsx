@@ -8,12 +8,16 @@ import {
     useMizunaMode,
 } from "../utils/mizunaBridge";
 
-export default function MizunaBridgeBanner() {
+interface MizunaBridgeBannerProps {
+    search?: string;
+}
+
+export default function MizunaBridgeBanner(props: MizunaBridgeBannerProps) {
     const [isSending, setIsSending] = createSignal(false);
     const [bannerMsg, setBannerMsg] = createSignal("");
 
     onSettled(() => {
-        const cleanup = initMizunaBridge();
+        const cleanup = initMizunaBridge(props.search);
         return cleanup;
     });
 

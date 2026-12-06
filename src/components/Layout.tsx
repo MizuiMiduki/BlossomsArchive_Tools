@@ -33,6 +33,7 @@ import { CATEGORIES, TOOL_CATEGORIES_CONFIG, getToolIcon } from "../utils/catego
 import ToolIcon from "./ToolIcon";
 import ToolFooterNav from "./ToolFooterNav";
 import MizunaBridgeBanner from "./MizunaBridgeBanner";
+import { detectMizunaQueryParam, useMizunaMode } from "../utils/mizunaBridge";
 
 interface LayoutProps {
     children?: JSX.Element;
@@ -101,7 +102,7 @@ export default function Layout(props: LayoutProps) {
     onSettled(() => {
         let thirdPartyLoaded = false;
         const triggerLoad = () => {
-            if (thirdPartyLoaded) return;
+            if (thirdPartyLoaded || isMizunaEmbed()) return;
             thirdPartyLoaded = true;
             window.removeEventListener("pointerdown", triggerLoad);
             window.removeEventListener("touchstart", triggerLoad);
@@ -170,6 +171,7 @@ export default function Layout(props: LayoutProps) {
         };
 
         const handleGlobalKeyDown = (e: KeyboardEvent) => {
+            if (isMizunaEmbed()) return;
             if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
                 e.preventDefault();
                 setIsPaletteOpen((prev) => !prev);
@@ -220,6 +222,9 @@ export default function Layout(props: LayoutProps) {
     const currentLocale = createMemo(() => getLocaleFromPath(location.pathname));
     const currentUi = createMemo(() => getUiTranslations(currentLocale()));
     const internalPath = createMemo(() => getPathWithoutLocale(currentPath()));
+    const isMizunaEmbed = createMemo(
+        () => useMizunaMode() || detectMizunaQueryParam(location.search),
+    );
 
     const getHeaderTitle = createMemo(() => {
         const trans = ROUTE_TRANSLATIONS[internalPath()]?.[currentLocale()];
@@ -410,14 +415,15 @@ export default function Layout(props: LayoutProps) {
             />
             <Meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
 
-            <Show when={isMenuOpen()}>
+            <Show when={!isMizunaEmbed() && isMenuOpen()}>
                 <div
                     class="ba-sidebar-backdrop ba-hidden-desktop"
                     onClick={() => setIsMenuOpen(false)}
                 />
             </Show>
 
-            {/* サイドメニュー本体 */}
+            {/* サイドメニュー本体（Mizuna 埋め込みモード時は非表示） */}
+            <Show when={!isMizunaEmbed()}>
             <aside
                 class={`ba-sidebar ${isMenuOpen() ? "is-open" : ""} ${
                     !isPcMenuOpen() && !isPcMenuHovered() ? "is-collapsed" : ""
@@ -762,9 +768,11 @@ export default function Layout(props: LayoutProps) {
                     </Show>
                 </div>
             </aside>
+            </Show>
 
             {/* メインエリア */}
             <div class="ba-content-col">
+                <Show when={!isMizunaEmbed()}>
                 <header class="ba-topbar google-anno-skip">
                     <div class="ba-flex ba-items-center ba-gap-3 ba-min-w-0">
                         <button
@@ -800,22 +808,25 @@ export default function Layout(props: LayoutProps) {
                         <ThemeToggle />
                     </div>
                 </header>
+                </Show>
 
                 <main ref={mainRef} class="ba-main">
                     <div class="google-anno-skip ba-w-full ba-min-w-0">
-                        <MizunaBridgeBanner />
+                        <MizunaBridgeBanner search={location.search} />
                         {props.children}
-                        <ToolFooterNav
-                            internalPath={internalPath()}
-                            locale={currentLocale()}
-                            search={location.search}
-                        />
+                        <Show when={!isMizunaEmbed()}>
+                            <ToolFooterNav
+                                internalPath={internalPath()}
+                                locale={currentLocale()}
+                                search={location.search}
+                            />
+                        </Show>
                     </div>
                 </main>
             </div>
 
             {/* クイック検索コマンドパレット（開くまでチャンクを遅延ロードして初回JSを軽量化） */}
-            <Show when={isPaletteOpen()}>
+            <Show when={!isMizunaEmbed() && isPaletteOpen()}>
                 <CommandPalette isOpen={isPaletteOpen()} onClose={() => setIsPaletteOpen(false)} />
             </Show>
         </div>

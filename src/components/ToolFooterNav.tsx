@@ -4,6 +4,7 @@ import { getPathWithLocale, type SupportedLocale } from "../i18n/index";
 import { ROUTE_TRANSLATIONS } from "../i18n/routeTranslations";
 import { getRoutesByCategory, getToolCategory, getToolIcon } from "../utils/categories";
 import ToolIcon from "./ToolIcon";
+import { detectMizunaQueryParam, useMizunaMode } from "../utils/mizunaBridge";
 
 interface ToolFooterNavProps {
     internalPath: string;
@@ -40,6 +41,7 @@ export default function ToolFooterNav(props: ToolFooterNavProps) {
         const r = currentRoute();
         if (!r || r.path === "/" || r.hidden) return false;
         if (isObsMode()) return false;
+        if (useMizunaMode() || detectMizunaQueryParam(props.search)) return false;
         return true;
     });
 

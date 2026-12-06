@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen, fireEvent } from "@solidjs/testing-library";
+import { createRouter, memoryHistory } from "@solidjs/router";
+import Layout from "../components/Layout";
 import MizunaBridgeBanner from "../components/MizunaBridgeBanner";
 import {
     ALLOWED_MIZUNA_ORIGINS,
@@ -142,5 +144,58 @@ describe("mizunaBridge postMessage protocol", () => {
 
         unregister();
         vi.unstubAllGlobals();
+    });
+
+    it("?from=mizuna 時は Layout のヘッダー・サイドバー・フッターナビを非表示にし、MizunaBridgeBanner と本体のみ表示すること", async () => {
+        const history = memoryHistory();
+        history.set({ value: "/image-converter?from=mizuna" });
+        const EmbedRouter = createRouter({
+            history,
+            routes: [
+                {
+                    path: "/image-converter",
+                    component: () => <div>画像エディタ本体</div>,
+                },
+            ],
+        });
+
+        const { container } = render(() => (
+            <EmbedRouter>
+                {(props) => <Layout>{props.children}</Layout>}
+            </EmbedRouter>
+        ));
+        await Promise.resolve();
+
+        expect(screen.getByText("Mizuna 連携モード")).toBeInTheDocument();
+        expect(screen.getByText("画像エディタ本体")).toBeInTheDocument();
+        expect(container.querySelector("header.ba-topbar")).toBeNull();
+        expect(container.querySelector("aside.ba-sidebar")).toBeNull();
+        expect(screen.queryByText("関連ツール（次に使いやすいツール）")).not.toBeInTheDocument();
+    });
+
+    it("?from=mizuna 時は AdSense コンポーネントが広告ユニットを描画しないこと", async () => {
+        vi.resetModules();
+        vi.stubEnv("VITE_ADSENSE_CLIENT_ID", "ca-pub-test123");
+        vi.stubEnv("VITE_ADSENSE_DEFAULT_SLOT", "1234567890");
+        window.history.replaceState(null, "", "/image-converter?from=mizuna");
+
+        const { default: ConfiguredAdSense } = await import("../components/AdSense");
+        const history = memoryHistory();
+        history.set({ value: "/image-converter?from=mizuna" });
+        const AdRouter = createRouter({
+            history,
+            routes: [
+                {
+                    path: "/image-converter",
+                    component: () => <ConfiguredAdSense />,
+                },
+            ],
+        });
+
+        const { container } = render(() => <AdRouter />);
+        await Promise.resolve();
+        expect(container.querySelector(".ba-adsense")).toBeNull();
+
+        vi.unstubAllEnvs();
     });
 });

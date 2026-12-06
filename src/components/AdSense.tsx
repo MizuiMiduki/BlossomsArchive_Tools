@@ -1,5 +1,6 @@
 import { createEffect, Show } from "solid-js";
 import { useLocation } from "@solidjs/router";
+import { detectMizunaQueryParam, useMizunaMode } from "../utils/mizunaBridge";
 
 interface AdSenseProps {
     slot?: string;
@@ -113,7 +114,7 @@ function AdSenseUnit(props: AdSenseProps) {
 
 export default function AdSense(props: AdSenseProps) {
     return (
-        <Show when={CLIENT_ID}>
+        <Show when={CLIENT_ID && !useMizunaMode() && !detectMizunaQueryParam()}>
             <AdSenseUnit {...props} />
         </Show>
     );
