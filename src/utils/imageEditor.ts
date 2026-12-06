@@ -173,6 +173,27 @@ export interface SignatureConfig {
 
 export type SnsSplitPreset = "none" | "h2" | "h3" | "h4" | "grid2x2";
 
+export interface ExifRemovalSelection {
+    gps: boolean;
+    dateTime: boolean;
+    camera: boolean;
+    other: boolean;
+}
+
+export const DEFAULT_EXIF_REMOVAL_SELECTION: ExifRemovalSelection = {
+    gps: true,
+    dateTime: true,
+    camera: true,
+    other: true,
+};
+
+export interface ExifCategoryCounts {
+    gps: number;
+    dateTime: number;
+    camera: number;
+    other: number;
+}
+
 export interface ExifInspectionResult {
     hasExif: boolean;
     hasGps: boolean;
@@ -180,6 +201,8 @@ export interface ExifInspectionResult {
     dateTime: string;
     gpsSummary: string;
     tagCount: number;
+    categoryCounts?: ExifCategoryCounts;
+    rawExifObj?: Record<string, unknown> | null;
 }
 
 export interface ImageEditorState {
@@ -1080,6 +1103,220 @@ export function drawSignatureToContext(
     ctx.restore();
 }
 
+const DATE_TIME_0TH_TAGS = new Set<number>(
+    [piexif.ImageIFD.DateTime].filter((v): v is number => typeof v === "number"),
+);
+
+const DATE_TIME_EXIF_TAGS = new Set<number>(
+    [
+        piexif.ExifIFD.DateTimeOriginal,
+        piexif.ExifIFD.DateTimeDigitized,
+        piexif.ExifIFD.SubSecTime,
+        piexif.ExifIFD.SubSecTimeOriginal,
+        piexif.ExifIFD.SubSecTimeDigitized,
+        piexif.ExifIFD.OffsetTime,
+        piexif.ExifIFD.OffsetTimeOriginal,
+        piexif.ExifIFD.OffsetTimeDigitized,
+    ].filter((v): v is number => typeof v === "number"),
+);
+
+const CAMERA_0TH_TAGS = new Set<number>(
+    [piexif.ImageIFD.Make, piexif.ImageIFD.Model].filter((v): v is number => typeof v === "number"),
+);
+
+const CAMERA_EXIF_TAGS = new Set<number>(
+    [
+        piexif.ExifIFD.ExposureTime,
+        piexif.ExifIFD.FNumber,
+        piexif.ExifIFD.ExposureProgram,
+        piexif.ExifIFD.ISOSpeedRatings,
+        piexif.ExifIFD.SensitivityType,
+        piexif.ExifIFD.ShutterSpeedValue,
+        piexif.ExifIFD.ApertureValue,
+        piexif.ExifIFD.BrightnessValue,
+        piexif.ExifIFD.ExposureBiasValue,
+        piexif.ExifIFD.MaxApertureValue,
+        piexif.ExifIFD.MeteringMode,
+        piexif.ExifIFD.LightSource,
+        piexif.ExifIFD.Flash,
+        piexif.ExifIFD.FocalLength,
+        piexif.ExifIFD.FocalLengthIn35mmFilm,
+        piexif.ExifIFD.ExposureMode,
+        piexif.ExifIFD.WhiteBalance,
+        piexif.ExifIFD.SceneCaptureType,
+        piexif.ExifIFD.LensSpecification,
+        piexif.ExifIFD.LensMake,
+        piexif.ExifIFD.LensModel,
+        piexif.ExifIFD.CameraOwnerName,
+        piexif.ExifIFD.BodySerialNumber,
+        piexif.ExifIFD.LensSerialNumber,
+    ].filter((v): v is number => typeof v === "number"),
+);
+
+const STRUCTURAL_0TH_TAGS = new Set<number>(
+    [
+        piexif.ImageIFD.Orientation,
+        piexif.ImageIFD.ImageWidth,
+        piexif.ImageIFD.ImageLength,
+        piexif.ImageIFD.ExifTag,
+        piexif.ImageIFD.GPSTag,
+    ].filter((v): v is number => typeof v === "number"),
+);
+
+const STRUCTURAL_EXIF_TAGS = new Set<number>(
+    [
+        piexif.ExifIFD.PixelXDimension,
+        piexif.ExifIFD.PixelYDimension,
+    ].filter((v): v is number => typeof v === "number"),
+);
+
+function countExifCategories(exifObj: Record<string, unknown>): ExifCategoryCounts {
+    const ifd0 = (exifObj["0th"] as Record<string, unknown> | undefined) || {};
+    const exifIfd = (exifObj.Exif as Record<string, unknown> | undefined) || {};
+    const gpsIfd = (exifObj.GPS as Record<string, unknown> | undefined) || {};
+    const ifd1 = (exifObj["1st"] as Record<string, unknown> | undefined) || {};
+    const interop = (exifObj.Interop as Record<string, unknown> | undefined) || {};
+
+    let dateTime = 0;
+    let camera = 0;
+    let other = 0;
+
+    for (const key of Object.keys(ifd0)) {
+        const tag = Number(key);
+        if (DATE_TIME_0TH_TAGS.has(tag)) dateTime++;
+        else if (CAMERA_0TH_TAGS.has(tag)) camera++;
+        else if (!STRUCTURAL_0TH_TAGS.has(tag)) other++;
+    }
+    for (const key of Object.keys(exifIfd)) {
+        const tag = Number(key);
+        if (DATE_TIME_EXIF_TAGS.has(tag)) dateTime++;
+        else if (CAMERA_EXIF_TAGS.has(tag)) camera++;
+        else if (!STRUCTURAL_EXIF_TAGS.has(tag)) other++;
+    }
+    other += Object.keys(ifd1).length + Object.keys(interop).length;
+    if (exifObj.thumbnail) other += 1;
+
+    return {
+        gps: Object.keys(gpsIfd).length,
+        dateTime,
+        camera,
+        other,
+    };
+}
+
+export function filterExifObject(
+    rawExifObj: Record<string, unknown>,
+    selection: ExifRemovalSelection,
+    exportWidth: number,
+    exportHeight: number,
+): Record<string, unknown> | null {
+    if (selection.gps && selection.dateTime && selection.camera && selection.other) {
+        return null;
+    }
+
+    const ifd0Src = (rawExifObj["0th"] as Record<string, unknown> | undefined) || {};
+    const exifSrc = (rawExifObj.Exif as Record<string, unknown> | undefined) || {};
+    const gpsSrc = (rawExifObj.GPS as Record<string, unknown> | undefined) || {};
+    const ifd1Src = (rawExifObj["1st"] as Record<string, unknown> | undefined) || {};
+    const interopSrc = (rawExifObj.Interop as Record<string, unknown> | undefined) || {};
+
+    const next0th: Record<string, unknown> = {};
+    for (const [key, val] of Object.entries(ifd0Src)) {
+        const tag = Number(key);
+        if (tag === piexif.ImageIFD.GPSTag && selection.gps) continue;
+        if (DATE_TIME_0TH_TAGS.has(tag)) {
+            if (!selection.dateTime) next0th[key] = val;
+        } else if (CAMERA_0TH_TAGS.has(tag)) {
+            if (!selection.camera) next0th[key] = val;
+        } else if (STRUCTURAL_0TH_TAGS.has(tag)) {
+            next0th[key] = val;
+        } else if (!selection.other) {
+            next0th[key] = val;
+        }
+    }
+
+    const nextExif: Record<string, unknown> = {};
+    for (const [key, val] of Object.entries(exifSrc)) {
+        const tag = Number(key);
+        if (DATE_TIME_EXIF_TAGS.has(tag)) {
+            if (!selection.dateTime) nextExif[key] = val;
+        } else if (CAMERA_EXIF_TAGS.has(tag)) {
+            if (!selection.camera) nextExif[key] = val;
+        } else if (STRUCTURAL_EXIF_TAGS.has(tag)) {
+            nextExif[key] = val;
+        } else if (!selection.other) {
+            nextExif[key] = val;
+        }
+    }
+
+    const nextGps: Record<string, unknown> = selection.gps ? {} : { ...gpsSrc };
+    const next1st: Record<string, unknown> = selection.other ? {} : { ...ifd1Src };
+    const nextInterop: Record<string, unknown> = selection.other ? {} : { ...interopSrc };
+
+    const hasRemainingNonStructural =
+        Object.keys(next0th).some((k) => !STRUCTURAL_0TH_TAGS.has(Number(k))) ||
+        Object.keys(nextExif).some((k) => !STRUCTURAL_EXIF_TAGS.has(Number(k))) ||
+        Object.keys(nextGps).length > 0 ||
+        Object.keys(next1st).length > 0 ||
+        Object.keys(nextInterop).length > 0;
+
+    if (!hasRemainingNonStructural) {
+        return null;
+    }
+
+    next0th[String(piexif.ImageIFD.Orientation)] = 1;
+    next0th[String(piexif.ImageIFD.ImageWidth)] = Math.max(1, Math.round(exportWidth));
+    next0th[String(piexif.ImageIFD.ImageLength)] = Math.max(1, Math.round(exportHeight));
+    if (Object.keys(nextExif).length > 0) {
+        nextExif[String(piexif.ExifIFD.PixelXDimension)] = Math.max(1, Math.round(exportWidth));
+        nextExif[String(piexif.ExifIFD.PixelYDimension)] = Math.max(1, Math.round(exportHeight));
+    }
+
+    const result: Record<string, unknown> = {
+        "0th": next0th,
+        Exif: nextExif,
+        GPS: nextGps,
+        "1st": next1st,
+        Interop: nextInterop,
+    };
+    if (!selection.other && rawExifObj.thumbnail) {
+        result.thumbnail = rawExifObj.thumbnail;
+    }
+    return result;
+}
+
+export async function applySelectiveExifToJpegBlob(
+    blob: Blob,
+    rawExifObj: Record<string, unknown> | null | undefined,
+    selection: ExifRemovalSelection,
+    exportWidth: number,
+    exportHeight: number,
+): Promise<Blob> {
+    if (!rawExifObj) return blob;
+    const filtered = filterExifObject(rawExifObj, selection, exportWidth, exportHeight);
+    if (!filtered) return blob;
+
+    try {
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) {
+            return blob;
+        }
+        let binary = "";
+        for (let i = 0; i < bytes.length; i++) {
+            binary += String.fromCharCode(bytes[i]);
+        }
+        const exifDump = piexif.dump(filtered as unknown as Parameters<typeof piexif.dump>[0]);
+        const updatedBinary = piexif.insert(exifDump, binary);
+        const outBytes = new Uint8Array(updatedBinary.length);
+        for (let i = 0; i < updatedBinary.length; i++) {
+            outBytes[i] = updatedBinary.charCodeAt(i) & 0xff;
+        }
+        return new Blob([outBytes], { type: "image/jpeg" });
+    } catch {
+        return blob;
+    }
+}
+
 export async function inspectImageExif(file: File): Promise<ExifInspectionResult> {
     const empty: ExifInspectionResult = {
         hasExif: false,
@@ -1088,6 +1325,8 @@ export async function inspectImageExif(file: File): Promise<ExifInspectionResult
         dateTime: "なし",
         gpsSummary: "位置情報なし",
         tagCount: 0,
+        categoryCounts: { gps: 0, dateTime: 0, camera: 0, other: 0 },
+        rawExifObj: null,
     };
 
     try {
@@ -1118,14 +1357,17 @@ export async function inspectImageExif(file: File): Promise<ExifInspectionResult
             String(exifIfd[piexif.ExifIFD.DateTimeOriginal] ?? ifd0[piexif.ImageIFD.DateTime] ?? "").trim() ||
             "なし";
         const hasGps = Object.keys(gpsIfd).length > 0;
+        const categoryCounts = countExifCategories(exifObj as unknown as Record<string, unknown>);
 
         return {
             hasExif: tagCount > 0,
             hasGps,
             camera,
             dateTime,
-            gpsSummary: hasGps ? "GPS 位置情報あり（書き出し時に自動削除）" : "位置情報なし",
+            gpsSummary: hasGps ? "GPS 位置情報あり" : "位置情報なし",
             tagCount,
+            categoryCounts,
+            rawExifObj: exifObj as unknown as Record<string, unknown>,
         };
     } catch {
         return empty;

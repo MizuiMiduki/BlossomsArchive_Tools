@@ -7,6 +7,7 @@ import {
     clampCropRect,
     createInitialEditorState,
     createStoredZipBlob,
+    filterExifObject,
     getSnsSplitRegions,
     getTransformedDimensions,
     hitTestShapeLayer,
@@ -87,6 +88,28 @@ describe("imageEditor utils", () => {
         const exif = await inspectImageExif(nonJpeg);
         expect(exif.hasExif).toBe(false);
         expect(exif.hasGps).toBe(false);
+
+        const sampleExif = {
+            "0th": { "271": "Sony", "272": "ILCE-7M4", "306": "2026:12:06 10:00:00", "34853": 100 },
+            Exif: { "36867": "2026:12:06 10:00:00", "37386": [50, 1] },
+            GPS: { "2": [[35, 1], [40, 1], [0, 1]] },
+            "1st": {},
+            Interop: {},
+        };
+        expect(
+            filterExifObject(sampleExif, { gps: true, dateTime: true, camera: true, other: true }, 800, 600),
+        ).toBeNull();
+        const gpsOnlyRemoved = filterExifObject(
+            sampleExif,
+            { gps: true, dateTime: false, camera: false, other: false },
+            800,
+            600,
+        );
+        expect(gpsOnlyRemoved).not.toBeNull();
+        expect(gpsOnlyRemoved?.GPS).toEqual({});
+        expect((gpsOnlyRemoved?.["0th"] as Record<string, unknown>)["34853"]).toBeUndefined();
+        expect((gpsOnlyRemoved?.["0th"] as Record<string, unknown>)["271"]).toBe("Sony");
+        expect((gpsOnlyRemoved?.Exif as Record<string, unknown>)["36867"]).toBe("2026:12:06 10:00:00");
 
         expect(
             hitTestShapeLayer(
@@ -362,5 +385,22 @@ describe("ImageEditor page", () => {
         fireEvent.click(screen.getByRole("button", { name: "分割画像を作成" }));
         expect(await screen.findByRole("button", { name: "Part 1 を反映" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Part 2 を反映" })).toBeInTheDocument();
+
+        // EXIF削除タブでカテゴリごとの削除・保持選択ができること
+        fireEvent.click(screen.getByRole("tab", { name: "EXIF削除" }));
+        const gpsCheckbox = screen.getByRole("checkbox", { name: /GPS 位置情報を削除/ }) as HTMLInputElement;
+        const cameraCheckbox = screen.getByRole("checkbox", {
+            name: /カメラ・レンズ・撮影設定を削除/,
+        }) as HTMLInputElement;
+        expect(gpsCheckbox.checked).toBe(true);
+        expect(cameraCheckbox.checked).toBe(true);
+        fireEvent.click(cameraCheckbox);
+        expect(cameraCheckbox.checked).toBe(false);
+        expect(gpsCheckbox.checked).toBe(true);
+        fireEvent.click(screen.getByRole("button", { name: "すべて残す" }));
+        expect(gpsCheckbox.checked).toBe(false);
+        fireEvent.click(screen.getByRole("button", { name: "すべて削除" }));
+        expect(gpsCheckbox.checked).toBe(true);
+        expect(cameraCheckbox.checked).toBe(true);
     });
 });

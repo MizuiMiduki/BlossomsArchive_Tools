@@ -13,6 +13,7 @@ import {
 } from "../utils/mizunaBridge";
 import {
     applyAspectRatioToCrop,
+    applySelectiveExifToJpegBlob,
     clampCropRect,
     clampNumber,
     cloneEditorState,
@@ -20,6 +21,7 @@ import {
     createStoredZipBlob,
     DEFAULT_COLOR_ADJUSTMENTS,
     DEFAULT_CROP_RECT,
+    DEFAULT_EXIF_REMOVAL_SELECTION,
     detectFaceRegionsInImage,
     getSnsSplitRegions,
     getTransformedDimensions,
@@ -33,6 +35,7 @@ import {
     type CropRect,
     type EditorToolTab,
     type ExifInspectionResult,
+    type ExifRemovalSelection,
     type FacePrivacyRegion,
     type ImageEditorState,
     type MosaicRegion,
@@ -334,6 +337,9 @@ export default function ImageEditor() {
     const [snsSplitPreset, setSnsSplitPreset] = createSignal<SnsSplitPreset>("none");
     const [splitSlices, setSplitSlices] = createSignal<Array<{ blob: Blob; fileName: string; previewUrl: string }>>([]);
     const [exifInfo, setExifInfo] = createSignal<ExifInspectionResult | null>(null);
+    const [exifRemovalSelection, setExifRemovalSelection] = createSignal<ExifRemovalSelection>({
+        ...DEFAULT_EXIF_REMOVAL_SELECTION,
+    });
 
     const [dragState, setDragState] = createSignal<DragInteraction | null>(null);
 
@@ -528,9 +534,19 @@ export default function ImageEditor() {
             outCanvas.toBlob((b) => resolve(b), mime, mime === "image/png" ? undefined : quality);
         });
         if (!blob) return null;
+        const finalBlob =
+            mime === "image/jpeg"
+                ? await applySelectiveExifToJpegBlob(
+                      blob,
+                      exifInfo()?.rawExifObj,
+                      exifRemovalSelection(),
+                      outCanvas.width,
+                      outCanvas.height,
+                  )
+                : blob;
         const ext = mime === "image/jpeg" ? "jpg" : mime === "image/webp" ? "webp" : "png";
         const baseName = sourceFileName().replace(/\.[^.]+$/, "") || "edited-image";
-        return { blob, fileName: `${baseName}_edited.${ext}` };
+        return { blob: finalBlob, fileName: `${baseName}_edited.${ext}` };
     };
 
     onSettled(() => {
@@ -557,7 +573,15 @@ export default function ImageEditor() {
             return;
         }
         triggerSafeBlobDownload(result.blob, result.fileName);
-        setStatusMessage(`「${result.fileName}」をダウンロードしました（EXIF/GPS削除済み）。`);
+        const sel = exifRemovalSelection();
+        const removesAll =
+            exportFormat() !== "image/jpeg" ||
+            (sel.gps && sel.dateTime && sel.camera && sel.other);
+        setStatusMessage(
+            removesAll
+                ? `「${result.fileName}」をダウンロードしました（EXIF/GPS削除済み）。`
+                : `「${result.fileName}」をダウンロードしました（選択したEXIF項目を削除済み）。`,
+        );
     };
 
     const revokeSplitSlices = () => {
@@ -2463,17 +2487,114 @@ export default function ImageEditor() {
 
                         <Show when={activeTool() === "exif"}>
                             <div class="ba-stack-2">
-                                <h2 class="ba-text-xs ba-font-bold ba-text-muted" style={{ margin: 0 }}>
-                                    EXIF・位置情報 (GPS) 確認 & 自動削除
-                                </h2>
+                                <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2">
+                                    <h2 class="ba-text-xs ba-font-bold ba-text-muted" style={{ margin: 0 }}>
+                                        EXIF・位置情報 (GPS) 確認 & 選択削除
+                                    </h2>
+                                    <div class="ba-flex ba-items-center ba-gap-1">
+                                        <button
+                                            type="button"
+                                            class="ba-btn ba-btn-xs ba-btn-outline"
+                                            onClick={() =>
+                                                setExifRemovalSelection({
+                                                    gps: true,
+                                                    dateTime: true,
+                                                    camera: true,
+                                                    other: true,
+                                                })
+                                            }
+                                        >
+                                            すべて削除
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="ba-btn ba-btn-xs ba-btn-outline"
+                                            onClick={() =>
+                                                setExifRemovalSelection({
+                                                    gps: false,
+                                                    dateTime: false,
+                                                    camera: false,
+                                                    other: false,
+                                                })
+                                            }
+                                        >
+                                            すべて残す
+                                        </button>
+                                    </div>
+                                </div>
                                 <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-3 ba-text-xs">
                                     <span>撮影機材: <strong>{exifInfo()?.camera ?? "なし"}</strong></span>
                                     <span>撮影日時: <strong>{exifInfo()?.dateTime ?? "なし"}</strong></span>
                                     <span>GPS: <strong>{exifInfo()?.gpsSummary ?? "位置情報なし"}</strong></span>
                                     <span>EXIFタグ数: <strong>{exifInfo()?.tagCount ?? 0}</strong></span>
                                 </div>
+                                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-3 ba-text-xs">
+                                    <label class="ba-flex ba-items-center ba-gap-1.5 ba-cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            class="ba-checkbox ba-checkbox-xs"
+                                            checked={exifRemovalSelection().gps}
+                                            onChange={(e) =>
+                                                setExifRemovalSelection((prev) => ({
+                                                    ...prev,
+                                                    gps: e.currentTarget.checked,
+                                                }))
+                                            }
+                                        />
+                                        <span>GPS 位置情報を削除 ({exifInfo()?.categoryCounts?.gps ?? 0})</span>
+                                    </label>
+                                    <label class="ba-flex ba-items-center ba-gap-1.5 ba-cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            class="ba-checkbox ba-checkbox-xs"
+                                            checked={exifRemovalSelection().dateTime}
+                                            onChange={(e) =>
+                                                setExifRemovalSelection((prev) => ({
+                                                    ...prev,
+                                                    dateTime: e.currentTarget.checked,
+                                                }))
+                                            }
+                                        />
+                                        <span>撮影日時を削除 ({exifInfo()?.categoryCounts?.dateTime ?? 0})</span>
+                                    </label>
+                                    <label class="ba-flex ba-items-center ba-gap-1.5 ba-cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            class="ba-checkbox ba-checkbox-xs"
+                                            checked={exifRemovalSelection().camera}
+                                            onChange={(e) =>
+                                                setExifRemovalSelection((prev) => ({
+                                                    ...prev,
+                                                    camera: e.currentTarget.checked,
+                                                }))
+                                            }
+                                        />
+                                        <span>カメラ・レンズ・撮影設定を削除 ({exifInfo()?.categoryCounts?.camera ?? 0})</span>
+                                    </label>
+                                    <label class="ba-flex ba-items-center ba-gap-1.5 ba-cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            class="ba-checkbox ba-checkbox-xs"
+                                            checked={exifRemovalSelection().other}
+                                            onChange={(e) =>
+                                                setExifRemovalSelection((prev) => ({
+                                                    ...prev,
+                                                    other: e.currentTarget.checked,
+                                                }))
+                                            }
+                                        />
+                                        <span>その他・サムネイルを削除 ({exifInfo()?.categoryCounts?.other ?? 0})</span>
+                                    </label>
+                                </div>
                                 <p class="ba-text-xs ba-text-muted" style={{ margin: 0 }}>
-                                    ※ Canvas 書き出し（ダウンロード / Mizuna反映）時にすべての EXIF・GPS 位置情報は完全に削除されます。
+                                    {exifRemovalSelection().gps &&
+                                    exifRemovalSelection().dateTime &&
+                                    exifRemovalSelection().camera &&
+                                    exifRemovalSelection().other
+                                        ? "※ 書き出し時にすべての EXIF・GPS 位置情報が削除されます。"
+                                        : exportFormat() === "image/jpeg"
+                                          ? "※ チェックを外した項目のみ保持し、チェックした項目を削除して JPEG 書き出しします。"
+                                          : "※ 選択した EXIF の保持は JPEG 書き出し時のみ有効です（PNG / WebP ではすべて削除されます）。"}
                                 </p>
                             </div>
                         </Show>
