@@ -28,6 +28,7 @@ import {
     hitTestShapeLayer,
     inspectImageExif,
     renderEditedCanvas,
+    resizeCropWithCornerHandle,
     sliceCanvasForSns,
     TEXT_FONT_OPTIONS,
     type ColorFilterPreset,
@@ -900,38 +901,18 @@ export default function ImageEditor() {
         }
 
         if (drag.kind === "crop-handle") {
-            const c = drag.startCrop;
-            let left = c.x;
-            let top = c.y;
-            let right = c.x + c.width;
-            let bottom = c.y + c.height;
             const dx = pos.x - drag.startX;
             const dy = pos.y - drag.startY;
-
-            if (drag.corner === "nw" || drag.corner === "sw") {
-                left = clampNumber(c.x + dx, 0, right - 0.08, c.x);
-            }
-            if (drag.corner === "ne" || drag.corner === "se") {
-                right = clampNumber(c.x + c.width + dx, left + 0.08, 1, c.x + c.width);
-            }
-            if (drag.corner === "nw" || drag.corner === "ne") {
-                top = clampNumber(c.y + dy, 0, bottom - 0.08, c.y);
-            }
-            if (drag.corner === "sw" || drag.corner === "se") {
-                bottom = clampNumber(c.y + c.height + dy, top + 0.08, 1, c.y + c.height);
-            }
-
-            const rawRect: CropRect = {
-                x: left,
-                y: top,
-                width: right - left,
-                height: bottom - top,
-            };
             const dims = transformedDims();
-            const nextCrop =
-                editorState().cropAspect === "free"
-                    ? clampCropRect(rawRect)
-                    : applyAspectRatioToCrop(rawRect, editorState().cropAspect, dims.width, dims.height);
+            const nextCrop = resizeCropWithCornerHandle(
+                drag.startCrop,
+                drag.corner,
+                dx,
+                dy,
+                editorState().cropAspect,
+                dims.width,
+                dims.height,
+            );
             setEditorState((prev) => ({ ...prev, crop: nextCrop }));
         }
     };

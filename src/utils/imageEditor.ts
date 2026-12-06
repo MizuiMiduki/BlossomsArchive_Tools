@@ -381,6 +381,66 @@ export function applyAspectRatioToCrop(
     });
 }
 
+export type CropCornerHandle = "nw" | "ne" | "sw" | "se";
+
+export function resizeCropWithCornerHandle(
+    startCrop: CropRect,
+    corner: CropCornerHandle,
+    dx: number,
+    dy: number,
+    aspect: CropAspectPreset,
+    canvasWidth: number,
+    canvasHeight: number,
+): CropRect {
+    const c = clampCropRect(startCrop);
+    const anchorX = corner === "nw" || corner === "sw" ? c.x + c.width : c.x;
+    const anchorY = corner === "nw" || corner === "ne" ? c.y + c.height : c.y;
+    const maxW = corner === "nw" || corner === "sw" ? anchorX : 1 - anchorX;
+    const maxH = corner === "nw" || corner === "ne" ? anchorY : 1 - anchorY;
+
+    const rawW = corner === "nw" || corner === "sw" ? anchorX - (c.x + dx) : c.x + c.width + dx - anchorX;
+    const rawH = corner === "nw" || corner === "ne" ? anchorY - (c.y + dy) : c.y + c.height + dy - anchorY;
+    const minSize = 0.05;
+
+    const ratio = getAspectRatioValue(aspect);
+    let w: number;
+    let h: number;
+
+    if (!ratio || canvasWidth <= 0 || canvasHeight <= 0) {
+        w = Math.min(maxW, Math.max(Math.min(minSize, maxW), rawW));
+        h = Math.min(maxH, Math.max(Math.min(minSize, maxH), rawH));
+    } else {
+        const targetNormRatio = ratio * (canvasHeight / canvasWidth);
+        if (Math.abs(dx) >= Math.abs(dy)) {
+            w = Math.max(0.01, rawW);
+            h = w / targetNormRatio;
+        } else {
+            h = Math.max(0.01, rawH);
+            w = h * targetNormRatio;
+        }
+        if (w < minSize) {
+            w = minSize;
+            h = w / targetNormRatio;
+        }
+        if (h < minSize) {
+            h = minSize;
+            w = h * targetNormRatio;
+        }
+        if (w > maxW) {
+            w = maxW;
+            h = w / targetNormRatio;
+        }
+        if (h > maxH) {
+            h = maxH;
+            w = h * targetNormRatio;
+        }
+    }
+
+    const x = corner === "nw" || corner === "sw" ? anchorX - w : anchorX;
+    const y = corner === "nw" || corner === "ne" ? anchorY - h : anchorY;
+    return clampCropRect({ x, y, width: w, height: h });
+}
+
 export function isFullCrop(crop: CropRect): boolean {
     return (
         Math.abs(crop.x) < 0.002 &&

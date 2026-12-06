@@ -13,6 +13,7 @@ import {
     hitTestShapeLayer,
     inspectImageExif,
     renderEditedCanvas,
+    resizeCropWithCornerHandle,
     resolveTextFontFamily,
     sliceCanvasForSns,
 } from "../utils/imageEditor";
@@ -68,6 +69,35 @@ describe("imageEditor utils", () => {
             1000,
         );
         expect((golden.width * 1000) / (golden.height * 1000)).toBeCloseTo((1 + Math.sqrt(5)) / 2, 2);
+
+        // コーナーハンドルリサイズ時に反対側の基準点が動かないこと
+        const seResized = resizeCropWithCornerHandle(
+            { x: 0.2, y: 0.2, width: 0.4, height: 0.4 },
+            "se",
+            0.2,
+            0.1,
+            "1:1",
+            1000,
+            1000,
+        );
+        expect(seResized.x).toBeCloseTo(0.2, 5);
+        expect(seResized.y).toBeCloseTo(0.2, 5);
+        expect(seResized.width).toBeCloseTo(0.6, 5);
+        expect(seResized.height).toBeCloseTo(0.6, 5);
+
+        const nwResized = resizeCropWithCornerHandle(
+            { x: 0.2, y: 0.2, width: 0.4, height: 0.4 },
+            "nw",
+            -0.1,
+            -0.1,
+            "1:1",
+            1000,
+            1000,
+        );
+        expect(nwResized.x + nwResized.width).toBeCloseTo(0.6, 5);
+        expect(nwResized.y + nwResized.height).toBeCloseTo(0.6, 5);
+        expect(nwResized.x).toBeCloseTo(0.1, 5);
+        expect(nwResized.y).toBeCloseTo(0.1, 5);
     });
 
     it("色調補正フィルタ文字列が境界値・NaN を防御して生成されること", () => {
