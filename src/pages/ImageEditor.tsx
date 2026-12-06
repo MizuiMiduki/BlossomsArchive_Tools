@@ -8,6 +8,7 @@ import {
     getMizunaIncomingImage,
     registerMizunaExporter,
     useMizunaMode,
+    type MizunaEditorPresets,
 } from "../utils/mizunaBridge";
 import {
     applyAspectRatioToCrop,
@@ -387,7 +388,7 @@ export default function ImageEditor() {
         activeObjectUrl = null;
     };
 
-    const loadImageFile = (file: File) => {
+    const loadImageFile = (file: File, presets?: MizunaEditorPresets) => {
         if (!file.type.startsWith("image/") && !/\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(file.name)) {
             setStatusMessage("画像ファイルを選択してください。");
             return;
@@ -403,7 +404,61 @@ export default function ImageEditor() {
         img.onload = () => {
             setSourceImage(img);
             setSourceFileName(file.name || "edited-image.png");
-            setEditorState(createInitialEditorState());
+            const baseState = createInitialEditorState();
+            if (presets?.watermark) {
+                baseState.watermark = {
+                    ...baseState.watermark,
+                    ...(typeof presets.watermark.enabled === "boolean"
+                        ? { enabled: presets.watermark.enabled }
+                        : {}),
+                    ...(typeof presets.watermark.text === "string"
+                        ? { text: presets.watermark.text }
+                        : {}),
+                    ...(presets.watermark.pattern
+                        ? {
+                              pattern:
+                                  presets.watermark.pattern === "center-huge"
+                                      ? "center"
+                                      : presets.watermark.pattern,
+                          }
+                        : {}),
+                    ...(typeof presets.watermark.opacity === "number"
+                        ? {
+                              opacity: clampNumber(
+                                  presets.watermark.opacity,
+                                  0.05,
+                                  1,
+                                  baseState.watermark.opacity,
+                              ),
+                          }
+                        : {}),
+                };
+            }
+            if (presets?.signature) {
+                baseState.signature = {
+                    ...baseState.signature,
+                    ...(typeof presets.signature.enabled === "boolean"
+                        ? { enabled: presets.signature.enabled }
+                        : {}),
+                    ...(typeof presets.signature.text === "string"
+                        ? { text: presets.signature.text }
+                        : {}),
+                    ...(presets.signature.position
+                        ? { position: presets.signature.position }
+                        : {}),
+                    ...(typeof presets.signature.opacity === "number"
+                        ? {
+                              opacity: clampNumber(
+                                  presets.signature.opacity,
+                                  0.1,
+                                  1,
+                                  baseState.signature.opacity,
+                              ),
+                          }
+                        : {}),
+                };
+            }
+            setEditorState(baseState);
             setHistoryPast([]);
             setHistoryFuture([]);
             setSelectedTextId(null);
@@ -442,7 +497,7 @@ export default function ImageEditor() {
         () => getMizunaIncomingImage(),
         (incoming) => {
             if (incoming) {
-                loadImageFile(incoming.file);
+                loadImageFile(incoming.file, incoming.presets);
             }
         },
     );
