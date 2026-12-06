@@ -44,6 +44,30 @@ describe("imageEditor utils", () => {
             500,
         );
         expect(square.width * 1000).toBeCloseTo(square.height * 500, 0);
+
+        const vertical = applyAspectRatioToCrop(
+            { x: 0.1, y: 0.1, width: 0.6, height: 0.6 },
+            "9:16",
+            1000,
+            1000,
+        );
+        expect((vertical.width * 1000) / (vertical.height * 1000)).toBeCloseTo(9 / 16, 2);
+
+        const igPortrait = applyAspectRatioToCrop(
+            { x: 0.1, y: 0.1, width: 0.6, height: 0.6 },
+            "4:5",
+            1000,
+            1000,
+        );
+        expect((igPortrait.width * 1000) / (igPortrait.height * 1000)).toBeCloseTo(4 / 5, 2);
+
+        const golden = applyAspectRatioToCrop(
+            { x: 0.1, y: 0.1, width: 0.6, height: 0.6 },
+            "golden",
+            1000,
+            1000,
+        );
+        expect((golden.width * 1000) / (golden.height * 1000)).toBeCloseTo((1 + Math.sqrt(5)) / 2, 2);
     });
 
     it("色調補正フィルタ文字列が境界値・NaN を防御して生成されること", () => {
@@ -279,6 +303,12 @@ describe("ImageEditor page", () => {
         await Promise.resolve();
 
         expect(await screen.findByRole("tab", { name: "切り抜き" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "3:4" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "3:2" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "9:16" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "4:5" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "21:9" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "黄金比" })).toBeInTheDocument();
         const toolbar = screen.getByRole("tablist", { name: "画像編集ツールバー" });
         expect(toolbar.classList.contains("ba-exif-dock")).toBe(true);
         expect(toolbar.querySelector(".ba-exif-dock-inner")).not.toBeNull();
@@ -367,6 +397,12 @@ describe("ImageEditor page", () => {
         await Promise.resolve();
 
         expect(await screen.findByRole("tab", { name: "切り抜き" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "3:4" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "3:2" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "9:16" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "4:5" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "21:9" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "黄金比" })).toBeInTheDocument();
         const toolbar = screen.getByRole("tablist", { name: "画像編集ツールバー" });
         expect(toolbar.classList.contains("ba-exif-dock")).toBe(true);
         expect(toolbar.querySelector(".ba-exif-dock-inner")).not.toBeNull();

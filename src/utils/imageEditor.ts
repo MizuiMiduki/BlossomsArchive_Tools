@@ -16,7 +16,19 @@ export type EditorToolTab =
     | "sns-split"
     | "exif";
 
-export type CropAspectPreset = "free" | "1:1" | "4:3" | "16:9";
+export type CropAspectPreset =
+    | "free"
+    | "1:1"
+    | "4:3"
+    | "3:4"
+    | "3:2"
+    | "2:3"
+    | "16:9"
+    | "9:16"
+    | "4:5"
+    | "5:4"
+    | "21:9"
+    | "golden";
 
 export type ColorFilterPreset = "none" | "film" | "cinema" | "mono" | "retro" | "vivid" | "soft";
 
@@ -315,17 +327,23 @@ export function clampCropRect(rect: CropRect, minSize = 0.05): CropRect {
     return { x, y, width, height };
 }
 
+const CROP_ASPECT_RATIOS: Record<Exclude<CropAspectPreset, "free">, number> = {
+    "1:1": 1,
+    "4:3": 4 / 3,
+    "3:4": 3 / 4,
+    "3:2": 3 / 2,
+    "2:3": 2 / 3,
+    "16:9": 16 / 9,
+    "9:16": 9 / 16,
+    "4:5": 4 / 5,
+    "5:4": 5 / 4,
+    "21:9": 21 / 9,
+    golden: (1 + Math.sqrt(5)) / 2,
+};
+
 export function getAspectRatioValue(aspect: CropAspectPreset): number | null {
-    switch (aspect) {
-        case "1:1":
-            return 1;
-        case "4:3":
-            return 4 / 3;
-        case "16:9":
-            return 16 / 9;
-        default:
-            return null;
-    }
+    if (aspect === "free") return null;
+    return CROP_ASPECT_RATIOS[aspect] ?? null;
 }
 
 export function applyAspectRatioToCrop(

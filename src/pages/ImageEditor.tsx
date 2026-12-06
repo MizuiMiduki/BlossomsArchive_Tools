@@ -213,7 +213,15 @@ const CROP_ASPECTS: Array<{ id: CropAspectPreset; label: string }> = [
     { id: "free", label: "自由" },
     { id: "1:1", label: "1:1" },
     { id: "4:3", label: "4:3" },
+    { id: "3:4", label: "3:4" },
+    { id: "3:2", label: "3:2" },
+    { id: "2:3", label: "2:3" },
     { id: "16:9", label: "16:9" },
+    { id: "9:16", label: "9:16" },
+    { id: "4:5", label: "4:5" },
+    { id: "5:4", label: "5:4" },
+    { id: "21:9", label: "21:9" },
+    { id: "golden", label: "黄金比" },
 ];
 
 const SHAPE_KINDS: Array<{ id: ShapeKind; label: string }> = [
