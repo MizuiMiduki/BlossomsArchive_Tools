@@ -76,4 +76,16 @@ describe("tableConverter utilities", () => {
         expect(t3.headers).toEqual(["name", "role"]);
         expect(t3.rows).toEqual([["Carol", "Dev"]]);
     });
+
+    it("escapes backslashes, pipes, and newlines safely when formatting to Markdown", () => {
+        const md = formatTableToMarkdown(
+            {
+                headers: ["Key", "Value"],
+                rows: [["a\\b|c", "line1\nline2\\|end"]],
+            },
+            "left",
+            false,
+        );
+        expect(md).toContain("| a\\\\b\\|c | line1 line2\\\\\\|end |");
+    });
 });

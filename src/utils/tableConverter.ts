@@ -289,7 +289,7 @@ export function formatTableToMarkdown(
     if (table.headers.length === 0) return "";
 
     const sanitizeMd = (val: string) =>
-        val.replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+        val.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
 
     const safeHeaders = table.headers.map(sanitizeMd);
     const safeRows = table.rows.map((r) => r.map(sanitizeMd));
