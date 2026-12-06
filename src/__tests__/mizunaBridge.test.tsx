@@ -107,7 +107,7 @@ describe("mizunaBridge postMessage protocol", () => {
         vi.unstubAllGlobals();
     });
 
-    it("MizunaBridgeBanner は連携モード時のみ表示され、保存して戻る・キャンセル操作ができること", async () => {
+    it("MizunaBridgeBanner は連携バナーUIを表示せずブリッジ初期化のみ行うこと", async () => {
         const postMessageMock = vi.fn();
         Object.defineProperty(window, "opener", {
             value: { closed: false, postMessage: postMessageMock },
@@ -115,46 +115,15 @@ describe("mizunaBridge postMessage protocol", () => {
         });
         window.history.replaceState(null, "", "/?from=mizuna");
 
-        const resultBlob = new Blob(["done"], { type: "image/png" });
-        const unregister = registerMizunaExporter({
-            exportImage: async () => ({ blob: resultBlob, fileName: "out.png" }),
-        });
-
         render(() => <MizunaBridgeBanner />);
         await Promise.resolve();
-        expect(screen.getByText("Mizuna 連携モード")).toBeInTheDocument();
+        expect(screen.queryByText("Mizuna 連携モード")).not.toBeInTheDocument();
+        expect(postMessageMock).toHaveBeenCalledWith({ type: "mizuna:tools-ready" }, "*");
 
-        window.dispatchEvent(
-            new MessageEvent("message", {
-                origin: "https://mizuna.blossomsarchive.com",
-                data: {
-                    type: "mizuna:edit-image",
-                    file: new Blob(["in"], { type: "image/png" }),
-                    name: "input.png",
-                    mimeType: "image/png",
-                },
-            }),
-        );
-        expect(await screen.findByText("受信画像: input.png")).toBeInTheDocument();
-
-        fireEvent.click(screen.getByRole("button", { name: "Mizuna に反映（保存して戻る）" }));
-        expect(await screen.findByText("Mizuna へ編集画像を送信しました。")).toBeInTheDocument();
-        expect(postMessageMock).toHaveBeenCalledWith(
-            expect.objectContaining({ type: "mizuna:image-result", name: "out.png" }),
-            "https://mizuna.blossomsarchive.com",
-        );
-
-        fireEvent.click(screen.getByRole("button", { name: "キャンセル" }));
-        expect(postMessageMock).toHaveBeenLastCalledWith(
-            { type: "mizuna:tools-cancel" },
-            "https://mizuna.blossomsarchive.com",
-        );
-
-        unregister();
         vi.unstubAllGlobals();
     });
 
-    it("?from=mizuna 時は Layout のヘッダー・サイドバー・フッターナビを非表示にし、MizunaBridgeBanner と本体のみ表示すること", async () => {
+    it("?from=mizuna 時は Layout のヘッダー・サイドバー・フッターナビを非表示にし、ツール本体のみ表示すること", async () => {
         const history = memoryHistory();
         history.set({ value: "/image-converter?from=mizuna" });
         const EmbedRouter = createRouter({
@@ -174,7 +143,7 @@ describe("mizunaBridge postMessage protocol", () => {
         ));
         await Promise.resolve();
 
-        expect(screen.getByText("Mizuna 連携モード")).toBeInTheDocument();
+        expect(screen.queryByText("Mizuna 連携モード")).not.toBeInTheDocument();
         expect(screen.getByText("画像エディタ本体")).toBeInTheDocument();
         expect(container.querySelector("header.ba-topbar")).toBeNull();
         expect(container.querySelector("aside.ba-sidebar")).toBeNull();
