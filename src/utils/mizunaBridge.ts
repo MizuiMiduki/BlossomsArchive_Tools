@@ -66,7 +66,25 @@ let currentExporter: MizunaExporter | null = null;
 let messageHandler: ((event: MessageEvent) => void) | null = null;
 let navigateHandler: ((path: string) => void) | null = null;
 let pendingNavigatePath: string | null = null;
+let prefetchedToolChunks = false;
 const toolStateCache = new Map<string, { receivedAt: number; state: unknown }>();
+
+function prefetchMizunaToolChunks(): void {
+    if (prefetchedToolChunks || typeof window === "undefined") return;
+    if (import.meta.env?.MODE === "test") return;
+    prefetchedToolChunks = true;
+    const loadAll = () => {
+        void import("../pages/ImageEditor");
+        void import("../pages/ExifFrameGenerator");
+        void import("../pages/PhotoComposite");
+        void import("../pages/MosaicArt");
+    };
+    if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(loadAll, { timeout: 800 });
+    } else {
+        window.setTimeout(loadAll, 50);
+    }
+}
 
 export function isAllowedMizunaOrigin(origin: string): boolean {
     return ALLOWED_MIZUNA_ORIGINS.has(origin);
@@ -234,6 +252,8 @@ export function initMizunaBridge(explicitSearch?: string): () => void {
             readySent = true;
         }
     }
+
+    prefetchMizunaToolChunks();
 
     return () => {
         // ルート遷移でLayoutが再評価されてもリスナーを維持するため、テスト時の明示リセット用のみ別関数で提供

@@ -316,6 +316,7 @@ export default function ImageEditor() {
     const isMizunaEmbed = createMemo(() => useMizunaMode() || detectMizunaQueryParam());
 
     const [sourceImage, setSourceImage] = createSignal<HTMLImageElement | null>(null);
+    const [previewSource, setPreviewSource] = createSignal<HTMLImageElement | HTMLCanvasElement | null>(null);
     const [sourceFileName, setSourceFileName] = createSignal("edited-image.png");
     const [editorState, setEditorState] = createSignal<ImageEditorState>(createInitialEditorState());
     const [historyPast, setHistoryPast] = createSignal<ImageEditorState[]>([]);
@@ -462,6 +463,24 @@ export default function ImageEditor() {
 
         const img = new Image();
         img.onload = () => {
+            const maxPreviewEdge = 1440;
+            const nw = img.naturalWidth || img.width || 1;
+            const nh = img.naturalHeight || img.height || 1;
+            let nextPreview: HTMLImageElement | HTMLCanvasElement = img;
+            if (Math.max(nw, nh) > maxPreviewEdge) {
+                const scale = maxPreviewEdge / Math.max(nw, nh);
+                const pCanvas = document.createElement("canvas");
+                pCanvas.width = Math.max(1, Math.round(nw * scale));
+                pCanvas.height = Math.max(1, Math.round(nh * scale));
+                const pCtx = pCanvas.getContext("2d");
+                if (pCtx) {
+                    pCtx.imageSmoothingEnabled = true;
+                    pCtx.imageSmoothingQuality = "high";
+                    pCtx.drawImage(img, 0, 0, pCanvas.width, pCanvas.height);
+                    nextPreview = pCanvas;
+                }
+            }
+            setPreviewSource(nextPreview);
             setSourceImage(img);
             setSourceFileName(file.name || "edited-image.png");
             if (restoredState) {
@@ -542,12 +561,12 @@ export default function ImageEditor() {
 
     createEffect(
         () => ({
-            img: sourceImage(),
+            img: previewSource() ?? sourceImage(),
             state: editorState(),
-            tool: activeTool(),
+            isCropTool: activeTool() === "crop",
             comparing: isComparingOriginal(),
         }),
-        ({ img, state, tool, comparing }) => {
+        ({ img, state, isCropTool, comparing }) => {
             const canvas = previewCanvasRef;
             if (!img || !canvas) return;
             if (comparing) {
@@ -557,7 +576,7 @@ export default function ImageEditor() {
                 });
                 return;
             }
-            const applyCrop = tool !== "crop";
+            const applyCrop = !isCropTool;
             renderEditedCanvas(img, state, { applyCrop, targetCanvas: canvas });
         },
     );
@@ -592,7 +611,7 @@ export default function ImageEditor() {
         if (!img) return null;
         const state = editorState();
         const stateJson = JSON.stringify(state);
-        const mime = exportFormat();
+        const mime = options?.forHandoff && exportFormat() === "image/png" ? "image/webp" : exportFormat();
         const ext = mime === "image/jpeg" ? "jpg" : mime === "image/webp" ? "webp" : "png";
         const baseName = sourceFileName().replace(/\.[^.]+$/, "") || "edited-image";
         if (currentSourceFile && stateJson === initialEditorStateJson) {
@@ -609,14 +628,14 @@ export default function ImageEditor() {
                 };
             }
         }
-        const exportKey = `${currentIncomingReceivedAt ?? ""}:${sourceFileName()}:${mime}:${exportQuality()}:${stateJson}:${JSON.stringify(exifRemovalSelection())}`;
+        const effectiveQuality = options?.forHandoff ? 0.94 : clampNumber(exportQuality(), 10, 100, 92) / 100;
+        const exportKey = `${currentIncomingReceivedAt ?? ""}:${sourceFileName()}:${mime}:${effectiveQuality}:${stateJson}:${JSON.stringify(exifRemovalSelection())}`;
         if (lastExportKey === exportKey && lastExportResult) {
             return lastExportResult;
         }
         const outCanvas = renderEditedCanvas(img, state, { applyCrop: true });
-        const quality = clampNumber(exportQuality(), 10, 100, 92) / 100;
         const blob = await new Promise<Blob | null>((resolve) => {
-            outCanvas.toBlob((b) => resolve(b), mime, mime === "image/png" ? undefined : quality);
+            outCanvas.toBlob((b) => resolve(b), mime, mime === "image/png" ? undefined : effectiveQuality);
         });
         if (!blob) return null;
         const finalBlob =
