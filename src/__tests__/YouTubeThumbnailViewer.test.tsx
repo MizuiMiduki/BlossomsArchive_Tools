@@ -54,6 +54,7 @@ describe("YouTubeThumbnailViewer page", () => {
 
         render(() => <YouTubeThumbnailViewer />);
         expect(screen.getByRole("heading", { level: 1, name: "YouTubeサムネイル大画面確認" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "サンプルで確認" })).not.toBeInTheDocument();
 
         const input = screen.getByLabelText("YouTube動画URLまたは動画ID") as HTMLInputElement;
         fireEvent.input(input, { target: { value: "https://youtu.be/aqz-KE-bpKQ" } });

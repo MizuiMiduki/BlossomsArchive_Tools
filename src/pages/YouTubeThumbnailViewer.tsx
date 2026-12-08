@@ -14,8 +14,6 @@ import {
 
 type PreviewTheme = "dark" | "light" | "checker";
 
-const SAMPLE_VIDEO_ID = "aqz-KE-bpKQ";
-
 export default function YouTubeThumbnailViewer() {
     const { title, description } = usePageI18n("/youtube-thumbnail", {
         defaultTitle: "YouTubeサムネイル大画面確認",
@@ -70,12 +68,6 @@ export default function YouTubeThumbnailViewer() {
     const handleSubmit = (e: SubmitEvent) => {
         e.preventDefault();
         loadVideoFromInput(urlInput());
-    };
-
-    const handleLoadSample = () => {
-        const sampleUrl = `https://www.youtube.com/watch?v=${SAMPLE_VIDEO_ID}`;
-        setUrlInput(sampleUrl);
-        loadVideoFromInput(sampleUrl);
     };
 
     const handleThumbnailLoad = (e: Event) => {
@@ -167,13 +159,6 @@ export default function YouTubeThumbnailViewer() {
                         />
                         <button type="submit" class="ba-btn ba-btn--primary">
                             サムネイルを表示
-                        </button>
-                        <button
-                            type="button"
-                            class="ba-btn ba-btn--outline"
-                            onClick={handleLoadSample}
-                        >
-                            サンプルで確認
                         </button>
                     </div>
                 </form>
