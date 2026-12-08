@@ -573,18 +573,19 @@ export class HealingAudioEngine {
     }
 
     private setupBonfire(ctx: AudioContext, out: GainNode) {
-        const rumbleSrc = this.createLoopingNoise(ctx, this.brownBuffer!, 0.97);
+        // 背景の炎の低鳴りはごく暗く控えめにし、「ザー」という定常ノイズ感を抑える
+        const rumbleSrc = this.createLoopingNoise(ctx, this.brownBuffer!, 0.94);
         const rumbleLp = ctx.createBiquadFilter();
         rumbleLp.type = "lowpass";
-        rumbleLp.frequency.value = 340;
+        rumbleLp.frequency.value = 170;
 
         const warmBp = ctx.createBiquadFilter();
         warmBp.type = "peaking";
-        warmBp.frequency.value = 160;
-        warmBp.gain.value = 4;
+        warmBp.frequency.value = 110;
+        warmBp.gain.value = 3;
 
         const rumbleGain = ctx.createGain();
-        rumbleGain.gain.value = 0.65;
+        rumbleGain.gain.value = 0.2;
 
         rumbleSrc.connect(rumbleLp);
         rumbleLp.connect(warmBp);
@@ -592,61 +593,115 @@ export class HealingAudioEngine {
         rumbleGain.connect(out);
         this.activeNodes.push(rumbleLp, warmBp, rumbleGain);
 
-        this.scheduleRandomWalkParam(rumbleGain.gain, 0.65, 0.42, 0.85, 0.18, 900, 2600);
-        this.scheduleRandomWalkParam(rumbleLp.frequency, 340, 220, 520, 90, 1200, 3200);
+        this.scheduleRandomWalkParam(rumbleGain.gain, 0.2, 0.1, 0.3, 0.08, 900, 2600);
+        this.scheduleRandomWalkParam(rumbleLp.frequency, 170, 110, 240, 45, 1200, 3200);
 
-        // パチパチ音（高域スパーク＋木が爆ぜるポップ音）
+        const spawnCrackAt = (startAt: number, intensity: number) => {
+            if (!this.ctx) return;
+            const spark = this.ctx.createBufferSource();
+            spark.buffer = this.pinkBuffer!;
+            const bp = this.ctx.createBiquadFilter();
+            bp.type = "bandpass";
+            bp.frequency.value = 1800 + secureRandom() * 3800;
+            bp.Q.value = 1.3 + secureRandom() * 1.4;
+
+            const env = this.ctx.createGain();
+            const peak = clampFinite((0.55 + secureRandom() * 0.5) * intensity, 0.1, 1.2, 0.7);
+            const decay = 0.01 + secureRandom() * 0.022;
+            env.gain.setValueAtTime(0.0001, startAt);
+            env.gain.linearRampToValueAtTime(peak, startAt + 0.0005);
+            env.gain.exponentialRampToValueAtTime(0.0001, startAt + decay);
+
+            const pan = this.ctx.createStereoPanner();
+            pan.pan.value = (secureRandom() * 2 - 1) * 0.75;
+
+            spark.connect(bp);
+            bp.connect(env);
+            env.connect(pan);
+            pan.connect(out);
+
+            const offset = secureRandom() * Math.max(0.1, this.pinkBuffer!.duration - 0.1);
+            spark.start(startAt, offset, decay + 0.02);
+        };
+
+        // 薪が爆ぜる「パチパチ・バチバチ」音（単発＋クラスター連発＋木質ポップ）
         const triggerCrackle = () => {
             if (!this.isRunning || !this.ctx) return;
             if (this.volumes.bonfire > 0) {
                 const now = this.ctx.currentTime;
-                const isPop = secureRandom() < 0.25;
-                const pan = this.ctx.createStereoPanner();
-                pan.pan.value = (secureRandom() * 2 - 1) * 0.7;
+                const roll = secureRandom();
 
-                if (isPop) {
+                if (roll < 0.18) {
+                    // 太い薪が割れる「ボフッ / カコッ」という低中域ポップ
                     const osc = this.ctx.createOscillator();
                     osc.type = "triangle";
-                    const startFreq = 260 + secureRandom() * 340;
+                    const startFreq = 160 + secureRandom() * 220;
                     osc.frequency.setValueAtTime(startFreq, now);
-                    osc.frequency.exponentialRampToValueAtTime(75, now + 0.045);
+                    osc.frequency.exponentialRampToValueAtTime(62, now + 0.042);
 
                     const env = this.ctx.createGain();
                     env.gain.setValueAtTime(0.0001, now);
-                    env.gain.linearRampToValueAtTime(0.18 + secureRandom() * 0.18, now + 0.002);
-                    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+                    env.gain.linearRampToValueAtTime(0.45 + secureRandom() * 0.3, now + 0.0015);
+                    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.052);
+
+                    const pan = this.ctx.createStereoPanner();
+                    pan.pan.value = (secureRandom() * 2 - 1) * 0.65;
 
                     osc.connect(env);
                     env.connect(pan);
                     pan.connect(out);
                     osc.start(now);
                     osc.stop(now + 0.06);
+                    spawnCrackAt(now, 0.85);
+                } else if (roll < 0.48) {
+                    // 2〜4連発の「バチバチッ！」クラスター
+                    const burstCount = 2 + Math.floor(secureRandom() * 3);
+                    let t = now;
+                    for (let i = 0; i < burstCount; i++) {
+                        spawnCrackAt(t, i === 0 ? 1.0 : 0.65 + secureRandom() * 0.35);
+                        t += 0.018 + secureRandom() * 0.048;
+                    }
                 } else {
-                    const spark = this.ctx.createBufferSource();
-                    spark.buffer = this.pinkBuffer!;
-                    const bp = this.ctx.createBiquadFilter();
-                    bp.type = "bandpass";
-                    bp.frequency.value = 2400 + secureRandom() * 4400;
-                    bp.Q.value = 3 + secureRandom() * 4;
-
-                    const env = this.ctx.createGain();
-                    const peak = 0.14 + secureRandom() * 0.28;
-                    env.gain.setValueAtTime(0.0001, now);
-                    env.gain.linearRampToValueAtTime(peak, now + 0.0015);
-                    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.018 + secureRandom() * 0.025);
-
-                    spark.connect(bp);
-                    bp.connect(env);
-                    env.connect(pan);
-                    pan.connect(out);
-
-                    const offset = secureRandom() * (this.pinkBuffer!.duration - 0.1);
-                    spark.start(now, offset, 0.05);
+                    // 単発の乾いた「パチッ」
+                    spawnCrackAt(now, 0.9);
                 }
             }
-            this.scheduleTimeout(triggerCrackle, nextPoissonDelayMs(240, 35, 950));
+            this.scheduleTimeout(triggerCrackle, nextPoissonDelayMs(165, 35, 620));
         };
-        this.scheduleTimeout(triggerCrackle, 180);
+        this.scheduleTimeout(triggerCrackle, 80);
+
+        // 細かい「チリチリ・ピチピチ」という高域マイクロスパーク
+        const triggerMicroSpark = () => {
+            if (!this.isRunning || !this.ctx) return;
+            if (this.volumes.bonfire > 0) {
+                const now = this.ctx.currentTime;
+                const spark = this.ctx.createBufferSource();
+                spark.buffer = this.pinkBuffer!;
+                const hp = this.ctx.createBiquadFilter();
+                hp.type = "bandpass";
+                hp.frequency.value = 3600 + secureRandom() * 4200;
+                hp.Q.value = 2.0 + secureRandom() * 2.5;
+
+                const env = this.ctx.createGain();
+                const peak = 0.24 + secureRandom() * 0.28;
+                env.gain.setValueAtTime(0.0001, now);
+                env.gain.linearRampToValueAtTime(peak, now + 0.0005);
+                env.gain.exponentialRampToValueAtTime(0.0001, now + 0.009 + secureRandom() * 0.012);
+
+                const pan = this.ctx.createStereoPanner();
+                pan.pan.value = (secureRandom() * 2 - 1) * 0.8;
+
+                spark.connect(hp);
+                hp.connect(env);
+                env.connect(pan);
+                pan.connect(out);
+
+                const offset = secureRandom() * Math.max(0.1, this.pinkBuffer!.duration - 0.1);
+                spark.start(now, offset, 0.03);
+            }
+            this.scheduleTimeout(triggerMicroSpark, nextPoissonDelayMs(110, 22, 340));
+        };
+        this.scheduleTimeout(triggerMicroSpark, 120);
     }
 
     private setupWind(ctx: AudioContext, out: GainNode) {

@@ -154,4 +154,25 @@ describe("HealingSound page", () => {
         fireEvent.click(screen.getByRole("button", { name: "すべてリセット" }));
         expect((screen.getByLabelText("雨音") as HTMLInputElement).value).toBe("0");
     });
+
+    it("焚き火再生時に背景ノイズだけでなくパチパチ・チリチリ音が動的にスケジュールされること", async () => {
+        vi.useFakeTimers();
+        const mockCtxFactory = createMockAudioContext();
+        (window as unknown as { AudioContext: unknown }).AudioContext = mockCtxFactory;
+
+        render(() => <HealingSound />);
+
+        fireEvent.click(screen.getByRole("button", { name: "すべてリセット" }));
+        fireEvent.input(screen.getByLabelText("焚き火"), { target: { value: "80" } });
+        fireEvent.click(screen.getByRole("button", { name: "再生を開始" }));
+
+        await Promise.resolve();
+        const ctxInstance = mockCtxFactory.mock.results[0]?.value;
+        const initialSources = ctxInstance.createBufferSource.mock.calls.length;
+
+        vi.advanceTimersByTime(500);
+        expect(ctxInstance.createBufferSource.mock.calls.length).toBeGreaterThan(initialSources);
+
+        vi.useRealTimers();
+    });
 });
