@@ -190,6 +190,24 @@ export function clampFinite(value: number, min: number, max: number, fallback: n
     return Math.min(max, Math.max(min, value));
 }
 
+function createChunkedSecureRandom(): () => number {
+    const CHUNK_SIZE = 16384; // 64KB limit of crypto.getRandomValues
+    const buf = new Uint32Array(CHUNK_SIZE);
+    let idx = CHUNK_SIZE;
+    const cryptoObj = typeof globalThis !== "undefined" ? globalThis.crypto : undefined;
+    return () => {
+        if (idx >= CHUNK_SIZE) {
+            if (cryptoObj && typeof cryptoObj.getRandomValues === "function") {
+                cryptoObj.getRandomValues(buf);
+            } else {
+                buf.fill(0x80000000);
+            }
+            idx = 0;
+        }
+        return buf[idx++] / 4294967296;
+    };
+}
+
 export function secureRandom(): number {
     const cryptoObj = typeof globalThis !== "undefined" ? globalThis.crypto : undefined;
     if (cryptoObj && typeof cryptoObj.getRandomValues === "function") {
@@ -326,6 +344,7 @@ export class HealingAudioEngine {
     private createPinkNoiseBuffer(ctx: AudioContext, durationSec: number): AudioBuffer {
         const length = Math.max(1024, Math.floor(ctx.sampleRate * durationSec));
         const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
+        const nextRand = createChunkedSecureRandom();
         for (let ch = 0; ch < 2; ch++) {
             const data = buffer.getChannelData(ch);
             let b0 = 0;
@@ -336,7 +355,7 @@ export class HealingAudioEngine {
             let b5 = 0;
             let b6 = 0;
             for (let i = 0; i < length; i++) {
-                const white = secureRandom() * 2 - 1;
+                const white = nextRand() * 2 - 1;
                 b0 = 0.99886 * b0 + white * 0.0555179;
                 b1 = 0.99332 * b1 + white * 0.0750759;
                 b2 = 0.96900 * b2 + white * 0.1538520;
@@ -354,11 +373,12 @@ export class HealingAudioEngine {
     private createBrownNoiseBuffer(ctx: AudioContext, durationSec: number): AudioBuffer {
         const length = Math.max(1024, Math.floor(ctx.sampleRate * durationSec));
         const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
+        const nextRand = createChunkedSecureRandom();
         for (let ch = 0; ch < 2; ch++) {
             const data = buffer.getChannelData(ch);
             let lastOut = 0;
             for (let i = 0; i < length; i++) {
-                const white = secureRandom() * 2 - 1;
+                const white = nextRand() * 2 - 1;
                 lastOut = (lastOut + 0.02 * white) / 1.02;
                 data[i] = clampFinite(lastOut * 3.2, -0.95, 0.95, 0);
             }
