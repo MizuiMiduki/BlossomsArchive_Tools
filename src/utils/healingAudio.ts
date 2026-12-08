@@ -96,29 +96,29 @@ export const HEALING_CHANNELS: HealingChannelDef[] = [
         id: "binaural",
         label: "バイノーラルビート",
         category: "tone",
-        description: "左右の周波数差で脳波を導く（ヘッドホン推奨）",
+        description: "左右の耳でわずかに異なる周波数を鳴らす（ヘッドホン推奨）",
         defaultVolume: 0,
     },
 ];
 
 export const SOLFEGGIO_FREQUENCIES = [
-    { hz: 174, label: "174Hz (安定・安らぎ)" },
-    { hz: 285, label: "285Hz (自然回帰)" },
-    { hz: 396, label: "396Hz (解放)" },
-    { hz: 417, label: "417Hz (変化・リセット)" },
-    { hz: 432, label: "432Hz (自然調律)" },
-    { hz: 528, label: "528Hz (調和・リラックス)" },
-    { hz: 639, label: "639Hz (つながり)" },
-    { hz: 741, label: "741Hz (クリア)" },
-    { hz: 852, label: "852Hz (直感)" },
-    { hz: 963, label: "963Hz (静寂・高次)" },
+    { hz: 174, label: "174Hz" },
+    { hz: 285, label: "285Hz" },
+    { hz: 396, label: "396Hz" },
+    { hz: 417, label: "417Hz" },
+    { hz: 432, label: "432Hz" },
+    { hz: 528, label: "528Hz" },
+    { hz: 639, label: "639Hz" },
+    { hz: 741, label: "741Hz" },
+    { hz: 852, label: "852Hz" },
+    { hz: 963, label: "963Hz" },
 ] as const;
 
 export const BINAURAL_BANDS = [
-    { id: "delta", hz: 2, label: "デルタ波 2Hz (深い睡眠)" },
-    { id: "theta", hz: 6, label: "シータ波 6Hz (深い瞑想)" },
-    { id: "alpha", hz: 10, label: "アルファ波 10Hz (リラックス)" },
-    { id: "beta", hz: 16, label: "ベータ波 16Hz (集中・作業)" },
+    { id: "delta", hz: 2, label: "デルタ波 2Hz" },
+    { id: "theta", hz: 6, label: "シータ波 6Hz" },
+    { id: "alpha", hz: 10, label: "アルファ波 10Hz" },
+    { id: "beta", hz: 16, label: "ベータ波 16Hz" },
 ] as const;
 
 export type BinauralBandId = (typeof BINAURAL_BANDS)[number]["id"];

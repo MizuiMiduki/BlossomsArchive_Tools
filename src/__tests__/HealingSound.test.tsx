@@ -2,8 +2,10 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen, fireEvent } from "@solidjs/testing-library";
 import HealingSound from "../pages/HealingSound";
 import {
+    BINAURAL_BANDS,
     HEALING_CHANNELS,
     HEALING_PRESETS,
+    SOLFEGGIO_FREQUENCIES,
     clampFinite,
     formatCountdown,
     nextPoissonDelayMs,
@@ -106,6 +108,12 @@ describe("healingAudio utils", () => {
     it("全11チャンネルとプリセットが妥当な範囲で定義されていること", () => {
         expect(HEALING_CHANNELS.length).toBe(11);
         expect(HEALING_PRESETS.length).toBeGreaterThanOrEqual(5);
+        for (const freq of SOLFEGGIO_FREQUENCIES) {
+            expect(freq.label).not.toMatch(/[()（）]/);
+        }
+        for (const band of BINAURAL_BANDS) {
+            expect(band.label).not.toMatch(/[()（）]/);
+        }
     });
 });
 
