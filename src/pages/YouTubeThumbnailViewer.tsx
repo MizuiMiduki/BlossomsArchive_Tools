@@ -1,4 +1,4 @@
-import { For, Show, createMemo, createSignal, onSettled } from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal, onSettled } from "solid-js";
 import AdSense from "../components/AdSense";
 import BudouX from "../components/BudouX";
 import { usePageI18n } from "../i18n/index";
@@ -24,8 +24,15 @@ export default function YouTubeThumbnailViewer() {
     });
 
     let containerRef: HTMLDivElement | undefined;
+    let previewCanvasRef: HTMLCanvasElement | undefined;
+    let pcFeedCanvasRef: HTMLCanvasElement | undefined;
+    let mobileFeedCanvasRef: HTMLCanvasElement | undefined;
+    let lightboxCanvasRef: HTMLCanvasElement | undefined;
+    let thumbnailLoadSeq = 0;
     let pinchStartDist: number | null = null;
     let pinchStartZoom = 1;
+    let panDragStart: { x: number; y: number; origPanX: number; origPanY: number; moved: boolean } | null = null;
+    let suppressNextBackdropClick = false;
 
     const [urlInput, setUrlInput] = createSignal("");
     const [activeVideoId, setActiveVideoId] = createSignal<string | null>(null);
@@ -38,6 +45,10 @@ export default function YouTubeThumbnailViewer() {
     const [errorMessage, setErrorMessage] = createSignal("");
     const [isLightboxOpen, setIsLightboxOpen] = createSignal(false);
     const [lightboxZoom, setLightboxZoom] = createSignal(1);
+    const [panX, setPanX] = createSignal(0);
+    const [panY, setPanY] = createSignal(0);
+    const [isPanning, setIsPanning] = createSignal(false);
+    const [loadedImage, setLoadedImage] = createSignal<HTMLImageElement | null>(null);
 
     const thumbnailUrl = createMemo(() => {
         const id = activeVideoId();
@@ -82,30 +93,71 @@ export default function YouTubeThumbnailViewer() {
         loadVideoFromInput(urlInput());
     };
 
-    const handleThumbnailLoad = (e: Event) => {
-        const img = e.currentTarget as HTMLImageElement;
-        const w = img.naturalWidth || 0;
-        const h = img.naturalHeight || 0;
-        // YouTube returns a 120x90 placeholder when maxresdefault/sddefault does not exist
-        if (w <= 120 && h <= 90) {
-            const next = getFallbackThumbnailQuality(quality());
-            if (next) {
-                setQuality(next);
-                setStatusMessage(`最高画質が未登録の動画のため、${next} に自動切り替えしました。`);
-                return;
-            }
-        }
-        setNaturalSize({ width: w, height: h });
+    const drawThumbnailToCanvas = (canvas: HTMLCanvasElement | undefined, img: HTMLImageElement | null) => {
+        if (!canvas || !img) return;
+        const w = img.naturalWidth || 1280;
+        const h = img.naturalHeight || 720;
+        if (w <= 0 || h <= 0) return;
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
     };
 
-    const handleThumbnailError = () => {
-        const next = getFallbackThumbnailQuality(quality());
-        if (next) {
-            setQuality(next);
-            setStatusMessage(`指定解像度が利用できないため、${next} に自動切り替えしました。`);
-            return;
+    createEffect(
+        () => thumbnailUrl(),
+        (url) => {
+            const seq = ++thumbnailLoadSeq;
+            setLoadedImage(null);
+            if (!url) return;
+            const img = new Image();
+            img.decoding = "async";
+            img.referrerPolicy = "no-referrer";
+            img.onload = () => {
+                if (seq !== thumbnailLoadSeq) return;
+                const w = img.naturalWidth || 0;
+                const h = img.naturalHeight || 0;
+                // YouTube returns a 120x90 placeholder when maxresdefault/sddefault does not exist
+                if (w <= 120 && h <= 90) {
+                    const next = getFallbackThumbnailQuality(quality());
+                    if (next) {
+                        setQuality(next);
+                        setStatusMessage(`最高画質が未登録の動画のため、${next} に自動切り替えしました。`);
+                        return;
+                    }
+                }
+                setNaturalSize({ width: w, height: h });
+                setLoadedImage(img);
+            };
+            img.onerror = () => {
+                if (seq !== thumbnailLoadSeq) return;
+                const next = getFallbackThumbnailQuality(quality());
+                if (next) {
+                    setQuality(next);
+                    setStatusMessage(`指定解像度が利用できないため、${next} に自動切り替えしました。`);
+                    return;
+                }
+                setErrorMessage("サムネイル画像の読み込みに失敗しました。動画が公開されているかご確認ください。");
+            };
+            img.src = url;
         }
-        setErrorMessage("サムネイル画像の読み込みに失敗しました。動画が公開されているかご確認ください。");
+    );
+
+    createEffect(
+        () => [loadedImage(), isLightboxOpen()] as const,
+        ([img]) => {
+            if (!img) return;
+            drawThumbnailToCanvas(previewCanvasRef, img);
+            drawThumbnailToCanvas(pcFeedCanvasRef, img);
+            drawThumbnailToCanvas(mobileFeedCanvasRef, img);
+            drawThumbnailToCanvas(lightboxCanvasRef, img);
+        }
+    );
+
+    const preventContextMenu = (e: MouseEvent) => {
+        e.preventDefault();
     };
 
     const previewBgStyle = createMemo(() => {
@@ -125,21 +177,66 @@ export default function YouTubeThumbnailViewer() {
     const openLightbox = () => {
         if (!activeVideoId()) return;
         setLightboxZoom(1);
+        setPanX(0);
+        setPanY(0);
         setIsLightboxOpen(true);
     };
 
     const closeLightbox = () => {
         setIsLightboxOpen(false);
         pinchStartDist = null;
+        panDragStart = null;
+        setIsPanning(false);
     };
 
     const handleLightboxWheel = (e: WheelEvent) => {
         e.preventDefault();
-        setLightboxZoom((cur) => computeNextZoomFromWheel(cur, e.deltaY));
+        setLightboxZoom((cur) => {
+            const next = computeNextZoomFromWheel(cur, e.deltaY);
+            if (next === 1) {
+                setPanX(0);
+                setPanY(0);
+            }
+            return next;
+        });
+    };
+
+    const handleLightboxPointerDown = (e: PointerEvent) => {
+        if (pinchStartDist !== null || e.button !== 0) return;
+        panDragStart = {
+            x: e.clientX,
+            y: e.clientY,
+            origPanX: panX(),
+            origPanY: panY(),
+            moved: false,
+        };
+        setIsPanning(true);
+        (e.currentTarget as HTMLElement)?.setPointerCapture?.(e.pointerId);
+    };
+
+    const handleLightboxPointerMove = (e: PointerEvent) => {
+        if (!panDragStart || pinchStartDist !== null) return;
+        const dx = e.clientX - panDragStart.x;
+        const dy = e.clientY - panDragStart.y;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+            panDragStart.moved = true;
+        }
+        setPanX(panDragStart.origPanX + dx);
+        setPanY(panDragStart.origPanY + dy);
+    };
+
+    const handleLightboxPointerUp = () => {
+        if (panDragStart?.moved) {
+            suppressNextBackdropClick = true;
+        }
+        panDragStart = null;
+        setIsPanning(false);
     };
 
     const handleLightboxTouchStart = (e: TouchEvent) => {
         if (e.touches.length === 2) {
+            panDragStart = null;
+            setIsPanning(false);
             const dx = e.touches[0].clientX - e.touches[1].clientX;
             const dy = e.touches[0].clientY - e.touches[1].clientY;
             pinchStartDist = Math.hypot(dx, dy);
@@ -153,7 +250,12 @@ export default function YouTubeThumbnailViewer() {
             const dx = e.touches[0].clientX - e.touches[1].clientX;
             const dy = e.touches[0].clientY - e.touches[1].clientY;
             const dist = Math.hypot(dx, dy);
-            setLightboxZoom(computePinchZoom(pinchStartZoom, pinchStartDist, dist));
+            const next = computePinchZoom(pinchStartZoom, pinchStartDist, dist);
+            setLightboxZoom(next);
+            if (next === 1) {
+                setPanX(0);
+                setPanY(0);
+            }
         }
     };
 
@@ -308,21 +410,25 @@ export default function YouTubeThumbnailViewer() {
                                 }}
                             >
                                 <div style={{ position: "relative", display: "inline-block", "max-width": "100%" }}>
-                                    <img
-                                        src={thumbnailUrl()}
-                                        alt={`YouTube動画 ${videoId()} のサムネイルプレビュー`}
-                                        onLoad={handleThumbnailLoad}
-                                        onError={handleThumbnailError}
+                                    <canvas
+                                        ref={previewCanvasRef}
+                                        role="img"
+                                        aria-label={`YouTube動画 ${videoId()} のサムネイルプレビュー`}
                                         onClick={openLightbox}
+                                        onContextMenu={preventContextMenu}
                                         style={{
                                             display: "block",
                                             width: "100%",
                                             "max-width": "100%",
                                             "max-height": "72vh",
+                                            "aspect-ratio": "16 / 9",
                                             "object-fit": "contain",
                                             "border-radius": "0.5rem",
                                             "box-shadow": "0 12px 36px rgba(0, 0, 0, 0.35)",
                                             cursor: "zoom-in",
+                                            "-webkit-touch-callout": "none",
+                                            "-webkit-user-select": "none",
+                                            "user-select": "none",
                                         }}
                                     />
                                     <Show when={showRuleOfThirds()}>
@@ -378,9 +484,11 @@ export default function YouTubeThumbnailViewer() {
                                 <div class="ba-flex ba-flex-wrap ba-items-end ba-gap-4">
                                     <div class="ba-stack-1">
                                         <span class="ba-text-xs ba-text-muted">PCフィード相当 (320px)</span>
-                                        <img
-                                            src={thumbnailUrl()}
-                                            alt={`YouTube動画 ${videoId()} PCフィードサイズ比較`}
+                                        <canvas
+                                            ref={pcFeedCanvasRef}
+                                            role="img"
+                                            aria-label={`YouTube動画 ${videoId()} PCフィードサイズ比較`}
+                                            onContextMenu={preventContextMenu}
                                             style={{
                                                 width: "320px",
                                                 "max-width": "100%",
@@ -388,20 +496,28 @@ export default function YouTubeThumbnailViewer() {
                                                 "object-fit": "cover",
                                                 "border-radius": "0.5rem",
                                                 border: "1px solid var(--ba-border)",
+                                                "-webkit-touch-callout": "none",
+                                                "-webkit-user-select": "none",
+                                                "user-select": "none",
                                             }}
                                         />
                                     </div>
                                     <div class="ba-stack-1">
                                         <span class="ba-text-xs ba-text-muted">スマホ関連動画相当 (168px)</span>
-                                        <img
-                                            src={thumbnailUrl()}
-                                            alt={`YouTube動画 ${videoId()} スマホ一覧サイズ比較`}
+                                        <canvas
+                                            ref={mobileFeedCanvasRef}
+                                            role="img"
+                                            aria-label={`YouTube動画 ${videoId()} スマホ一覧サイズ比較`}
+                                            onContextMenu={preventContextMenu}
                                             style={{
                                                 width: "168px",
                                                 "aspect-ratio": "16 / 9",
                                                 "object-fit": "cover",
                                                 "border-radius": "0.375rem",
                                                 border: "1px solid var(--ba-border)",
+                                                "-webkit-touch-callout": "none",
+                                                "-webkit-user-select": "none",
+                                                "user-select": "none",
                                             }}
                                         />
                                     </div>
@@ -458,25 +574,10 @@ export default function YouTubeThumbnailViewer() {
                         >
                             <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
                                 <span class="ba-text-xs ba-font-bold">
-                                    拡大ズーム ({Math.round(lightboxZoom() * 100)}%):
+                                    拡大ズーム ({Math.round(lightboxZoom() * 100)}%)
                                 </span>
-                                <For each={[1, 2, 3, 4]}>
-                                    {(lvl) => (
-                                        <button
-                                            type="button"
-                                            class={`ba-btn ba-btn--xs ${
-                                                Math.abs(lightboxZoom() - lvl) < 0.05
-                                                    ? "ba-btn--primary"
-                                                    : "ba-btn--secondary"
-                                            }`}
-                                            onClick={() => setLightboxZoom(lvl)}
-                                        >
-                                            {lvl}x
-                                        </button>
-                                    )}
-                                </For>
                                 <span class="ba-text-xs" style={{ color: "#cbd5e1" }}>
-                                    ホイール / ピンチ操作で拡大縮小
+                                    ホイール / ピンチで拡大縮小・ドラッグで移動
                                 </span>
                             </div>
                             <button
@@ -491,32 +592,49 @@ export default function YouTubeThumbnailViewer() {
                         <div
                             aria-label="ライトボックス画像表示領域"
                             onWheel={handleLightboxWheel}
+                            onPointerDown={handleLightboxPointerDown}
+                            onPointerMove={handleLightboxPointerMove}
+                            onPointerUp={handleLightboxPointerUp}
+                            onPointerCancel={handleLightboxPointerUp}
                             onTouchStart={handleLightboxTouchStart}
                             onTouchMove={handleLightboxTouchMove}
                             onTouchEnd={handleLightboxTouchEnd}
                             onClick={(e) => {
+                                if (suppressNextBackdropClick) {
+                                    suppressNextBackdropClick = false;
+                                    return;
+                                }
                                 if (e.target === e.currentTarget) {
                                     closeLightbox();
                                 }
                             }}
                             style={{
                                 flex: "1 1 0%",
-                                overflow: "auto",
+                                overflow: "hidden",
                                 display: "flex",
-                                "align-items": lightboxZoom() > 1 ? "flex-start" : "center",
-                                "justify-content": lightboxZoom() > 1 ? "flex-start" : "center",
-                                "touch-action": "pan-x pan-y",
+                                "align-items": "center",
+                                "justify-content": "center",
+                                "touch-action": "none",
+                                "user-select": "none",
+                                cursor: isPanning() ? "grabbing" : "grab",
                             }}
                         >
-                            <img
-                                src={url()}
-                                alt={`YouTube動画 ${activeVideoId() ?? ""} のライトボックス拡大サムネイル`}
+                            <canvas
+                                ref={lightboxCanvasRef}
+                                role="img"
+                                aria-label={`YouTube動画 ${activeVideoId() ?? ""} のライトボックス拡大サムネイル`}
+                                onContextMenu={preventContextMenu}
                                 style={{
-                                    width: lightboxZoom() === 1 ? "auto" : `${lightboxZoom() * 100}%`,
-                                    "max-width": lightboxZoom() === 1 ? "100%" : "none",
-                                    "max-height": lightboxZoom() === 1 ? "100%" : "none",
+                                    "max-width": "100%",
+                                    "max-height": "100%",
                                     "object-fit": "contain",
                                     "border-radius": "6px",
+                                    transform: `translate(${panX()}px, ${panY()}px) scale(${lightboxZoom()})`,
+                                    "transform-origin": "center center",
+                                    "pointer-events": "none",
+                                    "-webkit-touch-callout": "none",
+                                    "-webkit-user-select": "none",
+                                    "user-select": "none",
                                 }}
                             />
                         </div>
