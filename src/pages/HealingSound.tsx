@@ -598,16 +598,6 @@ export default function HealingSound() {
                         </div>
                     </Show>
                 </section>
-
-                {/* 非周期合成の仕組み説明 */}
-                <section class="ba-card ba-stack-2" aria-label="自然な音づくりの仕組み">
-                    <h2 class="ba-text-base ba-font-bold" style={{ margin: 0 }}>
-                        機械的なループを感じさせない音づくり
-                    </h2>
-                    <p class="ba-text-sm ba-text-muted" style={{ margin: 0 }}>
-                        すべてブラウザ内の Web Audio API でリアルタイム合成しています。13.7秒・17.3秒の長尺ノイズバッファにランダム開始オフセットを組み合わせ、波・風・雨粒・焚き火のパチパチ音・シンギングボウルはポアソン過程（指数分布）による不規則な間合いとランダムウォーク変調で生成しているため、同じリズムの繰り返しによる違和感を抑えた自然な音空間を楽しめます。
-                    </p>
-                </section>
             </div>
 
             <AdSense />

@@ -121,6 +121,7 @@ describe("HealingSound page", () => {
         expect(
             screen.getByRole("heading", { level: 1, name: "ヒーリングサウンド生成・自然音ミキサー" })
         ).toBeInTheDocument();
+        expect(screen.queryByRole("heading", { name: "機械的なループを感じさせない音づくり" })).not.toBeInTheDocument();
 
         // 再生開始・停止
         const playBtn = screen.getByRole("button", { name: "再生を開始" });
