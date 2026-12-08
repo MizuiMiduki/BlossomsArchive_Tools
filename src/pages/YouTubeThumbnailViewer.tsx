@@ -6,6 +6,8 @@ import { playPageEntrance } from "../utils/animations";
 import {
     buildYouTubeThumbnailUrl,
     buildYouTubeWatchUrl,
+    computeNextZoomFromWheel,
+    computePinchZoom,
     extractYouTubeVideoId,
     getFallbackThumbnailQuality,
     YOUTUBE_THUMBNAIL_QUALITIES,
@@ -22,7 +24,8 @@ export default function YouTubeThumbnailViewer() {
     });
 
     let containerRef: HTMLDivElement | undefined;
-    let fullscreenDialogRef: HTMLDialogElement | undefined;
+    let pinchStartDist: number | null = null;
+    let pinchStartZoom = 1;
 
     const [urlInput, setUrlInput] = createSignal("");
     const [activeVideoId, setActiveVideoId] = createSignal<string | null>(null);
@@ -33,6 +36,8 @@ export default function YouTubeThumbnailViewer() {
     const [naturalSize, setNaturalSize] = createSignal<{ width: number; height: number } | null>(null);
     const [statusMessage, setStatusMessage] = createSignal("");
     const [errorMessage, setErrorMessage] = createSignal("");
+    const [isLightboxOpen, setIsLightboxOpen] = createSignal(false);
+    const [lightboxZoom, setLightboxZoom] = createSignal(1);
 
     const thumbnailUrl = createMemo(() => {
         const id = activeVideoId();
@@ -49,6 +54,13 @@ export default function YouTubeThumbnailViewer() {
         if (containerRef) {
             playPageEntrance(containerRef, ".ba-card");
         }
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === "Escape" && isLightboxOpen()) {
+                setIsLightboxOpen(false);
+            }
+        };
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
     });
 
     const loadVideoFromInput = (raw: string) => {
@@ -110,16 +122,44 @@ export default function YouTubeThumbnailViewer() {
         return { background: "#09090b", color: "#f8fafc" };
     });
 
-    const openFullscreenModal = () => {
-        if (!activeVideoId() || !fullscreenDialogRef) return;
-        if (!fullscreenDialogRef.open) {
-            fullscreenDialogRef.showModal();
+    const openLightbox = () => {
+        if (!activeVideoId()) return;
+        setLightboxZoom(1);
+        setIsLightboxOpen(true);
+    };
+
+    const closeLightbox = () => {
+        setIsLightboxOpen(false);
+        pinchStartDist = null;
+    };
+
+    const handleLightboxWheel = (e: WheelEvent) => {
+        e.preventDefault();
+        setLightboxZoom((cur) => computeNextZoomFromWheel(cur, e.deltaY));
+    };
+
+    const handleLightboxTouchStart = (e: TouchEvent) => {
+        if (e.touches.length === 2) {
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            pinchStartDist = Math.hypot(dx, dy);
+            pinchStartZoom = lightboxZoom();
         }
     };
 
-    const closeFullscreenModal = () => {
-        if (fullscreenDialogRef?.open) {
-            fullscreenDialogRef.close();
+    const handleLightboxTouchMove = (e: TouchEvent) => {
+        if (e.touches.length === 2 && pinchStartDist && pinchStartDist > 0) {
+            e.preventDefault();
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            const dist = Math.hypot(dx, dy);
+            setLightboxZoom(computePinchZoom(pinchStartZoom, pinchStartDist, dist));
+        }
+    };
+
+    const handleLightboxTouchEnd = (e: TouchEvent) => {
+        if (e.touches.length < 2) {
+            pinchStartDist = null;
         }
     };
 
@@ -201,9 +241,9 @@ export default function YouTubeThumbnailViewer() {
                                     <button
                                         type="button"
                                         class="ba-btn ba-btn--secondary ba-btn--sm"
-                                        onClick={openFullscreenModal}
+                                        onClick={openLightbox}
                                     >
-                                        全画面で拡大確認
+                                        ライトボックスで拡大
                                     </button>
                                     <a
                                         href={watchUrl()}
@@ -280,6 +320,7 @@ export default function YouTubeThumbnailViewer() {
                                         alt={`YouTube動画 ${videoId()} のサムネイルプレビュー`}
                                         onLoad={handleThumbnailLoad}
                                         onError={handleThumbnailError}
+                                        onClick={openLightbox}
                                         style={{
                                             display: "block",
                                             width: "100%",
@@ -288,6 +329,7 @@ export default function YouTubeThumbnailViewer() {
                                             "object-fit": "contain",
                                             "border-radius": "0.5rem",
                                             "box-shadow": "0 12px 36px rgba(0, 0, 0, 0.35)",
+                                            cursor: "zoom-in",
                                         }}
                                     />
                                     <Show when={showRuleOfThirds()}>
@@ -389,45 +431,105 @@ export default function YouTubeThumbnailViewer() {
                 </p>
             </section>
 
-            <dialog
-                ref={fullscreenDialogRef}
-                aria-label="YouTubeサムネイル全画面プレビュー"
-                style={{
-                    width: "96vw",
-                    "max-width": "1440px",
-                    padding: "1rem",
-                    border: "1px solid var(--ba-border)",
-                    "border-radius": "var(--ba-radius-lg)",
-                    background: "#09090b",
-                    color: "#f8fafc",
-                }}
-            >
-                <div class="ba-flex ba-items-center ba-justify-between ba-gap-2" style={{ "margin-bottom": "0.75rem" }}>
-                    <span class="ba-text-sm ba-font-bold">
-                        全画面プレビュー ({quality()})
-                    </span>
-                    <button
-                        type="button"
-                        class="ba-btn ba-btn--secondary ba-btn--sm"
-                        onClick={closeFullscreenModal}
-                    >
-                        閉じる
-                    </button>
-                </div>
-                <Show when={thumbnailUrl()}>
-                    <img
-                        src={thumbnailUrl()}
-                        alt={`YouTube動画 ${activeVideoId() ?? ""} の全画面サムネイル`}
-                        style={{
-                            display: "block",
-                            width: "100%",
-                            "max-height": "84vh",
-                            "object-fit": "contain",
-                            margin: "0 auto",
+            <Show when={isLightboxOpen() && thumbnailUrl()}>
+                {(url) => (
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="YouTubeサムネイル拡大ライトボックス"
+                        onClick={(e) => {
+                            if (e.target === e.currentTarget) {
+                                closeLightbox();
+                            }
                         }}
-                    />
-                </Show>
-            </dialog>
+                        style={{
+                            position: "fixed",
+                            inset: "0",
+                            "z-index": "10010",
+                            background: "rgba(10, 15, 28, 0.94)",
+                            display: "flex",
+                            "flex-direction": "column",
+                            padding: "1rem",
+                            gap: "0.75rem",
+                        }}
+                    >
+                        <div
+                            style={{
+                                display: "flex",
+                                "align-items": "center",
+                                "justify-content": "space-between",
+                                "flex-wrap": "wrap",
+                                gap: "0.5rem",
+                                color: "#f8fafc",
+                            }}
+                        >
+                            <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                                <span class="ba-text-xs ba-font-bold">
+                                    拡大ズーム ({Math.round(lightboxZoom() * 100)}%):
+                                </span>
+                                <For each={[1, 2, 3, 4]}>
+                                    {(lvl) => (
+                                        <button
+                                            type="button"
+                                            class={`ba-btn ba-btn--xs ${
+                                                Math.abs(lightboxZoom() - lvl) < 0.05
+                                                    ? "ba-btn--primary"
+                                                    : "ba-btn--secondary"
+                                            }`}
+                                            onClick={() => setLightboxZoom(lvl)}
+                                        >
+                                            {lvl}x
+                                        </button>
+                                    )}
+                                </For>
+                                <span class="ba-text-xs" style={{ color: "#cbd5e1" }}>
+                                    ホイール / ピンチ操作で拡大縮小
+                                </span>
+                            </div>
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn--secondary ba-btn--xs"
+                                onClick={closeLightbox}
+                            >
+                                閉じる
+                            </button>
+                        </div>
+
+                        <div
+                            aria-label="ライトボックス画像表示領域"
+                            onWheel={handleLightboxWheel}
+                            onTouchStart={handleLightboxTouchStart}
+                            onTouchMove={handleLightboxTouchMove}
+                            onTouchEnd={handleLightboxTouchEnd}
+                            onClick={(e) => {
+                                if (e.target === e.currentTarget) {
+                                    closeLightbox();
+                                }
+                            }}
+                            style={{
+                                flex: "1 1 0%",
+                                overflow: "auto",
+                                display: "flex",
+                                "align-items": lightboxZoom() > 1 ? "flex-start" : "center",
+                                "justify-content": lightboxZoom() > 1 ? "flex-start" : "center",
+                                "touch-action": "pan-x pan-y",
+                            }}
+                        >
+                            <img
+                                src={url()}
+                                alt={`YouTube動画 ${activeVideoId() ?? ""} のライトボックス拡大サムネイル`}
+                                style={{
+                                    width: lightboxZoom() === 1 ? "auto" : `${lightboxZoom() * 100}%`,
+                                    "max-width": lightboxZoom() === 1 ? "100%" : "none",
+                                    "max-height": lightboxZoom() === 1 ? "100%" : "none",
+                                    "object-fit": "contain",
+                                    "border-radius": "6px",
+                                }}
+                            />
+                        </div>
+                    </div>
+                )}
+            </Show>
 
             <AdSense />
         </div>

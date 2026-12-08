@@ -96,3 +96,29 @@ export function getFallbackThumbnailQuality(current: YouTubeThumbnailQuality): Y
     if (current === "hqdefault") return "mqdefault";
     return null;
 }
+
+export function clampLightboxZoom(value: number, min = 1, max = 5): number {
+    if (!Number.isFinite(value)) return min;
+    return Math.min(max, Math.max(min, Math.round(value * 100) / 100));
+}
+
+export function computeNextZoomFromWheel(currentZoom: number, deltaY: number, min = 1, max = 5): number {
+    const safeCurrent = clampLightboxZoom(currentZoom, min, max);
+    if (!Number.isFinite(deltaY) || deltaY === 0) return safeCurrent;
+    const step = deltaY < 0 ? 0.2 : -0.2;
+    return clampLightboxZoom(safeCurrent + step, min, max);
+}
+
+export function computePinchZoom(
+    startZoom: number,
+    startDist: number,
+    currentDist: number,
+    min = 1,
+    max = 5,
+): number {
+    const safeStart = clampLightboxZoom(startZoom, min, max);
+    if (!Number.isFinite(startDist) || !Number.isFinite(currentDist) || startDist <= 0 || currentDist <= 0) {
+        return safeStart;
+    }
+    return clampLightboxZoom(safeStart * (currentDist / startDist), min, max);
+}

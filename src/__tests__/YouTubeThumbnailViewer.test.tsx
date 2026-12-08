@@ -4,6 +4,8 @@ import YouTubeThumbnailViewer from "../pages/YouTubeThumbnailViewer";
 import {
     buildYouTubeThumbnailUrl,
     buildYouTubeWatchUrl,
+    computeNextZoomFromWheel,
+    computePinchZoom,
     extractYouTubeVideoId,
     getFallbackThumbnailQuality,
 } from "../utils/youtubeThumbnail";
@@ -37,6 +39,17 @@ describe("youtubeThumbnail utils", () => {
         expect(getFallbackThumbnailQuality("hqdefault")).toBe("mqdefault");
         expect(getFallbackThumbnailQuality("mqdefault")).toBeNull();
     });
+
+    it("ホイール・ピンチズーム倍率計算と境界値クランプが正しく動作すること", () => {
+        expect(computeNextZoomFromWheel(1, -120)).toBe(1.2);
+        expect(computeNextZoomFromWheel(1, 120)).toBe(1);
+        expect(computeNextZoomFromWheel(5, -120)).toBe(5);
+        expect(computeNextZoomFromWheel(Number.NaN, -120)).toBe(1.2);
+
+        expect(computePinchZoom(1, 100, 250)).toBe(2.5);
+        expect(computePinchZoom(2, 100, 300)).toBe(5);
+        expect(computePinchZoom(2, 0, 100)).toBe(2);
+    });
 });
 
 describe("YouTubeThumbnailViewer page", () => {
@@ -44,14 +57,7 @@ describe("YouTubeThumbnailViewer page", () => {
         vi.restoreAllMocks();
     });
 
-    it("URL入力から大画面サムネイル表示・解像度切替・ガイド表示・全画面モーダルが動作し、ダウンロード機能を持たないこと", () => {
-        HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) {
-            this.setAttribute("open", "");
-        });
-        HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) {
-            this.removeAttribute("open");
-        });
-
+    it("URL入力から大画面サムネイル表示・解像度切替・ガイド表示・ライトボックス拡大（ホイール/ピンチ）が動作し、ダウンロード機能を持たないこと", () => {
         render(() => <YouTubeThumbnailViewer />);
         expect(screen.getByRole("heading", { level: 1, name: "YouTubeサムネイル大画面確認" })).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "サンプルで確認" })).not.toBeInTheDocument();
@@ -74,11 +80,20 @@ describe("YouTubeThumbnailViewer page", () => {
         // 規約順守: ダウンロードボタンを提供しないこと
         expect(screen.queryByRole("button", { name: /ダウンロード|保存/ })).not.toBeInTheDocument();
 
-        // 全画面モーダル開閉
-        fireEvent.click(screen.getByRole("button", { name: "全画面で拡大確認" }));
-        expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalledTimes(1);
+        // ライトボックス開閉・ホイール拡大・閉じる
+        fireEvent.click(screen.getByRole("button", { name: "ライトボックスで拡大" }));
+        expect(screen.getByRole("dialog", { name: "YouTubeサムネイル拡大ライトボックス" })).toBeInTheDocument();
+        expect(screen.getByText("拡大ズーム (100%):")).toBeInTheDocument();
+
+        const viewport = screen.getByLabelText("ライトボックス画像表示領域");
+        fireEvent.wheel(viewport, { deltaY: -100 });
+        expect(screen.getByText("拡大ズーム (120%):")).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: "3x" }));
+        expect(screen.getByText("拡大ズーム (300%):")).toBeInTheDocument();
+
         fireEvent.click(screen.getByRole("button", { name: "閉じる" }));
-        expect(HTMLDialogElement.prototype.close).toHaveBeenCalledTimes(1);
+        expect(screen.queryByRole("dialog", { name: "YouTubeサムネイル拡大ライトボックス" })).not.toBeInTheDocument();
     });
 
     it("不正なURL入力時にエラーメッセージを表示すること", () => {
