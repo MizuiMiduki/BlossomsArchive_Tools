@@ -77,11 +77,12 @@ describe("YouTubeThumbnailViewer page", () => {
         fireEvent.click(screen.getByRole("checkbox", { name: /再生時間バッジ位置/ }));
         expect(screen.getByText("12:34")).toBeInTheDocument();
 
-        // 規約順守: ダウンロードボタンを提供しないこと
+        // 規約順守: ダウンロードボタンを提供しないこと、拡大専用ボタンは置かず画像クリックで開くこと
         expect(screen.queryByRole("button", { name: /ダウンロード|保存/ })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "ライトボックスで拡大" })).not.toBeInTheDocument();
 
-        // ライトボックス開閉・ホイール拡大・閉じる
-        fireEvent.click(screen.getByRole("button", { name: "ライトボックスで拡大" }));
+        // 画像クリックでライトボックス開閉・ホイール拡大・閉じる
+        fireEvent.click(previewImg);
         expect(screen.getByRole("dialog", { name: "YouTubeサムネイル拡大ライトボックス" })).toBeInTheDocument();
         expect(screen.getByText("拡大ズーム (100%):")).toBeInTheDocument();
 

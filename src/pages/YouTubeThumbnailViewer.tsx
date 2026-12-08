@@ -238,13 +238,6 @@ export default function YouTubeThumbnailViewer() {
                                 </div>
 
                                 <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
-                                    <button
-                                        type="button"
-                                        class="ba-btn ba-btn--secondary ba-btn--sm"
-                                        onClick={openLightbox}
-                                    >
-                                        ライトボックスで拡大
-                                    </button>
                                     <a
                                         href={watchUrl()}
                                         target="_blank"
