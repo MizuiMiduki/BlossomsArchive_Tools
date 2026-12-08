@@ -1072,6 +1072,30 @@
         "ブラウザ内で画像の切り抜きやモザイク処理、透かし・署名入れを行いたい",
         "サーバーにアップロードせず安全に使えるオンライン画像エディタ"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:youtube-thumbnail",
+      "displayName": "YouTubeサムネイル大画面確認 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/youtube-thumbnail",
+      "description": "指定したYouTube動画のURLやIDからサムネイル画像を大画面・全画面で鮮明に確認できる無料ビューア。再生時間バッジ被りや縮小時の視認性チェックにも対応しています。",
+      "capabilities": [
+        "YouTubeThumbnailInspection",
+        "FullscreenThumbnailPreview",
+        "TimestampBadgeOverlapCheck"
+      ],
+      "tags": [
+        "YouTubeサムネイル",
+        "サムネイル確認",
+        "大画面プレビュー",
+        "視認性チェック"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-08T00:00:00Z",
+      "representativeQueries": [
+        "指定したYouTube動画のサムネイルを大画面で確認したい",
+        "YouTubeサムネイルの再生時間バッジ被りやスマホ縮小時の視認性をチェックしたい"
+      ]
     }
   ]
 }

@@ -46,6 +46,7 @@ import ObsOverlay from "../pages/ObsOverlay";
 import SnsStyleAnalyzer from "../pages/SnsStyleAnalyzer";
 import SnsWrapped from "../pages/SnsWrapped";
 import BestShotsCollage from "../pages/BestShotsCollage";
+import YouTubeThumbnailViewer from "../pages/YouTubeThumbnailViewer";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -225,6 +226,11 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/best-shots-collage",
         name: "BestShotsCollage",
         component: BestShotsCollage,
+    },
+    {
+        path: "/youtube-thumbnail",
+        name: "YouTubeThumbnailViewer",
+        component: YouTubeThumbnailViewer,
     },
     { path: "/privacy", name: "PrivacyPolicy", component: PrivacyPolicy },
     { path: "/credits", name: "Credits", component: Credits },

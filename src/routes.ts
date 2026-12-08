@@ -501,6 +501,20 @@ export const routes: Route[] = [
         ],
     },
     {
+        path: "/youtube-thumbnail",
+        title: "YouTubeサムネイル大画面確認",
+        description:
+            "指定したYouTube動画のURLやIDからサムネイル画像を大画面・全画面で鮮明に確認できる無料ビューア。再生時間バッジ被りや縮小時の視認性チェックにも対応しています。",
+        applicationCategory: "MultimediaApplication",
+        keywords: [
+            "YouTubeサムネイル",
+            "サムネイル確認",
+            "大画面プレビュー",
+            "YouTube",
+            "サムネチェック",
+        ],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

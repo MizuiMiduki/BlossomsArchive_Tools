@@ -1722,6 +1722,44 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["лучшие фото", "фотокалендарь", "коллаж", "мозаика"],
         },
     },
+    "/youtube-thumbnail": {
+        ja: {
+            title: "YouTubeサムネイル大画面確認",
+            description:
+                "指定したYouTube動画のURLやIDからサムネイル画像を大画面・全画面で鮮明に確認できる無料ビューア。再生時間バッジ被りや縮小時の視認性チェックにも対応しています。",
+            keywords: ["YouTubeサムネイル", "サムネイル確認", "大画面プレビュー", "YouTube", "サムネチェック"],
+        },
+        en: {
+            title: "YouTube Thumbnail Large Previewer",
+            description:
+                "Preview YouTube video thumbnails in large or fullscreen mode by URL or video ID, with timestamp badge overlap and mobile feed size checks.",
+            keywords: ["YouTube thumbnail", "thumbnail viewer", "fullscreen preview", "visibility check"],
+        },
+        ko: {
+            title: "YouTube 썸네일 대화면 미리보기",
+            description:
+                "YouTube 동영상 URL 또는 ID로 썸네일 이미지를 대화면 및 전체 화면으로 선명하게 확인하고 재생 시간 배지 겹침과 모바일 축소 가독성을 점검할 수 있습니다.",
+            keywords: ["YouTube 썸네일", "썸네일 확인", "대화면 미리보기", "가독성 체크"],
+        },
+        "zh-hans": {
+            title: "YouTube缩略图大屏预览工具",
+            description:
+                "通过YouTube视频URL或ID大屏或全屏高清查看缩略图，支持播放时长角标遮挡检测及移动端缩略对比预览。",
+            keywords: ["YouTube缩略图", "缩略图预览", "大屏查看", "清晰度检查"],
+        },
+        "zh-hant": {
+            title: "YouTube縮圖大螢幕預覽工具",
+            description:
+                "透過YouTube影片URL或ID大螢幕或全螢幕高畫質查看縮圖，支援播放時長角標遮擋檢查及手機端縮圖對比預覽。",
+            keywords: ["YouTube縮圖", "縮圖預覽", "大螢幕查看", "清晰度檢查"],
+        },
+        ru: {
+            title: "Крупный просмотр обложек YouTube",
+            description:
+                "Просматривайте обложки видео YouTube на большом и полном экране по ссылке или ID с проверкой перекрытия таймкода и читаемости в мобильной ленте.",
+            keywords: ["обложка YouTube", "превью видео", "полноэкранный просмотр", "проверка превью"],
+        },
+    },
 };
 
 export function getLocalizedRouteMeta(

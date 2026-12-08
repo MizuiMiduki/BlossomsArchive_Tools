@@ -51,6 +51,7 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/mosaic-art": { category: "camera", icon: "grid" },
     "/sns-avatar-checker": { category: "camera", icon: "image" },
     "/best-shots-collage": { category: "camera", icon: "grid" },
+    "/youtube-thumbnail": { category: "camera", icon: "video" },
 
     // 開発者・Web制作
     "/json-formatter": { category: "developer", icon: "code" },

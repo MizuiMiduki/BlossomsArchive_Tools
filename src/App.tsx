@@ -48,6 +48,7 @@ const ObsOverlay = lazy(() => import("./pages/ObsOverlay"));
 const SnsStyleAnalyzer = lazy(() => import("./pages/SnsStyleAnalyzer"));
 const SnsWrapped = lazy(() => import("./pages/SnsWrapped"));
 const BestShotsCollage = lazy(() => import("./pages/BestShotsCollage"));
+const YouTubeThumbnailViewer = lazy(() => import("./pages/YouTubeThumbnailViewer"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -95,6 +96,7 @@ const baseRoutes = [
     { path: "/sns-style-analyzer", component: SnsStyleAnalyzer },
     { path: "/sns-wrapped", component: SnsWrapped },
     { path: "/best-shots-collage", component: BestShotsCollage },
+    { path: "/youtube-thumbnail", component: YouTubeThumbnailViewer },
 ];
 
 const allRoutes = [...baseRoutes];

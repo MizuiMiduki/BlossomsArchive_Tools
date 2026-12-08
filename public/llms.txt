@@ -52,6 +52,7 @@
 - [SNS年間まとめカードメーカー](https://tools.blossomsarchive.com/sns-wrapped/): Misskey・Mastodon・Blueskyと連携し、対象年（アカウント開設年〜今年）の投稿数・頻出ワード・反響投稿をブラウザ内だけで集計してSNS年間まとめ画像（PNG）を作成できるツールです。
 - [ベストショットモザイク＆カレンダー](https://tools.blossomsarchive.com/best-shots-collage/): 連携SNSの対象年の画像投稿やローカル写真から、年間カレンダー風レイアウトやモザイクアート・コラージュ画像を完全ブラウザ完結で生成・保存できる無料Webツールです。
 - [画像エディタ](https://tools.blossomsarchive.com/image-editor/): 切り抜き・回転反転・色調補正・モザイクぼかし・ペン描画・文字入れ・透かし・署名をブラウザ内で完結できる無料画像エディタです。スマホ対応・外部送信なしで安全に編集できます。
+- [YouTubeサムネイル大画面確認](https://tools.blossomsarchive.com/youtube-thumbnail/): 指定したYouTube動画のURLやIDからサムネイル画像を大画面・全画面で鮮明に確認できる無料ビューア。再生時間バッジ被りや縮小時の視認性チェックにも対応しています。
 
 ## 開発・運営情報
 - 運営元: BlossomsArchive (https://blossomsarchive.com)

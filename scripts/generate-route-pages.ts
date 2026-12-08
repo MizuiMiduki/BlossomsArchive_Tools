@@ -202,6 +202,7 @@ const ROUTE_CHUNK_PREFIX: Record<string, string> = {
     "/sns-style-analyzer": "SnsStyleAnalyzer",
     "/sns-wrapped": "SnsWrapped",
     "/best-shots-collage": "BestShotsCollage",
+    "/youtube-thumbnail": "YouTubeThumbnailViewer",
 };
 
 function findRouteChunk(routePath: string): string | undefined {
