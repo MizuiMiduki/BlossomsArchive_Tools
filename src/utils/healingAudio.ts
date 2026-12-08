@@ -877,7 +877,7 @@ export class HealingAudioEngine {
         this.masterGain.gain.linearRampToValueAtTime(this.masterVolume, now + 0.8);
     }
 
-    public stop(): void {
+    public stop(immediate = false): void {
         if (!this.isRunning) return;
         this.isRunning = false;
         for (const id of this.timers) {
@@ -889,7 +889,11 @@ export class HealingAudioEngine {
             const now = this.ctx.currentTime;
             this.masterGain.gain.cancelScheduledValues(now);
             this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
-            this.masterGain.gain.linearRampToValueAtTime(0, now + 0.35);
+            if (!immediate) {
+                this.masterGain.gain.linearRampToValueAtTime(0, now + 0.35);
+            } else {
+                this.masterGain.gain.setValueAtTime(0, now);
+            }
         }
 
         const sourcesToStop = [...this.activeSources];
@@ -902,7 +906,7 @@ export class HealingAudioEngine {
         this.binauralLeftOsc = null;
         this.binauralRightOsc = null;
 
-        window.setTimeout(() => {
+        const cleanup = () => {
             for (const s of sourcesToStop) {
                 try {
                     s.stop();
@@ -922,7 +926,13 @@ export class HealingAudioEngine {
                     // ignore
                 }
             }
-        }, 400);
+        };
+
+        if (immediate) {
+            cleanup();
+        } else {
+            window.setTimeout(cleanup, 400);
+        }
     }
 
     public setMasterVolume(volumePercent: number): void {
@@ -981,7 +991,7 @@ export class HealingAudioEngine {
     }
 
     public dispose(): void {
-        this.stop();
+        this.stop(true);
         if (this.ctx) {
             try {
                 void this.ctx.close();
