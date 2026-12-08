@@ -1096,6 +1096,31 @@
         "指定したYouTube動画のサムネイルを大画面で確認したい",
         "YouTubeサムネイルの再生時間バッジ被りやスマホ縮小時の視認性をチェックしたい"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:healing-sound",
+      "displayName": "ヒーリングサウンド生成・自然音ミキサー | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/healing-sound",
+      "description": "雨音・波・焚き火・風・せせらぎ等の自然音や528Hz・シンギングボウル・バイノーラルビートをWeb Audio APIで非周期生成し、自由にブレンドできる無料ヒーリング音ツールです。",
+      "capabilities": [
+        "WebAudioHealingSynthesis",
+        "NonRepetitiveAmbientSoundMixer",
+        "SleepTimerAndBreathingGuide"
+      ],
+      "tags": [
+        "ヒーリング音",
+        "自然音",
+        "環境音ミキサー",
+        "シンギングボウル",
+        "528Hz"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-09T00:00:00Z",
+      "representativeQueries": [
+        "雨音や焚き火・波の音などの自然音をループ感なくランダムに鳴らしたい",
+        "528Hzやシンギングボウル、バイノーラルビートをブラウザでブレンド再生したい"
+      ]
     }
   ]
 }

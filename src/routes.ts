@@ -515,6 +515,23 @@ export const routes: Route[] = [
         ],
     },
     {
+        path: "/healing-sound",
+        title: "ヒーリングサウンド生成・自然音ミキサー",
+        description:
+            "雨音・波・焚き火・風・せせらぎ等の自然音や528Hz・シンギングボウル・バイノーラルビートをWeb Audio APIで非周期生成し、自由にブレンドできる無料ヒーリング音ツールです。",
+        applicationCategory: "MultimediaApplication",
+        keywords: [
+            "ヒーリング音",
+            "自然音",
+            "環境音ミキサー",
+            "雨音",
+            "焚き火",
+            "528Hz",
+            "シンギングボウル",
+            "作業用BGM",
+        ],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

@@ -1760,6 +1760,44 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["обложка YouTube", "превью видео", "полноэкранный просмотр", "проверка превью"],
         },
     },
+    "/healing-sound": {
+        ja: {
+            title: "ヒーリングサウンド生成・自然音ミキサー",
+            description:
+                "雨音・波・焚き火・風・せせらぎ等の自然音や528Hz・シンギングボウル・バイノーラルビートをWeb Audio APIで非周期生成し、自由にブレンドできる無料ヒーリング音ツールです。",
+            keywords: ["ヒーリング音", "自然音", "環境音ミキサー", "雨音", "焚き火", "528Hz", "シンギングボウル"],
+        },
+        en: {
+            title: "Healing Sound & Ambient Mixer",
+            description:
+                "Mix non-repetitive nature sounds (rain, ocean, bonfire, wind, stream), brown/pink noise, 528Hz, singing bowls, and binaural beats via Web Audio API.",
+            keywords: ["healing sound", "ambient mixer", "rain sound", "singing bowl", "528Hz", "binaural beats"],
+        },
+        ko: {
+            title: "힐링 사운드 & 자연음 믹서",
+            description:
+                "빗소리·파도·모닥불·바람 등 자연의 소리와 528Hz·싱잉볼·바이노럴 비트를 Web Audio API로 비주기 생성하여 자유롭게 블렌드할 수 있는 무료 힐링 사운드 도구입니다.",
+            keywords: ["힐링 사운드", "자연의 소리", "백색소음", "빗소리", "싱잉볼", "528Hz"],
+        },
+        "zh-hans": {
+            title: "治愈系自然音与环境音混音器",
+            description:
+                "使用 Web Audio API 在浏览器内非周期生成雨声、海浪、篝火、风声、溪流等自然音以及528Hz、颂钵与双耳节拍，支持自由混音、呼吸引导与定时关闭。",
+            keywords: ["治愈声音", "白噪音", "雨声", "篝火", "颂钵", "528Hz"],
+        },
+        "zh-hant": {
+            title: "療癒系自然音與環境音混音器",
+            description:
+                "使用 Web Audio API 在瀏覽器內非週期生成雨聲、海浪、營火、風聲、溪流等自然音以及528Hz、頌缽與雙耳節拍，支援自由混音、呼吸引導與定時關閉。",
+            keywords: ["療癒聲音", "白噪音", "雨聲", "營火", "頌缽", "528Hz"],
+        },
+        ru: {
+            title: "Генератор исцеляющих звуков",
+            description:
+                "Синтезируйте непериодические звуки природы (дождь, волны, костёр, ветер), шум, 528 Гц, поющие чаши и бинауральные ритмы через Web Audio API.",
+            keywords: ["звуки природы", "исцеляющие звуки", "поющие чаши", "528 Гц", "белый шум"],
+        },
+    },
 };
 
 export function getLocalizedRouteMeta(

@@ -49,6 +49,7 @@ const SnsStyleAnalyzer = lazy(() => import("./pages/SnsStyleAnalyzer"));
 const SnsWrapped = lazy(() => import("./pages/SnsWrapped"));
 const BestShotsCollage = lazy(() => import("./pages/BestShotsCollage"));
 const YouTubeThumbnailViewer = lazy(() => import("./pages/YouTubeThumbnailViewer"));
+const HealingSound = lazy(() => import("./pages/HealingSound"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -97,6 +98,7 @@ const baseRoutes = [
     { path: "/sns-wrapped", component: SnsWrapped },
     { path: "/best-shots-collage", component: BestShotsCollage },
     { path: "/youtube-thumbnail", component: YouTubeThumbnailViewer },
+    { path: "/healing-sound", component: HealingSound },
 ];
 
 const allRoutes = [...baseRoutes];

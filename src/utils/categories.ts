@@ -68,6 +68,7 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     // 音響・オーディオ
     "/bpm-calculator": { category: "audio", icon: "music" },
     "/headphone-driveability": { category: "audio", icon: "headphones" },
+    "/healing-sound": { category: "audio", icon: "music" },
 };
 
 export function getToolIcon(path: string): ToolIconName {
