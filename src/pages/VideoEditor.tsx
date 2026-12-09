@@ -7,6 +7,7 @@ import {
     detectMizunaQueryParam,
     getMizunaIncomingVideo,
     registerMizunaExporter,
+    sendMizunaExportProgress,
     useMizunaMode,
     type MizunaEditorPresets,
 } from "../utils/mizunaBridge";
@@ -246,6 +247,8 @@ export default function VideoEditor() {
 
         setIsExporting(true);
         setExportProgress(0);
+        let lastSentProgress = 0;
+        sendMizunaExportProgress(0);
         setErrorMessage("");
         setStatusMessage("書き出し中...");
         exportAbortController = new AbortController();
@@ -255,7 +258,14 @@ export default function VideoEditor() {
                 file,
                 config: config(),
                 mimeType: selectedMimeType(),
-                onProgress: (p) => setExportProgress(p),
+                onProgress: (p) => {
+                    setExportProgress(p);
+                    const rounded = Math.max(0, Math.min(100, Math.round(p)));
+                    if (rounded !== lastSentProgress) {
+                        lastSentProgress = rounded;
+                        sendMizunaExportProgress(rounded);
+                    }
+                },
                 signal: exportAbortController.signal,
             });
             const ext =

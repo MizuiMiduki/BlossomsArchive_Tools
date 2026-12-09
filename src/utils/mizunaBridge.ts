@@ -432,6 +432,24 @@ export function sendMizunaVideoResult(editedBlob: Blob, fileName: string): boole
     return true;
 }
 
+export function sendMizunaExportProgress(progress: number, stage?: string): boolean {
+    const hostWindow = getMizunaHostWindow();
+    const targetOrigin = mizunaOrigin();
+    if (!hostWindow || !targetOrigin || !isAllowedMizunaOrigin(targetOrigin)) {
+        return false;
+    }
+    const clamped = Math.max(0, Math.min(100, Math.round(progress)));
+    hostWindow.postMessage(
+        {
+            type: "mizuna:export-progress",
+            progress: clamped,
+            ...(stage ? { stage } : {}),
+        },
+        targetOrigin,
+    );
+    return true;
+}
+
 export function sendMizunaCancel(): boolean {
     const hostWindow = getMizunaHostWindow();
     const targetOrigin = mizunaOrigin();
