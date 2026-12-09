@@ -178,7 +178,11 @@ describe("VideoEditor page", () => {
         );
 
         initMizunaBridge("?from=mizuna");
-        render(() => <VideoEditor />);
+        const { container } = render(() => <VideoEditor />);
+
+        // Mizunaモード時はローカルファイル選択UIを非表示にする
+        expect(screen.queryByRole("button", { name: "動画ファイルを選択" })).not.toBeInTheDocument();
+        expect(container.querySelector('input[type="file"]')).toBeNull();
 
         const file = new File(["video"], "mizuna-clip.mp4", { type: "video/mp4" });
         window.dispatchEvent(
@@ -195,6 +199,8 @@ describe("VideoEditor page", () => {
         );
 
         expect(await screen.findByText(/プレビュー \(/)).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "別の動画を開く" })).not.toBeInTheDocument();
+        expect(container.querySelector('input[type="file"]')).toBeNull();
 
         fireEvent.click(screen.getByRole("button", { name: "編集して書き出す" }));
         const reflectBtn = await screen.findByRole("button", { name: "Mizuna に反映" });

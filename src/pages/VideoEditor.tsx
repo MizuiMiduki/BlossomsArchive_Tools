@@ -452,50 +452,62 @@ export default function VideoEditor() {
             <div class="ba-stack-5">
                 {/* 動画ファイル読み込み */}
                 <Show when={!sourceFile()}>
-                    <section class="ba-card ba-stack-4" aria-label="動画ファイル選択">
-                        <h2 class="ba-text-base ba-font-bold" style={{ margin: 0 }}>
-                            動画ファイルを選択
-                        </h2>
-                        <div
-                            onDragOver={(e) => e.preventDefault()}
-                            onDrop={(e) => {
-                                e.preventDefault();
-                                const f = e.dataTransfer?.files?.[0];
-                                if (f) void loadVideoFile(f);
-                            }}
-                            style={{
-                                border: "2px dashed var(--ba-border)",
-                                "border-radius": "0.75rem",
-                                padding: "2rem 1rem",
-                                "text-align": "center",
-                            }}
-                        >
-                            <p class="ba-text-sm ba-text-muted" style={{ "margin-bottom": "1rem" }}>
-                                {isMizunaEmbed()
-                                    ? "Mizuna から動画を受信待機中です。ローカルファイルを開くこともできます。"
-                                    : "MP4 / WebM / MOV などの動画をドラッグ＆ドロップ、またはボタンから選択してください。"}
-                            </p>
-                            <input
-                                ref={fileInputRef}
-                                id="video-editor-file-input"
-                                type="file"
-                                accept="video/*"
-                                aria-label="編集する動画ファイルを選択"
-                                style={{ display: "none" }}
-                                onChange={(e) => {
-                                    const f = e.currentTarget.files?.[0];
+                    <Show
+                        when={!isMizunaEmbed()}
+                        fallback={
+                            <section class="ba-card ba-stack-2" aria-label="Mizuna動画読み込み待機">
+                                <h2 class="ba-text-base ba-font-bold" style={{ margin: 0 }}>
+                                    Mizuna から動画を読み込み中...
+                                </h2>
+                                <p class="ba-text-sm ba-text-muted" style={{ margin: 0 }}>
+                                    Mizuna から動画データが送信されるまでお待ちください。
+                                </p>
+                            </section>
+                        }
+                    >
+                        <section class="ba-card ba-stack-4" aria-label="動画ファイル選択">
+                            <h2 class="ba-text-base ba-font-bold" style={{ margin: 0 }}>
+                                動画ファイルを選択
+                            </h2>
+                            <div
+                                onDragOver={(e) => e.preventDefault()}
+                                onDrop={(e) => {
+                                    e.preventDefault();
+                                    const f = e.dataTransfer?.files?.[0];
                                     if (f) void loadVideoFile(f);
                                 }}
-                            />
-                            <button
-                                type="button"
-                                class="ba-btn ba-btn-primary"
-                                onClick={() => fileInputRef?.click()}
+                                style={{
+                                    border: "2px dashed var(--ba-border)",
+                                    "border-radius": "0.75rem",
+                                    padding: "2rem 1rem",
+                                    "text-align": "center",
+                                }}
                             >
-                                動画ファイルを選択
-                            </button>
-                        </div>
-                    </section>
+                                <p class="ba-text-sm ba-text-muted" style={{ "margin-bottom": "1rem" }}>
+                                    MP4 / WebM / MOV などの動画をドラッグ＆ドロップ、またはボタンから選択してください。
+                                </p>
+                                <input
+                                    ref={fileInputRef}
+                                    id="video-editor-file-input"
+                                    type="file"
+                                    accept="video/*"
+                                    aria-label="編集する動画ファイルを選択"
+                                    style={{ display: "none" }}
+                                    onChange={(e) => {
+                                        const f = e.currentTarget.files?.[0];
+                                        if (f) void loadVideoFile(f);
+                                    }}
+                                />
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn-primary"
+                                    onClick={() => fileInputRef?.click()}
+                                >
+                                    動画ファイルを選択
+                                </button>
+                            </div>
+                        </section>
+                    </Show>
                 </Show>
 
                 <Show when={errorMessage()}>
@@ -519,24 +531,26 @@ export default function VideoEditor() {
                                 <h2 class="ba-text-base ba-font-bold" style={{ margin: 0 }}>
                                     プレビュー ({outputCanvasSize().width}×{outputCanvasSize().height})
                                 </h2>
-                                <button
-                                    type="button"
-                                    class="ba-btn ba-btn-ghost ba-btn-sm"
-                                    onClick={() => fileInputRef?.click()}
-                                >
-                                    別の動画を開く
-                                </button>
-                                <input
-                                    ref={fileInputRef}
-                                    type="file"
-                                    accept="video/*"
-                                    aria-label="別の動画ファイルを選択"
-                                    style={{ display: "none" }}
-                                    onChange={(e) => {
-                                        const f = e.currentTarget.files?.[0];
-                                        if (f) void loadVideoFile(f);
-                                    }}
-                                />
+                                <Show when={!isMizunaEmbed()}>
+                                    <button
+                                        type="button"
+                                        class="ba-btn ba-btn-ghost ba-btn-sm"
+                                        onClick={() => fileInputRef?.click()}
+                                    >
+                                        別の動画を開く
+                                    </button>
+                                    <input
+                                        ref={fileInputRef}
+                                        type="file"
+                                        accept="video/*"
+                                        aria-label="別の動画ファイルを選択"
+                                        style={{ display: "none" }}
+                                        onChange={(e) => {
+                                            const f = e.currentTarget.files?.[0];
+                                            if (f) void loadVideoFile(f);
+                                        }}
+                                    />
+                                </Show>
                             </div>
 
                             <div
