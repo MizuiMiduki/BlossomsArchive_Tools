@@ -45,9 +45,24 @@ export interface VideoCaptionItem {
     position: "bottom" | "top";
 }
 
+export interface VideoBgmConfig {
+    file: File | null;
+    name: string;
+    volumePercent: number;
+    startSec: number;
+    fade: boolean;
+}
+
+export interface VideoClipSegment {
+    id: string;
+    startSec: number;
+    endSec: number;
+}
+
 export interface VideoEditConfig {
     trimStart: number;
     trimEnd: number;
+    clips: VideoClipSegment[];
     playbackRate: number;
     aspectRatio: VideoAspectPreset;
     fitMode: VideoFitMode;
@@ -62,6 +77,7 @@ export interface VideoEditConfig {
     volumePercent: number;
     audioFade: boolean;
     captions: VideoCaptionItem[];
+    bgm: VideoBgmConfig;
     watermarkEnabled: boolean;
     watermarkText: string;
     watermarkPattern: WatermarkPattern;
@@ -132,6 +148,7 @@ export function createDefaultVideoEditConfig(durationSec = 0): VideoEditConfig {
     return {
         trimStart: 0,
         trimEnd: safeDuration,
+        clips: safeDuration > 0 ? [{ id: "clip-0", startSec: 0, endSec: safeDuration }] : [],
         playbackRate: 1,
         aspectRatio: "original",
         fitMode: "blur-pad",
@@ -146,6 +163,13 @@ export function createDefaultVideoEditConfig(durationSec = 0): VideoEditConfig {
         volumePercent: 100,
         audioFade: false,
         captions: [],
+        bgm: {
+            file: null,
+            name: "",
+            volumePercent: 45,
+            startSec: 0,
+            fade: true,
+        },
         watermarkEnabled: false,
         watermarkText: "",
         watermarkPattern: "diagonal",
@@ -213,6 +237,67 @@ export function getVisibleCaptionsAtTime(
         const end = Math.max(c.startSec, c.endSec);
         return t >= start - 0.02 && t <= end + 0.02;
     });
+}
+
+export function splitClipsAtTime(
+    clips: VideoClipSegment[],
+    splitSec: number,
+    minClipSec = 0.2,
+): VideoClipSegment[] {
+    const safeSplit = Number.isFinite(splitSec) ? splitSec : 0;
+    const result: VideoClipSegment[] = [];
+    for (const clip of clips) {
+        if (safeSplit >= clip.startSec + minClipSec && safeSplit <= clip.endSec - minClipSec) {
+            const cutPoint = Number(safeSplit.toFixed(2));
+            result.push({
+                id: `${clip.id}-a-${Date.now()}`,
+                startSec: clip.startSec,
+                endSec: cutPoint,
+            });
+            result.push({
+                id: `${clip.id}-b-${Date.now()}`,
+                startSec: cutPoint,
+                endSec: clip.endSec,
+            });
+        } else {
+            result.push(clip);
+        }
+    }
+    return result;
+}
+
+export function removeClipSegment(
+    clips: VideoClipSegment[],
+    clipId: string,
+): VideoClipSegment[] {
+    if (clips.length <= 1) return clips;
+    const filtered = clips.filter((c) => c.id !== clipId);
+    return filtered.length > 0 ? filtered : clips;
+}
+
+export function getActiveClips(config: VideoEditConfig, durationSec: number): VideoClipSegment[] {
+    const safeDur = Math.max(0.2, Number.isFinite(durationSec) ? durationSec : 1);
+    if (config.clips && config.clips.length > 0) {
+        return config.clips
+            .map((c) => ({
+                ...c,
+                startSec: clampFinite(c.startSec, 0, safeDur, 0),
+                endSec: clampFinite(c.endSec, 0, safeDur, safeDur),
+            }))
+            .filter((c) => c.endSec - c.startSec >= 0.05)
+            .sort((a, b) => a.startSec - b.startSec);
+    }
+    const { trimStart, trimEnd } = clampTrimRange(config.trimStart, config.trimEnd, safeDur);
+    return [{ id: "clip-0", startSec: trimStart, endSec: trimEnd }];
+}
+
+export function getTotalClipsDuration(
+    clips: VideoClipSegment[],
+    playbackRate = 1,
+): number {
+    const rate = clampFinite(playbackRate, 0.25, 4, 1);
+    const totalSrc = clips.reduce((acc, c) => acc + Math.max(0, c.endSec - c.startSec), 0);
+    return totalSrc / rate;
 }
 
 function makeEven(n: number): number {
@@ -576,49 +661,110 @@ async function seekVideoElement(video: HTMLVideoElement, targetSec: number): Pro
     });
 }
 
-async function renderOfflineTrimmedAudio(
+async function renderOfflineMixedAudio(
     file: File,
-    trimStart: number,
-    srcSpanSec: number,
+    clips: VideoClipSegment[],
     playbackRate: number,
-    volumePercent: number,
-    audioFade: boolean,
+    config: VideoEditConfig,
 ): Promise<AudioBuffer | null> {
     const AudioCtx =
         window.AudioContext ||
         (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx || typeof OfflineAudioContext === "undefined") return null;
 
+    const wantVideoAudio = !config.muted && config.volumePercent > 0;
+    const wantBgmAudio = Boolean(config.bgm.file) && config.bgm.volumePercent > 0;
+    if (!wantVideoAudio && !wantBgmAudio) return null;
+
     let tempCtx: AudioContext | null = null;
     try {
-        const buf = await file.arrayBuffer();
         tempCtx = new AudioCtx();
-        const decoded = await tempCtx.decodeAudioData(buf);
-        const outputDuration = Math.max(0.1, srcSpanSec / playbackRate);
-        const sampleRate = decoded.sampleRate || 44100;
-        const channels = Math.min(2, Math.max(1, decoded.numberOfChannels || 2));
+        let decodedVideo: AudioBuffer | null = null;
+        if (wantVideoAudio) {
+            try {
+                const buf = await file.arrayBuffer();
+                decodedVideo = await tempCtx.decodeAudioData(buf);
+            } catch {
+                decodedVideo = null;
+            }
+        }
+
+        let decodedBgm: AudioBuffer | null = null;
+        if (wantBgmAudio && config.bgm.file) {
+            try {
+                const bgmBuf = await config.bgm.file.arrayBuffer();
+                decodedBgm = await tempCtx.decodeAudioData(bgmBuf);
+            } catch {
+                decodedBgm = null;
+            }
+        }
+
+        if (!decodedVideo && !decodedBgm) return null;
+
+        const outputDuration = Math.max(0.1, getTotalClipsDuration(clips, playbackRate));
+        const sampleRate = decodedVideo?.sampleRate || decodedBgm?.sampleRate || 44100;
+        const channels = Math.min(
+            2,
+            Math.max(1, decodedVideo?.numberOfChannels || decodedBgm?.numberOfChannels || 2),
+        );
         const frameLength = Math.max(1024, Math.ceil(outputDuration * sampleRate));
         const offline = new OfflineAudioContext(channels, frameLength, sampleRate);
 
-        const source = offline.createBufferSource();
-        source.buffer = decoded;
-        source.playbackRate.value = playbackRate;
+        if (decodedVideo) {
+            const gain = offline.createGain();
+            const baseVol = clampFinite(config.volumePercent / 100, 0, 1.5, 1);
+            if (config.audioFade) {
+                const fadeSec = Math.min(0.8, outputDuration * 0.25);
+                gain.gain.setValueAtTime(0, 0);
+                gain.gain.linearRampToValueAtTime(baseVol, fadeSec);
+                gain.gain.setValueAtTime(baseVol, Math.max(fadeSec, outputDuration - fadeSec));
+                gain.gain.linearRampToValueAtTime(0, outputDuration);
+            } else {
+                gain.gain.setValueAtTime(baseVol, 0);
+            }
+            gain.connect(offline.destination);
 
-        const gain = offline.createGain();
-        const baseVol = clampFinite(volumePercent / 100, 0, 1.5, 1);
-        if (audioFade) {
-            const fadeSec = Math.min(0.8, outputDuration * 0.25);
-            gain.gain.setValueAtTime(0, 0);
-            gain.gain.linearRampToValueAtTime(baseVol, fadeSec);
-            gain.gain.setValueAtTime(baseVol, Math.max(fadeSec, outputDuration - fadeSec));
-            gain.gain.linearRampToValueAtTime(0, outputDuration);
-        } else {
-            gain.gain.setValueAtTime(baseVol, 0);
+            let outCursor = 0;
+            for (const clip of clips) {
+                const span = Math.max(0, clip.endSec - clip.startSec);
+                if (span <= 0.02) continue;
+                const source = offline.createBufferSource();
+                source.buffer = decodedVideo;
+                source.playbackRate.value = playbackRate;
+                source.connect(gain);
+                source.start(outCursor, clip.startSec, span);
+                outCursor += span / playbackRate;
+            }
         }
 
-        source.connect(gain);
-        gain.connect(offline.destination);
-        source.start(0, trimStart, srcSpanSec);
+        if (decodedBgm) {
+            const firstStart = clips[0]?.startSec ?? 0;
+            const bgmSource = offline.createBufferSource();
+            bgmSource.buffer = decodedBgm;
+            bgmSource.loop = true;
+
+            const bgmGain = offline.createGain();
+            const bgmVol = clampFinite(config.bgm.volumePercent / 100, 0, 1.5, 0.45);
+            const bgmDelayOut = Math.max(0, (config.bgm.startSec - firstStart) / playbackRate);
+            const bgmOffset = Math.max(0, (firstStart - config.bgm.startSec) % Math.max(0.1, decodedBgm.duration));
+            const bgmPlayLen = Math.max(0.05, outputDuration - bgmDelayOut);
+
+            if (bgmPlayLen > 0.05) {
+                if (config.bgm.fade) {
+                    const fadeSec = Math.min(0.8, bgmPlayLen * 0.25);
+                    bgmGain.gain.setValueAtTime(0, bgmDelayOut);
+                    bgmGain.gain.linearRampToValueAtTime(bgmVol, bgmDelayOut + fadeSec);
+                    bgmGain.gain.setValueAtTime(bgmVol, Math.max(bgmDelayOut + fadeSec, outputDuration - fadeSec));
+                    bgmGain.gain.linearRampToValueAtTime(0, outputDuration);
+                } else {
+                    bgmGain.gain.setValueAtTime(bgmVol, bgmDelayOut);
+                }
+                bgmSource.connect(bgmGain);
+                bgmGain.connect(offline.destination);
+                bgmSource.start(bgmDelayOut, bgmOffset, bgmPlayLen);
+            }
+        }
+
         return await offline.startRendering();
     } catch {
         return null;
@@ -695,30 +841,21 @@ export async function exportEditedVideoWithWebCodecs(
             return null;
         }
 
-        const { trimStart, trimEnd } = clampTrimRange(
-            config.trimStart,
-            config.trimEnd,
-            video.duration || 1,
-        );
-        const srcSpanSec = Math.max(0.2, trimEnd - trimStart);
+        const activeClips = getActiveClips(config, video.duration || 1);
         const playbackRate = clampFinite(config.playbackRate, 0.25, 4, 1);
-        const outputSpanSec = Math.max(0.2, srcSpanSec / playbackRate);
 
         let renderedAudio: AudioBuffer | null = null;
         let audioEncoderSupported = false;
         if (
-            !config.muted &&
-            config.volumePercent > 0 &&
+            ((!config.muted && config.volumePercent > 0) || (config.bgm.file && config.bgm.volumePercent > 0)) &&
             typeof AudioEncoder !== "undefined" &&
             typeof AudioData !== "undefined"
         ) {
-            renderedAudio = await renderOfflineTrimmedAudio(
+            renderedAudio = await renderOfflineMixedAudio(
                 file,
-                trimStart,
-                srcSpanSec,
+                activeClips,
                 playbackRate,
-                config.volumePercent,
-                config.audioFade,
+                config,
             );
             if (renderedAudio) {
                 try {
@@ -797,8 +934,16 @@ export async function exportEditedVideoWithWebCodecs(
         }
 
         const fps = quality.fps;
-        const totalFrames = Math.max(1, Math.round(outputSpanSec * fps));
         const frameDurationUs = Math.round(1_000_000 / fps);
+        const clipFramePlans: number[] = [];
+        for (const clip of activeClips) {
+            const clipOutSec = Math.max(0.05, (clip.endSec - clip.startSec) / playbackRate);
+            const count = Math.max(1, Math.round(clipOutSec * fps));
+            for (let k = 0; k < count; k++) {
+                clipFramePlans.push(Math.min(clip.endSec, clip.startSec + (k / fps) * playbackRate));
+            }
+        }
+        const totalFrames = Math.max(1, clipFramePlans.length);
         let lastReportedPct = -1;
 
         for (let i = 0; i < totalFrames; i++) {
@@ -813,7 +958,7 @@ export async function exportEditedVideoWithWebCodecs(
                 throw encoderError;
             }
 
-            const srcTime = Math.min(trimEnd, trimStart + (i / fps) * playbackRate);
+            const srcTime = clipFramePlans[i] ?? 0;
             await seekVideoElement(video, srcTime);
             renderVideoFrameToCanvas(ctx, video, outW, outH, config);
 
@@ -969,7 +1114,9 @@ async function exportEditedVideoWithMediaRecorder(options: ExportEditedVideoOpti
                 const tracks = [...canvasStream.getVideoTracks()];
 
                 let audioGain: GainNode | null = null;
-                if (!config.muted && config.volumePercent > 0) {
+                const wantVideoAudio = !config.muted && config.volumePercent > 0;
+                const wantBgmAudio = Boolean(config.bgm.file) && config.bgm.volumePercent > 0;
+                if (wantVideoAudio || wantBgmAudio) {
                     try {
                         const AudioCtx =
                             window.AudioContext ||
@@ -979,13 +1126,36 @@ async function exportEditedVideoWithMediaRecorder(options: ExportEditedVideoOpti
                             if (audioCtx.state === "suspended") {
                                 await audioCtx.resume();
                             }
-                            const source = audioCtx.createMediaElementSource(video);
-                            audioGain = audioCtx.createGain();
-                            const targetVol = clampFinite(config.volumePercent / 100, 0, 1.5, 1);
-                            audioGain.gain.value = config.audioFade ? 0 : targetVol;
                             const dest = audioCtx.createMediaStreamDestination();
-                            source.connect(audioGain);
-                            audioGain.connect(dest);
+                            if (wantVideoAudio) {
+                                const source = audioCtx.createMediaElementSource(video);
+                                audioGain = audioCtx.createGain();
+                                const targetVol = clampFinite(config.volumePercent / 100, 0, 1.5, 1);
+                                audioGain.gain.value = config.audioFade ? 0 : targetVol;
+                                source.connect(audioGain);
+                                audioGain.connect(dest);
+                            }
+                            if (wantBgmAudio && config.bgm.file) {
+                                try {
+                                    const bgmBuf = await config.bgm.file.arrayBuffer();
+                                    const decodedBgm = await audioCtx.decodeAudioData(bgmBuf);
+                                    const bgmSrc = audioCtx.createBufferSource();
+                                    bgmSrc.buffer = decodedBgm;
+                                    bgmSrc.loop = true;
+                                    const bgmGain = audioCtx.createGain();
+                                    bgmGain.gain.value = clampFinite(config.bgm.volumePercent / 100, 0, 1.5, 0.45);
+                                    bgmSrc.connect(bgmGain);
+                                    bgmGain.connect(dest);
+                                    const delaySec = Math.max(0, (config.bgm.startSec - trimStart) / playbackRate);
+                                    const offsetSec = Math.max(
+                                        0,
+                                        (trimStart - config.bgm.startSec) % Math.max(0.1, decodedBgm.duration),
+                                    );
+                                    bgmSrc.start(audioCtx.currentTime + delaySec, offsetSec);
+                                } catch {
+                                    // BGMデコード失敗時はスキップ
+                                }
+                            }
                             const audioTracks = dest.stream.getAudioTracks();
                             if (audioTracks.length > 0) {
                                 tracks.push(audioTracks[0]);

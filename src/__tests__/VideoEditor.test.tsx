@@ -6,9 +6,12 @@ import {
     calculateCanvasOutputSize,
     clampTrimRange,
     createDefaultVideoEditConfig,
+    getTotalClipsDuration,
     getVisibleCaptionsAtTime,
+    removeClipSegment,
     renderVideoFrameToCanvas,
     snapTimeToAnchor,
+    splitClipsAtTime,
 } from "../utils/videoEditor";
 import * as videoEditorUtils from "../utils/videoEditor";
 import { initMizunaBridge, resetMizunaBridgeForTest } from "../utils/mizunaBridge";
@@ -24,6 +27,19 @@ describe("videoEditor utils", () => {
         expect(snapTimeToAnchor(5.15, 5.0, 12)).toEqual({ timeSec: 5, snapped: true });
         expect(snapTimeToAnchor(7.0, 5.0, 12)).toEqual({ timeSec: 7, snapped: false });
         expect(snapTimeToAnchor(3.2, null, 12)).toEqual({ timeSec: 3.2, snapped: false });
+
+        // クリップ分割と選択削除
+        const initialClips = [{ id: "c0", startSec: 0, endSec: 12 }];
+        const splitOnce = splitClipsAtTime(initialClips, 4);
+        expect(splitOnce.length).toBe(2);
+        expect(splitOnce[0]).toMatchObject({ startSec: 0, endSec: 4 });
+        expect(splitOnce[1]).toMatchObject({ startSec: 4, endSec: 12 });
+
+        const splitTwice = splitClipsAtTime(splitOnce, 8);
+        expect(splitTwice.length).toBe(3);
+        const removedMiddle = removeClipSegment(splitTwice, splitTwice[1].id);
+        expect(removedMiddle.length).toBe(2);
+        expect(getTotalClipsDuration(removedMiddle, 1)).toBe(8);
     });
 
     it("SNSアスペクト比と回転に応じた出力解像度が偶数で計算されること", () => {
@@ -175,13 +191,24 @@ describe("VideoEditor page", () => {
         const file = new File(["video"], "sample.mp4", { type: "video/mp4" });
         fireEvent.change(fileInput, { target: { files: [file] } });
 
-        // シンプルカットバー（タイムライン）とハンドル・再生ボタンが表示されること
+        // シンプルカットバー（タイムライン）とテロップ・音声・BGMタイムライン、分割・削除ボタンが表示されること
         expect(await screen.findByRole("region", { name: "タイムラインカットバー" })).toBeInTheDocument();
+        expect(screen.getByRole("region", { name: "テロップタイムライン" })).toBeInTheDocument();
+        expect(screen.getByRole("region", { name: "音声タイムライン" })).toBeInTheDocument();
+        expect(screen.getByRole("region", { name: "BGMタイムライン" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "開始位置ハンドル" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "終了位置ハンドル" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "再生" })).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "ここで前をカット" })).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "ここで後ろをカット" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "ここでカット" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "選択部分を削除" })).toBeDisabled();
+
+        // BGM追加確認
+        fireEvent.click(screen.getByRole("button", { name: "BGM" }));
+        const bgmInput = screen.getByLabelText("BGM音声ファイルを選択") as HTMLInputElement;
+        fireEvent.change(bgmInput, {
+            target: { files: [new File(["bgm"], "bgm.mp3", { type: "audio/mpeg" })] },
+        });
+        expect(screen.getByText("BGM: bgm.mp3 (45%)")).toBeInTheDocument();
 
         // ワンタップ無音切り替え
         fireEvent.click(screen.getByRole("button", { name: "音声 ON" }));
@@ -237,9 +264,9 @@ describe("VideoEditor page", () => {
         initMizunaBridge("?from=mizuna");
         const { container } = render(() => <VideoEditor />);
 
-        // Mizunaモード時はローカルファイル選択UIを非表示にする
+        // Mizunaモード時はローカル動画ファイル選択UIを非表示にする
         expect(screen.queryByRole("button", { name: "動画ファイルを選択" })).not.toBeInTheDocument();
-        expect(container.querySelector('input[type="file"]')).toBeNull();
+        expect(container.querySelector('input[type="file"][accept="video/*"]')).toBeNull();
 
         const file = new File(["video"], "mizuna-clip.mp4", { type: "video/mp4" });
         window.dispatchEvent(
@@ -260,7 +287,7 @@ describe("VideoEditor page", () => {
         expect(screen.queryByRole("button", { name: "書き出す" })).not.toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "保存" })).not.toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Mizuna に反映" })).not.toBeInTheDocument();
-        expect(container.querySelector('input[type="file"]')).toBeNull();
+        expect(container.querySelector('input[type="file"][accept="video/*"]')).toBeNull();
 
         // Mizuna 側の保存ボタン経由で書き出し開始
         window.dispatchEvent(
