@@ -141,6 +141,16 @@ describe("VideoEditor page", () => {
 
         expect(await screen.findByText(/プレビュー \(/)).toBeInTheDocument();
 
+        // マルチトラックタイムラインの表示とIN/OUT・トラック操作
+        expect(screen.getByRole("region", { name: "タイムライントラック領域" })).toBeInTheDocument();
+        expect(screen.getByText("V1 映像")).toBeInTheDocument();
+        expect(screen.getByText("FX 効果")).toBeInTheDocument();
+        expect(screen.getByText("A1 音声")).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: "+1秒" }));
+        fireEvent.click(screen.getByRole("button", { name: "現在位置をIN点に" }));
+        expect(screen.getByRole("status")).toHaveTextContent("開始点 (IN) を 1.0s に設定しました");
+
         // 比率・回転タブ
         fireEvent.click(screen.getByRole("tab", { name: "比率・回転" }));
         fireEvent.change(screen.getByLabelText("SNSアスペクト比"), { target: { value: "9:16" } });

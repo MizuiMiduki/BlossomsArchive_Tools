@@ -61,6 +61,8 @@ export default function VideoEditor() {
     let exportAbortController: AbortController | null = null;
     let lastHandledReceivedAt = 0;
     let maskDrawStart: { x: number; y: number } | null = null;
+    let timelineTrackRef: HTMLDivElement | undefined;
+    let timelineDragMode: "playhead" | "trim-start" | "trim-end" | null = null;
 
     const [sourceFile, setSourceFile] = createSignal<File | null>(null);
     const [metadata, setMetadata] = createSignal<VideoMetadata | null>(null);
@@ -91,6 +93,31 @@ export default function VideoEditor() {
             cfg.rotation,
             previewMax,
         );
+    });
+
+    const timelineMetrics = createMemo(() => {
+        const dur = Math.max(0.1, metadata()?.duration || 0.1);
+        const cfg = config();
+        const startPct = clampFinite((cfg.trimStart / dur) * 100, 0, 100, 0);
+        const endPct = clampFinite((cfg.trimEnd / dur) * 100, startPct, 100, 100);
+        const playheadPct = clampFinite((previewTime() / dur) * 100, 0, 100, 0);
+        const spanSec = Math.max(0, cfg.trimEnd - cfg.trimStart);
+        const outputSec = spanSec / clampFinite(cfg.playbackRate, 0.25, 4, 1);
+        const tickCount = 5;
+        const ticks = Array.from({ length: tickCount + 1 }, (_, i) => ({
+            pct: (i / tickCount) * 100,
+            label: formatDuration((dur * i) / tickCount),
+        }));
+        return {
+            duration: dur,
+            startPct,
+            endPct,
+            widthPct: Math.max(1, endPct - startPct),
+            playheadPct,
+            spanSec,
+            outputSec,
+            ticks,
+        };
     });
 
     const drawCurrentPreview = () => {
@@ -330,6 +357,77 @@ export default function VideoEditor() {
         hiddenVideoRef.currentTime = clamped;
         setPreviewTime(clamped);
         window.setTimeout(() => drawCurrentPreview(), 40);
+    };
+
+    const clientXToTimelineTime = (clientX: number): number => {
+        const dur = metadata()?.duration || 0;
+        if (!timelineTrackRef || dur <= 0) return 0;
+        const rect = timelineTrackRef.getBoundingClientRect();
+        if (rect.width <= 0) return 0;
+        const ratio = clampFinite((clientX - rect.left) / rect.width, 0, 1, 0);
+        return Number((ratio * dur).toFixed(2));
+    };
+
+    const applyTimelineDragAt = (clientX: number) => {
+        if (!timelineDragMode) return;
+        const dur = metadata()?.duration || 0;
+        if (dur <= 0) return;
+        const t = clientXToTimelineTime(clientX);
+        if (timelineDragMode === "playhead") {
+            seekPreview(t);
+            return;
+        }
+        if (timelineDragMode === "trim-start") {
+            const next = clampTrimRange(t, config().trimEnd, dur);
+            setConfig((prev) => ({ ...prev, ...next }));
+            seekPreview(next.trimStart);
+            return;
+        }
+        const next = clampTrimRange(config().trimStart, t, dur);
+        setConfig((prev) => ({ ...prev, ...next }));
+        seekPreview(next.trimEnd);
+    };
+
+    const handleTimelinePointerDown = (
+        mode: "playhead" | "trim-start" | "trim-end",
+        e: PointerEvent,
+    ) => {
+        e.stopPropagation();
+        timelineDragMode = mode;
+        const el = e.currentTarget as HTMLElement | null;
+        if (el && typeof el.setPointerCapture === "function" && e.pointerId !== undefined) {
+            try {
+                el.setPointerCapture(e.pointerId);
+            } catch {
+                // ignore in test/jsdom
+            }
+        }
+        applyTimelineDragAt(e.clientX);
+    };
+
+    const handleTimelinePointerMove = (e: PointerEvent) => {
+        if (!timelineDragMode) return;
+        applyTimelineDragAt(e.clientX);
+    };
+
+    const handleTimelinePointerUp = () => {
+        timelineDragMode = null;
+    };
+
+    const setInPointAtPlayhead = () => {
+        const dur = metadata()?.duration || 0;
+        if (dur <= 0) return;
+        const next = clampTrimRange(previewTime(), config().trimEnd, dur);
+        setConfig((prev) => ({ ...prev, ...next }));
+        setStatusMessage(`開始点 (IN) を ${next.trimStart.toFixed(1)}s に設定しました。`);
+    };
+
+    const setOutPointAtPlayhead = () => {
+        const dur = metadata()?.duration || 0;
+        if (dur <= 0) return;
+        const next = clampTrimRange(config().trimStart, previewTime(), dur);
+        setConfig((prev) => ({ ...prev, ...next }));
+        setStatusMessage(`終了点 (OUT) を ${next.trimEnd.toFixed(1)}s に設定しました。`);
     };
 
     const addCenterMask = () => {
@@ -579,26 +677,42 @@ export default function VideoEditor() {
                                 />
                             </div>
 
-                            <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-3">
-                                <button
-                                    type="button"
-                                    class="ba-btn ba-btn-secondary ba-btn-sm"
-                                    onClick={() => void togglePreviewPlay()}
+                            <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2">
+                                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                                    <button
+                                        type="button"
+                                        class="ba-btn ba-btn-ghost ba-btn-sm"
+                                        onClick={() => seekPreview(config().trimStart)}
+                                    >
+                                        先頭へ
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="ba-btn ba-btn-secondary ba-btn-sm"
+                                        onClick={() => void togglePreviewPlay()}
+                                    >
+                                        {isPreviewPlaying() ? "一時停止" : "プレビュー再生"}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="ba-btn ba-btn-ghost ba-btn-sm"
+                                        onClick={() => seekPreview(previewTime() - 1)}
+                                    >
+                                        -1秒
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="ba-btn ba-btn-ghost ba-btn-sm"
+                                        onClick={() => seekPreview(previewTime() + 1)}
+                                    >
+                                        +1秒
+                                    </button>
+                                </div>
+                                <span
+                                    class="ba-text-xs ba-font-bold"
+                                    style={{ "font-variant-numeric": "tabular-nums" }}
                                 >
-                                    {isPreviewPlaying() ? "一時停止" : "プレビュー再生"}
-                                </button>
-                                <input
-                                    type="range"
-                                    aria-label="プレビュー再生位置"
-                                    min="0"
-                                    max={Math.max(0.1, metadata()?.duration || 0)}
-                                    step="0.05"
-                                    value={previewTime()}
-                                    onInput={(e) => seekPreview(Number(e.currentTarget.value))}
-                                    style={{ flex: 1, "min-width": "120px" }}
-                                />
-                                <span class="ba-text-xs ba-text-muted">
-                                    {formatDuration(previewTime())} / {formatDuration(metadata()?.duration || 0)}
+                                    {previewTime().toFixed(1)}s / {(metadata()?.duration || 0).toFixed(1)}s
                                 </span>
                             </div>
                         </section>
@@ -1142,6 +1256,426 @@ export default function VideoEditor() {
                             </div>
                         </section>
                     </div>
+
+                    {/* 下段: 動画編集ソフト風マルチトラックタイムライン */}
+                    <section
+                        class="ba-card ba-stack-3"
+                        aria-label="マルチトラックタイムライン"
+                        style={{
+                            background: "#111318",
+                            color: "#e2e8f0",
+                            border: "1px solid #2a3140",
+                        }}
+                    >
+                        <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2">
+                            <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                                <h2 class="ba-text-sm ba-font-bold" style={{ margin: 0, color: "#f8fafc" }}>
+                                    タイムライン
+                                </h2>
+                                <span
+                                    class="ba-badge"
+                                    style={{
+                                        background: "rgba(99, 102, 241, 0.22)",
+                                        color: "#c7d2fe",
+                                        "font-variant-numeric": "tabular-nums",
+                                    }}
+                                >
+                                    IN {config().trimStart.toFixed(1)}s 〜 OUT {config().trimEnd.toFixed(1)}s（出力{" "}
+                                    {timelineMetrics().outputSec.toFixed(1)}s）
+                                </span>
+                            </div>
+
+                            <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn-secondary ba-btn-sm"
+                                    onClick={setInPointAtPlayhead}
+                                >
+                                    現在位置をIN点に
+                                </button>
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn-secondary ba-btn-sm"
+                                    onClick={setOutPointAtPlayhead}
+                                >
+                                    現在位置をOUT点に
+                                </button>
+                            </div>
+                        </div>
+
+                        <div style={{ display: "flex", gap: "0.5rem", "align-items": "stretch" }}>
+                            {/* 左: トラックヘッダー列 */}
+                            <div
+                                style={{
+                                    width: "76px",
+                                    "flex-shrink": 0,
+                                    display: "flex",
+                                    "flex-direction": "column",
+                                    gap: "6px",
+                                    "padding-top": "24px",
+                                }}
+                            >
+                                <div
+                                    style={{
+                                        height: "44px",
+                                        display: "flex",
+                                        "align-items": "center",
+                                        "justify-content": "center",
+                                        background: "#1a1f29",
+                                        "border-radius": "0.375rem",
+                                        "font-size": "0.75rem",
+                                        "font-weight": 700,
+                                        color: "#93c5fd",
+                                    }}
+                                >
+                                    V1 映像
+                                </div>
+                                <div
+                                    style={{
+                                        height: "34px",
+                                        display: "flex",
+                                        "align-items": "center",
+                                        "justify-content": "center",
+                                        background: "#1a1f29",
+                                        "border-radius": "0.375rem",
+                                        "font-size": "0.75rem",
+                                        "font-weight": 700,
+                                        color: "#c4b5fd",
+                                    }}
+                                >
+                                    FX 効果
+                                </div>
+                                <div
+                                    style={{
+                                        height: "38px",
+                                        display: "flex",
+                                        "align-items": "center",
+                                        "justify-content": "center",
+                                        background: "#1a1f29",
+                                        "border-radius": "0.375rem",
+                                        "font-size": "0.75rem",
+                                        "font-weight": 700,
+                                        color: config().muted ? "#fca5a5" : "#6ee7b7",
+                                    }}
+                                >
+                                    A1 音声
+                                </div>
+                            </div>
+
+                            {/* 右: スクラブ・トリム可能トラック領域 */}
+                            <div
+                                ref={timelineTrackRef}
+                                role="region"
+                                aria-label="タイムライントラック領域"
+                                onPointerDown={(e) => handleTimelinePointerDown("playhead", e)}
+                                onPointerMove={handleTimelinePointerMove}
+                                onPointerUp={handleTimelinePointerUp}
+                                onPointerCancel={handleTimelinePointerUp}
+                                style={{
+                                    position: "relative",
+                                    flex: 1,
+                                    "user-select": "none",
+                                    "touch-action": "none",
+                                    cursor: "pointer",
+                                    display: "flex",
+                                    "flex-direction": "column",
+                                    gap: "6px",
+                                }}
+                            >
+                                {/* タイムルーラー */}
+                                <div
+                                    style={{
+                                        position: "relative",
+                                        height: "18px",
+                                        "border-bottom": "1px solid #334155",
+                                        "font-size": "0.6875rem",
+                                        color: "#94a3b8",
+                                        "font-variant-numeric": "tabular-nums",
+                                    }}
+                                >
+                                    <For each={timelineMetrics().ticks}>
+                                        {(tick, i) => (
+                                            <span
+                                                style={{
+                                                    position: "absolute",
+                                                    left: `${tick.pct}%`,
+                                                    transform:
+                                                        i() === 0
+                                                            ? "none"
+                                                            : i() === timelineMetrics().ticks.length - 1
+                                                              ? "translateX(-100%)"
+                                                              : "translateX(-50%)",
+                                                    "white-space": "nowrap",
+                                                }}
+                                            >
+                                                {tick.label}
+                                            </span>
+                                        )}
+                                    </For>
+                                </div>
+
+                                {/* V1 映像クリップ＆トリムハンドル */}
+                                <div
+                                    style={{
+                                        position: "relative",
+                                        height: "44px",
+                                        background: "#0f172a",
+                                        "border-radius": "0.375rem",
+                                        overflow: "hidden",
+                                        border: "1px solid #334155",
+                                    }}
+                                >
+                                    {/* トリム外（左） */}
+                                    <div
+                                        style={{
+                                            position: "absolute",
+                                            left: 0,
+                                            top: 0,
+                                            bottom: 0,
+                                            width: `${timelineMetrics().startPct}%`,
+                                            background: "rgba(2, 6, 23, 0.72)",
+                                        }}
+                                    />
+                                    {/* トリム外（右） */}
+                                    <div
+                                        style={{
+                                            position: "absolute",
+                                            right: 0,
+                                            top: 0,
+                                            bottom: 0,
+                                            width: `${Math.max(0, 100 - timelineMetrics().endPct)}%`,
+                                            background: "rgba(2, 6, 23, 0.72)",
+                                        }}
+                                    />
+                                    {/* 選択中クリップ */}
+                                    <div
+                                        style={{
+                                            position: "absolute",
+                                            left: `${timelineMetrics().startPct}%`,
+                                            width: `${timelineMetrics().widthPct}%`,
+                                            top: "2px",
+                                            bottom: "2px",
+                                            background:
+                                                "linear-gradient(90deg, rgba(37, 99, 235, 0.55), rgba(99, 102, 241, 0.65))",
+                                            border: "1px solid #60a5fa",
+                                            "border-radius": "0.25rem",
+                                            display: "flex",
+                                            "align-items": "center",
+                                            "justify-content": "center",
+                                            overflow: "hidden",
+                                            "pointer-events": "none",
+                                        }}
+                                    >
+                                        <span
+                                            style={{
+                                                "font-size": "0.75rem",
+                                                "font-weight": 600,
+                                                color: "#f8fafc",
+                                                "white-space": "nowrap",
+                                                "text-overflow": "ellipsis",
+                                                overflow: "hidden",
+                                                padding: "0 14px",
+                                            }}
+                                        >
+                                            {sourceFile()?.name} ({config().playbackRate}x)
+                                        </span>
+                                    </div>
+
+                                    {/* INトリムハンドル */}
+                                    <button
+                                        type="button"
+                                        aria-label="開始位置(IN)ハンドル"
+                                        onPointerDown={(e) => handleTimelinePointerDown("trim-start", e)}
+                                        style={{
+                                            position: "absolute",
+                                            left: `${timelineMetrics().startPct}%`,
+                                            top: 0,
+                                            bottom: 0,
+                                            width: "14px",
+                                            transform: "translateX(-50%)",
+                                            background: "#f59e0b",
+                                            border: "none",
+                                            "border-radius": "3px",
+                                            cursor: "ew-resize",
+                                            "z-index": 3,
+                                            padding: 0,
+                                        }}
+                                    />
+                                    {/* OUTトリムハンドル */}
+                                    <button
+                                        type="button"
+                                        aria-label="終了位置(OUT)ハンドル"
+                                        onPointerDown={(e) => handleTimelinePointerDown("trim-end", e)}
+                                        style={{
+                                            position: "absolute",
+                                            left: `${timelineMetrics().endPct}%`,
+                                            top: 0,
+                                            bottom: 0,
+                                            width: "14px",
+                                            transform: "translateX(-50%)",
+                                            background: "#f59e0b",
+                                            border: "none",
+                                            "border-radius": "3px",
+                                            cursor: "ew-resize",
+                                            "z-index": 3,
+                                            padding: 0,
+                                        }}
+                                    />
+                                </div>
+
+                                {/* FX 効果・モザイク・テロップトラック */}
+                                <div
+                                    style={{
+                                        position: "relative",
+                                        height: "34px",
+                                        background: "#0f172a",
+                                        "border-radius": "0.375rem",
+                                        border: "1px solid #334155",
+                                        display: "flex",
+                                        "align-items": "center",
+                                        gap: "6px",
+                                        padding: "0 8px",
+                                        overflow: "hidden",
+                                    }}
+                                >
+                                    <button
+                                        type="button"
+                                        class="ba-badge"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setActiveTab("mask");
+                                        }}
+                                        style={{
+                                            background:
+                                                config().masks.length > 0
+                                                    ? "rgba(139, 92, 246, 0.35)"
+                                                    : "rgba(148, 163, 184, 0.14)",
+                                            color: "#e9d5ff",
+                                            border: "1px solid rgba(167, 139, 250, 0.45)",
+                                            cursor: "pointer",
+                                        }}
+                                    >
+                                        モザイク {config().masks.length}件
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="ba-badge"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setActiveTab("overlay");
+                                        }}
+                                        style={{
+                                            background: config().captionText.trim()
+                                                ? "rgba(236, 72, 153, 0.35)"
+                                                : "rgba(148, 163, 184, 0.14)",
+                                            color: "#fbcfe8",
+                                            border: "1px solid rgba(244, 114, 182, 0.45)",
+                                            cursor: "pointer",
+                                        }}
+                                    >
+                                        {config().captionText.trim()
+                                            ? `テロップ: ${config().captionText.trim()}`
+                                            : "テロップなし"}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="ba-badge"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setActiveTab("crop");
+                                        }}
+                                        style={{
+                                            background: "rgba(56, 189, 248, 0.2)",
+                                            color: "#bae6fd",
+                                            border: "1px solid rgba(56, 189, 248, 0.4)",
+                                            cursor: "pointer",
+                                        }}
+                                    >
+                                        比率 {config().aspectRatio}
+                                    </button>
+                                </div>
+
+                                {/* A1 音声トラック */}
+                                <div
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        setActiveTab("audio");
+                                    }}
+                                    style={{
+                                        position: "relative",
+                                        height: "38px",
+                                        background: "#0f172a",
+                                        "border-radius": "0.375rem",
+                                        border: "1px solid #334155",
+                                        overflow: "hidden",
+                                    }}
+                                >
+                                    <div
+                                        style={{
+                                            position: "absolute",
+                                            left: `${timelineMetrics().startPct}%`,
+                                            width: `${timelineMetrics().widthPct}%`,
+                                            top: "2px",
+                                            bottom: "2px",
+                                            background: config().muted
+                                                ? "rgba(239, 68, 68, 0.2)"
+                                                : "rgba(16, 185, 129, 0.28)",
+                                            border: `1px solid ${config().muted ? "#f87171" : "#34d399"}`,
+                                            "border-radius": "0.25rem",
+                                            display: "flex",
+                                            "align-items": "center",
+                                            "justify-content": "space-between",
+                                            padding: "0 8px",
+                                            gap: "2px",
+                                        }}
+                                    >
+                                        <span
+                                            style={{
+                                                "font-size": "0.7rem",
+                                                "font-weight": 700,
+                                                color: config().muted ? "#fca5a5" : "#a7f3d0",
+                                                "white-space": "nowrap",
+                                            }}
+                                        >
+                                            {config().muted
+                                                ? "MUTE (無音)"
+                                                : `音量 ${config().volumePercent}%${
+                                                      config().audioFade ? " / フェード" : ""
+                                                  }`}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {/* 再生ヘッド（赤い縦線） */}
+                                <div
+                                    aria-hidden="true"
+                                    style={{
+                                        position: "absolute",
+                                        left: `${timelineMetrics().playheadPct}%`,
+                                        top: 0,
+                                        bottom: 0,
+                                        width: "2px",
+                                        background: "#ef4444",
+                                        "pointer-events": "none",
+                                        "z-index": 4,
+                                    }}
+                                >
+                                    <div
+                                        style={{
+                                            position: "absolute",
+                                            top: "2px",
+                                            left: "-5px",
+                                            width: "12px",
+                                            height: "12px",
+                                            background: "#ef4444",
+                                            "border-radius": "2px",
+                                            transform: "rotate(45deg)",
+                                        }}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </section>
                 </Show>
             </div>
 
