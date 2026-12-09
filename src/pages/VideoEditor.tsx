@@ -29,9 +29,11 @@ import {
     formatDuration,
     getSupportedVideoCodecs,
     renderVideoFrameToCanvas,
+    snapTimeToAnchor,
     type CornerPosition,
     type SupportedCodec,
     type VideoAspectPreset,
+    type VideoCaptionItem,
     type VideoEditConfig,
     type VideoFilterPreset,
     type VideoFitMode,
@@ -41,7 +43,7 @@ import {
     type WatermarkPattern,
 } from "../utils/videoEditor";
 
-type EditorTool = "speed" | "crop" | "mask" | "overlay" | "audio";
+type EditorTool = "speed" | "crop" | "mask" | "caption" | "watermark" | "audio";
 
 export default function VideoEditor() {
     const { title, description } = usePageI18n("/video-editor", {
@@ -73,6 +75,8 @@ export default function VideoEditor() {
     const [previewTime, setPreviewTime] = createSignal(0);
     const [isMaskDrawMode, setIsMaskDrawMode] = createSignal(false);
     const [thumbnails, setThumbnails] = createSignal<string[]>([]);
+    const [snapAnchorTime, setSnapAnchorTime] = createSignal<number | null>(null);
+    const [isSnappedToAnchor, setIsSnappedToAnchor] = createSignal(false);
 
     const [supportedCodecs, setSupportedCodecs] = createSignal<SupportedCodec[]>([]);
     const [selectedMimeType, setSelectedMimeType] = createSignal("video/webm");
@@ -373,18 +377,21 @@ export default function VideoEditor() {
         if (!timelineDragMode) return;
         const dur = metadata()?.duration || 0;
         if (dur <= 0) return;
-        const t = clientXToTimelineTime(clientX);
+        const rawT = clientXToTimelineTime(clientX);
         if (timelineDragMode === "playhead") {
-            seekPreview(t);
+            setIsSnappedToAnchor(false);
+            seekPreview(rawT);
             return;
         }
+        const snappedResult = snapTimeToAnchor(rawT, snapAnchorTime(), dur);
+        setIsSnappedToAnchor(snappedResult.snapped);
         if (timelineDragMode === "trim-start") {
-            const next = clampTrimRange(t, config().trimEnd, dur);
+            const next = clampTrimRange(snappedResult.timeSec, config().trimEnd, dur);
             setConfig((prev) => ({ ...prev, ...next }));
             seekPreview(next.trimStart);
             return;
         }
-        const next = clampTrimRange(config().trimStart, t, dur);
+        const next = clampTrimRange(config().trimStart, snappedResult.timeSec, dur);
         setConfig((prev) => ({ ...prev, ...next }));
         seekPreview(next.trimEnd);
     };
@@ -395,6 +402,12 @@ export default function VideoEditor() {
     ) => {
         e.stopPropagation();
         timelineDragMode = mode;
+        if (mode === "trim-start" || mode === "trim-end") {
+            setSnapAnchorTime(previewTime());
+        } else {
+            setSnapAnchorTime(null);
+            setIsSnappedToAnchor(false);
+        }
         const el = e.currentTarget as HTMLElement | null;
         if (el && typeof el.setPointerCapture === "function" && e.pointerId !== undefined) {
             try {
@@ -413,6 +426,24 @@ export default function VideoEditor() {
 
     const handleTimelinePointerUp = () => {
         timelineDragMode = null;
+        setSnapAnchorTime(null);
+        setIsSnappedToAnchor(false);
+    };
+
+    const cutBeforePlayhead = () => {
+        const dur = metadata()?.duration || 0;
+        if (dur <= 0) return;
+        const next = clampTrimRange(previewTime(), config().trimEnd, dur);
+        setConfig((prev) => ({ ...prev, ...next }));
+        setStatusMessage(`${next.trimStart.toFixed(1)}s より前をカットしました。`);
+    };
+
+    const cutAfterPlayhead = () => {
+        const dur = metadata()?.duration || 0;
+        if (dur <= 0) return;
+        const next = clampTrimRange(config().trimStart, previewTime(), dur);
+        setConfig((prev) => ({ ...prev, ...next }));
+        setStatusMessage(`${next.trimEnd.toFixed(1)}s より後ろをカットしました。`);
     };
 
     const addCenterMask = () => {
@@ -439,6 +470,34 @@ export default function VideoEditor() {
         setConfig((prev) => ({
             ...prev,
             masks: prev.masks.filter((m) => m.id !== id),
+        }));
+    };
+
+    const addCaptionAtPlayhead = () => {
+        const dur = Math.max(0.5, metadata()?.duration || 10);
+        const start = clampFinite(previewTime(), 0, Math.max(0, dur - 0.2), 0);
+        const end = clampFinite(start + 3, start + 0.2, dur, dur);
+        const newCap: VideoCaptionItem = {
+            id: `cap-${Date.now()}-${config().captions.length}`,
+            text: "",
+            startSec: Number(start.toFixed(1)),
+            endSec: Number(end.toFixed(1)),
+            position: "bottom",
+        };
+        setConfig((prev) => ({ ...prev, captions: [...prev.captions, newCap] }));
+    };
+
+    const updateCaption = (id: string, patch: Partial<VideoCaptionItem>) => {
+        setConfig((prev) => ({
+            ...prev,
+            captions: prev.captions.map((c) => (c.id === id ? { ...c, ...patch } : c)),
+        }));
+    };
+
+    const removeCaption = (id: string) => {
+        setConfig((prev) => ({
+            ...prev,
+            captions: prev.captions.filter((c) => c.id !== id),
         }));
     };
 
@@ -715,15 +774,31 @@ export default function VideoEditor() {
                             />
                         </div>
 
-                        {/* 再生ボタン＋タイムコード */}
-                        <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
-                            <button
-                                type="button"
-                                class="ba-btn ba-btn-secondary ba-btn-sm"
-                                onClick={() => void togglePreviewPlay()}
-                            >
-                                {isPreviewPlaying() ? "一時停止" : "再生"}
-                            </button>
+                        {/* 再生ボタン＋ここでカット＋タイムコード */}
+                        <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2">
+                            <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn-secondary ba-btn-sm"
+                                    onClick={() => void togglePreviewPlay()}
+                                >
+                                    {isPreviewPlaying() ? "一時停止" : "再生"}
+                                </button>
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn-ghost ba-btn-sm"
+                                    onClick={cutBeforePlayhead}
+                                >
+                                    ここで前をカット
+                                </button>
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn-ghost ba-btn-sm"
+                                    onClick={cutAfterPlayhead}
+                                >
+                                    ここで後ろをカット
+                                </button>
+                            </div>
                             <span
                                 class="ba-text-xs ba-text-muted"
                                 style={{ "font-variant-numeric": "tabular-nums" }}
@@ -871,6 +946,56 @@ export default function VideoEditor() {
                                 }}
                             />
 
+                            {/* テロップ配置区間バー */}
+                            <For each={config().captions}>
+                                {(cap) => {
+                                    const dur = timelineMetrics().duration;
+                                    const leftPct = clampFinite((cap.startSec / dur) * 100, 0, 100, 0);
+                                    const rightPct = clampFinite((cap.endSec / dur) * 100, leftPct, 100, 100);
+                                    return (
+                                        <div
+                                            aria-hidden="true"
+                                            style={{
+                                                position: "absolute",
+                                                left: `${leftPct}%`,
+                                                width: `${Math.max(1.5, rightPct - leftPct)}%`,
+                                                bottom: "3px",
+                                                height: "5px",
+                                                background: "#f472b6",
+                                                "border-radius": "9999px",
+                                                "pointer-events": "none",
+                                                "z-index": 2,
+                                            }}
+                                        />
+                                    );
+                                }}
+                            </For>
+
+                            {/* 見ていた位置のスナップガイド線 */}
+                            <Show when={snapAnchorTime() !== null}>
+                                <div
+                                    aria-hidden="true"
+                                    style={{
+                                        position: "absolute",
+                                        left: `${clampFinite(
+                                            ((snapAnchorTime() ?? 0) / timelineMetrics().duration) * 100,
+                                            0,
+                                            100,
+                                            0,
+                                        )}%`,
+                                        top: 0,
+                                        bottom: 0,
+                                        width: isSnappedToAnchor() ? "3px" : "2px",
+                                        background: isSnappedToAnchor() ? "#38bdf8" : "rgba(56, 189, 248, 0.55)",
+                                        "box-shadow": isSnappedToAnchor()
+                                            ? "0 0 8px rgba(56, 189, 248, 0.9)"
+                                            : "none",
+                                        "pointer-events": "none",
+                                        "z-index": 4,
+                                    }}
+                                />
+                            </Show>
+
                             {/* 再生ヘッド（白い縦線） */}
                             <div
                                 aria-hidden="true"
@@ -901,7 +1026,14 @@ export default function VideoEditor() {
                                                 ? `モザイク (${config().masks.length})`
                                                 : "モザイク",
                                     },
-                                    { id: "overlay" as const, label: "テロップ・透かし" },
+                                    {
+                                        id: "caption" as const,
+                                        label:
+                                            config().captions.length > 0
+                                                ? `テロップ (${config().captions.length})`
+                                                : "テロップ",
+                                    },
+                                    { id: "watermark" as const, label: "透かし・署名" },
                                     { id: "audio" as const, label: "音量・色・画質" },
                                 ]}
                             >
@@ -1069,102 +1201,225 @@ export default function VideoEditor() {
                             </div>
                         </Show>
 
-                        <Show when={activeTool() === "overlay"}>
+                        <Show when={activeTool() === "caption"}>
                             <div class="ba-stack-2">
-                                <input
-                                    id="caption-text-input"
-                                    type="text"
-                                    aria-label="テロップ / 一言字幕"
-                                    class="ba-input"
-                                    placeholder="テロップ文字を入力..."
-                                    value={config().captionText}
-                                    onInput={(e) =>
-                                        setConfig((prev) => ({ ...prev, captionText: e.currentTarget.value }))
-                                    }
-                                />
-                                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-3">
-                                    <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
-                                        <input
-                                            type="checkbox"
-                                            checked={config().watermarkEnabled}
-                                            onChange={(e) =>
-                                                setConfig((prev) => ({
-                                                    ...prev,
-                                                    watermarkEnabled: e.currentTarget.checked,
-                                                }))
-                                            }
-                                        />
-                                        透かし
-                                    </label>
-                                    <Show when={config().watermarkEnabled}>
-                                        <input
-                                            type="text"
-                                            aria-label="透かし文字"
-                                            class="ba-input"
-                                            placeholder="@username"
-                                            value={config().watermarkText}
-                                            onInput={(e) =>
-                                                setConfig((prev) => ({ ...prev, watermarkText: e.currentTarget.value }))
-                                            }
-                                        />
-                                        <select
-                                            aria-label="透かしパターン"
-                                            class="ba-select"
-                                            value={config().watermarkPattern}
-                                            onChange={(e) =>
-                                                setConfig((prev) => ({
-                                                    ...prev,
-                                                    watermarkPattern: e.currentTarget.value as WatermarkPattern,
-                                                }))
-                                            }
-                                        >
-                                            <option value="diagonal">斜め</option>
-                                            <option value="grid">格子</option>
-                                            <option value="center-huge">中央大</option>
-                                        </select>
-                                    </Show>
-                                    <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
-                                        <input
-                                            type="checkbox"
-                                            checked={config().signatureEnabled}
-                                            onChange={(e) =>
-                                                setConfig((prev) => ({
-                                                    ...prev,
-                                                    signatureEnabled: e.currentTarget.checked,
-                                                }))
-                                            }
-                                        />
-                                        署名
-                                    </label>
-                                    <Show when={config().signatureEnabled}>
-                                        <input
-                                            type="text"
-                                            aria-label="署名テキスト"
-                                            class="ba-input"
-                                            placeholder="© Name"
-                                            value={config().signatureText}
-                                            onInput={(e) =>
-                                                setConfig((prev) => ({ ...prev, signatureText: e.currentTarget.value }))
-                                            }
-                                        />
-                                        <select
-                                            aria-label="署名位置"
-                                            class="ba-select"
-                                            value={config().signaturePosition}
-                                            onChange={(e) =>
-                                                setConfig((prev) => ({
-                                                    ...prev,
-                                                    signaturePosition: e.currentTarget.value as CornerPosition,
-                                                }))
-                                            }
-                                        >
-                                            <option value="bottom-right">右下</option>
-                                            <option value="bottom-left">左下</option>
-                                            <option value="top-right">右上</option>
-                                            <option value="top-left">左上</option>
-                                        </select>
-                                    </Show>
+                                <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2">
+                                    <button
+                                        type="button"
+                                        class="ba-btn ba-btn-primary ba-btn-sm"
+                                        onClick={addCaptionAtPlayhead}
+                                    >
+                                        今の再生位置にテロップを追加
+                                    </button>
+                                    <span class="ba-text-xs ba-text-muted">
+                                        複数追加して表示タイミングを個別に設定できます
+                                    </span>
                                 </div>
+                                <For each={config().captions}>
+                                    {(cap, idx) => (
+                                        <div
+                                            class="ba-stack-2"
+                                            style={{
+                                                padding: "0.625rem",
+                                                border: "1px solid var(--ba-border)",
+                                                "border-radius": "0.5rem",
+                                            }}
+                                        >
+                                            <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
+                                                <span class="ba-text-xs ba-font-bold">テロップ #{idx() + 1}</span>
+                                                <div class="ba-flex ba-items-center ba-gap-2">
+                                                    <select
+                                                        aria-label={`テロップ${idx() + 1}の位置`}
+                                                        class="ba-select"
+                                                        value={cap.position}
+                                                        onChange={(e) =>
+                                                            updateCaption(cap.id, {
+                                                                position: e.currentTarget.value as "bottom" | "top",
+                                                            })
+                                                        }
+                                                    >
+                                                        <option value="bottom">下</option>
+                                                        <option value="top">上</option>
+                                                    </select>
+                                                    <button
+                                                        type="button"
+                                                        class="ba-btn ba-btn-ghost ba-btn-sm"
+                                                        onClick={() => removeCaption(cap.id)}
+                                                    >
+                                                        削除
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <input
+                                                type="text"
+                                                aria-label={`テロップ${idx() + 1}の文字`}
+                                                class="ba-input"
+                                                placeholder="表示する文字を入力..."
+                                                value={cap.text}
+                                                onInput={(e) =>
+                                                    updateCaption(cap.id, { text: e.currentTarget.value })
+                                                }
+                                            />
+                                            <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                                                <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
+                                                    開始(秒)
+                                                    <input
+                                                        type="number"
+                                                        aria-label={`テロップ${idx() + 1}の開始秒`}
+                                                        class="ba-input"
+                                                        style={{ width: "76px" }}
+                                                        min="0"
+                                                        max={metadata()?.duration || 3600}
+                                                        step="0.1"
+                                                        value={cap.startSec}
+                                                        onInput={(e) => {
+                                                            const dur = metadata()?.duration || 3600;
+                                                            const s = clampFinite(Number(e.currentTarget.value), 0, dur, 0);
+                                                            updateCaption(cap.id, {
+                                                                startSec: Number(s.toFixed(1)),
+                                                                endSec: Math.max(Number(s.toFixed(1)), cap.endSec),
+                                                            });
+                                                        }}
+                                                    />
+                                                </label>
+                                                <button
+                                                    type="button"
+                                                    class="ba-btn ba-btn-ghost ba-btn-sm"
+                                                    onClick={() => {
+                                                        const s = Number(previewTime().toFixed(1));
+                                                        updateCaption(cap.id, {
+                                                            startSec: s,
+                                                            endSec: Math.max(s, cap.endSec),
+                                                        });
+                                                    }}
+                                                >
+                                                    現在位置を開始に
+                                                </button>
+                                                <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
+                                                    終了(秒)
+                                                    <input
+                                                        type="number"
+                                                        aria-label={`テロップ${idx() + 1}の終了秒`}
+                                                        class="ba-input"
+                                                        style={{ width: "76px" }}
+                                                        min="0"
+                                                        max={metadata()?.duration || 3600}
+                                                        step="0.1"
+                                                        value={cap.endSec}
+                                                        onInput={(e) => {
+                                                            const dur = metadata()?.duration || 3600;
+                                                            const end = clampFinite(
+                                                                Number(e.currentTarget.value),
+                                                                cap.startSec,
+                                                                dur,
+                                                                dur,
+                                                            );
+                                                            updateCaption(cap.id, {
+                                                                endSec: Number(end.toFixed(1)),
+                                                            });
+                                                        }}
+                                                    />
+                                                </label>
+                                                <button
+                                                    type="button"
+                                                    class="ba-btn ba-btn-ghost ba-btn-sm"
+                                                    onClick={() => {
+                                                        const end = Math.max(cap.startSec, Number(previewTime().toFixed(1)));
+                                                        updateCaption(cap.id, { endSec: end });
+                                                    }}
+                                                >
+                                                    現在位置を終了に
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </For>
+                            </div>
+                        </Show>
+
+                        <Show when={activeTool() === "watermark"}>
+                            <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-3">
+                                <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
+                                    <input
+                                        type="checkbox"
+                                        checked={config().watermarkEnabled}
+                                        onChange={(e) =>
+                                            setConfig((prev) => ({
+                                                ...prev,
+                                                watermarkEnabled: e.currentTarget.checked,
+                                            }))
+                                        }
+                                    />
+                                    透かし
+                                </label>
+                                <Show when={config().watermarkEnabled}>
+                                    <input
+                                        type="text"
+                                        aria-label="透かし文字"
+                                        class="ba-input"
+                                        placeholder="@username"
+                                        value={config().watermarkText}
+                                        onInput={(e) =>
+                                            setConfig((prev) => ({ ...prev, watermarkText: e.currentTarget.value }))
+                                        }
+                                    />
+                                    <select
+                                        aria-label="透かしパターン"
+                                        class="ba-select"
+                                        value={config().watermarkPattern}
+                                        onChange={(e) =>
+                                            setConfig((prev) => ({
+                                                ...prev,
+                                                watermarkPattern: e.currentTarget.value as WatermarkPattern,
+                                            }))
+                                        }
+                                    >
+                                        <option value="diagonal">斜め</option>
+                                        <option value="grid">格子</option>
+                                        <option value="center-huge">中央大</option>
+                                    </select>
+                                </Show>
+                                <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
+                                    <input
+                                        type="checkbox"
+                                        checked={config().signatureEnabled}
+                                        onChange={(e) =>
+                                            setConfig((prev) => ({
+                                                ...prev,
+                                                signatureEnabled: e.currentTarget.checked,
+                                            }))
+                                        }
+                                    />
+                                    署名
+                                </label>
+                                <Show when={config().signatureEnabled}>
+                                    <input
+                                        type="text"
+                                        aria-label="署名テキスト"
+                                        class="ba-input"
+                                        placeholder="© Name"
+                                        value={config().signatureText}
+                                        onInput={(e) =>
+                                            setConfig((prev) => ({ ...prev, signatureText: e.currentTarget.value }))
+                                        }
+                                    />
+                                    <select
+                                        aria-label="署名位置"
+                                        class="ba-select"
+                                        value={config().signaturePosition}
+                                        onChange={(e) =>
+                                            setConfig((prev) => ({
+                                                ...prev,
+                                                signaturePosition: e.currentTarget.value as CornerPosition,
+                                            }))
+                                        }
+                                    >
+                                        <option value="bottom-right">右下</option>
+                                        <option value="bottom-left">左下</option>
+                                        <option value="top-right">右上</option>
+                                        <option value="top-left">左上</option>
+                                    </select>
+                                </Show>
                             </div>
                         </Show>
 

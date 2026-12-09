@@ -6,7 +6,9 @@ import {
     calculateCanvasOutputSize,
     clampTrimRange,
     createDefaultVideoEditConfig,
+    getVisibleCaptionsAtTime,
     renderVideoFrameToCanvas,
+    snapTimeToAnchor,
 } from "../utils/videoEditor";
 import * as videoEditorUtils from "../utils/videoEditor";
 import { initMizunaBridge, resetMizunaBridgeForTest } from "../utils/mizunaBridge";
@@ -17,6 +19,11 @@ describe("videoEditor utils", () => {
         expect(clampTrimRange(5, 5.05, 10, 0.2)).toEqual({ trimStart: 5, trimEnd: 5.2 });
         expect(clampTrimRange(9.9, 10, 10, 0.2)).toEqual({ trimStart: 9.8, trimEnd: 10 });
         expect(clampTrimRange(0, 10, 0)).toEqual({ trimStart: 0, trimEnd: 0 });
+
+        // 再生ヘッド付近へのスナップ吸着
+        expect(snapTimeToAnchor(5.15, 5.0, 12)).toEqual({ timeSec: 5, snapped: true });
+        expect(snapTimeToAnchor(7.0, 5.0, 12)).toEqual({ timeSec: 7, snapped: false });
+        expect(snapTimeToAnchor(3.2, null, 12)).toEqual({ timeSec: 3.2, snapped: false });
     });
 
     it("SNSアスペクト比と回転に応じた出力解像度が偶数で計算されること", () => {
@@ -62,9 +69,15 @@ describe("videoEditor utils", () => {
             imageSmoothingEnabled: true,
         } as unknown as CanvasRenderingContext2D;
 
-        const fakeVideo = { videoWidth: 1280, videoHeight: 720 } as unknown as HTMLVideoElement;
+        const fakeVideo = { videoWidth: 1280, videoHeight: 720, currentTime: 2 } as unknown as HTMLVideoElement;
         const cfg = createDefaultVideoEditConfig(10);
-        cfg.captionText = "SNSテスト";
+        cfg.captions = [
+            { id: "c1", text: "SNSテスト", startSec: 1, endSec: 4, position: "bottom" },
+            { id: "c2", text: "後半テロップ", startSec: 5, endSec: 8, position: "top" },
+        ];
+        expect(getVisibleCaptionsAtTime(cfg.captions, 2).map((c) => c.id)).toEqual(["c1"]);
+        expect(getVisibleCaptionsAtTime(cfg.captions, 6).map((c) => c.id)).toEqual(["c2"]);
+
         cfg.watermarkEnabled = true;
         cfg.watermarkText = "@user";
         cfg.signatureEnabled = true;
@@ -73,6 +86,25 @@ describe("videoEditor utils", () => {
 
         expect(() => renderVideoFrameToCanvas(mockCtx, fakeVideo, 720, 1280, cfg)).not.toThrow();
         expect(mockCtx.fillText).toHaveBeenCalled();
+
+        // 長い斜め透かしテキストでも横間隔がテキスト幅以上に確保され重ならないこと
+        const longMockCtx = {
+            ...mockCtx,
+            measureText: vi.fn(() => ({ width: 420 })),
+            fillText: vi.fn(),
+            strokeText: vi.fn(),
+        } as unknown as CanvasRenderingContext2D;
+        cfg.watermarkPattern = "diagonal";
+        cfg.watermarkText = "@very_long_username@misskey.example.com";
+        renderVideoFrameToCanvas(longMockCtx, fakeVideo, 720, 1280, cfg);
+        const xs = (longMockCtx.fillText as ReturnType<typeof vi.fn>).mock.calls
+            .filter((c) => c[0] === cfg.watermarkText)
+            .map((c) => Number(c[1]))
+            .sort((a, b) => a - b);
+        const uniqueRowXs = [...new Set(xs)].slice(0, 2);
+        if (uniqueRowXs.length >= 2) {
+            expect(uniqueRowXs[1] - uniqueRowXs[0]).toBeGreaterThanOrEqual(210);
+        }
     });
 });
 
@@ -148,6 +180,8 @@ describe("VideoEditor page", () => {
         expect(screen.getByRole("button", { name: "開始位置ハンドル" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "終了位置ハンドル" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "再生" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "ここで前をカット" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "ここで後ろをカット" })).toBeInTheDocument();
 
         // ワンタップ無音切り替え
         fireEvent.click(screen.getByRole("button", { name: "音声 ON" }));
@@ -163,11 +197,20 @@ describe("VideoEditor page", () => {
         fireEvent.click(screen.getByRole("button", { name: "中央に追加" }));
         expect(screen.getByText("マスク #1")).toBeInTheDocument();
 
-        // テロップツールを開いて入力
-        fireEvent.click(screen.getByRole("button", { name: "テロップ・透かし" }));
-        fireEvent.input(screen.getByLabelText("テロップ / 一言字幕"), {
-            target: { value: "SNSショート動画" },
+        // テロップツール（複数追加・表示タイミング設定）と透かし・署名ツールの分離確認
+        fireEvent.click(screen.getByRole("button", { name: "テロップ" }));
+        fireEvent.click(screen.getByRole("button", { name: "今の再生位置にテロップを追加" }));
+        fireEvent.input(screen.getByLabelText("テロップ1の文字"), {
+            target: { value: "前半テロップ" },
         });
+        fireEvent.input(screen.getByLabelText("テロップ1の終了秒"), {
+            target: { value: "4.5" },
+        });
+        fireEvent.click(screen.getByRole("button", { name: "今の再生位置にテロップを追加" }));
+        expect(screen.getByLabelText("テロップ2の文字")).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: "透かし・署名" }));
+        expect(screen.getByRole("checkbox", { name: "透かし" })).toBeInTheDocument();
 
         // 書き出し実行
         fireEvent.click(screen.getByRole("button", { name: "書き出す" }));

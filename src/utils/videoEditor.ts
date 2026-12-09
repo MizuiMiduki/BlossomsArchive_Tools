@@ -36,6 +36,14 @@ export interface VideoPrivacyMask {
     strength: number;
 }
 
+export interface VideoCaptionItem {
+    id: string;
+    text: string;
+    startSec: number;
+    endSec: number;
+    position: "bottom" | "top";
+}
+
 export interface VideoEditConfig {
     trimStart: number;
     trimEnd: number;
@@ -52,8 +60,7 @@ export interface VideoEditConfig {
     muted: boolean;
     volumePercent: number;
     audioFade: boolean;
-    captionText: string;
-    captionPosition: "bottom" | "top";
+    captions: VideoCaptionItem[];
     watermarkEnabled: boolean;
     watermarkText: string;
     watermarkPattern: WatermarkPattern;
@@ -137,8 +144,7 @@ export function createDefaultVideoEditConfig(durationSec = 0): VideoEditConfig {
         muted: false,
         volumePercent: 100,
         audioFade: false,
-        captionText: "",
-        captionPosition: "bottom",
+        captions: [],
         watermarkEnabled: false,
         watermarkText: "",
         watermarkPattern: "diagonal",
@@ -174,6 +180,38 @@ export function clampTrimRange(
         trimStart: Number(s.toFixed(2)),
         trimEnd: Number(e.toFixed(2)),
     };
+}
+
+export function snapTimeToAnchor(
+    candidateSec: number,
+    anchorSec: number | null,
+    durationSec: number,
+    thresholdRatio = 0.035,
+): { timeSec: number; snapped: boolean } {
+    const safeDur = Math.max(0, Number.isFinite(durationSec) ? durationSec : 0);
+    const safeCand = clampFinite(candidateSec, 0, safeDur, 0);
+    if (anchorSec === null || !Number.isFinite(anchorSec) || safeDur <= 0) {
+        return { timeSec: safeCand, snapped: false };
+    }
+    const safeAnchor = clampFinite(anchorSec, 0, safeDur, 0);
+    const threshold = Math.max(0.18, safeDur * clampFinite(thresholdRatio, 0.005, 0.2, 0.035));
+    if (Math.abs(safeCand - safeAnchor) <= threshold) {
+        return { timeSec: Number(safeAnchor.toFixed(2)), snapped: true };
+    }
+    return { timeSec: safeCand, snapped: false };
+}
+
+export function getVisibleCaptionsAtTime(
+    captions: VideoCaptionItem[],
+    currentTimeSec: number,
+): VideoCaptionItem[] {
+    const t = Number.isFinite(currentTimeSec) ? currentTimeSec : 0;
+    return captions.filter((c) => {
+        if (!c.text.trim()) return false;
+        const start = Math.min(c.startSec, c.endSec);
+        const end = Math.max(c.startSec, c.endSec);
+        return t >= start - 0.02 && t <= end + 0.02;
+    });
 }
 
 function makeEven(n: number): number {
@@ -387,13 +425,14 @@ export function renderVideoFrameToCanvas(
             ctx.font = `700 ${bigSize}px system-ui, -apple-system, sans-serif`;
             ctx.translate(dstW / 2, dstH / 2);
             ctx.rotate(-Math.PI / 10);
-            ctx.strokeText(text, 0, 0);
-            ctx.fillText(text, 0, 0);
+            ctx.strokeText(text, 0, 0, dstW * 0.9);
+            ctx.fillText(text, 0, 0, dstW * 0.9);
         } else if (config.watermarkPattern === "grid") {
-            const stepX = Math.max(160, Math.round(dstW / 3));
-            const stepY = Math.max(120, Math.round(dstH / 3));
-            for (let gx = stepX / 2; gx < dstW; gx += stepX) {
-                for (let gy = stepY / 2; gy < dstH; gy += stepY) {
+            const measuredW = ctx.measureText(text).width;
+            const stepX = Math.max(160, Math.round(dstW / 3), Math.ceil(measuredW + fontSize * 1.6));
+            const stepY = Math.max(120, Math.round(dstH / 3), Math.ceil(fontSize * 3));
+            for (let gx = stepX / 2; gx < dstW + stepX * 0.25; gx += stepX) {
+                for (let gy = stepY / 2; gy < dstH + stepY * 0.25; gy += stepY) {
                     ctx.save();
                     ctx.translate(gx, gy);
                     ctx.rotate(-Math.PI / 8);
@@ -403,43 +442,60 @@ export function renderVideoFrameToCanvas(
                 }
             }
         } else {
+            const measuredW = ctx.measureText(text).width;
+            const stepX = Math.max(160, Math.ceil(measuredW + fontSize * 2.4));
+            const stepY = Math.max(110, Math.ceil(fontSize * 3.4));
+            const diag = Math.ceil(Math.hypot(dstW, dstH) * 0.65);
             ctx.translate(dstW / 2, dstH / 2);
             ctx.rotate(-Math.PI / 6);
-            const spacing = Math.max(180, fontSize * 5);
-            for (let ox = -dstW; ox <= dstW; ox += spacing) {
-                for (let oy = -dstH; oy <= dstH; oy += spacing * 0.65) {
+            let rowIdx = 0;
+            for (let oy = -diag; oy <= diag; oy += stepY) {
+                const xOffset = rowIdx % 2 === 1 ? stepX * 0.5 : 0;
+                for (let ox = -diag - xOffset; ox <= diag + stepX; ox += stepX) {
                     ctx.strokeText(text, ox, oy);
                     ctx.fillText(text, ox, oy);
                 }
+                rowIdx += 1;
             }
         }
         ctx.restore();
     }
 
-    // 5. テロップ・字幕
-    if (config.captionText.trim()) {
-        const capText = config.captionText.trim();
+    // 5. テロップ・字幕（タイミング指定の複数テロップ対応）
+    const currentVideoSec = Number.isFinite(video.currentTime) ? video.currentTime : 0;
+    const visibleCaptions = getVisibleCaptionsAtTime(config.captions, currentVideoSec);
+    if (visibleCaptions.length > 0) {
         const fontSize = Math.max(16, Math.round(Math.min(dstW, dstH) * 0.048));
-        ctx.save();
-        ctx.font = `700 ${fontSize}px system-ui, -apple-system, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        const textWidth = Math.min(dstW * 0.88, ctx.measureText(capText).width);
         const padX = Math.round(fontSize * 0.75);
         const padY = Math.round(fontSize * 0.42);
-        const boxW = textWidth + padX * 2;
         const boxH = fontSize + padY * 2;
-        const boxX = (dstW - boxW) / 2;
-        const boxY = config.captionPosition === "top" ? Math.round(dstH * 0.06) : Math.round(dstH * 0.88 - boxH);
+        const gap = Math.round(fontSize * 0.35);
+        let topIdx = 0;
+        let bottomIdx = 0;
 
-        ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
-        ctx.beginPath();
-        ctx.roundRect(boxX, boxY, boxW, boxH, Math.round(fontSize * 0.35));
-        ctx.fill();
+        for (const cap of visibleCaptions) {
+            const capText = cap.text.trim();
+            ctx.save();
+            ctx.font = `700 ${fontSize}px system-ui, -apple-system, sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            const textWidth = Math.min(dstW * 0.88, ctx.measureText(capText).width);
+            const boxW = textWidth + padX * 2;
+            const boxX = (dstW - boxW) / 2;
+            const boxY =
+                cap.position === "top"
+                    ? Math.round(dstH * 0.06) + topIdx++ * (boxH + gap)
+                    : Math.round(dstH * 0.88 - boxH) - bottomIdx++ * (boxH + gap);
 
-        ctx.fillStyle = "#ffffff";
-        ctx.fillText(capText, dstW / 2, boxY + boxH / 2, dstW * 0.85);
-        ctx.restore();
+            ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
+            ctx.beginPath();
+            ctx.roundRect(boxX, boxY, boxW, boxH, Math.round(fontSize * 0.35));
+            ctx.fill();
+
+            ctx.fillStyle = "#ffffff";
+            ctx.fillText(capText, dstW / 2, boxY + boxH / 2, dstW * 0.85);
+            ctx.restore();
+        }
     }
 
     // 6. 署名・クレジット
