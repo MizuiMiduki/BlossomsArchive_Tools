@@ -218,14 +218,20 @@ describe("VideoEditor page", () => {
         expect(exportSpy).toHaveBeenCalledTimes(1);
     });
 
-    it("Mizuna連携モード時に動画受信し、書き出し後に Mizuna に反映ボタンが表示されること", async () => {
+    it("Mizuna連携モード時は書き出しボタンを非表示にし、mizuna:request-result時に進捗パーセンテージを表示して動画を返信すること", async () => {
         const postMessageMock = vi.fn();
         Object.defineProperty(window, "opener", {
             value: { closed: false, postMessage: postMessageMock },
             configurable: true,
         });
-        vi.spyOn(videoEditorUtils, "exportEditedVideo").mockResolvedValue(
-            new Blob(["edited"], { type: "video/webm" }),
+
+        let resolveExport!: (blob: Blob) => void;
+        vi.spyOn(videoEditorUtils, "exportEditedVideo").mockImplementation(
+            ({ onProgress }) =>
+                new Promise<Blob>((resolve) => {
+                    onProgress(45);
+                    resolveExport = resolve;
+                }),
         );
 
         initMizunaBridge("?from=mizuna");
@@ -251,16 +257,32 @@ describe("VideoEditor page", () => {
 
         expect(await screen.findByRole("region", { name: "タイムラインカットバー" })).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "別の動画" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "書き出す" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "保存" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Mizuna に反映" })).not.toBeInTheDocument();
         expect(container.querySelector('input[type="file"]')).toBeNull();
 
-        fireEvent.click(screen.getByRole("button", { name: "書き出す" }));
-        const reflectBtn = await screen.findByRole("button", { name: "Mizuna に反映" });
-        fireEvent.click(reflectBtn);
+        // Mizuna 側の保存ボタン経由で書き出し開始
+        window.dispatchEvent(
+            new MessageEvent("message", {
+                origin: "https://mizuna.blossomsarchive.com",
+                data: { type: "mizuna:request-result" },
+            }),
+        );
+
+        expect(await screen.findByText("書き出し中... 45%")).toBeInTheDocument();
+        expect(screen.getByRole("progressbar", { name: "動画書き出しの進捗" })).toHaveAttribute(
+            "aria-valuenow",
+            "45",
+        );
+
+        resolveExport(new Blob(["edited"], { type: "video/mp4" }));
+        await new Promise((r) => setTimeout(r, 10));
 
         expect(postMessageMock).toHaveBeenCalledWith(
             expect.objectContaining({
                 type: "mizuna:video-result",
-                name: "mizuna-clip-sns.webm",
+                name: "mizuna-clip-sns.mp4",
             }),
             "https://mizuna.blossomsarchive.com",
         );

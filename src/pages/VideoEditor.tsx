@@ -7,7 +7,6 @@ import {
     detectMizunaQueryParam,
     getMizunaIncomingVideo,
     registerMizunaExporter,
-    sendMizunaVideoResult,
     useMizunaMode,
     type MizunaEditorPresets,
 } from "../utils/mizunaBridge";
@@ -259,7 +258,8 @@ export default function VideoEditor() {
                 onProgress: (p) => setExportProgress(p),
                 signal: exportAbortController.signal,
             });
-            const ext = selectedMimeType().includes("mp4") ? "mp4" : "webm";
+            const ext =
+                blob.type.includes("mp4") || selectedMimeType().includes("mp4") ? "mp4" : "webm";
             const baseName = file.name.replace(/\.[^.]+$/, "") || "edited-video";
             const outName = `${baseName}-sns.${ext}`;
             setResultBlob(blob);
@@ -552,15 +552,6 @@ export default function VideoEditor() {
         a.click();
     };
 
-    const handleSendToMizuna = () => {
-        const blob = resultBlob();
-        if (!blob) return;
-        const ok = sendMizunaVideoResult(blob, resultFileName() || "edited-video.webm");
-        setStatusMessage(
-            ok ? "編集済み動画を Mizuna に反映しました。" : "Mizuna 側のウィンドウが見つかりません。",
-        );
-    };
-
     const toggleTool = (tool: EditorTool) => {
         setActiveTool((cur) => (cur === tool ? null : tool));
     };
@@ -707,25 +698,16 @@ export default function VideoEditor() {
                                 >
                                     {config().muted ? "無音 ON" : "音声 ON"}
                                 </button>
-                                <button
-                                    type="button"
-                                    class="ba-btn ba-btn-primary ba-btn-sm"
-                                    disabled={isExporting()}
-                                    onClick={() => void runExport()}
-                                >
-                                    {isExporting() ? `書き出し中 ${exportProgress()}%` : "書き出す"}
-                                </button>
-                                <Show when={isExporting()}>
+                                <Show when={!isMizunaEmbed()}>
                                     <button
                                         type="button"
-                                        class="ba-btn ba-btn-ghost ba-btn-sm"
-                                        onClick={() => exportAbortController?.abort()}
+                                        class="ba-btn ba-btn-primary ba-btn-sm"
+                                        disabled={isExporting()}
+                                        onClick={() => void runExport()}
                                     >
-                                        中止
+                                        {isExporting() ? `書き出し中 ${exportProgress()}%` : "書き出す"}
                                     </button>
-                                </Show>
-                                <Show when={resultBlob()}>
-                                    <Show when={!isMizunaEmbed()}>
+                                    <Show when={resultBlob()}>
                                         <button
                                             type="button"
                                             class="ba-btn ba-btn-secondary ba-btn-sm"
@@ -734,18 +716,57 @@ export default function VideoEditor() {
                                             保存
                                         </button>
                                     </Show>
-                                    <Show when={isMizunaEmbed()}>
-                                        <button
-                                            type="button"
-                                            class="ba-btn ba-btn-secondary ba-btn-sm"
-                                            onClick={handleSendToMizuna}
-                                        >
-                                            Mizuna に反映
-                                        </button>
-                                    </Show>
                                 </Show>
                             </div>
                         </div>
+
+                        <Show when={isExporting()}>
+                            <div
+                                class="ba-stack-1"
+                                style={{
+                                    padding: "0.5rem 0.75rem",
+                                    "border-radius": "0.5rem",
+                                    background: "var(--ba-surface-subtle, rgba(99, 102, 241, 0.08))",
+                                    border: "1px solid var(--ba-border)",
+                                }}
+                            >
+                                <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
+                                    <span class="ba-text-xs ba-font-bold" style={{ "font-variant-numeric": "tabular-nums" }}>
+                                        書き出し中... {exportProgress()}%
+                                    </span>
+                                    <button
+                                        type="button"
+                                        class="ba-btn ba-btn-ghost ba-btn-sm"
+                                        onClick={() => exportAbortController?.abort()}
+                                    >
+                                        中止
+                                    </button>
+                                </div>
+                                <div
+                                    role="progressbar"
+                                    aria-label="動画書き出しの進捗"
+                                    aria-valuemin={0}
+                                    aria-valuemax={100}
+                                    aria-valuenow={exportProgress()}
+                                    style={{
+                                        height: "6px",
+                                        width: "100%",
+                                        background: "rgba(148, 163, 184, 0.25)",
+                                        "border-radius": "9999px",
+                                        overflow: "hidden",
+                                    }}
+                                >
+                                    <div
+                                        style={{
+                                            height: "100%",
+                                            width: `${exportProgress()}%`,
+                                            background: "var(--ba-primary)",
+                                            transition: "width 0.15s ease-out",
+                                        }}
+                                    />
+                                </div>
+                            </div>
+                        </Show>
 
                         {/* 中央プレビューモニター */}
                         <div

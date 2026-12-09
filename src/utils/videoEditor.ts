@@ -1,3 +1,4 @@
+import { ArrayBufferTarget, Muxer } from "mp4-muxer";
 import {
     createSafeObjectUrl,
     extractVideoMetadata,
@@ -554,7 +555,344 @@ export interface ExportEditedVideoOptions {
     signal?: AbortSignal;
 }
 
+async function seekVideoElement(video: HTMLVideoElement, targetSec: number): Promise<void> {
+    if (Math.abs((video.currentTime || 0) - targetSec) < 0.005) {
+        return;
+    }
+    return new Promise((resolve, reject) => {
+        const onSeeked = () => {
+            video.removeEventListener("seeked", onSeeked);
+            video.removeEventListener("error", onError);
+            resolve();
+        };
+        const onError = () => {
+            video.removeEventListener("seeked", onSeeked);
+            video.removeEventListener("error", onError);
+            reject(new Error("動画のシークに失敗しました。"));
+        };
+        video.addEventListener("seeked", onSeeked, { once: true });
+        video.addEventListener("error", onError, { once: true });
+        video.currentTime = targetSec;
+    });
+}
+
+async function renderOfflineTrimmedAudio(
+    file: File,
+    trimStart: number,
+    srcSpanSec: number,
+    playbackRate: number,
+    volumePercent: number,
+    audioFade: boolean,
+): Promise<AudioBuffer | null> {
+    const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx || typeof OfflineAudioContext === "undefined") return null;
+
+    let tempCtx: AudioContext | null = null;
+    try {
+        const buf = await file.arrayBuffer();
+        tempCtx = new AudioCtx();
+        const decoded = await tempCtx.decodeAudioData(buf);
+        const outputDuration = Math.max(0.1, srcSpanSec / playbackRate);
+        const sampleRate = decoded.sampleRate || 44100;
+        const channels = Math.min(2, Math.max(1, decoded.numberOfChannels || 2));
+        const frameLength = Math.max(1024, Math.ceil(outputDuration * sampleRate));
+        const offline = new OfflineAudioContext(channels, frameLength, sampleRate);
+
+        const source = offline.createBufferSource();
+        source.buffer = decoded;
+        source.playbackRate.value = playbackRate;
+
+        const gain = offline.createGain();
+        const baseVol = clampFinite(volumePercent / 100, 0, 1.5, 1);
+        if (audioFade) {
+            const fadeSec = Math.min(0.8, outputDuration * 0.25);
+            gain.gain.setValueAtTime(0, 0);
+            gain.gain.linearRampToValueAtTime(baseVol, fadeSec);
+            gain.gain.setValueAtTime(baseVol, Math.max(fadeSec, outputDuration - fadeSec));
+            gain.gain.linearRampToValueAtTime(0, outputDuration);
+        } else {
+            gain.gain.setValueAtTime(baseVol, 0);
+        }
+
+        source.connect(gain);
+        gain.connect(offline.destination);
+        source.start(0, trimStart, srcSpanSec);
+        return await offline.startRendering();
+    } catch {
+        return null;
+    } finally {
+        if (tempCtx && tempCtx.state !== "closed") {
+            tempCtx.close().catch(() => {});
+        }
+    }
+}
+
+export async function exportEditedVideoWithWebCodecs(
+    options: ExportEditedVideoOptions,
+): Promise<Blob | null> {
+    if (
+        typeof window === "undefined" ||
+        typeof VideoEncoder === "undefined" ||
+        typeof VideoFrame === "undefined"
+    ) {
+        return null;
+    }
+
+    const { file, config, onProgress, signal } = options;
+    if (signal?.aborted) {
+        throw new Error("動画の書き出しがキャンセルされました。");
+    }
+
+    const video = document.createElement("video");
+    let objectUrl = "";
+    try {
+        objectUrl = createSafeObjectUrl(file);
+    } catch {
+        return null;
+    }
+    video.src = objectUrl;
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = "auto";
+
+    try {
+        await new Promise<void>((resolve, reject) => {
+            video.onloadeddata = () => resolve();
+            video.onerror = () => reject(new Error("動画の読み込みに失敗しました。"));
+        });
+
+        const quality = QUALITY_PRESET_MAP[config.qualityPreset] ?? QUALITY_PRESET_MAP["sns-720p"];
+        const { width: outW, height: outH } = calculateCanvasOutputSize(
+            video.videoWidth || 1280,
+            video.videoHeight || 720,
+            config.aspectRatio,
+            config.rotation,
+            quality.maxDimension,
+        );
+
+        const codecCandidates = ["avc1.4d002a", "avc1.42001f", "avc1.640028"];
+        let selectedVideoCodec: string | null = null;
+        for (const c of codecCandidates) {
+            try {
+                const support = await VideoEncoder.isConfigSupported({
+                    codec: c,
+                    width: outW,
+                    height: outH,
+                    bitrate: quality.videoBitrateKbps * 1000,
+                    framerate: quality.fps,
+                });
+                if (support.supported) {
+                    selectedVideoCodec = c;
+                    break;
+                }
+            } catch {
+                // try next
+            }
+        }
+        if (!selectedVideoCodec) {
+            return null;
+        }
+
+        const { trimStart, trimEnd } = clampTrimRange(
+            config.trimStart,
+            config.trimEnd,
+            video.duration || 1,
+        );
+        const srcSpanSec = Math.max(0.2, trimEnd - trimStart);
+        const playbackRate = clampFinite(config.playbackRate, 0.25, 4, 1);
+        const outputSpanSec = Math.max(0.2, srcSpanSec / playbackRate);
+
+        let renderedAudio: AudioBuffer | null = null;
+        let audioEncoderSupported = false;
+        if (
+            !config.muted &&
+            config.volumePercent > 0 &&
+            typeof AudioEncoder !== "undefined" &&
+            typeof AudioData !== "undefined"
+        ) {
+            renderedAudio = await renderOfflineTrimmedAudio(
+                file,
+                trimStart,
+                srcSpanSec,
+                playbackRate,
+                config.volumePercent,
+                config.audioFade,
+            );
+            if (renderedAudio) {
+                try {
+                    const audioSupport = await AudioEncoder.isConfigSupported({
+                        codec: "mp4a.40.2",
+                        numberOfChannels: renderedAudio.numberOfChannels,
+                        sampleRate: renderedAudio.sampleRate,
+                        bitrate: 128_000,
+                    });
+                    audioEncoderSupported = Boolean(audioSupport.supported);
+                } catch {
+                    audioEncoderSupported = false;
+                }
+            }
+        }
+
+        const target = new ArrayBufferTarget();
+        const muxer = new Muxer({
+            target,
+            video: {
+                codec: "avc",
+                width: outW,
+                height: outH,
+            },
+            ...(audioEncoderSupported && renderedAudio
+                ? {
+                      audio: {
+                          codec: "aac",
+                          numberOfChannels: renderedAudio.numberOfChannels,
+                          sampleRate: renderedAudio.sampleRate,
+                      },
+                  }
+                : {}),
+            fastStart: "in-memory",
+        });
+
+        let encoderError: Error | null = null;
+        const videoEncoder = new VideoEncoder({
+            output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+            error: (err) => {
+                encoderError = err instanceof Error ? err : new Error(String(err));
+            },
+        });
+        videoEncoder.configure({
+            codec: selectedVideoCodec,
+            width: outW,
+            height: outH,
+            bitrate: quality.videoBitrateKbps * 1000,
+            framerate: quality.fps,
+        });
+
+        let audioEncoder: AudioEncoder | null = null;
+        if (audioEncoderSupported && renderedAudio) {
+            audioEncoder = new AudioEncoder({
+                output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+                error: (err) => {
+                    encoderError = err instanceof Error ? err : new Error(String(err));
+                },
+            });
+            audioEncoder.configure({
+                codec: "mp4a.40.2",
+                numberOfChannels: renderedAudio.numberOfChannels,
+                sampleRate: renderedAudio.sampleRate,
+                bitrate: 128_000,
+            });
+        }
+
+        const canvas = document.createElement("canvas");
+        canvas.width = outW;
+        canvas.height = outH;
+        const ctx = canvas.getContext("2d", { alpha: false });
+        if (!ctx) {
+            videoEncoder.close();
+            audioEncoder?.close();
+            return null;
+        }
+
+        const fps = quality.fps;
+        const totalFrames = Math.max(1, Math.round(outputSpanSec * fps));
+        const frameDurationUs = Math.round(1_000_000 / fps);
+        let lastReportedPct = -1;
+
+        for (let i = 0; i < totalFrames; i++) {
+            if (signal?.aborted) {
+                videoEncoder.close();
+                audioEncoder?.close();
+                throw new Error("動画の書き出しがキャンセルされました。");
+            }
+            if (encoderError) {
+                videoEncoder.close();
+                audioEncoder?.close();
+                throw encoderError;
+            }
+
+            const srcTime = Math.min(trimEnd, trimStart + (i / fps) * playbackRate);
+            await seekVideoElement(video, srcTime);
+            renderVideoFrameToCanvas(ctx, video, outW, outH, config);
+
+            const frame = new VideoFrame(canvas, {
+                timestamp: i * frameDurationUs,
+                duration: frameDurationUs,
+            });
+            videoEncoder.encode(frame, { keyFrame: i % (fps * 2) === 0 });
+            frame.close();
+
+            if (videoEncoder.encodeQueueSize > 8) {
+                await new Promise((r) => window.setTimeout(r, 4));
+            }
+
+            const pct = Math.min(92, Math.round(((i + 1) / totalFrames) * 92));
+            if (pct !== lastReportedPct) {
+                lastReportedPct = pct;
+                onProgress(pct);
+            }
+        }
+
+        if (audioEncoder && renderedAudio) {
+            const numCh = renderedAudio.numberOfChannels;
+            const sr = renderedAudio.sampleRate;
+            const totalSamples = renderedAudio.length;
+            const chunkSamples = 1024;
+            for (let offset = 0; offset < totalSamples; offset += chunkSamples) {
+                if (signal?.aborted) {
+                    videoEncoder.close();
+                    audioEncoder.close();
+                    throw new Error("動画の書き出しがキャンセルされました。");
+                }
+                const count = Math.min(chunkSamples, totalSamples - offset);
+                const planar = new Float32Array(count * numCh);
+                for (let ch = 0; ch < numCh; ch++) {
+                    const channelData = renderedAudio.getChannelData(ch);
+                    planar.set(channelData.subarray(offset, offset + count), ch * count);
+                }
+                const audioData = new AudioData({
+                    format: "f32-planar",
+                    sampleRate: sr,
+                    numberOfFrames: count,
+                    numberOfChannels: numCh,
+                    timestamp: Math.round((offset / sr) * 1_000_000),
+                    data: planar,
+                });
+                audioEncoder.encode(audioData);
+                audioData.close();
+            }
+            await audioEncoder.flush();
+            audioEncoder.close();
+        }
+
+        onProgress(96);
+        await videoEncoder.flush();
+        videoEncoder.close();
+        muxer.finalize();
+        onProgress(100);
+
+        return new Blob([target.buffer], { type: "video/mp4" });
+    } catch (err) {
+        if (signal?.aborted || (err instanceof Error && err.message.includes("キャンセル"))) {
+            throw err;
+        }
+        return null;
+    } finally {
+        URL.revokeObjectURL(objectUrl);
+    }
+}
+
 export async function exportEditedVideo(options: ExportEditedVideoOptions): Promise<Blob> {
+    const fastBlob = await exportEditedVideoWithWebCodecs(options);
+    if (fastBlob) {
+        return fastBlob;
+    }
+    return exportEditedVideoWithMediaRecorder(options);
+}
+
+async function exportEditedVideoWithMediaRecorder(options: ExportEditedVideoOptions): Promise<Blob> {
     const { file, config, mimeType, onProgress, signal } = options;
 
     return new Promise(async (resolve, reject) => {
