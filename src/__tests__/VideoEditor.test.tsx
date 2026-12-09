@@ -202,6 +202,25 @@ describe("VideoEditor page", () => {
         expect(screen.getByRole("button", { name: "ここでカット" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "選択部分を削除" })).toBeDisabled();
 
+        // クリップ上からのドラッグスクラブで端まで追従すること
+        const timelineBar = screen.getByRole("region", { name: "タイムラインカットバー" });
+        vi.spyOn(timelineBar, "getBoundingClientRect").mockReturnValue({
+            left: 100,
+            right: 500,
+            width: 400,
+            top: 0,
+            bottom: 100,
+            height: 100,
+            x: 100,
+            y: 0,
+            toJSON: () => ({}),
+        });
+        const clipBtn = screen.getByRole("button", { name: /クリップ 1/ });
+        fireEvent.pointerDown(clipBtn, { clientX: 300 });
+        fireEvent.pointerMove(timelineBar, { clientX: 500 });
+        fireEvent.pointerUp(timelineBar);
+        expect(screen.getByText("00:12 / 00:12")).toBeInTheDocument();
+
         // BGM追加確認
         fireEvent.click(screen.getByRole("button", { name: "BGM" }));
         const bgmInput = screen.getByLabelText("BGM音声ファイルを選択") as HTMLInputElement;

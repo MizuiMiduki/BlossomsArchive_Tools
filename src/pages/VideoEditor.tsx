@@ -1040,7 +1040,7 @@ export default function VideoEditor() {
                                 background: "#111318",
                                 "border-radius": "0.5rem",
                                 border: "1px solid #2a3140",
-                                overflow: "hidden",
+                                overflow: "visible",
                             }}
                         >
                             {/* 左トラック名列 */}
@@ -1050,6 +1050,8 @@ export default function VideoEditor() {
                                     "flex-shrink": 0,
                                     background: "#161922",
                                     "border-right": "1px solid #2a3140",
+                                    "border-top-left-radius": "0.5rem",
+                                    "border-bottom-left-radius": "0.5rem",
                                     display: "flex",
                                     "flex-direction": "column",
                                     gap: "3px",
@@ -1059,7 +1061,7 @@ export default function VideoEditor() {
                                     color: "#94a3b8",
                                 }}
                             >
-                                <div style={{ height: "18px", display: "flex", "align-items": "center", "justify-content": "center" }}>
+                                <div style={{ height: "24px", display: "flex", "align-items": "center", "justify-content": "center" }}>
                                     時間
                                 </div>
                                 <div style={{ height: "54px", display: "flex", "align-items": "center", "justify-content": "center", color: "#93c5fd" }}>
@@ -1076,7 +1078,14 @@ export default function VideoEditor() {
                                 </div>
                             </div>
 
-                            {/* 右タイムライン領域 */}
+                            {/* 右タイムライン領域（左右12px余白で端のハンドルや再生ヘッドが切れないようにする） */}
+                            <div
+                                style={{
+                                    flex: 1,
+                                    padding: "0 12px",
+                                    "min-width": 0,
+                                }}
+                            >
                             <div
                                 ref={timelineTrackRef}
                                 role="region"
@@ -1087,8 +1096,8 @@ export default function VideoEditor() {
                                 onPointerCancel={handleTimelinePointerUp}
                                 style={{
                                     position: "relative",
-                                    flex: 1,
-                                    overflow: "hidden",
+                                    width: "100%",
+                                    overflow: "visible",
                                     "user-select": "none",
                                     "touch-action": "none",
                                     cursor: "pointer",
@@ -1102,11 +1111,13 @@ export default function VideoEditor() {
                                 <div
                                     style={{
                                         position: "relative",
-                                        height: "18px",
+                                        height: "24px",
                                         "border-bottom": "1px solid #2a3140",
                                         "font-size": "0.65rem",
                                         color: "#94a3b8",
                                         "font-variant-numeric": "tabular-nums",
+                                        display: "flex",
+                                        "align-items": "center",
                                     }}
                                 >
                                     <For each={timelineMetrics().ticks}>
@@ -1131,8 +1142,8 @@ export default function VideoEditor() {
                                 </div>
 
                                 {/* 1. 映像フィルムストリップ・分割クリップトラック */}
-                                <div style={{ position: "relative", height: "54px", overflow: "hidden", background: "#090b10" }}>
-                                    <div style={{ position: "absolute", inset: 0, display: "flex" }}>
+                                <div style={{ position: "relative", height: "54px", overflow: "visible", background: "#090b10" }}>
+                                    <div style={{ position: "absolute", inset: 0, display: "flex", overflow: "hidden" }}>
                                         <Show
                                             when={thumbnails().length > 0}
                                             fallback={
@@ -1175,10 +1186,8 @@ export default function VideoEditor() {
                                                     type="button"
                                                     aria-label={`クリップ ${idx() + 1} (${clip.startSec.toFixed(1)}秒〜${clip.endSec.toFixed(1)}秒)`}
                                                     onPointerDown={(e) => {
-                                                        e.stopPropagation();
                                                         setSelectedClipId(clip.id);
-                                                        const t = clientXToTimelineTime(e.clientX);
-                                                        seekPreview(t);
+                                                        handleTimelinePointerDown("playhead", e);
                                                     }}
                                                     style={{
                                                         position: "absolute",
@@ -1202,7 +1211,7 @@ export default function VideoEditor() {
                                         }}
                                     </For>
 
-                                    {/* 左トリムハンドル */}
+                                    {/* 左トリムハンドル（ヒット領域24px・見た目12px） */}
                                     <button
                                         type="button"
                                         aria-label="開始位置ハンドル"
@@ -1212,18 +1221,29 @@ export default function VideoEditor() {
                                             left: `${timelineMetrics().startPct}%`,
                                             top: 0,
                                             bottom: 0,
-                                            width: "14px",
+                                            width: "24px",
                                             transform: "translateX(-50%)",
-                                            background: "#f59e0b",
+                                            background: "transparent",
                                             border: "none",
-                                            "border-radius": "4px",
                                             cursor: "ew-resize",
                                             "z-index": 3,
                                             padding: 0,
+                                            display: "flex",
+                                            "justify-content": "center",
                                         }}
-                                    />
+                                    >
+                                        <span
+                                            style={{
+                                                width: "10px",
+                                                height: "100%",
+                                                background: "#f59e0b",
+                                                "border-radius": "3px",
+                                                display: "block",
+                                            }}
+                                        />
+                                    </button>
 
-                                    {/* 右トリムハンドル */}
+                                    {/* 右トリムハンドル（ヒット領域24px・見た目12px） */}
                                     <button
                                         type="button"
                                         aria-label="終了位置ハンドル"
@@ -1233,16 +1253,27 @@ export default function VideoEditor() {
                                             left: `${timelineMetrics().endPct}%`,
                                             top: 0,
                                             bottom: 0,
-                                            width: "14px",
+                                            width: "24px",
                                             transform: "translateX(-50%)",
-                                            background: "#f59e0b",
+                                            background: "transparent",
                                             border: "none",
-                                            "border-radius": "4px",
                                             cursor: "ew-resize",
                                             "z-index": 3,
                                             padding: 0,
+                                            display: "flex",
+                                            "justify-content": "center",
                                         }}
-                                    />
+                                    >
+                                        <span
+                                            style={{
+                                                width: "10px",
+                                                height: "100%",
+                                                background: "#f59e0b",
+                                                "border-radius": "3px",
+                                                display: "block",
+                                            }}
+                                        />
+                                    </button>
                                 </div>
 
                             {/* 2. テロップタイムライン行 */}
@@ -1459,7 +1490,7 @@ export default function VideoEditor() {
                                 />
                             </Show>
 
-                            {/* 再生ヘッド（白い縦線） */}
+                            {/* 再生ヘッド（白い縦線＋上部ドラッグつまみ） */}
                             <div
                                 aria-hidden="true"
                                 style={{
@@ -1468,12 +1499,27 @@ export default function VideoEditor() {
                                     top: 0,
                                     bottom: 0,
                                     width: "2px",
+                                    transform: "translateX(-50%)",
                                     background: "#ffffff",
                                     "box-shadow": "0 0 6px rgba(0, 0, 0, 0.8)",
                                     "pointer-events": "none",
                                     "z-index": 5,
                                 }}
-                            />
+                            >
+                                <div
+                                    style={{
+                                        position: "absolute",
+                                        top: "2px",
+                                        left: "-6px",
+                                        width: "14px",
+                                        height: "14px",
+                                        background: "#ef4444",
+                                        border: "2px solid #ffffff",
+                                        "border-radius": "3px",
+                                    }}
+                                />
+                            </div>
+                            </div>
                             </div>
                         </div>
 
