@@ -50,6 +50,7 @@ const SnsWrapped = lazy(() => import("./pages/SnsWrapped"));
 const BestShotsCollage = lazy(() => import("./pages/BestShotsCollage"));
 const YouTubeThumbnailViewer = lazy(() => import("./pages/YouTubeThumbnailViewer"));
 const HealingSound = lazy(() => import("./pages/HealingSound"));
+const VideoEditor = lazy(() => import("./pages/VideoEditor"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -99,6 +100,7 @@ const baseRoutes = [
     { path: "/best-shots-collage", component: BestShotsCollage },
     { path: "/youtube-thumbnail", component: YouTubeThumbnailViewer },
     { path: "/healing-sound", component: HealingSound },
+    { path: "/video-editor", component: VideoEditor },
 ];
 
 const allRoutes = [...baseRoutes];

@@ -12,6 +12,7 @@ import {
     MIZUNA_TOOL_PRESETS,
     getMizunaActiveExporter,
     getMizunaIncomingImage,
+    getMizunaIncomingVideo,
     getMizunaTargetOrigin,
     getMizunaToolState,
     initMizunaBridge,
@@ -22,6 +23,7 @@ import {
     saveMizunaToolState,
     sendMizunaCancel,
     sendMizunaImageResult,
+    sendMizunaVideoResult,
     useMizunaMode,
 } from "../utils/mizunaBridge";
 
@@ -324,5 +326,54 @@ describe("mizunaBridge postMessage protocol", () => {
         saveMizunaToolState("image-editor", 12345, { zoom: 2 });
         expect(getMizunaToolState<{ zoom: number }>("image-editor", 12345)).toEqual({ zoom: 2 });
         expect(getMizunaToolState<{ zoom: number }>("image-editor", 99999)).toBeNull();
+    });
+
+    it("mizuna:edit-video を受信し、video エクスポーター経由で mizuna:video-result を返信できること", async () => {
+        const postMessageMock = vi.fn();
+        Object.defineProperty(window, "opener", {
+            value: { closed: false, postMessage: postMessageMock },
+            configurable: true,
+        });
+
+        initMizunaBridge("?from=mizuna");
+        expect(MIZUNA_TOOL_PRESETS.some((t) => t.id === "video-editor" && t.mediaTypes?.includes("video"))).toBe(true);
+
+        const videoFile = new File(["vid"], "clip.mp4", { type: "video/mp4" });
+        window.dispatchEvent(
+            new MessageEvent("message", {
+                origin: "https://mizuna.blossomsarchive.com",
+                data: { type: "mizuna:edit-video", file: videoFile, name: "clip.mp4", mimeType: "video/mp4" },
+            }),
+        );
+        await Promise.resolve();
+        expect(getMizunaIncomingVideo()?.name).toBe("clip.mp4");
+
+        const outBlob = new Blob(["edited-vid"], { type: "video/webm" });
+        const unregister = registerMizunaExporter({
+            label: "編集済み動画を Mizuna に反映",
+            mediaType: "video",
+            exportImage: () => ({ blob: outBlob, fileName: "clip-sns.webm" }),
+        });
+
+        window.dispatchEvent(
+            new MessageEvent("message", {
+                origin: "https://mizuna.blossomsarchive.com",
+                data: { type: "mizuna:request-result" },
+            }),
+        );
+        await new Promise((r) => setTimeout(r, 0));
+
+        expect(postMessageMock).toHaveBeenCalledWith(
+            {
+                type: "mizuna:video-result",
+                file: outBlob,
+                name: "clip-sns.webm",
+                mimeType: "video/webm",
+            },
+            "https://mizuna.blossomsarchive.com",
+        );
+
+        expect(sendMizunaVideoResult(outBlob, "direct.webm")).toBe(true);
+        unregister();
     });
 });

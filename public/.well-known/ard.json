@@ -1121,6 +1121,31 @@
         "雨音や焚き火・波の音などの自然音をループ感なくランダムに鳴らしたい",
         "528Hzやシンギングボウル、バイノーラルビートをブラウザでブレンド再生したい"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:video-editor",
+      "displayName": "SNS動画エディタ・トリミング＆モザイク | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/video-editor",
+      "description": "SNS投稿向けに動画のカット・比率変換(16:9/9:16/1:1)・余白ぼかし・モザイク隠し・ミュート・倍速・テロップや透かし入れをブラウザ完結で行える無料動画編集ツールです。",
+      "capabilities": [
+        "VideoTrimAndSpeedControl",
+        "AspectRatioBlurPadding",
+        "PrivacyMosaicMasking"
+      ],
+      "tags": [
+        "動画編集",
+        "動画トリミング",
+        "動画モザイク",
+        "SNS動画",
+        "動画ミュート"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-09T00:00:00Z",
+      "representativeQueries": [
+        "SNSに投稿する前に動画の一部をモザイクで隠して音声をミュートしたい",
+        "横動画を9:16の余白ぼかし付き縦動画にトリミング変換したい"
+      ]
     }
   ]
 }

@@ -1,0 +1,710 @@
+import {
+    createSafeObjectUrl,
+    extractVideoMetadata,
+    formatBytes,
+    formatDuration,
+    getSupportedVideoCodecs,
+    type SupportedCodec,
+    type VideoMetadata,
+} from "./videoCompressor";
+
+export {
+    createSafeObjectUrl,
+    extractVideoMetadata,
+    formatBytes,
+    formatDuration,
+    getSupportedVideoCodecs,
+    type SupportedCodec,
+    type VideoMetadata,
+};
+
+export type VideoAspectPreset = "original" | "16:9" | "9:16" | "1:1" | "4:5";
+export type VideoFitMode = "blur-pad" | "contain" | "cover";
+export type VideoFilterPreset = "none" | "vivid" | "cinematic" | "monochrome" | "warm" | "cool";
+export type VideoQualityPreset = "sns-720p" | "hd-1080p" | "compact-480p";
+export type WatermarkPattern = "diagonal" | "grid" | "center-huge";
+export type CornerPosition = "top-left" | "top-right" | "bottom-left" | "bottom-right" | "center";
+
+export interface VideoPrivacyMask {
+    id: string;
+    /** 0..1 normalized coordinates relative to output canvas */
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    mode: "mosaic" | "blur";
+    strength: number;
+}
+
+export interface VideoEditConfig {
+    trimStart: number;
+    trimEnd: number;
+    playbackRate: number;
+    aspectRatio: VideoAspectPreset;
+    fitMode: VideoFitMode;
+    rotation: 0 | 90 | 180 | 270;
+    flipH: boolean;
+    masks: VideoPrivacyMask[];
+    filterPreset: VideoFilterPreset;
+    brightness: number;
+    contrast: number;
+    saturation: number;
+    muted: boolean;
+    volumePercent: number;
+    audioFade: boolean;
+    captionText: string;
+    captionPosition: "bottom" | "top";
+    watermarkEnabled: boolean;
+    watermarkText: string;
+    watermarkPattern: WatermarkPattern;
+    watermarkOpacity: number;
+    signatureEnabled: boolean;
+    signatureText: string;
+    signaturePosition: CornerPosition;
+    signatureOpacity: number;
+    qualityPreset: VideoQualityPreset;
+}
+
+export const ASPECT_RATIO_OPTIONS: { id: VideoAspectPreset; label: string; ratio: number | null }[] = [
+    { id: "original", label: "元の比率", ratio: null },
+    { id: "16:9", label: "16:9 (横長・X/YouTube)", ratio: 16 / 9 },
+    { id: "9:16", label: "9:16 (縦長・Shorts/Reels)", ratio: 9 / 16 },
+    { id: "1:1", label: "1:1 (正方形)", ratio: 1 },
+    { id: "4:5", label: "4:5 (フィード縦長)", ratio: 4 / 5 },
+];
+
+export const FIT_MODE_OPTIONS: { id: VideoFitMode; label: string }[] = [
+    { id: "blur-pad", label: "余白ぼかし (SNS定番)" },
+    { id: "contain", label: "黒帯フィット" },
+    { id: "cover", label: "画面いっぱい (クロップ)" },
+];
+
+export const FILTER_PRESET_OPTIONS: { id: VideoFilterPreset; label: string }[] = [
+    { id: "none", label: "標準" },
+    { id: "vivid", label: "鮮やか (Vivid)" },
+    { id: "cinematic", label: "シネマ風" },
+    { id: "warm", label: "ウォーム" },
+    { id: "cool", label: "クール" },
+    { id: "monochrome", label: "モノクロ" },
+];
+
+export const QUALITY_PRESET_MAP: Record<
+    VideoQualityPreset,
+    { label: string; maxDimension: number; videoBitrateKbps: number; fps: number }
+> = {
+    "sns-720p": {
+        label: "SNS軽量 (720p / 30fps)",
+        maxDimension: 1280,
+        videoBitrateKbps: 2200,
+        fps: 30,
+    },
+    "hd-1080p": {
+        label: "高画質 (1080p / 30fps)",
+        maxDimension: 1920,
+        videoBitrateKbps: 4500,
+        fps: 30,
+    },
+    "compact-480p": {
+        label: "超軽量 (480p / 24fps)",
+        maxDimension: 854,
+        videoBitrateKbps: 1000,
+        fps: 24,
+    },
+};
+
+export const PLAYBACK_SPEED_OPTIONS = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
+
+export function clampFinite(value: number, min: number, max: number, fallback: number): number {
+    if (!Number.isFinite(value)) return fallback;
+    return Math.min(max, Math.max(min, value));
+}
+
+export function createDefaultVideoEditConfig(durationSec = 0): VideoEditConfig {
+    const safeDuration = Math.max(0, Number.isFinite(durationSec) ? durationSec : 0);
+    return {
+        trimStart: 0,
+        trimEnd: safeDuration,
+        playbackRate: 1,
+        aspectRatio: "original",
+        fitMode: "blur-pad",
+        rotation: 0,
+        flipH: false,
+        masks: [],
+        filterPreset: "none",
+        brightness: 100,
+        contrast: 100,
+        saturation: 100,
+        muted: false,
+        volumePercent: 100,
+        audioFade: false,
+        captionText: "",
+        captionPosition: "bottom",
+        watermarkEnabled: false,
+        watermarkText: "",
+        watermarkPattern: "diagonal",
+        watermarkOpacity: 0.25,
+        signatureEnabled: false,
+        signatureText: "",
+        signaturePosition: "bottom-right",
+        signatureOpacity: 0.75,
+        qualityPreset: "sns-720p",
+    };
+}
+
+export function clampTrimRange(
+    startSec: number,
+    endSec: number,
+    durationSec: number,
+    minGap = 0.2,
+): { trimStart: number; trimEnd: number } {
+    const safeDur = Math.max(0, Number.isFinite(durationSec) ? durationSec : 0);
+    if (safeDur <= 0) return { trimStart: 0, trimEnd: 0 };
+    const effectiveGap = Math.min(minGap, safeDur);
+    let s = clampFinite(startSec, 0, Math.max(0, safeDur - effectiveGap), 0);
+    let e = clampFinite(endSec, effectiveGap, safeDur, safeDur);
+    if (e - s < effectiveGap) {
+        if (s + effectiveGap <= safeDur) {
+            e = s + effectiveGap;
+        } else {
+            s = Math.max(0, safeDur - effectiveGap);
+            e = safeDur;
+        }
+    }
+    return {
+        trimStart: Number(s.toFixed(2)),
+        trimEnd: Number(e.toFixed(2)),
+    };
+}
+
+function makeEven(n: number): number {
+    const rounded = Math.max(2, Math.round(n));
+    return rounded % 2 === 0 ? rounded : rounded + 1;
+}
+
+export function calculateCanvasOutputSize(
+    srcWidth: number,
+    srcHeight: number,
+    aspectRatio: VideoAspectPreset,
+    rotation: 0 | 90 | 180 | 270,
+    maxDimension: number,
+): { width: number; height: number } {
+    const safeSrcW = Math.max(2, Number.isFinite(srcWidth) ? srcWidth : 1280);
+    const safeSrcH = Math.max(2, Number.isFinite(srcHeight) ? srcHeight : 720);
+    const rotatedW = rotation === 90 || rotation === 270 ? safeSrcH : safeSrcW;
+    const rotatedH = rotation === 90 || rotation === 270 ? safeSrcW : safeSrcH;
+
+    const ratioObj = ASPECT_RATIO_OPTIONS.find((a) => a.id === aspectRatio);
+    const targetRatio = ratioObj?.ratio ?? rotatedW / rotatedH;
+    const safeMax = Math.max(128, Number.isFinite(maxDimension) ? maxDimension : 1280);
+
+    let outW: number;
+    let outH: number;
+    if (targetRatio >= 1) {
+        outW = Math.min(safeMax, Math.max(rotatedW, Math.round(rotatedH * targetRatio)));
+        if (outW > safeMax) outW = safeMax;
+        outH = outW / targetRatio;
+        if (outH > safeMax) {
+            outH = safeMax;
+            outW = outH * targetRatio;
+        }
+    } else {
+        outH = Math.min(safeMax, Math.max(rotatedH, Math.round(rotatedW / targetRatio)));
+        if (outH > safeMax) outH = safeMax;
+        outW = outH * targetRatio;
+        if (outW > safeMax) {
+            outW = safeMax;
+            outH = outW / targetRatio;
+        }
+    }
+
+    return {
+        width: makeEven(outW),
+        height: makeEven(outH),
+    };
+}
+
+export function buildCanvasFilterString(
+    preset: VideoFilterPreset,
+    brightness: number,
+    contrast: number,
+    saturation: number,
+): string {
+    const b = clampFinite(brightness, 40, 180, 100);
+    const c = clampFinite(contrast, 40, 180, 100);
+    const s = clampFinite(saturation, 0, 200, 100);
+    const parts: string[] = [`brightness(${b}%)`, `contrast(${c}%)`, `saturate(${s}%)`];
+
+    if (preset === "vivid") {
+        parts.push("saturate(130%)", "contrast(108%)");
+    } else if (preset === "cinematic") {
+        parts.push("contrast(114%)", "saturate(88%)", "sepia(14%)");
+    } else if (preset === "monochrome") {
+        parts.push("grayscale(100%)", "contrast(110%)");
+    } else if (preset === "warm") {
+        parts.push("sepia(24%)", "saturate(112%)");
+    } else if (preset === "cool") {
+        parts.push("hue-rotate(12deg)", "saturate(95%)");
+    }
+    return parts.join(" ");
+}
+
+let maskWorkCanvas: HTMLCanvasElement | null = null;
+
+function getMaskWorkCanvas(w: number, h: number): HTMLCanvasElement | null {
+    if (typeof document === "undefined") return null;
+    if (!maskWorkCanvas) {
+        maskWorkCanvas = document.createElement("canvas");
+    }
+    maskWorkCanvas.width = Math.max(2, w);
+    maskWorkCanvas.height = Math.max(2, h);
+    return maskWorkCanvas;
+}
+
+function drawTransformedVideo(
+    ctx: CanvasRenderingContext2D,
+    video: HTMLVideoElement,
+    srcW: number,
+    srcH: number,
+    dstW: number,
+    dstH: number,
+    fitMode: "contain" | "cover",
+    rotation: 0 | 90 | 180 | 270,
+    flipH: boolean,
+) {
+    const effW = rotation === 90 || rotation === 270 ? srcH : srcW;
+    const effH = rotation === 90 || rotation === 270 ? srcW : srcH;
+    const scale =
+        fitMode === "cover"
+            ? Math.max(dstW / effW, dstH / effH)
+            : Math.min(dstW / effW, dstH / effH);
+
+    const drawW = srcW * scale;
+    const drawH = srcH * scale;
+
+    ctx.save();
+    ctx.translate(dstW / 2, dstH / 2);
+    if (rotation !== 0) {
+        ctx.rotate((rotation * Math.PI) / 180);
+    }
+    if (flipH) {
+        ctx.scale(-1, 1);
+    }
+    ctx.drawImage(video, -drawW / 2, -drawH / 2, drawW, drawH);
+    ctx.restore();
+}
+
+export function renderVideoFrameToCanvas(
+    ctx: CanvasRenderingContext2D,
+    video: HTMLVideoElement,
+    dstW: number,
+    dstH: number,
+    config: VideoEditConfig,
+): void {
+    const srcW = video.videoWidth || dstW;
+    const srcH = video.videoHeight || dstH;
+
+    ctx.save();
+    ctx.fillStyle = "#09090b";
+    ctx.fillRect(0, 0, dstW, dstH);
+
+    // 1. 背景（余白ぼかしモード）
+    if (config.fitMode === "blur-pad") {
+        ctx.save();
+        ctx.filter = "blur(24px) brightness(0.6)";
+        drawTransformedVideo(ctx, video, srcW, srcH, dstW, dstH, "cover", config.rotation, config.flipH);
+        ctx.restore();
+    }
+
+    // 2. メイン映像 + 色調フィルター
+    ctx.save();
+    ctx.filter = buildCanvasFilterString(
+        config.filterPreset,
+        config.brightness,
+        config.contrast,
+        config.saturation,
+    );
+    const mainFit = config.fitMode === "cover" ? "cover" : "contain";
+    drawTransformedVideo(ctx, video, srcW, srcH, dstW, dstH, mainFit, config.rotation, config.flipH);
+    ctx.restore();
+
+    // 3. モザイク・ぼかしマスク
+    for (const mask of config.masks) {
+        const mx = Math.round(clampFinite(mask.x, 0, 1, 0) * dstW);
+        const my = Math.round(clampFinite(mask.y, 0, 1, 0) * dstH);
+        const mw = Math.max(8, Math.round(clampFinite(mask.width, 0.02, 1, 0.2) * dstW));
+        const mh = Math.max(8, Math.round(clampFinite(mask.height, 0.02, 1, 0.2) * dstH));
+        const clampedW = Math.min(mw, dstW - mx);
+        const clampedH = Math.min(mh, dstH - my);
+        if (clampedW <= 2 || clampedH <= 2) continue;
+
+        if (mask.mode === "mosaic") {
+            const blockSize = Math.max(6, Math.round(clampFinite(mask.strength, 6, 48, 18)));
+            const tinyW = Math.max(2, Math.round(clampedW / blockSize));
+            const tinyH = Math.max(2, Math.round(clampedH / blockSize));
+            const work = getMaskWorkCanvas(tinyW, tinyH);
+            const wctx = work?.getContext("2d");
+            if (work && wctx) {
+                wctx.imageSmoothingEnabled = true;
+                wctx.drawImage(ctx.canvas, mx, my, clampedW, clampedH, 0, 0, tinyW, tinyH);
+                ctx.save();
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(work, 0, 0, tinyW, tinyH, mx, my, clampedW, clampedH);
+                ctx.restore();
+            }
+        } else {
+            const blurPx = Math.max(4, Math.round(clampFinite(mask.strength, 4, 40, 16)));
+            const work = getMaskWorkCanvas(clampedW, clampedH);
+            const wctx = work?.getContext("2d");
+            if (work && wctx) {
+                wctx.drawImage(ctx.canvas, mx, my, clampedW, clampedH, 0, 0, clampedW, clampedH);
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(mx, my, clampedW, clampedH);
+                ctx.clip();
+                ctx.filter = `blur(${blurPx}px)`;
+                ctx.drawImage(work, 0, 0, clampedW, clampedH, mx, my, clampedW, clampedH);
+                ctx.restore();
+            }
+        }
+    }
+
+    // 4. ウォーターマーク（透かし文字）
+    if (config.watermarkEnabled && config.watermarkText.trim()) {
+        const text = config.watermarkText.trim();
+        const opacity = clampFinite(config.watermarkOpacity, 0.05, 0.9, 0.25);
+        const fontSize = Math.max(16, Math.round(Math.min(dstW, dstH) * 0.055));
+        ctx.save();
+        ctx.globalAlpha = opacity;
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.55)";
+        ctx.lineWidth = Math.max(2, Math.round(fontSize * 0.1));
+        ctx.font = `700 ${fontSize}px system-ui, -apple-system, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        if (config.watermarkPattern === "center-huge") {
+            const bigSize = Math.max(24, Math.round(Math.min(dstW, dstH) * 0.11));
+            ctx.font = `700 ${bigSize}px system-ui, -apple-system, sans-serif`;
+            ctx.translate(dstW / 2, dstH / 2);
+            ctx.rotate(-Math.PI / 10);
+            ctx.strokeText(text, 0, 0);
+            ctx.fillText(text, 0, 0);
+        } else if (config.watermarkPattern === "grid") {
+            const stepX = Math.max(160, Math.round(dstW / 3));
+            const stepY = Math.max(120, Math.round(dstH / 3));
+            for (let gx = stepX / 2; gx < dstW; gx += stepX) {
+                for (let gy = stepY / 2; gy < dstH; gy += stepY) {
+                    ctx.save();
+                    ctx.translate(gx, gy);
+                    ctx.rotate(-Math.PI / 8);
+                    ctx.strokeText(text, 0, 0);
+                    ctx.fillText(text, 0, 0);
+                    ctx.restore();
+                }
+            }
+        } else {
+            ctx.translate(dstW / 2, dstH / 2);
+            ctx.rotate(-Math.PI / 6);
+            const spacing = Math.max(180, fontSize * 5);
+            for (let ox = -dstW; ox <= dstW; ox += spacing) {
+                for (let oy = -dstH; oy <= dstH; oy += spacing * 0.65) {
+                    ctx.strokeText(text, ox, oy);
+                    ctx.fillText(text, ox, oy);
+                }
+            }
+        }
+        ctx.restore();
+    }
+
+    // 5. テロップ・字幕
+    if (config.captionText.trim()) {
+        const capText = config.captionText.trim();
+        const fontSize = Math.max(16, Math.round(Math.min(dstW, dstH) * 0.048));
+        ctx.save();
+        ctx.font = `700 ${fontSize}px system-ui, -apple-system, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const textWidth = Math.min(dstW * 0.88, ctx.measureText(capText).width);
+        const padX = Math.round(fontSize * 0.75);
+        const padY = Math.round(fontSize * 0.42);
+        const boxW = textWidth + padX * 2;
+        const boxH = fontSize + padY * 2;
+        const boxX = (dstW - boxW) / 2;
+        const boxY = config.captionPosition === "top" ? Math.round(dstH * 0.06) : Math.round(dstH * 0.88 - boxH);
+
+        ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
+        ctx.beginPath();
+        ctx.roundRect(boxX, boxY, boxW, boxH, Math.round(fontSize * 0.35));
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(capText, dstW / 2, boxY + boxH / 2, dstW * 0.85);
+        ctx.restore();
+    }
+
+    // 6. 署名・クレジット
+    if (config.signatureEnabled && config.signatureText.trim()) {
+        const sigText = config.signatureText.trim();
+        const fontSize = Math.max(14, Math.round(Math.min(dstW, dstH) * 0.036));
+        const margin = Math.max(14, Math.round(Math.min(dstW, dstH) * 0.03));
+        ctx.save();
+        ctx.globalAlpha = clampFinite(config.signatureOpacity, 0.1, 1, 0.75);
+        ctx.font = `600 ${fontSize}px system-ui, -apple-system, sans-serif`;
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.75)";
+        ctx.lineWidth = Math.max(2, Math.round(fontSize * 0.15));
+
+        let x = dstW - margin;
+        let y = dstH - margin;
+        if (config.signaturePosition === "top-left") {
+            ctx.textAlign = "left";
+            ctx.textBaseline = "top";
+            x = margin;
+            y = margin;
+        } else if (config.signaturePosition === "top-right") {
+            ctx.textAlign = "right";
+            ctx.textBaseline = "top";
+            x = dstW - margin;
+            y = margin;
+        } else if (config.signaturePosition === "bottom-left") {
+            ctx.textAlign = "left";
+            ctx.textBaseline = "bottom";
+            x = margin;
+            y = dstH - margin;
+        } else if (config.signaturePosition === "center") {
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            x = dstW / 2;
+            y = dstH / 2;
+        } else {
+            ctx.textAlign = "right";
+            ctx.textBaseline = "bottom";
+            x = dstW - margin;
+            y = dstH - margin;
+        }
+        ctx.strokeText(sigText, x, y);
+        ctx.fillText(sigText, x, y);
+        ctx.restore();
+    }
+
+    ctx.restore();
+}
+
+export interface ExportEditedVideoOptions {
+    file: File;
+    config: VideoEditConfig;
+    mimeType: string;
+    onProgress: (percent: number) => void;
+    signal?: AbortSignal;
+}
+
+export async function exportEditedVideo(options: ExportEditedVideoOptions): Promise<Blob> {
+    const { file, config, mimeType, onProgress, signal } = options;
+
+    return new Promise(async (resolve, reject) => {
+        if (signal?.aborted) {
+            return reject(new Error("動画の書き出しがキャンセルされました。"));
+        }
+
+        const video = document.createElement("video");
+        let objectUrl = "";
+        try {
+            objectUrl = createSafeObjectUrl(file);
+        } catch (err) {
+            return reject(err instanceof Error ? err : new Error("動画URLの生成に失敗しました。"));
+        }
+        video.src = objectUrl;
+        video.playsInline = true;
+        video.muted = false;
+
+        let rafId = 0;
+        let audioCtx: AudioContext | null = null;
+        let recorder: MediaRecorder | null = null;
+        let finished = false;
+
+        const cleanup = () => {
+            if (rafId) cancelAnimationFrame(rafId);
+            video.pause();
+            URL.revokeObjectURL(objectUrl);
+            if (audioCtx && audioCtx.state !== "closed") {
+                audioCtx.close().catch(() => {});
+            }
+        };
+
+        if (signal) {
+            signal.addEventListener("abort", () => {
+                if (finished) return;
+                finished = true;
+                cleanup();
+                if (recorder && recorder.state !== "inactive") {
+                    recorder.stop();
+                }
+                reject(new Error("動画の書き出しがキャンセルされました。"));
+            });
+        }
+
+        video.onloadedmetadata = async () => {
+            try {
+                const quality = QUALITY_PRESET_MAP[config.qualityPreset] ?? QUALITY_PRESET_MAP["sns-720p"];
+                const { width: outW, height: outH } = calculateCanvasOutputSize(
+                    video.videoWidth || 1280,
+                    video.videoHeight || 720,
+                    config.aspectRatio,
+                    config.rotation,
+                    quality.maxDimension,
+                );
+
+                const canvas = document.createElement("canvas");
+                canvas.width = outW;
+                canvas.height = outH;
+                const ctx = canvas.getContext("2d", { alpha: false });
+                if (!ctx) {
+                    cleanup();
+                    return reject(new Error("Canvasコンテキストの初期化に失敗しました。"));
+                }
+
+                const { trimStart, trimEnd } = clampTrimRange(
+                    config.trimStart,
+                    config.trimEnd,
+                    video.duration || 1,
+                );
+                const span = Math.max(0.2, trimEnd - trimStart);
+                const playbackRate = clampFinite(config.playbackRate, 0.25, 4, 1);
+
+                const canvasStream = canvas.captureStream(quality.fps);
+                const tracks = [...canvasStream.getVideoTracks()];
+
+                let audioGain: GainNode | null = null;
+                if (!config.muted && config.volumePercent > 0) {
+                    try {
+                        const AudioCtx =
+                            window.AudioContext ||
+                            (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+                        if (AudioCtx) {
+                            audioCtx = new AudioCtx();
+                            if (audioCtx.state === "suspended") {
+                                await audioCtx.resume();
+                            }
+                            const source = audioCtx.createMediaElementSource(video);
+                            audioGain = audioCtx.createGain();
+                            const targetVol = clampFinite(config.volumePercent / 100, 0, 1.5, 1);
+                            audioGain.gain.value = config.audioFade ? 0 : targetVol;
+                            const dest = audioCtx.createMediaStreamDestination();
+                            source.connect(audioGain);
+                            audioGain.connect(dest);
+                            const audioTracks = dest.stream.getAudioTracks();
+                            if (audioTracks.length > 0) {
+                                tracks.push(audioTracks[0]);
+                            }
+                        }
+                    } catch {
+                        // 音声トラックなし動画等の場合は映像のみで続行
+                    }
+                }
+
+                const combinedStream = new MediaStream(tracks);
+                const recorderOptions: MediaRecorderOptions = {
+                    mimeType: MediaRecorder.isTypeSupported(mimeType) ? mimeType : undefined,
+                    videoBitsPerSecond: quality.videoBitrateKbps * 1000,
+                    audioBitsPerSecond: 128_000,
+                };
+
+                recorder = new MediaRecorder(combinedStream, recorderOptions);
+                const chunks: Blob[] = [];
+
+                recorder.ondataavailable = (ev) => {
+                    if (ev.data && ev.data.size > 0) {
+                        chunks.push(ev.data);
+                    }
+                };
+
+                recorder.onstop = () => {
+                    if (finished) return;
+                    finished = true;
+                    cleanup();
+                    if (chunks.length === 0) {
+                        return reject(new Error("書き出された動画データが空です。"));
+                    }
+                    resolve(new Blob(chunks, { type: recorderOptions.mimeType || mimeType }));
+                };
+
+                recorder.onerror = () => {
+                    if (finished) return;
+                    finished = true;
+                    cleanup();
+                    reject(new Error("動画エンコード中にエラーが発生しました。"));
+                };
+
+                const stopExport = () => {
+                    onProgress(100);
+                    video.pause();
+                    window.setTimeout(() => {
+                        if (recorder && recorder.state !== "inactive") {
+                            recorder.stop();
+                        }
+                    }, 180);
+                };
+
+                const renderLoop = () => {
+                    if (finished || signal?.aborted) return;
+                    renderVideoFrameToCanvas(ctx, video, outW, outH, config);
+
+                    const current = Math.max(trimStart, Math.min(video.currentTime, trimEnd));
+                    const elapsed = current - trimStart;
+                    const percent = Math.min(99, Math.round((elapsed / span) * 100));
+                    onProgress(percent);
+
+                    if (audioGain && audioCtx && config.audioFade) {
+                        const baseVol = clampFinite(config.volumePercent / 100, 0, 1.5, 1);
+                        const fadeSec = Math.min(0.8, span * 0.25);
+                        let mul = 1;
+                        if (elapsed < fadeSec) {
+                            mul = elapsed / fadeSec;
+                        } else if (trimEnd - current < fadeSec) {
+                            mul = Math.max(0, (trimEnd - current) / fadeSec);
+                        }
+                        audioGain.gain.setTargetAtTime(baseVol * mul, audioCtx.currentTime, 0.03);
+                    }
+
+                    if (video.currentTime >= trimEnd - 0.04 || video.ended) {
+                        stopExport();
+                        return;
+                    }
+                    if (!video.paused) {
+                        rafId = requestAnimationFrame(renderLoop);
+                    }
+                };
+
+                video.onseeked = async () => {
+                    video.onseeked = null;
+                    video.playbackRate = playbackRate;
+                    recorder?.start(250);
+                    await video.play();
+                    renderLoop();
+                };
+
+                video.onended = () => {
+                    if (!finished) {
+                        stopExport();
+                    }
+                };
+
+                video.currentTime = trimStart;
+            } catch (err) {
+                if (!finished) {
+                    finished = true;
+                    cleanup();
+                    reject(err instanceof Error ? err : new Error(String(err)));
+                }
+            }
+        };
+
+        video.onerror = () => {
+            if (!finished) {
+                finished = true;
+                cleanup();
+                reject(new Error("動画の読み込みに失敗しました。対応フォーマットかご確認ください。"));
+            }
+        };
+    });
+}

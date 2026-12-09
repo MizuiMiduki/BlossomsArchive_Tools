@@ -54,6 +54,7 @@
 - [画像エディタ](https://tools.blossomsarchive.com/image-editor/): 切り抜き・回転反転・色調補正・モザイクぼかし・ペン描画・文字入れ・透かし・署名をブラウザ内で完結できる無料画像エディタです。スマホ対応・外部送信なしで安全に編集できます。
 - [YouTubeサムネイル大画面確認](https://tools.blossomsarchive.com/youtube-thumbnail/): 指定したYouTube動画のURLやIDからサムネイル画像を大画面・全画面で鮮明に確認できる無料ビューア。再生時間バッジ被りや縮小時の視認性チェックにも対応しています。
 - [ヒーリングサウンド生成・自然音ミキサー](https://tools.blossomsarchive.com/healing-sound/): 雨音・波・焚き火・風・せせらぎ等の自然音や528Hz・シンギングボウル・バイノーラルビートをWeb Audio APIで非周期生成し、自由にブレンドできる無料ヒーリング音ツールです。
+- [SNS動画エディタ・トリミング＆モザイク](https://tools.blossomsarchive.com/video-editor/): SNS投稿向けに動画のカット・比率変換(16:9/9:16/1:1)・余白ぼかし・モザイク隠し・ミュート・倍速・テロップや透かし入れをブラウザ完結で行える無料動画編集ツールです。
 
 ## 開発・運営情報
 - 運営元: BlossomsArchive (https://blossomsarchive.com)

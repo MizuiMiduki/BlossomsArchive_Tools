@@ -532,6 +532,21 @@ export const routes: Route[] = [
         ],
     },
     {
+        path: "/video-editor",
+        title: "SNS動画エディタ・トリミング＆モザイク",
+        description:
+            "SNS投稿向けに動画のカット・比率変換(16:9/9:16/1:1)・余白ぼかし・モザイク隠し・ミュート・倍速・テロップや透かし入れをブラウザ完結で行える無料動画編集ツールです。",
+        applicationCategory: "MultimediaApplication",
+        keywords: [
+            "動画編集",
+            "動画トリミング",
+            "動画モザイク",
+            "SNS動画",
+            "アスペクト比変換",
+            "動画ミュート",
+        ],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

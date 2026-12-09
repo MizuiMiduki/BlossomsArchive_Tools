@@ -11,16 +11,18 @@ export interface MizunaToolPreset {
     path: string;
     icon: string;
     role?: "editor" | "wrapper";
+    mediaTypes?: ("image" | "video")[];
 }
 
 /**
- * Mizuna 側の画像編集モーダルに公開するツール一覧（新ツール追加時はここに追加するだけで Mizuna 側に自動反映される）
+ * Mizuna 側のメディア編集モーダルに公開するツール一覧（新ツール追加時はここに追加するだけで Mizuna 側に自動反映される）
  */
 export const MIZUNA_TOOL_PRESETS: readonly MizunaToolPreset[] = [
-    { id: "image-editor", label: "画像編集", path: "/image-editor", icon: "tune" },
-    { id: "exif-frame", label: "EXIFフレーム", path: "/exif-frame", icon: "photo_frame", role: "wrapper" },
-    { id: "photo-composite", label: "立ち絵合成", path: "/photo-composite", icon: "layers" },
-    { id: "mosaic-art", label: "モザイクアート", path: "/mosaic-art", icon: "grid_on" },
+    { id: "image-editor", label: "画像編集", path: "/image-editor", icon: "tune", mediaTypes: ["image"] },
+    { id: "exif-frame", label: "EXIFフレーム", path: "/exif-frame", icon: "photo_frame", role: "wrapper", mediaTypes: ["image"] },
+    { id: "photo-composite", label: "立ち絵合成", path: "/photo-composite", icon: "layers", mediaTypes: ["image"] },
+    { id: "mosaic-art", label: "モザイクアート", path: "/mosaic-art", icon: "grid_on", mediaTypes: ["image"] },
+    { id: "video-editor", label: "動画編集", path: "/video-editor", icon: "movie", mediaTypes: ["video"] },
 ];
 
 export interface MizunaEditorPresets {
@@ -47,8 +49,17 @@ export interface MizunaIncomingImage {
     presets?: MizunaEditorPresets;
 }
 
+export interface MizunaIncomingVideo {
+    file: File;
+    name: string;
+    mimeType: string;
+    receivedAt: number;
+    presets?: MizunaEditorPresets;
+}
+
 export interface MizunaExporter {
     label?: string;
+    mediaType?: "image" | "video";
     exportImage: (options?: {
         forHandoff?: boolean;
     }) => Promise<{ blob: Blob; fileName: string } | null> | { blob: Blob; fileName: string } | null;
@@ -57,6 +68,7 @@ export interface MizunaExporter {
 const [isMizunaMode, setIsMizunaMode] = createSignal(false);
 const [mizunaOrigin, setMizunaOrigin] = createSignal<string | null>(null);
 const [incomingImage, setIncomingImage] = createSignal<MizunaIncomingImage | null>(null);
+const [incomingVideo, setIncomingVideo] = createSignal<MizunaIncomingVideo | null>(null);
 const [activeExporter, setActiveExporter] = createSignal<MizunaExporter | null>(null);
 
 let initialized = false;
@@ -78,6 +90,7 @@ function prefetchMizunaToolChunks(): void {
         void import("../pages/ExifFrameGenerator");
         void import("../pages/PhotoComposite");
         void import("../pages/MosaicArt");
+        void import("../pages/VideoEditor");
     };
     if (typeof window.requestIdleCallback === "function") {
         window.requestIdleCallback(loadAll, { timeout: 800 });
@@ -107,13 +120,19 @@ export function detectMizunaQueryParam(search?: string): boolean {
     return new URLSearchParams(raw).get("from") === "mizuna";
 }
 
-function normalizeToFile(blob: Blob, name?: unknown, mimeType?: unknown): File {
+function normalizeToFile(
+    blob: Blob,
+    name?: unknown,
+    mimeType?: unknown,
+    defaultName = "mizuna-image.png",
+    defaultMime = "image/png",
+): File {
     const resolvedName =
-        typeof name === "string" && name.trim() ? name.trim() : "mizuna-image.png";
+        typeof name === "string" && name.trim() ? name.trim() : defaultName;
     const resolvedType =
         typeof mimeType === "string" && mimeType.trim()
             ? mimeType.trim()
-            : blob.type || "image/png";
+            : blob.type || defaultMime;
 
     if (blob instanceof File && blob.name === resolvedName) {
         return blob;
@@ -167,16 +186,21 @@ export function initMizunaBridge(explicitSearch?: string): () => void {
                 data.type === "mizuna:request-handoff"
             ) {
                 const isHandoff = data.type === "mizuna:request-handoff";
-                const resultType = isHandoff ? "mizuna:handoff-result" : "mizuna:image-result";
+                const exporter = currentExporter ?? activeExporter();
+                const isVideoExporter = exporter?.mediaType === "video";
+                const resultType = isHandoff
+                    ? "mizuna:handoff-result"
+                    : isVideoExporter
+                      ? "mizuna:video-result"
+                      : "mizuna:image-result";
                 const errorType = isHandoff ? "mizuna:handoff-error" : "mizuna:export-error";
                 setMizunaOrigin(event.origin);
                 const hostWindow = getMizunaHostWindow();
-                const exporter = currentExporter ?? activeExporter();
                 if (!exporter) {
                     hostWindow?.postMessage(
                         {
                             type: errorType,
-                            message: "現在表示中のツールは画像書き出しに対応していません。",
+                            message: "現在表示中のツールはメディア書き出しに対応していません。",
                         },
                         event.origin,
                     );
@@ -188,7 +212,7 @@ export function initMizunaBridge(explicitSearch?: string): () => void {
                             hostWindow?.postMessage(
                                 {
                                     type: errorType,
-                                    message: "反映できる画像がありません。編集・生成を実行してからお試しください。",
+                                    message: "反映できるメディアがありません。編集・生成を実行してからお試しください。",
                                 },
                                 event.origin,
                             );
@@ -200,7 +224,7 @@ export function initMizunaBridge(explicitSearch?: string): () => void {
                                 type: resultType,
                                 file: result.blob,
                                 name: result.fileName,
-                                mimeType: result.blob.type || "image/png",
+                                mimeType: result.blob.type || (isVideoExporter ? "video/webm" : "image/png"),
                             },
                             event.origin,
                         );
@@ -212,7 +236,7 @@ export function initMizunaBridge(explicitSearch?: string): () => void {
                                 message:
                                     err instanceof Error
                                         ? err.message
-                                        : "画像の書き出しに失敗しました。",
+                                        : "メディアの書き出しに失敗しました。",
                             },
                             event.origin,
                         );
@@ -220,10 +244,48 @@ export function initMizunaBridge(explicitSearch?: string): () => void {
                 return;
             }
 
+            if (data.type === "mizuna:edit-video") {
+                if (!isBlobLike(data.file)) return;
+                setMizunaOrigin(event.origin);
+                const file = normalizeToFile(data.file, data.name, data.mimeType, "mizuna-video.mp4", "video/mp4");
+                const presets =
+                    data.presets && typeof data.presets === "object"
+                        ? (data.presets as MizunaEditorPresets)
+                        : undefined;
+                setIncomingVideo({
+                    file,
+                    name: file.name,
+                    mimeType: file.type || "video/mp4",
+                    receivedAt: Date.now(),
+                    presets,
+                });
+                return;
+            }
+
             if (data.type !== "mizuna:edit-image") return;
             if (!isBlobLike(data.file)) return;
 
             setMizunaOrigin(event.origin);
+            const rawMime =
+                typeof data.mimeType === "string" && data.mimeType.trim()
+                    ? data.mimeType.trim()
+                    : data.file.type || "";
+            if (rawMime.startsWith("video/")) {
+                const videoFile = normalizeToFile(data.file, data.name, rawMime, "mizuna-video.mp4", "video/mp4");
+                const presets =
+                    data.presets && typeof data.presets === "object"
+                        ? (data.presets as MizunaEditorPresets)
+                        : undefined;
+                setIncomingVideo({
+                    file: videoFile,
+                    name: videoFile.name,
+                    mimeType: videoFile.type || "video/mp4",
+                    receivedAt: Date.now(),
+                    presets,
+                });
+                return;
+            }
+
             const file = normalizeToFile(data.file, data.name, data.mimeType);
             const exifSourceFile = isBlobLike(data.exifSourceFile)
                 ? normalizeToFile(data.exifSourceFile, data.name, data.exifSourceFile.type || data.mimeType)
@@ -271,6 +333,7 @@ export function resetMizunaBridgeForTest(): void {
     setIsMizunaMode(false);
     setMizunaOrigin(null);
     setIncomingImage(null);
+    setIncomingVideo(null);
     currentExporter = null;
     setActiveExporter(null);
     navigateHandler = null;
@@ -310,6 +373,10 @@ export function getMizunaIncomingImage(): MizunaIncomingImage | null {
     return incomingImage();
 }
 
+export function getMizunaIncomingVideo(): MizunaIncomingVideo | null {
+    return incomingVideo();
+}
+
 export function getMizunaTargetOrigin(): string | null {
     return mizunaOrigin();
 }
@@ -341,6 +408,24 @@ export function sendMizunaImageResult(editedBlob: Blob, fileName: string): boole
             file: editedBlob,
             name: fileName,
             mimeType: editedBlob.type || "image/png",
+        },
+        targetOrigin,
+    );
+    return true;
+}
+
+export function sendMizunaVideoResult(editedBlob: Blob, fileName: string): boolean {
+    const hostWindow = getMizunaHostWindow();
+    const targetOrigin = mizunaOrigin();
+    if (!hostWindow || !targetOrigin || !isAllowedMizunaOrigin(targetOrigin)) {
+        return false;
+    }
+    hostWindow.postMessage(
+        {
+            type: "mizuna:video-result",
+            file: editedBlob,
+            name: fileName,
+            mimeType: editedBlob.type || "video/webm",
         },
         targetOrigin,
     );

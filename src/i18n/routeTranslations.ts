@@ -1798,6 +1798,44 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["звуки природы", "исцеляющие звуки", "поющие чаши", "528 Гц", "белый шум"],
         },
     },
+    "/video-editor": {
+        ja: {
+            title: "SNS動画エディタ・トリミング＆モザイク",
+            description:
+                "SNS投稿向けに動画のカット・比率変換(16:9/9:16/1:1)・余白ぼかし・モザイク隠し・ミュート・倍速・テロップや透かし入れをブラウザ完結で行える無料動画編集ツールです。",
+            keywords: ["動画編集", "動画トリミング", "動画モザイク", "SNS動画", "アスペクト比変換"],
+        },
+        en: {
+            title: "SNS Video Editor & Trimmer",
+            description:
+                "Trim videos, convert aspect ratios (16:9, 9:16, 1:1), add blur padding, privacy mosaic masks, captions, watermarks, and mute audio locally in your browser.",
+            keywords: ["video editor", "trim video", "video mosaic", "aspect ratio", "mute video"],
+        },
+        ko: {
+            title: "SNS 동영상 편집기 & 모자이크",
+            description:
+                "SNS 게시용으로 동영상 자르기, 화면 비율 변환(16:9/9:16/1:1), 여백 블러, 모자이크 가리기, 음소거, 배속, 자막 및 워터마크 삽입을 브라우저에서 안전하게 처리합니다.",
+            keywords: ["동영상 편집", "동영상 자르기", "동영상 모자이크", "비율 변환", "음소거"],
+        },
+        "zh-hans": {
+            title: "SNS视频剪辑与马赛克工具",
+            description:
+                "专为社交媒体打造的免费浏览器视频编辑工具，支持视频裁剪、比例转换(16:9/9:16/1:1)、背景模糊、隐私马赛克、静音、倍速及字幕水印添加。",
+            keywords: ["视频剪辑", "视频裁剪", "视频马赛克", "比例转换", "静音"],
+        },
+        "zh-hant": {
+            title: "SNS影片剪輯與馬賽克工具",
+            description:
+                "專為社群媒體打造的免費瀏覽器影片編輯工具，支援影片裁切、比例轉換(16:9/9:16/1:1)、背景模糊、隱私馬賽克、靜音、倍速及字幕浮水印添加。",
+            keywords: ["影片剪輯", "影片裁切", "影片馬賽克", "比例轉換", "靜音"],
+        },
+        ru: {
+            title: "Видеоредактор для соцсетей",
+            description:
+                "Обрезка видео, смена пропорций (16:9, 9:16, 1:1), размытие полей, мозаика, отключение звука, ускорение и водяные знаки для соцсетей прямо в браузере.",
+            keywords: ["видеоредактор", "обрезка видео", "мозаика", "пропорции видео", "без звука"],
+        },
+    },
 };
 
 export function getLocalizedRouteMeta(
