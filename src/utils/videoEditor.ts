@@ -708,3 +708,79 @@ export async function exportEditedVideo(options: ExportEditedVideoOptions): Prom
         };
     });
 }
+
+export async function extractTimelineThumbnails(file: File, count = 8): Promise<string[]> {
+    if (typeof document === "undefined" || typeof window === "undefined") return [];
+    const safeCount = Math.max(1, Math.min(16, Math.round(count)));
+    let objectUrl = "";
+    try {
+        objectUrl = createSafeObjectUrl(file);
+    } catch {
+        return [];
+    }
+
+    return new Promise((resolve) => {
+        const video = document.createElement("video");
+        video.src = objectUrl;
+        video.muted = true;
+        video.playsInline = true;
+        video.preload = "auto";
+
+        const finish = (thumbs: string[]) => {
+            video.onloadeddata = null;
+            video.onseeked = null;
+            video.onerror = null;
+            URL.revokeObjectURL(objectUrl);
+            resolve(thumbs);
+        };
+
+        const timeoutId = window.setTimeout(() => finish([]), 4500);
+
+        video.onerror = () => {
+            window.clearTimeout(timeoutId);
+            finish([]);
+        };
+
+        video.onloadeddata = () => {
+            const dur = video.duration;
+            if (!Number.isFinite(dur) || dur <= 0) {
+                window.clearTimeout(timeoutId);
+                return finish([]);
+            }
+
+            const canvas = document.createElement("canvas");
+            canvas.width = 96;
+            canvas.height = 54;
+            const ctx = canvas.getContext("2d", { alpha: false });
+            if (!ctx) {
+                window.clearTimeout(timeoutId);
+                return finish([]);
+            }
+
+            const thumbs: string[] = [];
+            let idx = 0;
+
+            const seekNext = () => {
+                if (idx >= safeCount) {
+                    window.clearTimeout(timeoutId);
+                    return finish(thumbs);
+                }
+                const t = ((idx + 0.5) / safeCount) * dur;
+                video.currentTime = clampFinite(t, 0, dur, 0);
+            };
+
+            video.onseeked = () => {
+                try {
+                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    thumbs.push(canvas.toDataURL("image/jpeg", 0.55));
+                } catch {
+                    // ignore taint or unsupported canvas export
+                }
+                idx += 1;
+                seekNext();
+            };
+
+            seekNext();
+        };
+    });
+}

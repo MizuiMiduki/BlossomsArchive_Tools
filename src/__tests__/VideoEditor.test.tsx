@@ -122,10 +122,14 @@ describe("VideoEditor page", () => {
             { label: "WebM (VP9)", mimeType: "video/webm;codecs=vp9", extension: "webm" },
         ]);
         vi.spyOn(videoEditorUtils, "createSafeObjectUrl").mockReturnValue("blob:mock-video");
+        vi.spyOn(videoEditorUtils, "extractTimelineThumbnails").mockResolvedValue([
+            "data:image/jpeg;base64,thumb1",
+            "data:image/jpeg;base64,thumb2",
+        ]);
         URL.revokeObjectURL = vi.fn();
     });
 
-    it("動画ファイル読み込み後にSNS比率・モザイク・テロップ・音声設定・書き出しが動作すること", async () => {
+    it("動画ファイル読み込み後にシンプルカットバー・ツールバー操作・書き出しが動作すること", async () => {
         const exportSpy = vi
             .spyOn(videoEditorUtils, "exportEditedVideo")
             .mockResolvedValue(new Blob(["edited"], { type: "video/webm" }));
@@ -139,41 +143,35 @@ describe("VideoEditor page", () => {
         const file = new File(["video"], "sample.mp4", { type: "video/mp4" });
         fireEvent.change(fileInput, { target: { files: [file] } });
 
-        expect(await screen.findByText(/プレビュー \(/)).toBeInTheDocument();
+        // シンプルカットバー（タイムライン）とハンドル・再生ボタンが表示されること
+        expect(await screen.findByRole("region", { name: "タイムラインカットバー" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "開始位置ハンドル" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "終了位置ハンドル" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "再生" })).toBeInTheDocument();
 
-        // マルチトラックタイムラインの表示とIN/OUT・トラック操作
-        expect(screen.getByRole("region", { name: "タイムライントラック領域" })).toBeInTheDocument();
-        expect(screen.getByText("V1 映像")).toBeInTheDocument();
-        expect(screen.getByText("FX 効果")).toBeInTheDocument();
-        expect(screen.getByText("A1 音声")).toBeInTheDocument();
+        // ワンタップ無音切り替え
+        fireEvent.click(screen.getByRole("button", { name: "音声 ON" }));
+        expect(screen.getByRole("button", { name: "無音 ON" })).toBeInTheDocument();
 
-        fireEvent.click(screen.getByRole("button", { name: "+1秒" }));
-        fireEvent.click(screen.getByRole("button", { name: "現在位置をIN点に" }));
-        expect(screen.getByRole("status")).toHaveTextContent("開始点 (IN) を 1.0s に設定しました");
-
-        // 比率・回転タブ
-        fireEvent.click(screen.getByRole("tab", { name: "比率・回転" }));
+        // 比率ツールを開いて変更
+        fireEvent.click(screen.getByRole("button", { name: /比率 \(/ }));
         fireEvent.change(screen.getByLabelText("SNSアスペクト比"), { target: { value: "9:16" } });
         fireEvent.click(screen.getByRole("button", { name: /90°回転/ }));
 
-        // モザイク隠しタブ
-        fireEvent.click(screen.getByRole("tab", { name: "モザイク隠し" }));
+        // モザイクツールを開いて追加
+        fireEvent.click(screen.getByRole("button", { name: "モザイク" }));
         fireEvent.click(screen.getByRole("button", { name: "中央に追加" }));
         expect(screen.getByText("マスク #1")).toBeInTheDocument();
 
-        // テロップ・透かしタブ
-        fireEvent.click(screen.getByRole("tab", { name: "テロップ・透かし" }));
+        // テロップツールを開いて入力
+        fireEvent.click(screen.getByRole("button", { name: "テロップ・透かし" }));
         fireEvent.input(screen.getByLabelText("テロップ / 一言字幕"), {
             target: { value: "SNSショート動画" },
         });
 
-        // 音声・色調タブ
-        fireEvent.click(screen.getByRole("tab", { name: "音声・色調" }));
-        fireEvent.click(screen.getByRole("checkbox", { name: /音声をミュート/ }));
-
         // 書き出し実行
-        fireEvent.click(screen.getByRole("button", { name: "編集して書き出す" }));
-        expect(await screen.findByRole("button", { name: "動画をダウンロード" })).toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: "書き出す" }));
+        expect(await screen.findByRole("button", { name: "保存" })).toBeInTheDocument();
         expect(exportSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -208,11 +206,11 @@ describe("VideoEditor page", () => {
             }),
         );
 
-        expect(await screen.findByText(/プレビュー \(/)).toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "別の動画を開く" })).not.toBeInTheDocument();
+        expect(await screen.findByRole("region", { name: "タイムラインカットバー" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "別の動画" })).not.toBeInTheDocument();
         expect(container.querySelector('input[type="file"]')).toBeNull();
 
-        fireEvent.click(screen.getByRole("button", { name: "編集して書き出す" }));
+        fireEvent.click(screen.getByRole("button", { name: "書き出す" }));
         const reflectBtn = await screen.findByRole("button", { name: "Mizuna に反映" });
         fireEvent.click(reflectBtn);
 
