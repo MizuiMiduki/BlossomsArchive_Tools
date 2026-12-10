@@ -198,7 +198,8 @@ describe("VideoEditor page", () => {
         expect(screen.getByRole("region", { name: "BGMタイムライン" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "開始位置ハンドル" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "終了位置ハンドル" })).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "再生" })).toBeInTheDocument();
+        const playBtn = screen.getByRole("button", { name: "再生" });
+        expect(playBtn.querySelector("svg")).not.toBeNull();
         expect(screen.getByRole("button", { name: "ここでカット" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "選択部分を削除" })).toBeDisabled();
 
@@ -221,8 +222,13 @@ describe("VideoEditor page", () => {
         fireEvent.pointerUp(timelineBar);
         expect(screen.getByText("00:12 / 00:12")).toBeInTheDocument();
 
+        // seeked イベントでプレビューキャンバスが即時再描画されること
+        const hiddenVideo = document.querySelector("video");
+        expect(hiddenVideo).not.toBeNull();
+        fireEvent(hiddenVideo!, new Event("seeked"));
+
         // BGM追加確認
-        fireEvent.click(screen.getByRole("button", { name: "BGM" }));
+        fireEvent.click(screen.getByRole("button", { name: "音声・BGM" }));
         const bgmInput = screen.getByLabelText("BGM音声ファイルを選択") as HTMLInputElement;
         fireEvent.change(bgmInput, {
             target: { files: [new File(["bgm"], "bgm.mp3", { type: "audio/mpeg" })] },
@@ -233,8 +239,8 @@ describe("VideoEditor page", () => {
         fireEvent.click(screen.getByRole("button", { name: "音声 ON" }));
         expect(screen.getByRole("button", { name: "無音 ON" })).toBeInTheDocument();
 
-        // 比率ツールを開いて変更
-        fireEvent.click(screen.getByRole("button", { name: /比率 \(/ }));
+        // 比率・速度ツールを開いて変更
+        fireEvent.click(screen.getByRole("button", { name: "比率・速度" }));
         fireEvent.change(screen.getByLabelText("SNSアスペクト比"), { target: { value: "9:16" } });
         fireEvent.click(screen.getByRole("button", { name: /90°回転/ }));
 
@@ -255,7 +261,7 @@ describe("VideoEditor page", () => {
         fireEvent.click(screen.getByRole("button", { name: "今の再生位置にテロップを追加" }));
         expect(screen.getByLabelText("テロップ2の文字")).toBeInTheDocument();
 
-        fireEvent.click(screen.getByRole("button", { name: "透かし・署名" }));
+        fireEvent.click(screen.getByRole("button", { name: "透かし" }));
         expect(screen.getByRole("checkbox", { name: "透かし" })).toBeInTheDocument();
 
         // 書き出し実行

@@ -47,7 +47,7 @@ import {
     type WatermarkPattern,
 } from "../utils/videoEditor";
 
-type EditorTool = "speed" | "crop" | "mask" | "caption" | "watermark" | "bgm" | "audio";
+type EditorTool = "crop" | "mask" | "caption" | "watermark" | "audio";
 
 export default function VideoEditor() {
     const { title, description } = usePageI18n("/video-editor", {
@@ -75,6 +75,7 @@ export default function VideoEditor() {
     let timelineDragMode: "playhead" | "trim-start" | "trim-end" | "caption" | "bgm" | null = null;
     let dragCaptionTarget: { id: string; grabOffsetSec: number; spanSec: number } | null = null;
     let dragBgmGrabOffsetSec = 0;
+    let pendingSeekTime: number | null = null;
 
     const [sourceFile, setSourceFile] = createSignal<File | null>(null);
     const [metadata, setMetadata] = createSignal<VideoMetadata | null>(null);
@@ -419,9 +420,23 @@ export default function VideoEditor() {
     const seekPreview = (timeSec: number) => {
         if (!hiddenVideoRef || !metadata()) return;
         const clamped = clampFinite(timeSec, 0, metadata()!.duration, 0);
-        hiddenVideoRef.currentTime = clamped;
         setPreviewTime(clamped);
-        window.setTimeout(() => drawCurrentPreview(), 40);
+        if (hiddenVideoRef.seeking) {
+            pendingSeekTime = clamped;
+            return;
+        }
+        pendingSeekTime = null;
+        hiddenVideoRef.currentTime = clamped;
+        drawCurrentPreview();
+    };
+
+    const handleVideoSeeked = () => {
+        drawCurrentPreview();
+        if (pendingSeekTime !== null && hiddenVideoRef) {
+            const next = pendingSeekTime;
+            pendingSeekTime = null;
+            hiddenVideoRef.currentTime = next;
+        }
     };
 
     const clientXToTimelineTime = (clientX: number): number => {
@@ -536,7 +551,7 @@ export default function VideoEditor() {
         const t = clientXToTimelineTime(e.clientX);
         timelineDragMode = "bgm";
         dragBgmGrabOffsetSec = Math.max(0, t - config().bgm.startSec);
-        setActiveTool("bgm");
+        setActiveTool("audio");
     };
 
     const handleTimelinePointerMove = (e: PointerEvent) => {
@@ -569,7 +584,7 @@ export default function VideoEditor() {
                     name: file.name,
                 },
             }));
-            setActiveTool("bgm");
+            setActiveTool("audio");
             setStatusMessage(`BGM「${file.name}」を追加しました。`);
         } catch (err) {
             setErrorMessage(err instanceof Error ? err.message : "BGMの読み込みに失敗しました。");
@@ -766,6 +781,7 @@ export default function VideoEditor() {
                 ref={hiddenVideoRef}
                 playsinline
                 preload="auto"
+                onSeeked={handleVideoSeeked}
                 style={{ display: "none" }}
                 aria-hidden="true"
             />
@@ -867,8 +883,7 @@ export default function VideoEditor() {
                                     class="ba-badge ba-badge--neutral"
                                     style={{ "font-variant-numeric": "tabular-nums" }}
                                 >
-                                    {timelineMetrics().outputSec.toFixed(1)}秒 ({outputCanvasSize().width}×
-                                    {outputCanvasSize().height})
+                                    {timelineMetrics().outputSec.toFixed(1)}s
                                 </span>
                                 <Show when={!isMizunaEmbed()}>
                                     <button
@@ -1004,10 +1019,32 @@ export default function VideoEditor() {
                             <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
                                 <button
                                     type="button"
-                                    class="ba-btn ba-btn-secondary ba-btn-sm"
+                                    class="ba-btn ba-btn-primary ba-btn-sm"
+                                    aria-label={isPreviewPlaying() ? "一時停止" : "再生"}
+                                    title={isPreviewPlaying() ? "一時停止" : "再生"}
                                     onClick={() => void togglePreviewPlay()}
+                                    style={{
+                                        width: "36px",
+                                        height: "36px",
+                                        padding: 0,
+                                        "border-radius": "9999px",
+                                        display: "inline-flex",
+                                        "align-items": "center",
+                                        "justify-content": "center",
+                                    }}
                                 >
-                                    {isPreviewPlaying() ? "一時停止" : "再生"}
+                                    <Show
+                                        when={isPreviewPlaying()}
+                                        fallback={
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                                <path d="M8 5v14l11-7z" />
+                                            </svg>
+                                        }
+                                    >
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                                        </svg>
+                                    </Show>
                                 </button>
                                 <button
                                     type="button"
@@ -1043,10 +1080,10 @@ export default function VideoEditor() {
                                 overflow: "visible",
                             }}
                         >
-                            {/* 左トラック名列 */}
+                            {/* 左トラック名列（スリム46px） */}
                             <div
                                 style={{
-                                    width: "64px",
+                                    width: "46px",
                                     "flex-shrink": 0,
                                     background: "#161922",
                                     "border-right": "1px solid #2a3140",
@@ -1055,8 +1092,8 @@ export default function VideoEditor() {
                                     display: "flex",
                                     "flex-direction": "column",
                                     gap: "3px",
-                                    padding: "3px 4px",
-                                    "font-size": "0.6875rem",
+                                    padding: "3px 2px",
+                                    "font-size": "0.625rem",
                                     "font-weight": 700,
                                     color: "#94a3b8",
                                 }}
@@ -1068,7 +1105,7 @@ export default function VideoEditor() {
                                     映像
                                 </div>
                                 <div style={{ height: "24px", display: "flex", "align-items": "center", "justify-content": "center", color: "#f9a8d4" }}>
-                                    テロップ
+                                    字幕
                                 </div>
                                 <div style={{ height: "24px", display: "flex", "align-items": "center", "justify-content": "center", color: "#6ee7b7" }}>
                                     音声
@@ -1401,7 +1438,7 @@ export default function VideoEditor() {
                                 aria-label="BGMタイムライン"
                                 onClick={(e) => {
                                     e.stopPropagation();
-                                    setActiveTool("bgm");
+                                    setActiveTool("audio");
                                 }}
                                 style={{
                                     position: "relative",
@@ -1523,12 +1560,11 @@ export default function VideoEditor() {
                             </div>
                         </div>
 
-                        {/* シンプル1行アイコンツールバー */}
+                        {/* シンプル1行アイコンツールバー（5ボタンに集約） */}
                         <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2" role="toolbar" aria-label="編集ツール">
                             <For
                                 each={[
-                                    { id: "speed" as const, label: `速度 (${config().playbackRate}x)` },
-                                    { id: "crop" as const, label: `比率 (${config().aspectRatio})` },
+                                    { id: "crop" as const, label: "比率・速度" },
                                     {
                                         id: "mask" as const,
                                         label:
@@ -1543,9 +1579,8 @@ export default function VideoEditor() {
                                                 ? `テロップ (${config().captions.length})`
                                                 : "テロップ",
                                     },
-                                    { id: "watermark" as const, label: "透かし・署名" },
-                                    { id: "bgm" as const, label: config().bgm.file ? "BGM (設定済)" : "BGM" },
-                                    { id: "audio" as const, label: "音量・色・画質" },
+                                    { id: "watermark" as const, label: "透かし" },
+                                    { id: "audio" as const, label: "音声・BGM" },
                                 ]}
                             >
                                 {(tool) => (
@@ -1564,75 +1599,75 @@ export default function VideoEditor() {
                         </div>
 
                         {/* 選択中ツールのみ表示するコンパクトエリア */}
-                        <Show when={activeTool() === "speed"}>
-                            <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
-                                <For each={PLAYBACK_SPEED_OPTIONS}>
-                                    {(spd) => (
-                                        <button
-                                            type="button"
-                                            class={`ba-btn ba-btn-sm ${
-                                                config().playbackRate === spd ? "ba-btn-primary" : "ba-btn-secondary"
-                                            }`}
-                                            onClick={() => setConfig((prev) => ({ ...prev, playbackRate: spd }))}
-                                        >
-                                            {spd}x
-                                        </button>
-                                    )}
-                                </For>
-                            </div>
-                        </Show>
-
                         <Show when={activeTool() === "crop"}>
-                            <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
-                                <select
-                                    aria-label="SNSアスペクト比"
-                                    class="ba-select"
-                                    value={config().aspectRatio}
-                                    onChange={(e) =>
-                                        setConfig((prev) => ({
-                                            ...prev,
-                                            aspectRatio: e.currentTarget.value as VideoAspectPreset,
-                                        }))
-                                    }
-                                >
-                                    <For each={ASPECT_RATIO_OPTIONS}>
-                                        {(opt) => <option value={opt.id}>{opt.label}</option>}
+                            <div class="ba-stack-2">
+                                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                                    <select
+                                        aria-label="SNSアスペクト比"
+                                        class="ba-select"
+                                        value={config().aspectRatio}
+                                        onChange={(e) =>
+                                            setConfig((prev) => ({
+                                                ...prev,
+                                                aspectRatio: e.currentTarget.value as VideoAspectPreset,
+                                            }))
+                                        }
+                                    >
+                                        <For each={ASPECT_RATIO_OPTIONS}>
+                                            {(opt) => <option value={opt.id}>{opt.label}</option>}
+                                        </For>
+                                    </select>
+                                    <select
+                                        aria-label="余白の埋め方"
+                                        class="ba-select"
+                                        value={config().fitMode}
+                                        onChange={(e) =>
+                                            setConfig((prev) => ({
+                                                ...prev,
+                                                fitMode: e.currentTarget.value as VideoFitMode,
+                                            }))
+                                        }
+                                    >
+                                        <For each={FIT_MODE_OPTIONS}>
+                                            {(opt) => <option value={opt.id}>{opt.label}</option>}
+                                        </For>
+                                    </select>
+                                    <button
+                                        type="button"
+                                        class="ba-btn ba-btn-secondary ba-btn-sm"
+                                        onClick={() =>
+                                            setConfig((prev) => ({
+                                                ...prev,
+                                                rotation: (((prev.rotation + 90) % 360) as 0 | 90 | 180 | 270),
+                                            }))
+                                        }
+                                    >
+                                        90°回転 ({config().rotation}°)
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class={`ba-btn ba-btn-sm ${config().flipH ? "ba-btn-primary" : "ba-btn-secondary"}`}
+                                        onClick={() => setConfig((prev) => ({ ...prev, flipH: !prev.flipH }))}
+                                    >
+                                        左右反転
+                                    </button>
+                                </div>
+                                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                                    <span class="ba-text-xs ba-text-muted">速度:</span>
+                                    <For each={PLAYBACK_SPEED_OPTIONS}>
+                                        {(spd) => (
+                                            <button
+                                                type="button"
+                                                class={`ba-btn ba-btn-sm ${
+                                                    config().playbackRate === spd ? "ba-btn-primary" : "ba-btn-secondary"
+                                                }`}
+                                                onClick={() => setConfig((prev) => ({ ...prev, playbackRate: spd }))}
+                                            >
+                                                {spd}x
+                                            </button>
+                                        )}
                                     </For>
-                                </select>
-                                <select
-                                    aria-label="余白の埋め方"
-                                    class="ba-select"
-                                    value={config().fitMode}
-                                    onChange={(e) =>
-                                        setConfig((prev) => ({
-                                            ...prev,
-                                            fitMode: e.currentTarget.value as VideoFitMode,
-                                        }))
-                                    }
-                                >
-                                    <For each={FIT_MODE_OPTIONS}>
-                                        {(opt) => <option value={opt.id}>{opt.label}</option>}
-                                    </For>
-                                </select>
-                                <button
-                                    type="button"
-                                    class="ba-btn ba-btn-secondary ba-btn-sm"
-                                    onClick={() =>
-                                        setConfig((prev) => ({
-                                            ...prev,
-                                            rotation: (((prev.rotation + 90) % 360) as 0 | 90 | 180 | 270),
-                                        }))
-                                    }
-                                >
-                                    90°回転 ({config().rotation}°)
-                                </button>
-                                <button
-                                    type="button"
-                                    class={`ba-btn ba-btn-sm ${config().flipH ? "ba-btn-primary" : "ba-btn-secondary"}`}
-                                    onClick={() => setConfig((prev) => ({ ...prev, flipH: !prev.flipH }))}
-                                >
-                                    左右反転
-                                </button>
+                                </div>
                             </div>
                         </Show>
 
@@ -1934,156 +1969,155 @@ export default function VideoEditor() {
                             </div>
                         </Show>
 
-                        <Show when={activeTool() === "bgm"}>
-                            <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-3">
-                                <button
-                                    type="button"
-                                    class="ba-btn ba-btn-primary ba-btn-sm"
-                                    onClick={() => bgmInputRef?.click()}
-                                >
-                                    {config().bgm.file ? "BGMを変更" : "BGM音声を選択"}
-                                </button>
-                                <Show when={config().bgm.file}>
-                                    <span class="ba-text-xs ba-font-bold">{config().bgm.name}</span>
-                                    <label class="ba-flex ba-items-center gap-2 ba-text-xs">
-                                        BGM音量 {config().bgm.volumePercent}%
+                        <Show when={activeTool() === "audio"}>
+                            <div class="ba-stack-2">
+                                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-3">
+                                    <button
+                                        type="button"
+                                        class="ba-btn ba-btn-primary ba-btn-sm"
+                                        onClick={() => bgmInputRef?.click()}
+                                    >
+                                        {config().bgm.file ? "BGMを変更" : "BGM音声を選択"}
+                                    </button>
+                                    <Show when={config().bgm.file}>
+                                        <span class="ba-text-xs ba-font-bold">{config().bgm.name}</span>
+                                        <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
+                                            BGM音量 {config().bgm.volumePercent}%
+                                            <input
+                                                type="range"
+                                                aria-label="BGM音量"
+                                                min="0"
+                                                max="150"
+                                                value={config().bgm.volumePercent}
+                                                onInput={(e) =>
+                                                    setConfig((prev) => ({
+                                                        ...prev,
+                                                        bgm: {
+                                                            ...prev.bgm,
+                                                            volumePercent: Math.round(
+                                                                clampFinite(Number(e.currentTarget.value), 0, 150, 45),
+                                                            ),
+                                                        },
+                                                    }))
+                                                }
+                                            />
+                                        </label>
+                                        <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
+                                            開始(秒)
+                                            <input
+                                                type="number"
+                                                aria-label="BGM開始位置"
+                                                class="ba-input"
+                                                style={{ width: "76px" }}
+                                                min="0"
+                                                max={metadata()?.duration || 3600}
+                                                step="0.1"
+                                                value={config().bgm.startSec}
+                                                onInput={(e) => {
+                                                    const dur = metadata()?.duration || 3600;
+                                                    const s = clampFinite(Number(e.currentTarget.value), 0, dur, 0);
+                                                    setConfig((prev) => ({
+                                                        ...prev,
+                                                        bgm: { ...prev.bgm, startSec: Number(s.toFixed(1)) },
+                                                    }));
+                                                }}
+                                            />
+                                        </label>
+                                        <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
+                                            <input
+                                                type="checkbox"
+                                                checked={config().bgm.fade}
+                                                onChange={(e) =>
+                                                    setConfig((prev) => ({
+                                                        ...prev,
+                                                        bgm: { ...prev.bgm, fade: e.currentTarget.checked },
+                                                    }))
+                                                }
+                                            />
+                                            BGMフェード
+                                        </label>
+                                        <button
+                                            type="button"
+                                            class="ba-btn ba-btn-ghost ba-btn-sm"
+                                            onClick={removeBgm}
+                                        >
+                                            BGM削除
+                                        </button>
+                                    </Show>
+                                </div>
+                                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-3">
+                                    <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
+                                        音量 {config().volumePercent}%
                                         <input
                                             type="range"
-                                            aria-label="BGM音量"
+                                            aria-label="音量"
                                             min="0"
                                             max="150"
-                                            value={config().bgm.volumePercent}
+                                            value={config().volumePercent}
+                                            disabled={config().muted}
                                             onInput={(e) =>
                                                 setConfig((prev) => ({
                                                     ...prev,
-                                                    bgm: {
-                                                        ...prev.bgm,
-                                                        volumePercent: Math.round(
-                                                            clampFinite(Number(e.currentTarget.value), 0, 150, 45),
-                                                        ),
-                                                    },
+                                                    volumePercent: Math.round(
+                                                        clampFinite(Number(e.currentTarget.value), 0, 150, 100),
+                                                    ),
                                                 }))
                                             }
                                         />
                                     </label>
-                                    <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
-                                        開始(秒)
-                                        <input
-                                            type="number"
-                                            aria-label="BGM開始位置"
-                                            class="ba-input"
-                                            style={{ width: "76px" }}
-                                            min="0"
-                                            max={metadata()?.duration || 3600}
-                                            step="0.1"
-                                            value={config().bgm.startSec}
-                                            onInput={(e) => {
-                                                const dur = metadata()?.duration || 3600;
-                                                const s = clampFinite(Number(e.currentTarget.value), 0, dur, 0);
-                                                setConfig((prev) => ({
-                                                    ...prev,
-                                                    bgm: { ...prev.bgm, startSec: Number(s.toFixed(1)) },
-                                                }));
-                                            }}
-                                        />
-                                    </label>
-                                    <label class="ba-flex ba-items-center ba-gap-1 ba-text-xs">
+                                    <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
                                         <input
                                             type="checkbox"
-                                            checked={config().bgm.fade}
+                                            checked={config().audioFade}
                                             onChange={(e) =>
-                                                setConfig((prev) => ({
-                                                    ...prev,
-                                                    bgm: { ...prev.bgm, fade: e.currentTarget.checked },
-                                                }))
+                                                setConfig((prev) => ({ ...prev, audioFade: e.currentTarget.checked }))
                                             }
                                         />
-                                        フェード
+                                        音声フェード
                                     </label>
-                                    <button
-                                        type="button"
-                                        class="ba-btn ba-btn-ghost ba-btn-sm"
-                                        onClick={removeBgm}
-                                    >
-                                        BGM削除
-                                    </button>
-                                </Show>
-                            </div>
-                        </Show>
-
-                        <Show when={activeTool() === "audio"}>
-                            <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-3">
-                                <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
-                                    音量 {config().volumePercent}%
-                                    <input
-                                        type="range"
-                                        aria-label="音量"
-                                        min="0"
-                                        max="150"
-                                        value={config().volumePercent}
-                                        disabled={config().muted}
-                                        onInput={(e) =>
+                                    <select
+                                        aria-label="映像フィルター"
+                                        class="ba-select"
+                                        value={config().filterPreset}
+                                        onChange={(e) =>
                                             setConfig((prev) => ({
                                                 ...prev,
-                                                volumePercent: Math.round(
-                                                    clampFinite(Number(e.currentTarget.value), 0, 150, 100),
-                                                ),
+                                                filterPreset: e.currentTarget.value as VideoFilterPreset,
                                             }))
                                         }
-                                    />
-                                </label>
-                                <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
-                                    <input
-                                        type="checkbox"
-                                        checked={config().audioFade}
-                                        onChange={(e) =>
-                                            setConfig((prev) => ({ ...prev, audioFade: e.currentTarget.checked }))
-                                        }
-                                    />
-                                    音声フェード
-                                </label>
-                                <select
-                                    aria-label="映像フィルター"
-                                    class="ba-select"
-                                    value={config().filterPreset}
-                                    onChange={(e) =>
-                                        setConfig((prev) => ({
-                                            ...prev,
-                                            filterPreset: e.currentTarget.value as VideoFilterPreset,
-                                        }))
-                                    }
-                                >
-                                    <For each={FILTER_PRESET_OPTIONS}>
-                                        {(opt) => <option value={opt.id}>{opt.label}</option>}
-                                    </For>
-                                </select>
-                                <select
-                                    aria-label="書き出し画質"
-                                    class="ba-select"
-                                    value={config().qualityPreset}
-                                    onChange={(e) =>
-                                        setConfig((prev) => ({
-                                            ...prev,
-                                            qualityPreset: e.currentTarget.value as VideoQualityPreset,
-                                        }))
-                                    }
-                                >
-                                    <For each={Object.entries(QUALITY_PRESET_MAP)}>
-                                        {([key, val]) => <option value={key}>{val.label}</option>}
-                                    </For>
-                                </select>
-                                <Show when={supportedCodecs().length > 0}>
-                                    <select
-                                        aria-label="出力フォーマット"
-                                        class="ba-select"
-                                        value={selectedMimeType()}
-                                        onChange={(e) => setSelectedMimeType(e.currentTarget.value)}
                                     >
-                                        <For each={supportedCodecs()}>
-                                            {(c) => <option value={c.mimeType}>{c.label}</option>}
+                                        <For each={FILTER_PRESET_OPTIONS}>
+                                            {(opt) => <option value={opt.id}>{opt.label}</option>}
                                         </For>
                                     </select>
-                                </Show>
+                                    <select
+                                        aria-label="書き出し画質"
+                                        class="ba-select"
+                                        value={config().qualityPreset}
+                                        onChange={(e) =>
+                                            setConfig((prev) => ({
+                                                ...prev,
+                                                qualityPreset: e.currentTarget.value as VideoQualityPreset,
+                                            }))
+                                        }
+                                    >
+                                        <For each={Object.entries(QUALITY_PRESET_MAP)}>
+                                            {([key, val]) => <option value={key}>{val.label}</option>}
+                                        </For>
+                                    </select>
+                                    <Show when={supportedCodecs().length > 0}>
+                                        <select
+                                            aria-label="出力フォーマット"
+                                            class="ba-select"
+                                            value={selectedMimeType()}
+                                            onChange={(e) => setSelectedMimeType(e.currentTarget.value)}
+                                        >
+                                            <For each={supportedCodecs()}>
+                                                {(c) => <option value={c.mimeType}>{c.label}</option>}
+                                            </For>
+                                        </select>
+                                    </Show>
+                                </div>
                             </div>
                         </Show>
 
