@@ -339,4 +339,50 @@ describe("VideoEditor page", () => {
             "https://mizuna.blossomsarchive.com",
         );
     });
+
+    it("テロップタイムラインの左右ハンドルをスワイプして字幕の表示時間を伸縮できること", async () => {
+        render(() => <VideoEditor />);
+        const fileInput = screen.getByLabelText("編集する動画ファイルを選択") as HTMLInputElement;
+        fireEvent.change(fileInput, {
+            target: { files: [new File(["video"], "caption-resize.mp4", { type: "video/mp4" })] },
+        });
+
+        const timelineBar = await screen.findByRole("region", { name: "タイムラインカットバー" });
+        vi.spyOn(timelineBar, "getBoundingClientRect").mockReturnValue({
+            left: 100,
+            right: 500,
+            width: 400,
+            top: 0,
+            bottom: 100,
+            height: 100,
+            x: 100,
+            y: 0,
+            toJSON: () => ({}),
+        });
+
+        fireEvent.click(screen.getByRole("button", { name: "テロップ" }));
+        fireEvent.click(screen.getByRole("button", { name: "今の再生位置にテロップを追加" }));
+
+        const startInput = screen.getByLabelText("テロップ1の開始秒") as HTMLInputElement;
+        const endInput = screen.getByLabelText("テロップ1の終了秒") as HTMLInputElement;
+        expect(startInput.value).toBe("0");
+        expect(endInput.value).toBe("3");
+
+        const endHandle = screen.getByRole("button", { name: "テロップ #1の終了位置を調整" });
+
+        // 終了位置を 6.0s (clientX=300) へスワイプ延長
+        fireEvent.pointerDown(endHandle, { clientX: 200 });
+        fireEvent.pointerMove(timelineBar, { clientX: 300 });
+        fireEvent.pointerUp(timelineBar);
+        expect((screen.getByLabelText("テロップ1の終了秒") as HTMLInputElement).value).toBe("6");
+
+        // 開始位置を 1.5s (clientX=150) へスワイプ短縮
+        fireEvent.pointerDown(
+            screen.getByRole("button", { name: "テロップ #1の開始位置を調整" }),
+            { clientX: 100 },
+        );
+        fireEvent.pointerMove(timelineBar, { clientX: 150 });
+        fireEvent.pointerUp(timelineBar);
+        expect((screen.getByLabelText("テロップ1の開始秒") as HTMLInputElement).value).toBe("1.5");
+    });
 });

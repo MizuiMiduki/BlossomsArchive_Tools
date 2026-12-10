@@ -72,7 +72,15 @@ export default function VideoEditor() {
     let exportAbortController: AbortController | null = null;
     let lastHandledReceivedAt = 0;
     let maskDrawStart: { x: number; y: number } | null = null;
-    let timelineDragMode: "playhead" | "trim-start" | "trim-end" | "caption" | "bgm" | null = null;
+    let timelineDragMode:
+        | "playhead"
+        | "trim-start"
+        | "trim-end"
+        | "caption"
+        | "caption-start"
+        | "caption-end"
+        | "bgm"
+        | null = null;
     let dragCaptionTarget: { id: string; grabOffsetSec: number; spanSec: number } | null = null;
     let dragBgmGrabOffsetSec = 0;
     let pendingSeekTime: number | null = null;
@@ -472,6 +480,24 @@ export default function VideoEditor() {
             });
             return;
         }
+        if (timelineDragMode === "caption-start" && dragCaptionTarget) {
+            const target = config().captions.find((c) => c.id === dragCaptionTarget?.id);
+            if (!target) return;
+            const maxStart = Math.max(0, target.endSec - 0.2);
+            const newStart = Number(clampFinite(rawT, 0, maxStart, target.startSec).toFixed(1));
+            updateCaption(target.id, { startSec: newStart });
+            seekPreview(newStart);
+            return;
+        }
+        if (timelineDragMode === "caption-end" && dragCaptionTarget) {
+            const target = config().captions.find((c) => c.id === dragCaptionTarget?.id);
+            if (!target) return;
+            const minEnd = Math.min(dur, target.startSec + 0.2);
+            const newEnd = Number(clampFinite(rawT, minEnd, dur, target.endSec).toFixed(1));
+            updateCaption(target.id, { endSec: newEnd });
+            seekPreview(newEnd);
+            return;
+        }
         if (timelineDragMode === "bgm") {
             const newStart = clampFinite(rawT - dragBgmGrabOffsetSec, 0, dur, 0);
             setConfig((prev) => ({
@@ -534,6 +560,17 @@ export default function VideoEditor() {
         applyTimelineDragAt(e.clientX);
     };
 
+    const captureTimelinePointer = (e: PointerEvent) => {
+        const el = e.currentTarget as HTMLElement | null;
+        if (el && typeof el.setPointerCapture === "function" && e.pointerId !== undefined) {
+            try {
+                el.setPointerCapture(e.pointerId);
+            } catch {
+                // ignore
+            }
+        }
+    };
+
     const handleCaptionBarPointerDown = (cap: VideoCaptionItem, e: PointerEvent) => {
         e.stopPropagation();
         const t = clientXToTimelineTime(e.clientX);
@@ -543,7 +580,25 @@ export default function VideoEditor() {
             grabOffsetSec: Math.max(0, t - cap.startSec),
             spanSec: Math.max(0.4, cap.endSec - cap.startSec),
         };
+        captureTimelinePointer(e);
         setActiveTool("caption");
+    };
+
+    const handleCaptionEdgePointerDown = (
+        cap: VideoCaptionItem,
+        edge: "start" | "end",
+        e: PointerEvent,
+    ) => {
+        e.stopPropagation();
+        timelineDragMode = edge === "start" ? "caption-start" : "caption-end";
+        dragCaptionTarget = {
+            id: cap.id,
+            grabOffsetSec: 0,
+            spanSec: Math.max(0.2, cap.endSec - cap.startSec),
+        };
+        captureTimelinePointer(e);
+        setActiveTool("caption");
+        applyTimelineDragAt(e.clientX);
     };
 
     const handleBgmBarPointerDown = (e: PointerEvent) => {
@@ -1350,6 +1405,7 @@ export default function VideoEditor() {
                                             const dur = timelineMetrics().duration;
                                             const leftPct = clampFinite((cap.startSec / dur) * 100, 0, 100, 0);
                                             const rightPct = clampFinite((cap.endSec / dur) * 100, leftPct, 100, 100);
+                                            const captionLabel = cap.text.trim() || `テロップ #${idx() + 1}`;
                                             return (
                                                 <div
                                                     onPointerDown={(e) => handleCaptionBarPointerDown(cap, e)}
@@ -1364,11 +1420,42 @@ export default function VideoEditor() {
                                                         "border-radius": "4px",
                                                         display: "flex",
                                                         "align-items": "center",
-                                                        padding: "0 6px",
+                                                        padding: "0 14px",
                                                         cursor: "grab",
                                                         overflow: "hidden",
                                                     }}
                                                 >
+                                                    <button
+                                                        type="button"
+                                                        aria-label={`${captionLabel}の開始位置を調整`}
+                                                        onPointerDown={(e) => handleCaptionEdgePointerDown(cap, "start", e)}
+                                                        style={{
+                                                            position: "absolute",
+                                                            left: 0,
+                                                            top: 0,
+                                                            bottom: 0,
+                                                            width: "14px",
+                                                            background: "transparent",
+                                                            border: "none",
+                                                            padding: 0,
+                                                            cursor: "ew-resize",
+                                                            "touch-action": "none",
+                                                            display: "flex",
+                                                            "align-items": "center",
+                                                            "justify-content": "center",
+                                                        }}
+                                                    >
+                                                        <span
+                                                            aria-hidden="true"
+                                                            style={{
+                                                                width: "3px",
+                                                                height: "12px",
+                                                                "border-radius": "2px",
+                                                                background: "#fbcfe8",
+                                                                display: "block",
+                                                            }}
+                                                        />
+                                                    </button>
                                                     <span
                                                         style={{
                                                             "font-size": "0.6875rem",
@@ -1378,8 +1465,39 @@ export default function VideoEditor() {
                                                             overflow: "hidden",
                                                         }}
                                                     >
-                                                        {cap.text.trim() || `テロップ #${idx() + 1}`}
+                                                        {captionLabel}
                                                     </span>
+                                                    <button
+                                                        type="button"
+                                                        aria-label={`${captionLabel}の終了位置を調整`}
+                                                        onPointerDown={(e) => handleCaptionEdgePointerDown(cap, "end", e)}
+                                                        style={{
+                                                            position: "absolute",
+                                                            right: 0,
+                                                            top: 0,
+                                                            bottom: 0,
+                                                            width: "14px",
+                                                            background: "transparent",
+                                                            border: "none",
+                                                            padding: 0,
+                                                            cursor: "ew-resize",
+                                                            "touch-action": "none",
+                                                            display: "flex",
+                                                            "align-items": "center",
+                                                            "justify-content": "center",
+                                                        }}
+                                                    >
+                                                        <span
+                                                            aria-hidden="true"
+                                                            style={{
+                                                                width: "3px",
+                                                                height: "12px",
+                                                                "border-radius": "2px",
+                                                                background: "#fbcfe8",
+                                                                display: "block",
+                                                            }}
+                                                        />
+                                                    </button>
                                                 </div>
                                             );
                                         }}
