@@ -385,4 +385,38 @@ describe("VideoEditor page", () => {
         fireEvent.pointerUp(timelineBar);
         expect((screen.getByLabelText("テロップ1の開始秒") as HTMLInputElement).value).toBe("1.5");
     });
+
+    it("seeking が true のまま seeked が返らなくても一定時間後にシークが復帰して追従すること", async () => {
+        render(() => <VideoEditor />);
+        const fileInput = screen.getByLabelText("編集する動画ファイルを選択") as HTMLInputElement;
+        fireEvent.change(fileInput, {
+            target: { files: [new File(["video"], "seek-recover.mp4", { type: "video/mp4" })] },
+        });
+
+        const timelineBar = await screen.findByRole("region", { name: "タイムラインカットバー" });
+        vi.spyOn(timelineBar, "getBoundingClientRect").mockReturnValue({
+            left: 100,
+            right: 500,
+            width: 400,
+            top: 0,
+            bottom: 100,
+            height: 100,
+            x: 100,
+            y: 0,
+            toJSON: () => ({}),
+        });
+
+        const hiddenVideo = document.querySelector("video") as HTMLVideoElement;
+        expect(hiddenVideo).not.toBeNull();
+        vi.spyOn(hiddenVideo, "seeking", "get").mockReturnValue(true);
+
+        // 1回目・2回目のシーク（seeking=true で保留される）
+        fireEvent.pointerDown(timelineBar, { clientX: 200 });
+        fireEvent.pointerMove(timelineBar, { clientX: 300 });
+        fireEvent.pointerUp(timelineBar);
+
+        // seeked が発火しなくても 150ms 後に最新の 6.0s へ追従すること
+        await new Promise((r) => setTimeout(r, 150));
+        expect(hiddenVideo.currentTime).toBe(6);
+    });
 });

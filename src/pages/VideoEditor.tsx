@@ -84,6 +84,8 @@ export default function VideoEditor() {
     let dragCaptionTarget: { id: string; grabOffsetSec: number; spanSec: number } | null = null;
     let dragBgmGrabOffsetSec = 0;
     let pendingSeekTime: number | null = null;
+    let pendingSeekTimer: number | null = null;
+    let lastSeekDispatchAt = 0;
 
     const [sourceFile, setSourceFile] = createSignal<File | null>(null);
     const [metadata, setMetadata] = createSignal<VideoMetadata | null>(null);
@@ -356,6 +358,7 @@ export default function VideoEditor() {
         return () => {
             unregisterExporter();
             stopPreviewLoop();
+            clearPendingSeekTimer();
             if (exportAbortController) {
                 exportAbortController.abort();
             }
@@ -425,25 +428,55 @@ export default function VideoEditor() {
         startPreviewLoop();
     };
 
+    const clearPendingSeekTimer = () => {
+        if (pendingSeekTimer !== null) {
+            window.clearTimeout(pendingSeekTimer);
+            pendingSeekTimer = null;
+        }
+    };
+
+    const dispatchVideoSeek = (targetSec: number) => {
+        if (!hiddenVideoRef) return;
+        lastSeekDispatchAt = performance.now();
+        if (Math.abs(hiddenVideoRef.currentTime - targetSec) > 0.005) {
+            hiddenVideoRef.currentTime = targetSec;
+        }
+        drawCurrentPreview();
+    };
+
     const seekPreview = (timeSec: number) => {
         if (!hiddenVideoRef || !metadata()) return;
         const clamped = clampFinite(timeSec, 0, metadata()!.duration, 0);
         setPreviewTime(clamped);
-        if (hiddenVideoRef.seeking) {
+
+        const elapsedSinceDispatch = performance.now() - lastSeekDispatchAt;
+        if (hiddenVideoRef.seeking && elapsedSinceDispatch < 120) {
             pendingSeekTime = clamped;
+            if (pendingSeekTimer === null) {
+                pendingSeekTimer = window.setTimeout(() => {
+                    pendingSeekTimer = null;
+                    if (pendingSeekTime !== null) {
+                        const next = pendingSeekTime;
+                        pendingSeekTime = null;
+                        dispatchVideoSeek(next);
+                    }
+                }, 120);
+            }
             return;
         }
+
+        clearPendingSeekTimer();
         pendingSeekTime = null;
-        hiddenVideoRef.currentTime = clamped;
-        drawCurrentPreview();
+        dispatchVideoSeek(clamped);
     };
 
     const handleVideoSeeked = () => {
+        clearPendingSeekTimer();
         drawCurrentPreview();
         if (pendingSeekTime !== null && hiddenVideoRef) {
             const next = pendingSeekTime;
             pendingSeekTime = null;
-            hiddenVideoRef.currentTime = next;
+            dispatchVideoSeek(next);
         }
     };
 
@@ -837,7 +870,16 @@ export default function VideoEditor() {
                 playsinline
                 preload="auto"
                 onSeeked={handleVideoSeeked}
-                style={{ display: "none" }}
+                style={{
+                    position: "fixed",
+                    top: 0,
+                    left: 0,
+                    width: "2px",
+                    height: "2px",
+                    opacity: 0.001,
+                    "pointer-events": "none",
+                    "z-index": -1,
+                }}
                 aria-hidden="true"
             />
             <audio
