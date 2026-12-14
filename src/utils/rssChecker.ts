@@ -50,6 +50,16 @@ export function sanitizeFeedHttpUrl(rawUrl: string): string {
     }
 }
 
+const HTML_ENTITY_MAP: Record<string, string> = {
+    "&amp;": "&",
+    "&lt;": "<",
+    "&gt;": ">",
+    "&quot;": '"',
+    "&#39;": "'",
+    "&apos;": "'",
+    "&nbsp;": " ",
+};
+
 /**
  * HTML/XMLマークアップを文字単位スキャンで安全なプレーンテキストへ変換する
  * （単一パス正規表現による多文字サニタイズ回避のため文字単位走査を使用）
@@ -88,12 +98,7 @@ export function stripMarkupToPlainText(input: string, maxLength = 240): string {
     }
 
     const decoded = out
-        .replace(/&amp;/g, "&")
-        .replace(/&lt;/g, "<")
-        .replace(/&gt;/g, ">")
-        .replace(/&quot;/g, '"')
-        .replace(/&#39;|&apos;/g, "'")
-        .replace(/&nbsp;/g, " ")
+        .replace(/&(?:amp|lt|gt|quot|#39|apos|nbsp);/g, (entity) => HTML_ENTITY_MAP[entity] ?? entity)
         .trim();
 
     if (decoded.length <= maxLength) return decoded;

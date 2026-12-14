@@ -67,6 +67,7 @@ describe("rssChecker utils", () => {
         expect(sanitizeFeedHttpUrl("data:text/html,<script>alert(1)</script>")).toBe("");
         expect(sanitizeFeedHttpUrl("https://example.com/feed.xml")).toBe("https://example.com/feed.xml");
         expect(stripMarkupToPlainText("<p>Hello <script>bad</script>World</p>")).toBe("Hello bad World");
+        expect(stripMarkupToPlainText("&amp;lt;script&amp;gt;")).toBe("&lt;script&gt;");
     });
 
     it("不正なXMLや空入力でエラーを送出し、不正日付にerror診断を出すこと", () => {
