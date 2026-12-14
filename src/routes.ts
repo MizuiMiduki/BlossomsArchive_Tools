@@ -547,6 +547,21 @@ export const routes: Route[] = [
         ],
     },
     {
+        path: "/image-padding",
+        title: "画像余白追加・比率調整",
+        description:
+            "画像の上下や左右に指定色の余白（レターボックス・ピラーボックス）を追加し、1:1や4:5・16:9・9:16などSNSや投稿先向けのアスペクト比に調整できる無料Webツールです。",
+        applicationCategory: "DesignApplication",
+        keywords: [
+            "画像余白",
+            "アスペクト比調整",
+            "レターボックス",
+            "ピラーボックス",
+            "SNS画像",
+            "白枠",
+        ],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

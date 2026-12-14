@@ -1836,6 +1836,44 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["видеоредактор", "обрезка видео", "мозаика", "пропорции видео", "без звука"],
         },
     },
+    "/image-padding": {
+        ja: {
+            title: "画像余白追加・比率調整",
+            description:
+                "画像の上下や左右に指定色の余白（レターボックス・ピラーボックス）を追加し、1:1や4:5・16:9・9:16などSNSや投稿先向けのアスペクト比に調整できる無料Webツールです。",
+            keywords: ["画像余白", "アスペクト比調整", "レターボックス", "ピラーボックス", "SNS画像"],
+        },
+        en: {
+            title: "Image Aspect Ratio Padding Tool",
+            description:
+                "Add custom color padding (letterbox or pillarbox) to top/bottom or left/right of images to match 1:1, 4:5, 16:9, or 9:16 aspect ratios in your browser.",
+            keywords: ["image padding", "aspect ratio", "letterbox", "pillarbox", "canvas"],
+        },
+        ko: {
+            title: "이미지 여백 추가 · 비율 조정",
+            description:
+                "이미지의 상하 또는 좌우에 원하는 색상의 여백을 추가해 1:1, 4:5, 16:9, 9:16 등 SNS 맞춤형 화면 비율로 변환할 수 있는 무료 웹 도구입니다.",
+            keywords: ["이미지 여백", "화면 비율", "레터박스", "필러박스", "SNS 이미지"],
+        },
+        "zh-hans": {
+            title: "图片留白与比例调整工具",
+            description:
+                "在图片上下或左右添加指定颜色留白，无需裁剪即可快速调整为 1:1、4:5、16:9、9:16 等社交媒体比例的免费浏览器工具。",
+            keywords: ["图片留白", "纵横比调整", "白边", "社交媒体图片"],
+        },
+        "zh-hant": {
+            title: "圖片留白與比例調整工具",
+            description:
+                "在圖片上下或左右加入指定顏色留白，無須裁切即可快速調整為 1:1、4:5、16:9、9:16 等社群媒體比例的免費瀏覽器工具。",
+            keywords: ["圖片留白", "長寬比調整", "白邊", "社群圖片"],
+        },
+        ru: {
+            title: "Добавление полей и пропорции фото",
+            description:
+                "Добавляйте цветные поля сверху, снизу или по бокам изображения для точной подгонки под пропорции 1:1, 4:5, 16:9 и 9:16 без обрезки.",
+            keywords: ["поля фото", "соотношение сторон", "рамка", "пропорции"],
+        },
+    },
 };
 
 export function getLocalizedRouteMeta(

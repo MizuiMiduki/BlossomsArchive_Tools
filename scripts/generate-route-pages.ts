@@ -205,6 +205,7 @@ const ROUTE_CHUNK_PREFIX: Record<string, string> = {
     "/youtube-thumbnail": "YouTubeThumbnailViewer",
     "/healing-sound": "HealingSound",
     "/video-editor": "VideoEditor",
+    "/image-padding": "ImagePadding",
 };
 
 function findRouteChunk(routePath: string): string | undefined {

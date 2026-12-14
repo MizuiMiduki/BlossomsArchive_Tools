@@ -1146,6 +1146,31 @@
         "SNSに投稿する前に動画の一部をモザイクで隠して音声をミュートしたい",
         "横動画を9:16の余白ぼかし付き縦動画にトリミング変換したい"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:image-padding",
+      "displayName": "画像余白追加・比率調整 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/image-padding",
+      "description": "画像の上下や左右に指定色の余白（レターボックス・ピラーボックス）を追加し、1:1や4:5・16:9・9:16などSNSや投稿先向けのアスペクト比に調整できる無料Webツールです。",
+      "capabilities": [
+        "AspectRatioPadding",
+        "CustomPaddingColor",
+        "EdgeColorExtraction"
+      ],
+      "tags": [
+        "画像余白",
+        "アスペクト比調整",
+        "レターボックス",
+        "ピラーボックス",
+        "SNS画像"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-14T00:00:00Z",
+      "representativeQueries": [
+        "画像の上下または左右に指定色の余白を追加して1:1や4:5に調整したい",
+        "写真を切り抜かずにSNS向けアスペクト比の余白付き画像を作りたい"
+      ]
     }
   ]
 }
