@@ -1,0 +1,83 @@
+import { describe, expect, it } from "vitest";
+import {
+    SAMPLE_RSS_XML,
+    parseRssFeedText,
+    sanitizeFeedHttpUrl,
+    stripMarkupToPlainText,
+} from "../utils/rssChecker";
+
+describe("rssChecker utils", () => {
+    it("RSS 2.0 サンプルを正しくパースし診断結果が生成されること", () => {
+        const parsed = parseRssFeedText(SAMPLE_RSS_XML);
+        expect(parsed.format).toBe("RSS 2.0");
+        expect(parsed.title).toBe("BlossomsArchive Sample Feed");
+        expect(parsed.items).toHaveLength(2);
+        expect(parsed.items[0].title).toBe("ブラウザ完結で使える無料Webツール集");
+        expect(parsed.items[0].summary).toContain("画像編集・動画編集・開発者向けツール");
+        expect(parsed.diagnostics.some((d) => d.code === "ALL_ITEMS_VALID")).toBe(true);
+    });
+
+    it("Atom 1.0 フィードを正しくパースできること", () => {
+        const atom = `<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Atom Test Feed</title>
+  <link href="https://example.com/" rel="alternate" />
+  <updated>2026-12-15T00:00:00Z</updated>
+  <entry>
+    <title>Atom Entry 1</title>
+    <link href="https://example.com/posts/1" rel="alternate" />
+    <id>urn:uuid:1234</id>
+    <updated>2026-12-15T00:00:00Z</updated>
+    <author><name>Mizui</name></author>
+    <summary>テスト要約</summary>
+  </entry>
+</feed>`;
+        const parsed = parseRssFeedText(atom);
+        expect(parsed.format).toBe("Atom");
+        expect(parsed.title).toBe("Atom Test Feed");
+        expect(parsed.link).toBe("https://example.com/");
+        expect(parsed.items[0].author).toBe("Mizui");
+        expect(parsed.items[0].link).toBe("https://example.com/posts/1");
+    });
+
+    it("JSON Feed を正しくパースできること", () => {
+        const jsonFeed = JSON.stringify({
+            version: "https://jsonfeed.org/version/1.1",
+            title: "JSON Feed Test",
+            home_page_url: "https://example.com",
+            items: [
+                {
+                    id: "1",
+                    url: "https://example.com/1",
+                    title: "JSON Item 1",
+                    date_published: "2026-12-15T01:00:00Z",
+                    content_html: "<p>Hello <b>World</b></p>",
+                    tags: ["news"],
+                },
+            ],
+        });
+        const parsed = parseRssFeedText(jsonFeed);
+        expect(parsed.format).toBe("JSON Feed");
+        expect(parsed.items[0].summary).toBe("Hello World");
+        expect(parsed.items[0].categories).toEqual(["news"]);
+    });
+
+    it("危険なURLスキームを拒否し、マークアップを安全に除去すること", () => {
+        expect(sanitizeFeedHttpUrl("javascript:alert(1)")).toBe("");
+        expect(sanitizeFeedHttpUrl("data:text/html,<script>alert(1)</script>")).toBe("");
+        expect(sanitizeFeedHttpUrl("https://example.com/feed.xml")).toBe("https://example.com/feed.xml");
+        expect(stripMarkupToPlainText("<p>Hello <script>bad</script>World</p>")).toBe("Hello bad World");
+    });
+
+    it("不正なXMLや空入力でエラーを送出し、不正日付にerror診断を出すこと", () => {
+        expect(() => parseRssFeedText("")).toThrow();
+        expect(() => parseRssFeedText("<rss><channel><title>broken")).toThrow();
+
+        const badDateRss = `<?xml version="1.0"?>
+<rss version="2.0"><channel><title>Test</title><link>https://example.com</link>
+<item><title>Item</title><link>https://example.com/a</link><pubDate>not-a-date</pubDate></item>
+</channel></rss>`;
+        const parsed = parseRssFeedText(badDateRss);
+        expect(parsed.diagnostics.some((d) => d.severity === "error" && d.code === "ITEM_INVALID_DATE")).toBe(true);
+    });
+});

@@ -56,6 +56,7 @@
 - [ヒーリングサウンド生成・自然音ミキサー](https://tools.blossomsarchive.com/healing-sound/): 雨音・波・焚き火・風・せせらぎ等の自然音や528Hz・シンギングボウル・バイノーラルビートをWeb Audio APIで非周期生成し、自由にブレンドできる無料ヒーリング音ツールです。
 - [SNS動画エディタ・トリミング＆モザイク](https://tools.blossomsarchive.com/video-editor/): SNS投稿向けに動画のカット・比率変換(16:9/9:16/1:1)・余白ぼかし・モザイク隠し・ミュート・倍速・テロップや透かし入れをブラウザ完結で行える無料動画編集ツールです。
 - [画像余白追加・比率調整](https://tools.blossomsarchive.com/image-padding/): 画像の上下や左右に指定色の余白（レターボックス・ピラーボックス）を追加し、1:1や4:5・16:9・9:16などSNSや投稿先向けのアスペクト比に調整できる無料Webツールです。
+- [RSSチェッカー・フィード検証](https://tools.blossomsarchive.com/rss-checker/): RSS 2.0・RSS 1.0(RDF)・Atom・JSON FeedのURLやXMLを解析し、チャンネル情報・記事一覧・日付・リンク・バリデーション警告を一括チェックできる無料ツールです。
 
 ## 開発・運営情報
 - 運営元: BlossomsArchive (https://blossomsarchive.com)

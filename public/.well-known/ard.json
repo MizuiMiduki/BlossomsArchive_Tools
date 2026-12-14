@@ -1171,6 +1171,31 @@
         "画像の上下または左右に指定色の余白を追加して1:1や4:5に調整したい",
         "写真を切り抜かずにSNS向けアスペクト比の余白付き画像を作りたい"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:rss-checker",
+      "displayName": "RSSチェッカー・フィード検証 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/rss-checker",
+      "description": "RSS 2.0・RSS 1.0(RDF)・Atom・JSON FeedのURLやXMLを解析し、チャンネル情報・記事一覧・日付・リンク・バリデーション警告を一括チェックできる無料ツールです。",
+      "capabilities": [
+        "RssAndAtomParsing",
+        "JsonFeedInspection",
+        "FeedValidationDiagnostics"
+      ],
+      "tags": [
+        "RSSチェッカー",
+        "RSS確認",
+        "Atom検証",
+        "JSON Feed",
+        "XML解析"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-15T00:00:00Z",
+      "representativeQueries": [
+        "ブログやサイトのRSS/Atomフィードの中身と記事一覧を確認したい",
+        "RSS 2.0やJSON Feedに構文エラーや必須項目の抜けがないかチェックしたい"
+      ]
     }
   ]
 }

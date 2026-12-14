@@ -1874,6 +1874,44 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["поля фото", "соотношение сторон", "рамка", "пропорции"],
         },
     },
+    "/rss-checker": {
+        ja: {
+            title: "RSSチェッカー・フィード検証",
+            description:
+                "RSS 2.0・RSS 1.0(RDF)・Atom・JSON FeedのURLやXMLを解析し、チャンネル情報・記事一覧・日付・リンク・バリデーション警告を一括チェックできる無料ツールです。",
+            keywords: ["RSSチェッカー", "RSS確認", "Atom検証", "JSON Feed", "フィードチェック"],
+        },
+        en: {
+            title: "RSS & Atom Feed Checker",
+            description:
+                "Inspect and validate RSS 2.0, RSS 1.0 (RDF), Atom, and JSON Feed URLs or XML/JSON source in your browser, including items, dates, and warnings.",
+            keywords: ["RSS checker", "Atom validator", "JSON Feed", "feed parser", "XML"],
+        },
+        ko: {
+            title: "RSS · Atom 피드 검사기",
+            description:
+                "RSS 2.0, RSS 1.0(RDF), Atom, JSON Feed URL이나 XML/JSON을 브라우저에서 분석해 채널 정보와 글 목록, 날짜, 유효성 경고를 한눈에 확인할 수 있습니다.",
+            keywords: ["RSS 검사기", "Atom 검증", "JSON 피드", "피드 파서"],
+        },
+        "zh-hans": {
+            title: "RSS / Atom 订阅源检查工具",
+            description:
+                "在浏览器中解析并校验 RSS 2.0、RSS 1.0 (RDF)、Atom 和 JSON Feed 的 URL 或源码，一键检查频道信息、文章列表、日期及格式警告。",
+            keywords: ["RSS检查", "Atom验证", "JSON Feed", "订阅源解析"],
+        },
+        "zh-hant": {
+            title: "RSS / Atom 訂閱源檢查工具",
+            description:
+                "在瀏覽器中解析並校驗 RSS 2.0、RSS 1.0 (RDF)、Atom 與 JSON Feed 的 URL 或原始碼，一鍵檢查頻道資訊、文章列表、日期與格式警告。",
+            keywords: ["RSS檢查", "Atom驗證", "JSON Feed", "訂閱源解析"],
+        },
+        ru: {
+            title: "Проверка RSS и Atom лент",
+            description:
+                "Анализируйте и проверяйте ленты RSS 2.0, RSS 1.0 (RDF), Atom и JSON Feed по URL или исходному коду: метаданные канала, записи, даты и ошибки валидации.",
+            keywords: ["проверка RSS", "валидатор Atom", "JSON Feed", "XML лента"],
+        },
+    },
 };
 
 export function getLocalizedRouteMeta(

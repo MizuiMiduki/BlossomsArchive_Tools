@@ -562,6 +562,21 @@ export const routes: Route[] = [
         ],
     },
     {
+        path: "/rss-checker",
+        title: "RSSチェッカー・フィード検証",
+        description:
+            "RSS 2.0・RSS 1.0(RDF)・Atom・JSON FeedのURLやXMLを解析し、チャンネル情報・記事一覧・日付・リンク・バリデーション警告を一括チェックできる無料ツールです。",
+        applicationCategory: "DeveloperApplication",
+        keywords: [
+            "RSSチェッカー",
+            "RSS確認",
+            "Atom検証",
+            "JSON Feed",
+            "フィードチェック",
+            "XML解析",
+        ],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",
