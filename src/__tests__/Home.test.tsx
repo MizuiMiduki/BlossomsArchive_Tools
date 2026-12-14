@@ -112,4 +112,13 @@ describe("Home page", () => {
         const expandedCards = container.querySelectorAll(".ba-tool-card").length;
         expect(expandedCards).toBeGreaterThan(initialCards);
     });
+
+    it("スポンサーカードがツールカード行と同じ行に並ばず全幅行(grid-column: 1 / -1)で配置されること", () => {
+        const { container } = render(() => <Home />);
+        const sponsorCards = container.querySelectorAll(".ba-sponsor-card");
+        expect(sponsorCards.length).toBeGreaterThan(0);
+        const firstSponsor = sponsorCards[0] as HTMLElement;
+        expect(firstSponsor.style.gridColumn).toBe("1 / -1");
+        expect(firstSponsor.style.height).toBe("auto");
+    });
 });

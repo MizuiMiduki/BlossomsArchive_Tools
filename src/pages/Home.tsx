@@ -298,17 +298,22 @@ export default function Home() {
                             <Show
                                 when={item.type === "tool"}
                                 fallback={
-                                    <div class="ba-card ba-tool-card">
-                                        <div>
-                                            <div class="ba-flex ba-items-center ba-justify-between" style={{ "margin-bottom": "0.5rem" }}>
-                                                <span class="ba-badge ba-badge--neutral">{ui().sponsorBadge}</span>
-                                                <span class="ba-text-xs ba-text-muted">ADVERTISEMENT</span>
-                                            </div>
-                                            <div class="ba-flex ba-items-center ba-justify-center ba-w-full" style={{ "min-height": "140px", overflow: "hidden" }}>
-                                                <AdSense />
-                                            </div>
+                                    <div
+                                        class="ba-card ba-tool-card ba-sponsor-card"
+                                        style={{
+                                            "grid-column": "1 / -1",
+                                            height: "auto",
+                                            padding: "0.75rem 1rem",
+                                        }}
+                                    >
+                                        <div class="ba-flex ba-items-center ba-justify-between" style={{ "margin-bottom": "0.35rem" }}>
+                                            <span class="ba-badge ba-badge--neutral">{ui().sponsorBadge}</span>
+                                            <span class="ba-text-xs ba-text-muted">ADVERTISEMENT</span>
                                         </div>
-                                        <div class="ba-flex ba-justify-end" style={{ "padding-top": "0.5rem" }}>
+                                        <div class="ba-flex ba-items-center ba-justify-center ba-w-full" style={{ overflow: "hidden" }}>
+                                            <AdSense />
+                                        </div>
+                                        <div class="ba-flex ba-justify-end" style={{ "padding-top": "0.35rem" }}>
                                             <span class="ba-text-xs ba-text-muted">{ui().supportFreeTools}</span>
                                         </div>
                                     </div>
