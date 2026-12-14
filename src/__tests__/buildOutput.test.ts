@@ -131,4 +131,13 @@ describe("Static Build Output & Sitemap Integrity Tests", () => {
         expect(data.keyLocation).toBe(`${SITE_URL}/${INDEXNOW_KEY}.txt`);
         expect(data.urlList.length).toBeGreaterThanOrEqual(25);
     });
+
+    it("生成HTMLのクリティカルCSSで html/body/#root の余白強制ゼロが維持され、広告による最下部余白押し上げを防ぐこと", () => {
+        const indexPath = path.join(DIST_DIR, "index.html");
+        if (!fs.existsSync(indexPath)) return;
+
+        const html = fs.readFileSync(indexPath, "utf8");
+        expect(html).toMatch(/padding:\s*0\s*!important/i);
+        expect(html).toMatch(/margin:\s*0\s*!important/i);
+    });
 });
