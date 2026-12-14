@@ -500,6 +500,176 @@ export function parseRssFeedText(rawInput: string): ParsedFeedResult {
     };
 }
 
+function looksLikeHtmlDocument(text: string): boolean {
+    const head = text.trimStart().slice(0, 512).toLowerCase();
+    return (
+        head.startsWith("<!doctype html") ||
+        head.startsWith("<html") ||
+        (head.includes("<head") && head.includes("<meta"))
+    );
+}
+
+function looksLikeFeedContent(text: string): boolean {
+    const trimmed = text.trim();
+    if (!trimmed || looksLikeHtmlDocument(trimmed)) return false;
+    if (trimmed.startsWith("{")) return true;
+    const head = trimmed.slice(0, 512).toLowerCase();
+    return (
+        head.includes("<rss") ||
+        head.includes("<feed") ||
+        head.includes("<rdf:rdf") ||
+        head.startsWith("<?xml")
+    );
+}
+
+function parseTagAttributes(tagContent: string): Record<string, string> {
+    const attrs: Record<string, string> = {};
+    let i = 0;
+    const len = tagContent.length;
+    while (i < len) {
+        while (i < len && /\s/.test(tagContent[i])) i++;
+        let name = "";
+        while (i < len && /[a-zA-Z0-9_:-]/.test(tagContent[i])) {
+            name += tagContent[i].toLowerCase();
+            i++;
+        }
+        if (!name) {
+            i++;
+            continue;
+        }
+        while (i < len && /\s/.test(tagContent[i])) i++;
+        if (tagContent[i] !== "=") {
+            attrs[name] = "";
+            continue;
+        }
+        i++;
+        while (i < len && /\s/.test(tagContent[i])) i++;
+        let value = "";
+        const quote = tagContent[i];
+        if (quote === '"' || quote === "'") {
+            i++;
+            while (i < len && tagContent[i] !== quote) {
+                value += tagContent[i];
+                i++;
+            }
+            if (tagContent[i] === quote) i++;
+        } else {
+            while (i < len && !/\s/.test(tagContent[i])) {
+                value += tagContent[i];
+                i++;
+            }
+        }
+        attrs[name] = value;
+    }
+    return attrs;
+}
+
+export function discoverFeedLinksFromHtml(html: string, baseUrl: string): string[] {
+    const found: string[] = [];
+    const seen = new Set<string>();
+    const lower = html.toLowerCase();
+    let pos = 0;
+
+    while (pos < html.length) {
+        const start = lower.indexOf("<link", pos);
+        if (start === -1) break;
+        const nextChar = lower[start + 5] || "";
+        if (nextChar && !/[\s/>]/.test(nextChar)) {
+            pos = start + 5;
+            continue;
+        }
+        const end = html.indexOf(">", start + 5);
+        if (end === -1) break;
+        const attrs = parseTagAttributes(html.slice(start + 5, end));
+        pos = end + 1;
+
+        const relTokens = (attrs.rel || "").toLowerCase().split(/\s+/);
+        const typeVal = (attrs.type || "").toLowerCase().split(";")[0].trim();
+        const isFeedType =
+            typeVal === "application/rss+xml" ||
+            typeVal === "application/atom+xml" ||
+            typeVal === "application/feed+json" ||
+            typeVal === "application/xml" ||
+            typeVal === "text/xml";
+
+        if (relTokens.includes("alternate") && isFeedType && attrs.href) {
+            try {
+                const resolved = sanitizeFeedHttpUrl(new URL(attrs.href, baseUrl).href);
+                if (resolved && !seen.has(resolved)) {
+                    seen.add(resolved);
+                    found.push(resolved);
+                }
+            } catch {
+                // ignore invalid relative URL
+            }
+        }
+    }
+
+    return found;
+}
+
+async function fetchRawFeedCandidates(
+    safeUrl: string,
+    timeoutMs: number,
+): Promise<{ feedText: string | null; fallbackHtml: string | null }> {
+    const encoded = encodeURIComponent(safeUrl);
+    let fallbackHtml: string | null = null;
+
+    const inspectText = (text: string): string => {
+        if (!text.trim()) throw new Error("Empty response");
+        if (looksLikeFeedContent(text)) return text;
+        if (looksLikeHtmlDocument(text) && !fallbackHtml) {
+            fallbackHtml = text;
+        }
+        throw new Error("Non-feed HTML response");
+    };
+
+    const candidates: Array<() => Promise<string>> = [
+        async () => {
+            const res = await fetchWithTimeout(safeUrl, timeoutMs);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return inspectText(await res.text());
+        },
+        async () => {
+            const res = await fetchWithTimeout(`https://api.allorigins.win/get?url=${encoded}`, timeoutMs);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = (await res.json()) as { contents?: string };
+            return inspectText(typeof data?.contents === "string" ? data.contents : "");
+        },
+        async () => {
+            const res = await fetchWithTimeout(`https://api.codetabs.com/v1/proxy/?quest=${encoded}`, timeoutMs);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return inspectText(await res.text());
+        },
+        async () => {
+            const res = await fetchWithTimeout(`https://api.cors.lol/?url=${encoded}`, timeoutMs);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return inspectText(await res.text());
+        },
+    ];
+
+    try {
+        const feedText = await Promise.any(candidates.map((fn) => fn()));
+        return { feedText, fallbackHtml };
+    } catch {
+        try {
+            const res = await fetchWithTimeout(`https://api.allorigins.win/raw?url=${encoded}`, timeoutMs);
+            if (res.ok) {
+                const rawText = await res.text();
+                if (looksLikeFeedContent(rawText)) {
+                    return { feedText: rawText, fallbackHtml };
+                }
+                if (looksLikeHtmlDocument(rawText) && !fallbackHtml) {
+                    fallbackHtml = rawText;
+                }
+            }
+        } catch {
+            // ignore fallback failure
+        }
+        return { feedText: null, fallbackHtml };
+    }
+}
+
 export async function fetchAndParseRssFeed(
     rawUrl: string,
     timeoutMs = 10000,
@@ -510,77 +680,27 @@ export async function fetchAndParseRssFeed(
         throw new Error("有効な http(s):// のRSSフィードURLを入力してください。");
     }
 
-    const encoded = encodeURIComponent(safeUrl);
-    const candidates: Array<() => Promise<string>> = [
-        async () => {
-            const res = await fetchWithTimeout(safeUrl, timeoutMs);
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const text = await res.text();
-            if (!text.trim()) throw new Error("Empty response");
-            return text;
-        },
-        async () => {
-            const res = await fetchWithTimeout(`https://api.allorigins.win/get?url=${encoded}`, timeoutMs);
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = (await res.json()) as { contents?: string };
-            const text = typeof data?.contents === "string" ? data.contents : "";
-            if (!text.trim()) throw new Error("Empty AllOrigins contents");
-            return text;
-        },
-        async () => {
-            const res = await fetchWithTimeout(`https://api.codetabs.com/v1/proxy/?quest=${encoded}`, timeoutMs);
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const text = await res.text();
-            if (!text.trim()) throw new Error("Empty CodeTabs contents");
-            return text;
-        },
-        async () => {
-            const res = await fetchWithTimeout(`https://api.cors.lol/?url=${encoded}`, timeoutMs);
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const text = await res.text();
-            if (!text.trim()) throw new Error("Empty CORS.lol contents");
-            return text;
-        },
-    ];
-
-    let rawText = "";
-    try {
-        rawText = await Promise.any(candidates.map((fn) => fn()));
-    } catch {
-        const res = await fetchWithTimeout(`https://api.allorigins.win/raw?url=${encoded}`, timeoutMs);
-        if (!res.ok) {
-            throw new Error(`フィードの取得に失敗しました (HTTP ${res.status})。XML/JSON直接入力タブをお試しください。`);
-        }
-        rawText = await res.text();
+    const firstAttempt = await fetchRawFeedCandidates(safeUrl, timeoutMs);
+    if (firstAttempt.feedText) {
+        const parsed = parseRssFeedText(firstAttempt.feedText);
+        return { parsed, finalUrl: safeUrl };
     }
 
-    const parsed = parseRssFeedText(rawText);
-    return { parsed, finalUrl: safeUrl };
-}
+    if (firstAttempt.fallbackHtml) {
+        const discovered = discoverFeedLinksFromHtml(firstAttempt.fallbackHtml, safeUrl);
+        for (const candidateUrl of discovered.slice(0, 3)) {
+            const retry = await fetchRawFeedCandidates(candidateUrl, timeoutMs);
+            if (retry.feedText) {
+                const parsed = parseRssFeedText(retry.feedText);
+                return { parsed, finalUrl: candidateUrl };
+            }
+        }
+        throw new Error(
+            "指定されたURLはRSS/AtomフィードではなくHTMLページを返しました。フィード専用のURL（/feed や /rss.xml など）を指定するか、「XML / JSON 直接貼り付け」をお試しください。",
+        );
+    }
 
-export const SAMPLE_RSS_XML = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
-  <channel>
-    <title>BlossomsArchive Sample Feed</title>
-    <link>https://tools.blossomsarchive.com/</link>
-    <description>RSS 2.0 の動作確認用サンプルフィードです。</description>
-    <language>ja</language>
-    <lastBuildDate>Tue, 15 Dec 2026 08:30:00 +0900</lastBuildDate>
-    <item>
-      <title>ブラウザ完結で使える無料Webツール集</title>
-      <link>https://tools.blossomsarchive.com/</link>
-      <guid isPermaLink="false">ba-sample-1</guid>
-      <pubDate>Tue, 15 Dec 2026 08:00:00 +0900</pubDate>
-      <category>Webツール</category>
-      <description><![CDATA[<p>画像編集・動画編集・開発者向けツールを安全にブラウザ上で利用できます。</p>]]></description>
-    </item>
-    <item>
-      <title>RSSチェッカーを公開しました</title>
-      <link>https://tools.blossomsarchive.com/rss-checker/</link>
-      <guid isPermaLink="false">ba-sample-2</guid>
-      <pubDate>Mon, 14 Dec 2026 12:00:00 +0900</pubDate>
-      <category>更新情報</category>
-      <description>RSS 2.0 / Atom / JSON Feed の中身とバリデーション結果を一括確認できます。</description>
-    </item>
-  </channel>
-</rss>`;
+    throw new Error(
+        "フィードの取得に失敗しました。アクセス制限またはタイムアウトの可能性があります。「XML / JSON 直接貼り付け」タブをお試しください。",
+    );
+}

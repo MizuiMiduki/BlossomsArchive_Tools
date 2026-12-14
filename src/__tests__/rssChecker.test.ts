@@ -1,16 +1,40 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
-    SAMPLE_RSS_XML,
+    discoverFeedLinksFromHtml,
+    fetchAndParseRssFeed,
     parseRssFeedText,
     sanitizeFeedHttpUrl,
     stripMarkupToPlainText,
 } from "../utils/rssChecker";
 
+const TEST_RSS_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>BlossomsArchive Test Feed</title>
+    <link>https://tools.blossomsarchive.com/</link>
+    <description>RSS 2.0 テストフィード</description>
+    <item>
+      <title>ブラウザ完結で使える無料Webツール集</title>
+      <link>https://tools.blossomsarchive.com/</link>
+      <guid isPermaLink="false">ba-test-1</guid>
+      <pubDate>Tue, 15 Dec 2026 08:00:00 +0900</pubDate>
+      <description><![CDATA[<p>画像編集・動画編集・開発者向けツールを安全にブラウザ上で利用できます。</p>]]></description>
+    </item>
+    <item>
+      <title>RSSチェッカーを公開しました</title>
+      <link>https://tools.blossomsarchive.com/rss-checker/</link>
+      <guid isPermaLink="false">ba-test-2</guid>
+      <pubDate>Mon, 14 Dec 2026 12:00:00 +0900</pubDate>
+      <description>RSS 2.0 / Atom / JSON Feed の中身を確認できます。</description>
+    </item>
+  </channel>
+</rss>`;
+
 describe("rssChecker utils", () => {
-    it("RSS 2.0 サンプルを正しくパースし診断結果が生成されること", () => {
-        const parsed = parseRssFeedText(SAMPLE_RSS_XML);
+    it("RSS 2.0 フィードを正しくパースし診断結果が生成されること", () => {
+        const parsed = parseRssFeedText(TEST_RSS_XML);
         expect(parsed.format).toBe("RSS 2.0");
-        expect(parsed.title).toBe("BlossomsArchive Sample Feed");
+        expect(parsed.title).toBe("BlossomsArchive Test Feed");
         expect(parsed.items).toHaveLength(2);
         expect(parsed.items[0].title).toBe("ブラウザ完結で使える無料Webツール集");
         expect(parsed.items[0].summary).toContain("画像編集・動画編集・開発者向けツール");
@@ -68,6 +92,24 @@ describe("rssChecker utils", () => {
         expect(sanitizeFeedHttpUrl("https://example.com/feed.xml")).toBe("https://example.com/feed.xml");
         expect(stripMarkupToPlainText("<p>Hello <script>bad</script>World</p>")).toBe("Hello bad World");
         expect(stripMarkupToPlainText("&amp;lt;script&amp;gt;")).toBe("&lt;script&gt;");
+    });
+
+    it("HTMLページ内の alternate フィードリンクを自動検出し、HTMLエラー時に明確なエラーを返すこと", async () => {
+        const html = `<!doctype html><html><head><meta charset="utf-8"><link rel="alternate" type="application/rss+xml" href="/feed.xml"></head><body>hello</body></html>`;
+        expect(discoverFeedLinksFromHtml(html, "https://example.com/blog/")).toEqual([
+            "https://example.com/feed.xml",
+        ]);
+
+        const htmlOnly = `<!doctype html><html><head><meta charset="utf-8"></head><body>no feed</body></html>`;
+        vi.stubGlobal(
+            "fetch",
+            vi.fn(async () => new Response(htmlOnly, { status: 200, headers: { "content-type": "text/html" } })),
+        );
+
+        await expect(fetchAndParseRssFeed("https://example.com/no-feed")).rejects.toThrow(
+            /HTMLページを返しました/,
+        );
+        vi.unstubAllGlobals();
     });
 
     it("不正なXMLや空入力でエラーを送出し、不正日付にerror診断を出すこと", () => {

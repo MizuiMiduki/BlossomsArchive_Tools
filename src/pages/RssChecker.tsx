@@ -4,7 +4,6 @@ import BudouX from "../components/BudouX";
 import { usePageI18n } from "../i18n/index";
 import { playPageEntrance } from "../utils/animations";
 import {
-    SAMPLE_RSS_XML,
     fetchAndParseRssFeed,
     parseRssFeedText,
     type ParsedFeedResult,
@@ -89,12 +88,12 @@ export default function RssChecker() {
         }
     };
 
-    const handleParseRaw = (e?: Event, overrideText?: string) => {
+    const handleParseRaw = (e?: Event) => {
         e?.preventDefault();
         setErrorMessage("");
         setStatusMessage("");
         try {
-            const parsed = parseRssFeedText(overrideText ?? rawInput());
+            const parsed = parseRssFeedText(rawInput());
             setResult(parsed);
             setFetchedUrl("");
             setItemFilter("");
@@ -103,12 +102,6 @@ export default function RssChecker() {
             setResult(null);
             setErrorMessage(err instanceof Error ? err.message : "XML/JSONの解析に失敗しました。");
         }
-    };
-
-    const handleLoadSample = () => {
-        setInputMode("raw");
-        setRawInput(SAMPLE_RSS_XML);
-        handleParseRaw(undefined, SAMPLE_RSS_XML);
     };
 
     const handleFileUpload = async (file: File) => {
@@ -191,13 +184,6 @@ export default function RssChecker() {
                         </div>
 
                         <div class="ba-flex ba-flex-wrap ba-gap-2">
-                            <button
-                                type="button"
-                                class="ba-btn ba-btn-ghost ba-btn-sm"
-                                onClick={handleLoadSample}
-                            >
-                                サンプルを読み込む
-                            </button>
                             <button
                                 type="button"
                                 class="ba-btn ba-btn-ghost ba-btn-sm"
