@@ -53,6 +53,7 @@ const HealingSound = lazy(() => import("./pages/HealingSound"));
 const VideoEditor = lazy(() => import("./pages/VideoEditor"));
 const ImagePadding = lazy(() => import("./pages/ImagePadding"));
 const RssChecker = lazy(() => import("./pages/RssChecker"));
+const ColorPalette = lazy(() => import("./pages/ColorPalette"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -105,6 +106,7 @@ const baseRoutes = [
     { path: "/video-editor", component: VideoEditor },
     { path: "/image-padding", component: ImagePadding },
     { path: "/rss-checker", component: RssChecker },
+    { path: "/color-palette", component: ColorPalette },
 ];
 
 const allRoutes = [...baseRoutes];

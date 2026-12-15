@@ -67,6 +67,7 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/seo-checker": { category: "developer", icon: "search" },
     "/access-info": { category: "developer", icon: "radio" },
     "/rss-checker": { category: "developer", icon: "radio" },
+    "/color-palette": { category: "developer", icon: "layers" },
 
     // 音響・オーディオ
     "/bpm-calculator": { category: "audio", icon: "music" },

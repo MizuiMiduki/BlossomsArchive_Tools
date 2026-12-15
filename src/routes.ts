@@ -577,6 +577,21 @@ export const routes: Route[] = [
         ],
     },
     {
+        path: "/color-palette",
+        title: "色見本・カラーパレット作成",
+        description:
+            "任意のHEX・RGB・HSLカラーコードやカラーピッカーから、明度・彩度グラデーション、補色・類似色・トライアド等の配色見本とWCAGコントラスト比を一括生成できる無料ツールです。",
+        applicationCategory: "DesignApplication",
+        keywords: [
+            "色見本",
+            "カラーパレット",
+            "カラーコード",
+            "配色ツール",
+            "WCAGコントラスト",
+            "HEX変換",
+        ],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

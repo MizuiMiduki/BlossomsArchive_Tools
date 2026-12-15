@@ -1196,6 +1196,31 @@
         "ブログやサイトのRSS/Atomフィードの中身と記事一覧を確認したい",
         "RSS 2.0やJSON Feedに構文エラーや必須項目の抜けがないかチェックしたい"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:color-palette",
+      "displayName": "色見本・カラーパレット作成 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/color-palette",
+      "description": "任意のHEX・RGB・HSLカラーコードやカラーピッカーから、明度・彩度グラデーション、補色・類似色・トライアド等の配色見本とWCAGコントラスト比を一括生成できる無料ツールです。",
+      "capabilities": [
+        "ColorSwatchPreview",
+        "ColorHarmonyGeneration",
+        "WcagContrastCalculation"
+      ],
+      "tags": [
+        "色見本",
+        "カラーパレット",
+        "カラーコード",
+        "配色ツール",
+        "WCAGコントラスト"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-15T00:00:00Z",
+      "representativeQueries": [
+        "指定したカラーコードの色見本を大画面で確認し、補色やグラデーションを作りたい",
+        "HEXやRGBコードと背景色のWCAGコントラスト比を確認したい"
+      ]
     }
   ]
 }

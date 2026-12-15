@@ -1912,6 +1912,44 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["проверка RSS", "валидатор Atom", "JSON Feed", "XML лента"],
         },
     },
+    "/color-palette": {
+        ja: {
+            title: "色見本・カラーパレット作成",
+            description:
+                "任意のHEX・RGB・HSLカラーコードやカラーピッカーから、明度・彩度グラデーション、補色・類似色・トライアド等の配色見本とWCAGコントラスト比を一括生成できる無料ツールです。",
+            keywords: ["色見本", "カラーパレット", "カラーコード", "配色ツール", "WCAGコントラスト"],
+        },
+        en: {
+            title: "Color Swatch & Palette Generator",
+            description:
+                "Create full-viewport color swatches, 50-900 shade scales, color harmonies (complementary, analogous, triadic), and WCAG contrast checks from HEX/RGB/HSL.",
+            keywords: ["color swatch", "color palette", "hex picker", "WCAG contrast", "color harmony"],
+        },
+        ko: {
+            title: "색상 견본 · 컬러 팔레트 생성기",
+            description:
+                "HEX, RGB, HSL 색상 코드 또는 컬러 피커로 명도·채도 그라데이션, 보색·유사색·삼각 배색 견본과 WCAG 명암비를 한 번에 생성하는 무료 도구입니다.",
+            keywords: ["색상 견본", "컬러 팔레트", "배색 도구", "WCAG 명암비"],
+        },
+        "zh-hans": {
+            title: "色卡与调色板生成器",
+            description:
+                "通过 HEX、RGB、HSL 颜色代码或取色器，一键生成全屏色卡、50-900 渐变色阶、互补/类似/三元配色方案及 WCAG 对比度检测的免费在线工具。",
+            keywords: ["色卡", "调色板", "配色方案", "WCAG对比度"],
+        },
+        "zh-hant": {
+            title: "色票與調色盤產生器",
+            description:
+                "透過 HEX、RGB、HSL 色碼或選色器，一鍵產生全螢幕色票、50-900 漸層色階、互補/類似/三元配色方案與 WCAG 對比度檢測的免費線上工具。",
+            keywords: ["色票", "調色盤", "配色方案", "WCAG對比度"],
+        },
+        ru: {
+            title: "Палитра цветов и образцы оттенков",
+            description:
+                "Создавайте полноэкранные образцы цвета, шкалы оттенков 50–900, цветовые гармонии и проверяйте контрастность WCAG по кодам HEX, RGB и HSL.",
+            keywords: ["палитра цветов", "образцы цвета", "контраст WCAG", "цветовой круг"],
+        },
+    },
 };
 
 export function getLocalizedRouteMeta(

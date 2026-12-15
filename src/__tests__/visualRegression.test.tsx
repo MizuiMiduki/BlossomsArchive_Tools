@@ -51,6 +51,7 @@ import HealingSound from "../pages/HealingSound";
 import VideoEditor from "../pages/VideoEditor";
 import ImagePadding from "../pages/ImagePadding";
 import RssChecker from "../pages/RssChecker";
+import ColorPalette from "../pages/ColorPalette";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -255,6 +256,11 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/rss-checker",
         name: "RssChecker",
         component: RssChecker,
+    },
+    {
+        path: "/color-palette",
+        name: "ColorPalette",
+        component: ColorPalette,
     },
     { path: "/privacy", name: "PrivacyPolicy", component: PrivacyPolicy },
     { path: "/credits", name: "Credits", component: Credits },
