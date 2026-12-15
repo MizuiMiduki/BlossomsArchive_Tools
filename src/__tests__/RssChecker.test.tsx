@@ -27,6 +27,11 @@ const TEST_RSS_XML = `<?xml version="1.0" encoding="UTF-8"?>
 describe("RssChecker page", () => {
     beforeEach(() => {
         vi.restoreAllMocks();
+        try {
+            localStorage.clear();
+        } catch {
+            // ignore
+        }
     });
 
     it("XML直接貼り付けでパース・記事絞り込み・生ソース表示切替が動作しサンプルボタンが存在しないこと", async () => {
@@ -67,5 +72,16 @@ describe("RssChecker page", () => {
 
         expect(await screen.findByText("取得元: https://example.com/feed.xml")).toBeInTheDocument();
         expect(fetchSpy).toHaveBeenCalledWith("https://example.com/feed.xml");
+    });
+
+    it("入力したRSS URLがlocalStorageに保存され、再描画（リロード相当）後も復元されること", () => {
+        const firstRender = render(() => <RssChecker />);
+        const urlInput = screen.getByLabelText("RSSフィードのURL") as HTMLInputElement;
+        fireEvent.input(urlInput, { target: { value: "https://dic.nicovideo.jp/feed/rss/n/a" } });
+        firstRender.unmount();
+
+        render(() => <RssChecker />);
+        const restoredInput = screen.getByLabelText("RSSフィードのURL") as HTMLInputElement;
+        expect(restoredInput.value).toBe("https://dic.nicovideo.jp/feed/rss/n/a");
     });
 });

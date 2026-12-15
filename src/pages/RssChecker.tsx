@@ -11,6 +11,38 @@ import {
 
 type InputMode = "url" | "raw";
 
+const RSS_URL_STORAGE_KEY = "ba_tools_rss_checker_url_v1";
+
+function loadSavedFeedUrl(): string {
+    try {
+        if (typeof window !== "undefined") {
+            const paramUrl = new URLSearchParams(window.location.search).get("url");
+            if (paramUrl && paramUrl.trim()) {
+                return paramUrl.trim();
+            }
+        }
+        if (typeof localStorage !== "undefined") {
+            return localStorage.getItem(RSS_URL_STORAGE_KEY) || "";
+        }
+    } catch {
+        // ignore storage/location errors
+    }
+    return "";
+}
+
+function saveFeedUrl(value: string): void {
+    try {
+        if (typeof localStorage === "undefined") return;
+        if (value.trim()) {
+            localStorage.setItem(RSS_URL_STORAGE_KEY, value);
+        } else {
+            localStorage.removeItem(RSS_URL_STORAGE_KEY);
+        }
+    } catch {
+        // ignore storage errors
+    }
+}
+
 export default function RssChecker() {
     const { title, description } = usePageI18n("/rss-checker", {
         defaultTitle: "RSSチェッカー・フィード検証",
@@ -22,7 +54,7 @@ export default function RssChecker() {
     let fileInputRef: HTMLInputElement | undefined;
 
     const [inputMode, setInputMode] = createSignal<InputMode>("url");
-    const [feedUrl, setFeedUrl] = createSignal("");
+    const [feedUrl, setFeedUrl] = createSignal(loadSavedFeedUrl());
     const [rawInput, setRawInput] = createSignal("");
     const [itemFilter, setItemFilter] = createSignal("");
     const [showRawSource, setShowRawSource] = createSignal(false);
@@ -222,7 +254,11 @@ export default function RssChecker() {
                                 placeholder="https://example.com/feed.xml"
                                 aria-label="RSSフィードのURL"
                                 value={feedUrl()}
-                                onInput={(e) => setFeedUrl(e.currentTarget.value)}
+                                onInput={(e) => {
+                                    const val = e.currentTarget.value;
+                                    setFeedUrl(val);
+                                    saveFeedUrl(val);
+                                }}
                             />
                             <button
                                 type="submit"
