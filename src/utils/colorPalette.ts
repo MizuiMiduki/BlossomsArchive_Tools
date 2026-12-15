@@ -151,7 +151,7 @@ export function rgbToCmyk(rgb: RgbColor): CmykColor {
  */
 export function parseAnyColorInput(raw: string): string | null {
     const trimmed = raw.trim();
-    if (!trimmed) return null;
+    if (!trimmed || trimmed.length > 64) return null;
 
     // HEX (#fff, fff, #4338ca, 4338ca)
     if (/^#?[0-9a-fA-F]{3}$/.test(trimmed) || /^#?[0-9a-fA-F]{6}$/.test(trimmed)) {
@@ -159,26 +159,40 @@ export function parseAnyColorInput(raw: string): string | null {
         return rgb ? rgbToHex(rgb) : null;
     }
 
-    // rgb(r, g, b) または r, g, b
-    const rgbMatch = trimmed.match(/^(?:rgb\s*\(\s*)?(\d{1,3})\s*[,\s]\s*(\d{1,3})\s*[,\s]\s*(\d{1,3})\s*\)?$/i);
-    if (rgbMatch) {
-        const r = Number(rgbMatch[1]);
-        const g = Number(rgbMatch[2]);
-        const b = Number(rgbMatch[3]);
-        if (r <= 255 && g <= 255 && b <= 255) {
-            return rgbToHex({ r, g, b });
+    const lower = trimmed.toLowerCase();
+
+    // hsl(h, s%, l%) / hsl(h s% l%)
+    if (lower.startsWith("hsl(") && lower.endsWith(")")) {
+        const hslBody = trimmed.slice(4, -1).trim();
+        const parts = hslBody.split(/[\s,]+/).filter(Boolean);
+        if (parts.length === 3) {
+            const hRaw = parts[0].replace(/deg$/i, "");
+            const sRaw = parts[1].replace(/%$/, "");
+            const lRaw = parts[2].replace(/%$/, "");
+            if (
+                /^-?\d+(?:\.\d+)?$/.test(hRaw) &&
+                /^\d{1,3}(?:\.\d+)?$/.test(sRaw) &&
+                /^\d{1,3}(?:\.\d+)?$/.test(lRaw)
+            ) {
+                const h = Number(hRaw);
+                const s = Number(sRaw);
+                const l = Number(lRaw);
+                if (s <= 100 && l <= 100) {
+                    return hslToHex({ h, s, l });
+                }
+            }
         }
         return null;
     }
 
-    // hsl(h, s%, l%)
-    const hslMatch = trimmed.match(/^hsl\s*\(\s*(-?\d+(?:\.\d+)?)\s*(?:deg)?\s*[,\s]\s*(\d{1,3}(?:\.\d+)?)%?\s*[,\s]\s*(\d{1,3}(?:\.\d+)?)%?\s*\)$/i);
-    if (hslMatch) {
-        const h = Number(hslMatch[1]);
-        const s = Number(hslMatch[2]);
-        const l = Number(hslMatch[3]);
-        if (s <= 100 && l <= 100) {
-            return hslToHex({ h, s, l });
+    // rgb(r, g, b) または r, g, b
+    const isRgbFunc = lower.startsWith("rgb(") && lower.endsWith(")");
+    const rgbBody = isRgbFunc ? trimmed.slice(4, -1).trim() : trimmed;
+    const rgbParts = rgbBody.split(/[\s,]+/).filter(Boolean);
+    if (rgbParts.length === 3 && rgbParts.every((p) => /^\d{1,3}$/.test(p))) {
+        const [r, g, b] = rgbParts.map(Number);
+        if (r <= 255 && g <= 255 && b <= 255) {
+            return rgbToHex({ r, g, b });
         }
         return null;
     }

@@ -17,8 +17,10 @@ describe("colorPalette utils", () => {
         expect(parseAnyColorInput("rgb(255, 0, 128)")).toBe("#ff0080");
         expect(parseAnyColorInput("255, 0, 128")).toBe("#ff0080");
         expect(parseAnyColorInput("hsl(0, 100%, 50%)")).toBe("#ff0000");
+        expect(parseAnyColorInput("hsl(0deg 100% 50%)")).toBe("#ff0000");
         expect(parseAnyColorInput("invalid")).toBeNull();
         expect(parseAnyColorInput("rgb(300, 0, 0)")).toBeNull();
+        expect(parseAnyColorInput(`rgb(1${" ".repeat(10000)}2, 3)`)).toBeNull();
     });
 
     it("WCAGコントラスト比とアクセシブルな文字色を正しく計算すること", () => {
