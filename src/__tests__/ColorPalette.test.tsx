@@ -15,6 +15,7 @@ describe("ColorPalette page", () => {
 
         const stage = screen.getByRole("region", { name: "メイン色見本ビューポート" });
         expect(stage).toBeInTheDocument();
+        expect(stage.style.minHeight).toContain("100dvh");
 
         // 任意のカラーコード入力 (RGB形式)
         const codeInput = screen.getByLabelText("カラーコード入力 (HEX / RGB / HSL)") as HTMLInputElement;
@@ -27,9 +28,15 @@ describe("ColorPalette page", () => {
         fireEvent.click(screen.getByRole("button", { name: "#ff5500 を色見本帳から削除" }));
         expect(screen.queryByRole("button", { name: "保存色 #ff5500 を呼び出す" })).not.toBeInTheDocument();
 
-        // 全画面色見本表示のトグル
+        // 全画面色見本表示のトグル（全画面時はツールバーが消えること）
         fireEvent.click(screen.getByRole("button", { name: "全画面で色見本を見る" }));
         expect(screen.getByRole("button", { name: "通常表示に戻す" })).toBeInTheDocument();
+        expect(screen.queryByLabelText("カラーコード入力 (HEX / RGB / HSL)")).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "HEX コピー" })).not.toBeInTheDocument();
+
+        // 通常表示に戻すとツールバーが再表示されること
+        fireEvent.click(screen.getByRole("button", { name: "通常表示に戻す" }));
+        expect(screen.getByLabelText("カラーコード入力 (HEX / RGB / HSL)")).toBeInTheDocument();
 
         // トーンスウォッチクリックで色が変わること
         fireEvent.click(screen.getByRole("button", { name: /桜ピンク/ }));

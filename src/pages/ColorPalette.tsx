@@ -52,6 +52,15 @@ export default function ColorPalette() {
         if (containerRef) {
             playPageEntrance(containerRef, ".ba-card");
         }
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === "Escape" && isExpandedViewport()) {
+                setIsExpandedViewport(false);
+            }
+        };
+        window.addEventListener("keydown", handleKeyDown);
+        return () => {
+            window.removeEventListener("keydown", handleKeyDown);
+        };
     });
 
     const rgb = createMemo(() => hexToRgb(currentHex()) ?? { r: 67, g: 56, b: 202 });
@@ -136,11 +145,11 @@ export default function ColorPalette() {
 
     return (
         <div class="ba-page-container" ref={containerRef}>
-            <div class="ba-page-header" style={{ "margin-bottom": "0.75rem" }}>
-                <h1 class="ba-page-title">
+            <div class="ba-page-header" style={{ "margin-bottom": "0.5rem" }}>
+                <h1 class="ba-page-title" style={{ "font-size": "clamp(1.15rem, 2vw, 1.5rem)" }}>
                     <BudouX text={title()} />
                 </h1>
-                <p class="ba-page-description">
+                <p class="ba-sr-only">
                     <BudouX text={description()} />
                 </p>
             </div>
@@ -152,7 +161,7 @@ export default function ColorPalette() {
                     position: isExpandedViewport() ? "fixed" : "relative",
                     inset: isExpandedViewport() ? "0" : "auto",
                     "z-index": isExpandedViewport() ? 60 : "auto",
-                    "min-height": isExpandedViewport() ? "100dvh" : "clamp(420px, 72dvh, 780px)",
+                    "min-height": isExpandedViewport() ? "100dvh" : "max(520px, calc(100dvh - 8.5rem))",
                     background: currentHex(),
                     color: heroTextColor(),
                     "border-radius": isExpandedViewport() ? "0" : "16px",
@@ -187,27 +196,29 @@ export default function ColorPalette() {
                     </div>
 
                     <div class="ba-flex ba-flex-wrap ba-gap-2">
-                        <button
-                            type="button"
-                            class="ba-btn ba-btn-sm"
-                            onClick={() => void copyText(currentHex(), "HEX")}
-                        >
-                            HEX コピー
-                        </button>
-                        <button
-                            type="button"
-                            class="ba-btn ba-btn-sm"
-                            onClick={() => void copyText(rgbString(), "RGB")}
-                        >
-                            RGB コピー
-                        </button>
-                        <button
-                            type="button"
-                            class="ba-btn ba-btn-sm"
-                            onClick={() => void copyText(hslString(), "HSL")}
-                        >
-                            HSL コピー
-                        </button>
+                        <Show when={!isExpandedViewport()}>
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn-sm"
+                                onClick={() => void copyText(currentHex(), "HEX")}
+                            >
+                                HEX コピー
+                            </button>
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn-sm"
+                                onClick={() => void copyText(rgbString(), "RGB")}
+                            >
+                                RGB コピー
+                            </button>
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn-sm"
+                                onClick={() => void copyText(hslString(), "HSL")}
+                            >
+                                HSL コピー
+                            </button>
+                        </Show>
                         <button
                             type="button"
                             class="ba-btn ba-btn-sm"
@@ -218,7 +229,8 @@ export default function ColorPalette() {
                     </div>
                 </div>
 
-                {/* 下段：フロート操作バー（カラーコード入力・ピッカー・HSLスライダー・パレット） */}
+                {/* 下段：フロート操作バー（全画面表示時は非表示にして純粋な色見本のみ表示） */}
+                <Show when={!isExpandedViewport()}>
                 <div
                     class="ba-card"
                     style={{
@@ -348,6 +360,7 @@ export default function ColorPalette() {
                         </Show>
                     </div>
                 </div>
+                </Show>
             </section>
 
             {/* WCAG コントラスト確認 */}
