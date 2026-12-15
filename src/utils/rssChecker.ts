@@ -500,8 +500,34 @@ export function parseRssFeedText(rawInput: string): ParsedFeedResult {
     };
 }
 
+export function decodeProxyPayloadText(raw: string): string {
+    const trimmed = raw.trim();
+    if (!trimmed.startsWith("data:")) return raw;
+    const base64Marker = ";base64,";
+    const idx = trimmed.indexOf(base64Marker);
+    if (idx === -1) return raw;
+    const header = trimmed.slice(5, idx).toLowerCase();
+    const b64 = trimmed.slice(idx + base64Marker.length).trim();
+    try {
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+        }
+        const charsetMatch = header.match(/charset=([a-z0-9._-]+)/i);
+        const encoding = charsetMatch?.[1] || "utf-8";
+        try {
+            return new TextDecoder(encoding).decode(bytes);
+        } catch {
+            return new TextDecoder("utf-8").decode(bytes);
+        }
+    } catch {
+        return raw;
+    }
+}
+
 function looksLikeHtmlDocument(text: string): boolean {
-    const head = text.trimStart().slice(0, 512).toLowerCase();
+    const head = text.replace(/^\uFEFF/, "").trimStart().slice(0, 1024).toLowerCase();
     return (
         head.startsWith("<!doctype html") ||
         head.startsWith("<html") ||
@@ -510,14 +536,15 @@ function looksLikeHtmlDocument(text: string): boolean {
 }
 
 function looksLikeFeedContent(text: string): boolean {
-    const trimmed = text.trim();
+    const trimmed = text.replace(/^\uFEFF/, "").trim();
     if (!trimmed || looksLikeHtmlDocument(trimmed)) return false;
     if (trimmed.startsWith("{")) return true;
-    const head = trimmed.slice(0, 512).toLowerCase();
+    const head = trimmed.slice(0, 2048).toLowerCase();
     return (
         head.includes("<rss") ||
         head.includes("<feed") ||
         head.includes("<rdf:rdf") ||
+        head.includes("<channel>") ||
         head.startsWith("<?xml")
     );
 }
@@ -615,7 +642,8 @@ async function fetchRawFeedCandidates(
     const encoded = encodeURIComponent(safeUrl);
     let fallbackHtml: string | null = null;
 
-    const inspectText = (text: string): string => {
+    const inspectText = (rawText: string): string => {
+        const text = decodeProxyPayloadText(rawText);
         if (!text.trim()) throw new Error("Empty response");
         if (looksLikeFeedContent(text)) return text;
         if (looksLikeHtmlDocument(text) && !fallbackHtml) {
@@ -631,10 +659,20 @@ async function fetchRawFeedCandidates(
             return inspectText(await res.text());
         },
         async () => {
+            const res = await fetchWithTimeout(`https://api.allorigins.win/raw?url=${encoded}`, timeoutMs);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return inspectText(await res.text());
+        },
+        async () => {
             const res = await fetchWithTimeout(`https://api.allorigins.win/get?url=${encoded}`, timeoutMs);
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = (await res.json()) as { contents?: string };
             return inspectText(typeof data?.contents === "string" ? data.contents : "");
+        },
+        async () => {
+            const res = await fetchWithTimeout(`https://corsproxy.io/?url=${encoded}`, timeoutMs);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return inspectText(await res.text());
         },
         async () => {
             const res = await fetchWithTimeout(`https://api.codetabs.com/v1/proxy/?quest=${encoded}`, timeoutMs);
@@ -652,20 +690,6 @@ async function fetchRawFeedCandidates(
         const feedText = await Promise.any(candidates.map((fn) => fn()));
         return { feedText, fallbackHtml };
     } catch {
-        try {
-            const res = await fetchWithTimeout(`https://api.allorigins.win/raw?url=${encoded}`, timeoutMs);
-            if (res.ok) {
-                const rawText = await res.text();
-                if (looksLikeFeedContent(rawText)) {
-                    return { feedText: rawText, fallbackHtml };
-                }
-                if (looksLikeHtmlDocument(rawText) && !fallbackHtml) {
-                    fallbackHtml = rawText;
-                }
-            }
-        } catch {
-            // ignore fallback failure
-        }
         return { feedText: null, fallbackHtml };
     }
 }

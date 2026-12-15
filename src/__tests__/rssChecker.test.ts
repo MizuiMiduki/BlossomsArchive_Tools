@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+    decodeProxyPayloadText,
     discoverFeedLinksFromHtml,
     fetchAndParseRssFeed,
     parseRssFeedText,
@@ -109,6 +110,31 @@ describe("rssChecker utils", () => {
         await expect(fetchAndParseRssFeed("https://example.com/no-feed")).rejects.toThrow(
             /HTMLページを返しました/,
         );
+        vi.unstubAllGlobals();
+    });
+
+    it("AllOrigins の Base64 Data URI レスポンスを正しくUTF-8デコードしてパースできること", async () => {
+        const bytes = new TextEncoder().encode(TEST_RSS_XML);
+        let binary = "";
+        for (const b of bytes) binary += String.fromCharCode(b);
+        const dataUri = `data:application/rss+xml;charset=utf-8;base64,${btoa(binary)}`;
+
+        expect(decodeProxyPayloadText(dataUri)).toBe(TEST_RSS_XML);
+
+        vi.stubGlobal(
+            "fetch",
+            vi.fn(async (url: string | URL) => {
+                const parsedUrl = new URL(String(url));
+                if (parsedUrl.hostname === "api.allorigins.win" && parsedUrl.pathname === "/get") {
+                    return new Response(JSON.stringify({ contents: dataUri }), { status: 200 });
+                }
+                return new Response("Forbidden", { status: 403 });
+            }),
+        );
+
+        const res = await fetchAndParseRssFeed("https://example.com/feed.xml");
+        expect(res.parsed.title).toBe("BlossomsArchive Test Feed");
+        expect(res.parsed.items).toHaveLength(2);
         vi.unstubAllGlobals();
     });
 
