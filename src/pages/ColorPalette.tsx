@@ -1,4 +1,4 @@
-import { For, Show, createMemo, createSignal, onSettled } from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal, onSettled } from "solid-js";
 import AdSense from "../components/AdSense";
 import BudouX from "../components/BudouX";
 import { usePageI18n } from "../i18n/index";
@@ -66,6 +66,15 @@ export default function ColorPalette() {
             window.removeEventListener("keydown", handleKeyDown);
         };
     });
+
+    createEffect(
+        () => isExpandedViewport(),
+        (expanded) => {
+            if (!expanded) {
+                queueMicrotask(drawColorWheel);
+            }
+        },
+    );
 
     const rgb = createMemo(() => hexToRgb(currentHex()) ?? { r: 67, g: 56, b: 202 });
     const hsl = createMemo(() => rgbToHsl(rgb()));
@@ -221,34 +230,33 @@ export default function ColorPalette() {
                 </p>
             </div>
 
-            {/* ほぼ全ビューポートを占めるメイン色見本ステージ */}
+            {/* 何もない大面積メイン色見本ステージ */}
             <section
                 aria-label="メイン色見本ビューポート"
                 style={{
                     position: isExpandedViewport() ? "fixed" : "relative",
                     inset: isExpandedViewport() ? "0" : "auto",
                     "z-index": isExpandedViewport() ? 60 : "auto",
-                    "min-height": isExpandedViewport() ? "100dvh" : "max(520px, calc(100dvh - 8.5rem))",
+                    "min-height": isExpandedViewport() ? "100dvh" : "max(380px, calc(100dvh - 22rem))",
                     background: currentHex(),
                     color: heroTextColor(),
                     "border-radius": isExpandedViewport() ? "0" : "16px",
                     border: isExpandedViewport() ? "none" : "1px solid var(--ba-border)",
-                    padding: "clamp(1rem, 3vw, 2rem)",
-                    "margin-bottom": "1.25rem",
+                    padding: "clamp(1rem, 2.5vw, 1.75rem)",
+                    "margin-bottom": "0.85rem",
                     display: "flex",
                     "flex-direction": "column",
-                    "justify-content": "space-between",
-                    gap: "1.25rem",
+                    "justify-content": "flex-start",
                     transition: "background-color 0.12s ease",
                     "box-shadow": "var(--ba-shadow-md)",
                 }}
             >
-                {/* 上段：大画面カラーコード表示＆全画面切替 */}
+                {/* 上段のみ最小限のカラーコード表示＆全画面切替（下側は純粋な色面として空ける） */}
                 <div class="ba-flex ba-flex-wrap ba-items-start ba-justify-between ba-gap-3">
                     <div class="ba-flex ba-flex-col ba-gap-1">
                         <span
                             style={{
-                                "font-size": "clamp(2rem, 5.5vw, 3.75rem)",
+                                "font-size": "clamp(1.75rem, 4.5vw, 3.25rem)",
                                 "font-weight": 800,
                                 "line-height": 1.05,
                                 "letter-spacing": "-0.02em",
@@ -257,7 +265,7 @@ export default function ColorPalette() {
                         >
                             {currentHex().toUpperCase()}
                         </span>
-                        <span style={{ "font-size": "0.95rem", "font-family": "var(--ba-font-mono)" }}>
+                        <span style={{ "font-size": "0.9rem", "font-family": "var(--ba-font-mono)" }}>
                             {rgbString()} · {hslString()} · {cmykString()}
                         </span>
                     </div>
@@ -295,17 +303,15 @@ export default function ColorPalette() {
                         </button>
                     </div>
                 </div>
+            </section>
 
-                {/* 下段：フロート操作バー（全画面表示時は非表示にして純粋な色見本のみ表示） */}
-                <Show when={!isExpandedViewport()}>
-                <div
-                    class="ba-card"
+            {/* 色指定・操作パネル（色見本ステージの外に配置して色面の広さを確保） */}
+            <Show when={!isExpandedViewport()}>
+                <section
+                    aria-label="カラー指定とパレット操作"
+                    class="ba-card ba-mb-4"
                     style={{
-                        background: "var(--ba-surface)",
-                        color: "var(--ba-text)",
-                        opacity: 0.96,
-                        padding: "1rem",
-                        "border-radius": "12px",
+                        padding: "0.9rem 1rem",
                         display: "flex",
                         "flex-direction": "column",
                         gap: "0.75rem",
@@ -467,9 +473,8 @@ export default function ColorPalette() {
                             </p>
                         </Show>
                     </div>
-                </div>
-                </Show>
-            </section>
+                </section>
+            </Show>
 
             {/* WCAG コントラスト確認 */}
             <section class="ba-card ba-mb-4" aria-label="WCAGコントラスト比チェック">

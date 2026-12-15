@@ -16,6 +16,8 @@ describe("ColorPalette page", () => {
         const stage = screen.getByRole("region", { name: "メイン色見本ビューポート" });
         expect(stage).toBeInTheDocument();
         expect(stage.style.minHeight).toContain("100dvh");
+        const controls = screen.getByRole("region", { name: "カラー指定とパレット操作" });
+        expect(stage.contains(controls)).toBe(false);
 
         // 任意のカラーコード入力 (RGB形式)
         const codeInput = screen.getByLabelText("カラーコード入力 (HEX / RGB / HSL)") as HTMLInputElement;
