@@ -138,6 +138,47 @@ describe("rssChecker utils", () => {
         vi.unstubAllGlobals();
     });
 
+    it("RSS 1.0 (RDF) をパースでき、/rss-proxy.php が <?php を返した場合はフォールバックすること", async () => {
+        const rdfXml = `<?xml version="1.0" encoding="utf-8" ?>
+<rdf:RDF xmlns="http://purl.org/rss/1.0/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel rdf:about="https://example.com/">
+    <title>RDF Test Feed</title>
+    <link>https://example.com/</link>
+    <description>RSS 1.0 テスト</description>
+  </channel>
+  <item rdf:about="https://example.com/1">
+    <title>RDF Item 1</title>
+    <link>https://example.com/1</link>
+    <dc:date>2026-12-15T09:00:00+09:00</dc:date>
+    <description>RDF 本文</description>
+  </item>
+</rdf:RDF>`;
+
+        const parsedRdf = parseRssFeedText(rdfXml);
+        expect(parsedRdf.format).toBe("RSS 1.0 (RDF)");
+        expect(parsedRdf.items[0].title).toBe("RDF Item 1");
+
+        vi.stubGlobal(
+            "fetch",
+            vi.fn(async (url: string | URL) => {
+                const u = String(url);
+                if (u.startsWith("/rss-proxy.php")) {
+                    return new Response("<?php echo 'not executed';", { status: 200 });
+                }
+                const parsedUrl = new URL(u);
+                if (parsedUrl.hostname === "api.allorigins.win" && parsedUrl.pathname === "/raw") {
+                    return new Response(rdfXml, { status: 200 });
+                }
+                return new Response("Forbidden", { status: 403 });
+            }),
+        );
+
+        const fetched = await fetchAndParseRssFeed("https://example.com/rdf.xml");
+        expect(fetched.parsed.format).toBe("RSS 1.0 (RDF)");
+        expect(fetched.parsed.title).toBe("RDF Test Feed");
+        vi.unstubAllGlobals();
+    });
+
     it("不正なXMLや空入力でエラーを送出し、不正日付にerror診断を出すこと", () => {
         expect(() => parseRssFeedText("")).toThrow();
         expect(() => parseRssFeedText("<rss><channel><title>broken")).toThrow();

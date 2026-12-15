@@ -538,14 +538,15 @@ function looksLikeHtmlDocument(text: string): boolean {
 function looksLikeFeedContent(text: string): boolean {
     const trimmed = text.replace(/^\uFEFF/, "").trim();
     if (!trimmed || looksLikeHtmlDocument(trimmed)) return false;
+    const lowerHead = trimmed.slice(0, 2048).toLowerCase();
+    if (lowerHead.startsWith("<?php")) return false;
     if (trimmed.startsWith("{")) return true;
-    const head = trimmed.slice(0, 2048).toLowerCase();
     return (
-        head.includes("<rss") ||
-        head.includes("<feed") ||
-        head.includes("<rdf:rdf") ||
-        head.includes("<channel>") ||
-        head.startsWith("<?xml")
+        lowerHead.includes("<rss") ||
+        lowerHead.includes("<feed") ||
+        lowerHead.includes("<rdf:rdf") ||
+        lowerHead.includes("<channel>") ||
+        lowerHead.startsWith("<?xml")
     );
 }
 
@@ -654,6 +655,11 @@ async function fetchRawFeedCandidates(
 
     const candidates: Array<() => Promise<string>> = [
         async () => {
+            const res = await fetchWithTimeout(`/rss-proxy.php?url=${encoded}`, timeoutMs);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return inspectText(await res.text());
+        },
+        async () => {
             const res = await fetchWithTimeout(safeUrl, timeoutMs);
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return inspectText(await res.text());
@@ -668,21 +674,6 @@ async function fetchRawFeedCandidates(
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = (await res.json()) as { contents?: string };
             return inspectText(typeof data?.contents === "string" ? data.contents : "");
-        },
-        async () => {
-            const res = await fetchWithTimeout(`https://corsproxy.io/?url=${encoded}`, timeoutMs);
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            return inspectText(await res.text());
-        },
-        async () => {
-            const res = await fetchWithTimeout(`https://api.codetabs.com/v1/proxy/?quest=${encoded}`, timeoutMs);
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            return inspectText(await res.text());
-        },
-        async () => {
-            const res = await fetchWithTimeout(`https://api.cors.lol/?url=${encoded}`, timeoutMs);
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            return inspectText(await res.text());
         },
     ];
 
