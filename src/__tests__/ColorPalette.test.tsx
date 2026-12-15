@@ -38,6 +38,24 @@ describe("ColorPalette page", () => {
         fireEvent.click(screen.getByRole("button", { name: "通常表示に戻す" }));
         expect(screen.getByLabelText("カラーコード入力 (HEX / RGB / HSL)")).toBeInTheDocument();
 
+        // OS標準ピッカーボタンと色相環ホイールが存在し操作できること
+        expect(screen.getByRole("button", { name: "OS標準ピッカー" })).toBeInTheDocument();
+        const wheel = screen.getByLabelText("色相環カラーホイール") as HTMLCanvasElement;
+        vi.spyOn(wheel, "getBoundingClientRect").mockReturnValue({
+            left: 0,
+            top: 0,
+            width: 112,
+            height: 112,
+            right: 112,
+            bottom: 112,
+            x: 0,
+            y: 0,
+            toJSON: () => ({}),
+        });
+        fireEvent.pointerDown(wheel, { clientX: 112, clientY: 56 });
+        fireEvent.pointerUp(wheel);
+        expect(screen.getByText("#FF0000")).toBeInTheDocument();
+
         // トーンスウォッチクリックで色が変わること
         fireEvent.click(screen.getByRole("button", { name: /桜ピンク/ }));
         expect(screen.getByText("#F472B6")).toBeInTheDocument();

@@ -40,6 +40,9 @@ export default function ColorPalette() {
     });
 
     let containerRef: HTMLDivElement | undefined;
+    let colorInputRef: HTMLInputElement | undefined;
+    let wheelCanvasRef: HTMLCanvasElement | undefined;
+    let isDraggingWheel = false;
 
     const [currentHex, setCurrentHex] = createSignal("#4338ca");
     const [colorTextInput, setColorTextInput] = createSignal("#4338ca");
@@ -52,6 +55,7 @@ export default function ColorPalette() {
         if (containerRef) {
             playPageEntrance(containerRef, ".ba-card");
         }
+        drawColorWheel();
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.key === "Escape" && isExpandedViewport()) {
                 setIsExpandedViewport(false);
@@ -111,6 +115,69 @@ export default function ColorPalette() {
         setErrorMessage("");
         setCurrentHex(hex);
         setColorTextInput(hex);
+    };
+
+    const drawColorWheel = () => {
+        const canvas = wheelCanvasRef;
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        if (!ctx || typeof ctx.createImageData !== "function") return;
+        const size = canvas.width;
+        const radius = size / 2;
+        const imageData = ctx.createImageData(size, size);
+        const data = imageData.data;
+
+        for (let y = 0; y < size; y++) {
+            for (let x = 0; x < size; x++) {
+                const dx = x - radius;
+                const dy = y - radius;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist > radius) continue;
+                const angle = ((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360;
+                const sat = clampFinite((dist / radius) * 100, 0, 100, 100);
+                const hex = hslToHex({ h: angle, s: sat, l: 50 });
+                const c = hexToRgb(hex);
+                if (!c) continue;
+                const idx = (y * size + x) * 4;
+                data[idx] = c.r;
+                data[idx + 1] = c.g;
+                data[idx + 2] = c.b;
+                data[idx + 3] = 255;
+            }
+        }
+        ctx.putImageData(imageData, 0, 0);
+    };
+
+    const pickColorFromWheel = (clientX: number, clientY: number) => {
+        const canvas = wheelCanvasRef;
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const radius = rect.width / 2;
+        const dx = clientX - (rect.left + radius);
+        const dy = clientY - (rect.top + radius);
+        const dist = Math.min(radius, Math.sqrt(dx * dx + dy * dy));
+        const angle = ((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360;
+        const sat = clampFinite((dist / radius) * 100, 0, 100, 100);
+        const curL = hsl().l === 0 || hsl().l === 100 ? 50 : hsl().l;
+        const hex = hslToHex({ h: Math.round(angle), s: Math.round(sat), l: curL });
+        setErrorMessage("");
+        setCurrentHex(hex);
+        setColorTextInput(hex);
+    };
+
+    const openNativeColorPicker = () => {
+        const el = colorInputRef as (HTMLInputElement & { showPicker?: () => void }) | undefined;
+        if (!el) return;
+        if (typeof el.showPicker === "function") {
+            try {
+                el.showPicker();
+                return;
+            } catch {
+                // fallback to click
+            }
+        }
+        el.click();
     };
 
     const copyText = async (text: string, label: string) => {
@@ -248,13 +315,14 @@ export default function ColorPalette() {
                         <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
                             <span class="ba-sr-only">カラーピッカーで色を選択</span>
                             <input
+                                ref={colorInputRef}
                                 type="color"
                                 aria-label="カラーピッカーで色を選択"
                                 value={currentHex()}
                                 onInput={(e) => applyHex(e.currentTarget.value)}
                                 style={{
-                                    width: "52px",
-                                    height: "42px",
+                                    width: "46px",
+                                    height: "38px",
                                     border: "1px solid var(--ba-border)",
                                     "border-radius": "8px",
                                     padding: "2px",
@@ -262,7 +330,14 @@ export default function ColorPalette() {
                                 }}
                             />
                         </label>
-                        <div class="ba-flex-1" style={{ "min-width": "200px" }}>
+                        <button
+                            type="button"
+                            class="ba-btn ba-btn-ghost ba-btn-sm"
+                            onClick={openNativeColorPicker}
+                        >
+                            OS標準ピッカー
+                        </button>
+                        <div class="ba-flex-1" style={{ "min-width": "180px" }}>
                             <input
                                 type="text"
                                 class="ba-input ba-w-full"
@@ -281,43 +356,76 @@ export default function ColorPalette() {
                         </button>
                     </div>
 
-                    <div class="ba-grid ba-gap-2" style={{ "grid-template-columns": "repeat(auto-fit, minmax(180px, 1fr))" }}>
-                        <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
-                            <span style={{ width: "68px" }}>色相 H: {hsl().h}°</span>
-                            <input
-                                type="range"
-                                aria-label="色相 (Hue)"
-                                class="ba-flex-1"
-                                min="0"
-                                max="360"
-                                value={hsl().h}
-                                onInput={(e) => updateHslChannel("h", Number(e.currentTarget.value))}
+                    <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-4">
+                        <div style={{ position: "relative", width: "112px", height: "112px", "flex-shrink": 0 }}>
+                            <canvas
+                                ref={wheelCanvasRef}
+                                width={112}
+                                height={112}
+                                aria-label="色相環カラーホイール"
+                                onPointerDown={(e) => {
+                                    isDraggingWheel = true;
+                                    e.currentTarget.setPointerCapture?.(e.pointerId);
+                                    pickColorFromWheel(e.clientX, e.clientY);
+                                }}
+                                onPointerMove={(e) => {
+                                    if (!isDraggingWheel) return;
+                                    pickColorFromWheel(e.clientX, e.clientY);
+                                }}
+                                onPointerUp={() => {
+                                    isDraggingWheel = false;
+                                }}
+                                onPointerCancel={() => {
+                                    isDraggingWheel = false;
+                                }}
+                                style={{
+                                    width: "112px",
+                                    height: "112px",
+                                    "border-radius": "9999px",
+                                    cursor: "crosshair",
+                                    "touch-action": "none",
+                                    border: "1px solid var(--ba-border)",
+                                }}
                             />
-                        </label>
-                        <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
-                            <span style={{ width: "68px" }}>彩度 S: {hsl().s}%</span>
-                            <input
-                                type="range"
-                                aria-label="彩度 (Saturation)"
-                                class="ba-flex-1"
-                                min="0"
-                                max="100"
-                                value={hsl().s}
-                                onInput={(e) => updateHslChannel("s", Number(e.currentTarget.value))}
-                            />
-                        </label>
-                        <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
-                            <span style={{ width: "68px" }}>明度 L: {hsl().l}%</span>
-                            <input
-                                type="range"
-                                aria-label="明度 (Lightness)"
-                                class="ba-flex-1"
-                                min="0"
-                                max="100"
-                                value={hsl().l}
-                                onInput={(e) => updateHslChannel("l", Number(e.currentTarget.value))}
-                            />
-                        </label>
+                        </div>
+                        <div class="ba-flex ba-flex-col ba-gap-2 ba-flex-1" style={{ "min-width": "200px" }}>
+                            <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
+                                <span style={{ width: "68px" }}>色相 H: {hsl().h}°</span>
+                                <input
+                                    type="range"
+                                    aria-label="色相 (Hue)"
+                                    class="ba-flex-1"
+                                    min="0"
+                                    max="360"
+                                    value={hsl().h}
+                                    onInput={(e) => updateHslChannel("h", Number(e.currentTarget.value))}
+                                />
+                            </label>
+                            <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
+                                <span style={{ width: "68px" }}>彩度 S: {hsl().s}%</span>
+                                <input
+                                    type="range"
+                                    aria-label="彩度 (Saturation)"
+                                    class="ba-flex-1"
+                                    min="0"
+                                    max="100"
+                                    value={hsl().s}
+                                    onInput={(e) => updateHslChannel("s", Number(e.currentTarget.value))}
+                                />
+                            </label>
+                            <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
+                                <span style={{ width: "68px" }}>明度 L: {hsl().l}%</span>
+                                <input
+                                    type="range"
+                                    aria-label="明度 (Lightness)"
+                                    class="ba-flex-1"
+                                    min="0"
+                                    max="100"
+                                    value={hsl().l}
+                                    onInput={(e) => updateHslChannel("l", Number(e.currentTarget.value))}
+                                />
+                            </label>
+                        </div>
                     </div>
 
                     <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2">
