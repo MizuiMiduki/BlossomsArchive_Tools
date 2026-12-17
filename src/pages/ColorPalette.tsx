@@ -371,7 +371,11 @@ export default function ColorPalette() {
                                 aria-label="色相環カラーホイール"
                                 onPointerDown={(e) => {
                                     isDraggingWheel = true;
-                                    e.currentTarget.setPointerCapture?.(e.pointerId);
+                                    try {
+                                        e.currentTarget.setPointerCapture?.(e.pointerId);
+                                    } catch {
+                                        // ignore synthetic pointer events without active pointerId
+                                    }
                                     pickColorFromWheel(e.clientX, e.clientY);
                                 }}
                                 onPointerMove={(e) => {

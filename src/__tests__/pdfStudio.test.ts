@@ -113,6 +113,8 @@ describe("pdfStudio utilities", () => {
             createObjectURL: vi.fn(() => "blob:http://localhost/worker-or-img"),
             revokeObjectURL: vi.fn(),
         });
+        vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:http://localhost/locked-img");
+        vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
         vi.stubGlobal(
             "fetch",
             vi.fn().mockResolvedValue({
@@ -201,6 +203,8 @@ describe("pdfStudio utilities", () => {
             destroy: vi.fn(),
         }));
 
+        vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:http://localhost/locked-img");
+        vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
         vi.stubGlobal(
             "fetch",
             vi.fn().mockResolvedValue({

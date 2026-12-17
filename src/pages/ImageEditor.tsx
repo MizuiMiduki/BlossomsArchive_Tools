@@ -3,6 +3,7 @@ import AdSense from "../components/AdSense";
 import BudouX from "../components/BudouX";
 import { usePageI18n } from "../i18n/index";
 import { playPageEntrance } from "../utils/animations";
+import { safeSetPointerCapture } from "../utils/pointerCapture";
 import {
     detectMizunaQueryParam,
     getMizunaIncomingImage,
@@ -788,7 +789,7 @@ export default function ImageEditor() {
                 penStrokes: [...prev.penStrokes, newStroke],
             }));
             setDragState({ kind: "pen-draw", strokeId });
-            (e.currentTarget as HTMLElement)?.setPointerCapture?.(e.pointerId);
+            safeSetPointerCapture(e.currentTarget, e.pointerId);
             return;
         }
 
@@ -812,7 +813,7 @@ export default function ImageEditor() {
                     origX2: hit.x2,
                     origY2: hit.y2,
                 });
-                (e.currentTarget as HTMLElement)?.setPointerCapture?.(e.pointerId);
+                safeSetPointerCapture(e.currentTarget, e.pointerId);
                 return;
             }
 
@@ -835,7 +836,7 @@ export default function ImageEditor() {
             }));
             setSelectedShapeId(shapeId);
             setDragState({ kind: "shape-draw", shapeId });
-            (e.currentTarget as HTMLElement)?.setPointerCapture?.(e.pointerId);
+            safeSetPointerCapture(e.currentTarget, e.pointerId);
             return;
         }
 
@@ -847,7 +848,7 @@ export default function ImageEditor() {
                 currentX: pos.x,
                 currentY: pos.y,
             });
-            (e.currentTarget as HTMLElement)?.setPointerCapture?.(e.pointerId);
+            safeSetPointerCapture(e.currentTarget, e.pointerId);
             return;
         }
 
@@ -869,7 +870,7 @@ export default function ImageEditor() {
                     offsetX: pos.x - hit.x,
                     offsetY: pos.y - hit.y,
                 });
-                (e.currentTarget as HTMLElement)?.setPointerCapture?.(e.pointerId);
+                safeSetPointerCapture(e.currentTarget, e.pointerId);
             } else {
                 setSelectedFaceId(null);
             }
@@ -891,7 +892,7 @@ export default function ImageEditor() {
                     offsetX: pos.x - hit.x,
                     offsetY: pos.y - hit.y,
                 });
-                (e.currentTarget as HTMLElement)?.setPointerCapture?.(e.pointerId);
+                safeSetPointerCapture(e.currentTarget, e.pointerId);
             }
             return;
         }
@@ -911,7 +912,7 @@ export default function ImageEditor() {
                     offsetX: pos.x - hit.x,
                     offsetY: pos.y - hit.y,
                 });
-                (e.currentTarget as HTMLElement)?.setPointerCapture?.(e.pointerId);
+                safeSetPointerCapture(e.currentTarget, e.pointerId);
             }
         }
     };
@@ -1145,7 +1146,7 @@ export default function ImageEditor() {
         } else {
             setDragState({ kind: "crop-handle", corner: mode, startX: pos.x, startY: pos.y, startCrop });
         }
-        stageRef?.setPointerCapture?.(e.pointerId);
+        safeSetPointerCapture(stageRef, e.pointerId);
     };
 
     const setCropAspect = (aspect: CropAspectPreset) => {
@@ -1594,7 +1595,7 @@ export default function ImageEditor() {
                                                 setHistoryPast((past) => [...past.slice(-29), snapshot]);
                                                 setHistoryFuture([]);
                                                 setDragState({ kind: "face-resize", faceId: sel().id });
-                                                stageRef?.setPointerCapture?.(e.pointerId);
+                                                safeSetPointerCapture(stageRef, e.pointerId);
                                             }}
                                             style={{
                                                 position: "absolute",
@@ -1642,7 +1643,7 @@ export default function ImageEditor() {
                                                     setHistoryPast((past) => [...past.slice(-29), snapshot]);
                                                     setHistoryFuture([]);
                                                     setDragState({ kind: "shape-handle", shapeId: sel().id, endpoint });
-                                                    stageRef?.setPointerCapture?.(e.pointerId);
+                                                    safeSetPointerCapture(stageRef, e.pointerId);
                                                 }}
                                                 style={{
                                                     position: "absolute",
@@ -1679,7 +1680,7 @@ export default function ImageEditor() {
                                                             setHistoryPast((past) => [...past.slice(-29), snapshot]);
                                                             setHistoryFuture([]);
                                                             setDragState({ kind: "shape-tail", shapeId: sel().id });
-                                                            stageRef?.setPointerCapture?.(e.pointerId);
+                                                            safeSetPointerCapture(stageRef, e.pointerId);
                                                         }}
                                                         style={{
                                                             position: "absolute",

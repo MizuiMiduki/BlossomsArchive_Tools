@@ -104,6 +104,29 @@ describe("PhotoComposite", () => {
             }
         }
         vi.stubGlobal("Image", MockImage);
+        const baseCtx: Record<string, unknown> = {
+            getImageData: vi.fn(() => ({ data: new Uint8ClampedArray(16) })),
+            createImageData: vi.fn(() => ({ data: new Uint8ClampedArray(16) })),
+            createLinearGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
+            createRadialGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
+            imageSmoothingEnabled: true,
+            imageSmoothingQuality: "medium",
+            fillStyle: "",
+            strokeStyle: "",
+            globalAlpha: 1,
+            filter: "none",
+        };
+        const proxyCtx = new Proxy(baseCtx, {
+            get(target, prop: string) {
+                if (prop in target) return target[prop];
+                const fn = vi.fn();
+                target[prop] = fn;
+                return fn;
+            },
+        });
+        vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(
+            () => proxyCtx as unknown as CanvasRenderingContext2D,
+        );
         if (!URL.createObjectURL) {
             URL.createObjectURL = vi.fn(() => "blob:http://localhost/char");
         } else {

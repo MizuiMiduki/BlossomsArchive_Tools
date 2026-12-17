@@ -211,7 +211,11 @@ export default function YouTubeThumbnailViewer() {
             moved: false,
         };
         setIsPanning(true);
-        (e.currentTarget as HTMLElement)?.setPointerCapture?.(e.pointerId);
+        try {
+            (e.currentTarget as HTMLElement)?.setPointerCapture?.(e.pointerId);
+        } catch {
+            // ignore synthetic pointer events without active pointerId
+        }
     };
 
     const handleLightboxPointerMove = (e: PointerEvent) => {
