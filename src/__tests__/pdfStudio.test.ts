@@ -149,4 +149,84 @@ describe("pdfStudio utilities", () => {
         expect(images[0].height).toBe(100);
         vi.doUnmock("pdfjs-dist");
     });
+
+    it("パスワード付きPDFのパスワードをpdfjs-distへ渡して回転付き画像変換できること", async () => {
+        vi.unstubAllGlobals();
+        vi.resetModules();
+        const { convertPdfPagesToImages, isPdfPasswordException } = await import("../utils/pdfStudio");
+
+        expect(isPdfPasswordException({ name: "PasswordException", code: 1 })).toEqual({
+            isPasswordError: true,
+            incorrect: false,
+        });
+        expect(isPdfPasswordException({ name: "PasswordException", code: 2 })).toEqual({
+            isPasswordError: true,
+            incorrect: true,
+        });
+
+        const sources = new Map([
+            [
+                "src-pw",
+                {
+                    id: "src-pw",
+                    name: "locked.pdf",
+                    bytes: new Uint8Array([37, 80, 68, 70]),
+                    pageCount: 1,
+                    isEncrypted: true,
+                    password: "secret-pw",
+                },
+            ],
+        ]);
+        const pages = [
+            {
+                id: "p1",
+                sourceId: "src-pw",
+                sourceName: "locked.pdf",
+                sourcePageIndex: 0,
+                rotationDeg: 90 as const,
+                selected: true,
+                thumbnailUrl: null,
+            },
+        ];
+
+        const getDocumentSpy = vi.fn(() => ({
+            promise: Promise.resolve({
+                numPages: 1,
+                getPage: vi.fn().mockResolvedValue({
+                    rotate: 0,
+                    getViewport: vi.fn(() => ({ width: 300, height: 200 })),
+                    render: () => ({ promise: Promise.resolve() }),
+                }),
+            }),
+            destroy: vi.fn(),
+        }));
+
+        vi.stubGlobal(
+            "fetch",
+            vi.fn().mockResolvedValue({
+                ok: true,
+                text: async () => "/* pdf worker */",
+            }),
+        );
+        vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+            fillStyle: "",
+            fillRect: vi.fn(),
+        } as unknown as CanvasRenderingContext2D);
+        vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation((cb) => {
+            cb(new Blob(["img"], { type: "image/png" }));
+        });
+        vi.doMock("pdfjs-dist", () => ({
+            GlobalWorkerOptions: { workerSrc: "" },
+            getDocument: getDocumentSpy,
+        }));
+
+        const images = await convertPdfPagesToImages(sources, pages, "image/png", 1.5);
+        expect(getDocumentSpy).toHaveBeenCalledWith(
+            expect.objectContaining({ password: "secret-pw" }),
+        );
+        expect(images).toHaveLength(1);
+        expect(images[0].width).toBe(300);
+        vi.doUnmock("pdfjs-dist");
+        vi.unstubAllGlobals();
+    });
 });

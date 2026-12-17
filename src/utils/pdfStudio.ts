@@ -7,6 +7,38 @@ export interface PdfSourceFile {
     name: string;
     bytes: Uint8Array;
     pageCount: number;
+    isEncrypted?: boolean;
+    password?: string;
+}
+
+export class PdfPasswordRequiredError extends Error {
+    incorrectPassword: boolean;
+    constructor(incorrectPassword = false) {
+        super(
+            incorrectPassword
+                ? "PDFのパスワードが一致しません。"
+                : "このPDFはパスワードで保護されています。",
+        );
+        this.name = "PdfPasswordRequiredError";
+        this.incorrectPassword = incorrectPassword;
+    }
+}
+
+export function isPdfPasswordException(err: unknown): { isPasswordError: boolean; incorrect: boolean } {
+    if (!err || typeof err !== "object") {
+        return { isPasswordError: false, incorrect: false };
+    }
+    const e = err as { name?: string; code?: number; message?: string };
+    if (e.name === "PasswordException" || e.name === "PdfPasswordRequiredError") {
+        return {
+            isPasswordError: true,
+            incorrect: e.code === 2 || (e instanceof PdfPasswordRequiredError && e.incorrectPassword),
+        };
+    }
+    if (typeof e.message === "string" && e.message.toLowerCase().includes("password")) {
+        return { isPasswordError: true, incorrect: e.code === 2 };
+    }
+    return { isPasswordError: false, incorrect: false };
 }
 
 export interface PdfPageItem {
@@ -110,10 +142,28 @@ export function rotateDegreesCW(current: 0 | 90 | 180 | 270): 0 | 90 | 180 | 270
     return ((current + 90) % 360) as 0 | 90 | 180 | 270;
 }
 
-export async function getPdfPageCount(bytes: Uint8Array): Promise<number> {
-    const { PDFDocument } = await import("pdf-lib");
-    const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
-    return doc.getPageCount();
+export async function getPdfPageCount(bytes: Uint8Array, password?: string): Promise<number> {
+    const pdfjsLib = await loadPdfJs();
+    const loadingTask = pdfjsLib.getDocument({
+        data: bytes.slice(),
+        ...(password ? { password } : {}),
+    });
+    try {
+        const pdf = await loadingTask.promise;
+        return pdf.numPages;
+    } catch (err) {
+        const pwState = isPdfPasswordException(err);
+        if (pwState.isPasswordError) {
+            throw new PdfPasswordRequiredError(pwState.incorrect);
+        }
+        const { PDFDocument } = await import("pdf-lib");
+        const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
+        return doc.getPageCount();
+    } finally {
+        if (typeof loadingTask.destroy === "function") {
+            await loadingTask.destroy();
+        }
+    }
 }
 
 /**
@@ -209,10 +259,23 @@ async function loadPdfJs() {
 export async function renderPdfPageThumbnails(
     bytes: Uint8Array,
     maxPages = 100,
+    password?: string,
 ): Promise<Array<string | null>> {
     const pdfjsLib = await loadPdfJs();
-    const loadingTask = pdfjsLib.getDocument({ data: bytes.slice() });
-    const pdf = await loadingTask.promise;
+    const loadingTask = pdfjsLib.getDocument({
+        data: bytes.slice(),
+        ...(password ? { password } : {}),
+    });
+    let pdf;
+    try {
+        pdf = await loadingTask.promise;
+    } catch (err) {
+        const pwState = isPdfPasswordException(err);
+        if (pwState.isPasswordError) {
+            throw new PdfPasswordRequiredError(pwState.incorrect);
+        }
+        throw err;
+    }
     const count = Math.min(pdf.numPages, maxPages);
     const urls: Array<string | null> = [];
 
@@ -257,50 +320,94 @@ export async function convertPdfPagesToImages(
     }
 
     const safeScale = Number.isFinite(scale) ? Math.max(0.5, Math.min(3, scale)) : 1.5;
-    const mergedBytes = await buildPdfFromPageItems(sources, pages);
     const pdfjsLib = await loadPdfJs();
-    const loadingTask = pdfjsLib.getDocument({ data: mergedBytes });
-    const pdf = await loadingTask.promise;
+    const loadedDocs = new Map<
+        string,
+        {
+            pdf: Awaited<ReturnType<typeof pdfjsLib.getDocument>["promise"]>;
+            loadingTask: ReturnType<typeof pdfjsLib.getDocument>;
+        }
+    >();
 
     const ext = format === "image/jpeg" ? "jpg" : format === "image/webp" ? "webp" : "png";
     const quality = format === "image/png" ? undefined : 0.92;
     const output: ConvertedPdfImage[] = [];
 
-    for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-        const page = await pdf.getPage(pageNum);
-        const viewport = page.getViewport({ scale: safeScale });
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(viewport.width));
-        canvas.height = Math.max(1, Math.round(viewport.height));
-        const ctx = canvas.getContext("2d");
-        if (!ctx) continue;
+    try {
+        for (let idx = 0; idx < pages.length; idx++) {
+            const pageItem = pages[idx];
+            let entry = loadedDocs.get(pageItem.sourceId);
+            if (!entry) {
+                const srcFile = sources.get(pageItem.sourceId);
+                if (!srcFile) {
+                    throw new Error(`元PDFが見つかりません: ${pageItem.sourceName}`);
+                }
+                const loadingTask = pdfjsLib.getDocument({
+                    data: srcFile.bytes.slice(),
+                    ...(srcFile.password ? { password: srcFile.password } : {}),
+                });
+                try {
+                    const pdf = await loadingTask.promise;
+                    entry = { pdf, loadingTask };
+                    loadedDocs.set(pageItem.sourceId, entry);
+                } catch (err) {
+                    const pwState = isPdfPasswordException(err);
+                    if (pwState.isPasswordError) {
+                        throw new PdfPasswordRequiredError(pwState.incorrect);
+                    }
+                    throw err;
+                }
+            }
 
-        if (format === "image/jpeg") {
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            const targetPageNum = Math.max(1, Math.min(entry.pdf.numPages, pageItem.sourcePageIndex + 1));
+            const page = await entry.pdf.getPage(targetPageNum);
+            const baseRotate = typeof (page as { rotate?: number }).rotate === "number"
+                ? (page as { rotate: number }).rotate
+                : 0;
+            const viewport =
+                pageItem.rotationDeg !== 0
+                    ? page.getViewport({
+                          scale: safeScale,
+                          rotation: (baseRotate + pageItem.rotationDeg) % 360,
+                      })
+                    : page.getViewport({ scale: safeScale });
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(viewport.width));
+            canvas.height = Math.max(1, Math.round(viewport.height));
+            const ctx = canvas.getContext("2d");
+            if (!ctx) continue;
+
+            if (format === "image/jpeg") {
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+
+            await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+            const blob = await new Promise<Blob | null>((resolve) =>
+                canvas.toBlob((b) => resolve(b), format, quality),
+            );
+            if (!blob) continue;
+
+            const outputPageNumber = idx + 1;
+            const previewUrl = createSafeBlobUrl(blob);
+            output.push({
+                id: `pdf-img-${outputPageNumber}-${Date.now()}`,
+                pageNumber: outputPageNumber,
+                fileName: `pdf-page-${outputPageNumber}.${ext}`,
+                mimeType: format,
+                width: canvas.width,
+                height: canvas.height,
+                blob,
+                previewUrl,
+            });
         }
-
-        await page.render({ canvasContext: ctx, viewport, canvas }).promise;
-        const blob = await new Promise<Blob | null>((resolve) =>
-            canvas.toBlob((b) => resolve(b), format, quality),
-        );
-        if (!blob) continue;
-
-        const previewUrl = createSafeBlobUrl(blob);
-        output.push({
-            id: `pdf-img-${pageNum}-${Date.now()}`,
-            pageNumber: pageNum,
-            fileName: `pdf-page-${pageNum}.${ext}`,
-            mimeType: format,
-            width: canvas.width,
-            height: canvas.height,
-            blob,
-            previewUrl,
-        });
+    } finally {
+        for (const entry of loadedDocs.values()) {
+            if (typeof entry.loadingTask.destroy === "function") {
+                await entry.loadingTask.destroy();
+            }
+        }
     }
 
-    if (typeof loadingTask.destroy === "function") {
-        await loadingTask.destroy();
-    }
     return output;
 }

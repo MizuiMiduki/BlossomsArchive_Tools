@@ -9,6 +9,7 @@ import {
     type PdfSourceFile,
     type PdfPageItem,
     type ConvertedPdfImage,
+    isPdfPasswordException,
     triggerBlobDownload,
     parsePageRangeExpression,
     reorderPageItems,
@@ -19,6 +20,11 @@ import {
     renderPdfPageThumbnails,
     convertPdfPagesToImages,
 } from "../utils/pdfStudio";
+
+interface LockedPdfSource {
+    sourceId: string;
+    name: string;
+}
 
 export default function PdfStudio() {
     const { title: pageTitle, description } = usePageI18n("/pdf-studio", {
@@ -40,6 +46,9 @@ export default function PdfStudio() {
     const [draggedIndex, setDraggedIndex] = createSignal<number | null>(null);
     const [isBusy, setIsBusy] = createSignal<boolean>(false);
     const [statusMessage, setStatusMessage] = createSignal<string>("");
+    const [lockedSources, setLockedSources] = createSignal<LockedPdfSource[]>([]);
+    const [lockedErrors, setLockedErrors] = createSignal<Record<string, string>>({});
+    const [passwordInputs, setPasswordInputs] = createSignal<Record<string, string>>({});
 
     const selectedPages = createMemo(() => pages().filter((p) => p.selected));
     const targetPagesForAction = createMemo(() => {
@@ -67,6 +76,73 @@ export default function PdfStudio() {
         };
     });
 
+    const loadPagesFromSource = async (
+        sourceId: string,
+        fileName: string,
+        bytes: Uint8Array,
+        password?: string,
+    ): Promise<{ pages: PdfPageItem[]; needsPassword: boolean; incorrectPassword: boolean }> => {
+        let pageCount = 0;
+        try {
+            pageCount = await getPdfPageCount(bytes, password);
+        } catch (err) {
+            const pwState = isPdfPasswordException(err);
+            if (pwState.isPasswordError) {
+                sourcesMap.set(sourceId, {
+                    id: sourceId,
+                    name: fileName,
+                    bytes,
+                    pageCount: 0,
+                    isEncrypted: true,
+                });
+                return { pages: [], needsPassword: true, incorrectPassword: pwState.incorrect };
+            }
+            throw err;
+        }
+
+        let thumbnails: Array<string | null> = [];
+        try {
+            thumbnails = await renderPdfPageThumbnails(bytes, pageCount, password);
+        } catch (err) {
+            const pwState = isPdfPasswordException(err);
+            if (pwState.isPasswordError) {
+                sourcesMap.set(sourceId, {
+                    id: sourceId,
+                    name: fileName,
+                    bytes,
+                    pageCount,
+                    isEncrypted: true,
+                });
+                return { pages: [], needsPassword: true, incorrectPassword: pwState.incorrect };
+            }
+            thumbnails = new Array(pageCount).fill(null);
+        }
+
+        sourcesMap.set(sourceId, {
+            id: sourceId,
+            name: fileName,
+            bytes,
+            pageCount,
+            isEncrypted: Boolean(password),
+            password,
+        });
+
+        const builtPages: PdfPageItem[] = [];
+        for (let idx = 0; idx < pageCount; idx++) {
+            idCounter += 1;
+            builtPages.push({
+                id: `pdf-page-${idCounter}`,
+                sourceId,
+                sourceName: fileName,
+                sourcePageIndex: idx,
+                rotationDeg: 0,
+                selected: true,
+                thumbnailUrl: thumbnails[idx] ?? null,
+            });
+        }
+        return { pages: builtPages, needsPassword: false, incorrectPassword: false };
+    };
+
     const handlePdfFiles = async (fileList: FileList | null) => {
         if (!fileList || fileList.length === 0) return;
         setIsBusy(true);
@@ -74,6 +150,7 @@ export default function PdfStudio() {
 
         try {
             const addedPages: PdfPageItem[] = [];
+            const newlyLocked: LockedPdfSource[] = [];
             for (const file of Array.from(fileList)) {
                 const isPdf =
                     file.type === "application/pdf" ||
@@ -82,39 +159,28 @@ export default function PdfStudio() {
 
                 const buf = await file.arrayBuffer();
                 const bytes = new Uint8Array(buf);
-                const pageCount = await getPdfPageCount(bytes);
                 idCounter += 1;
                 const sourceId = `pdf-src-${idCounter}`;
-                sourcesMap.set(sourceId, {
-                    id: sourceId,
-                    name: file.name,
-                    bytes,
-                    pageCount,
-                });
-
-                let thumbnails: Array<string | null> = [];
-                try {
-                    thumbnails = await renderPdfPageThumbnails(bytes, pageCount);
-                } catch {
-                    thumbnails = new Array(pageCount).fill(null);
-                }
-
-                for (let idx = 0; idx < pageCount; idx++) {
-                    idCounter += 1;
-                    addedPages.push({
-                        id: `pdf-page-${idCounter}`,
-                        sourceId,
-                        sourceName: file.name,
-                        sourcePageIndex: idx,
-                        rotationDeg: 0,
-                        selected: true,
-                        thumbnailUrl: thumbnails[idx] ?? null,
-                    });
+                const res = await loadPagesFromSource(sourceId, file.name, bytes);
+                if (res.needsPassword) {
+                    newlyLocked.push({ sourceId, name: file.name });
+                } else {
+                    addedPages.push(...res.pages);
                 }
             }
 
-            if (addedPages.length === 0) {
+            if (newlyLocked.length > 0) {
+                setLockedSources((prev) => [...prev, ...newlyLocked]);
+            }
+
+            if (addedPages.length === 0 && newlyLocked.length === 0) {
                 setStatusMessage("有効なPDFファイルが見つかりませんでした。");
+            } else if (newlyLocked.length > 0) {
+                setStatusMessage(
+                    addedPages.length > 0
+                        ? `${addedPages.length}ページを追加しました。パスワード付きPDF（${newlyLocked.length}件）のパスワードを入力してください。`
+                        : "パスワードで保護されたPDFを検出しました。下の入力欄からロックを解除してください。",
+                );
             } else {
                 setPages((prev) => [...prev, ...addedPages]);
                 setStatusMessage(`${addedPages.length}ページを追加しました。`);
@@ -125,6 +191,49 @@ export default function PdfStudio() {
         } finally {
             setIsBusy(false);
             if (fileInputRef) fileInputRef.value = "";
+        }
+    };
+
+    const unlockLockedSource = async (sourceId: string) => {
+        const src = sourcesMap.get(sourceId);
+        if (!src) return;
+        const pw = passwordInputs()[sourceId] ?? "";
+        if (!pw) {
+            setLockedErrors((prev) => ({
+                ...prev,
+                [sourceId]: "パスワードを入力してください。",
+            }));
+            return;
+        }
+        setIsBusy(true);
+        try {
+            const res = await loadPagesFromSource(sourceId, src.name, src.bytes, pw);
+            if (res.needsPassword) {
+                setLockedErrors((prev) => ({
+                    ...prev,
+                    [sourceId]: "パスワードが一致しません。もう一度ご確認ください。",
+                }));
+                setStatusMessage(`${src.name} のパスワードが一致しませんでした。`);
+                return;
+            }
+            setLockedSources((prev) => prev.filter((item) => item.sourceId !== sourceId));
+            setLockedErrors((prev) => {
+                const next = { ...prev };
+                delete next[sourceId];
+                return next;
+            });
+            setPasswordInputs((prev) => {
+                const next = { ...prev };
+                delete next[sourceId];
+                return next;
+            });
+            setPages((prev) => [...prev, ...res.pages]);
+            setStatusMessage(`${src.name}（${res.pages.length}ページ）のロックを解除しました。`);
+        } catch (err) {
+            const msg = err instanceof Error ? err.message : "ロック解除に失敗しました。";
+            setStatusMessage(`PDFロック解除エラー: ${msg}`);
+        } finally {
+            setIsBusy(false);
         }
     };
 
@@ -198,6 +307,9 @@ export default function PdfStudio() {
         sourcesMap.clear();
         setPages([]);
         setConvertedImages([]);
+        setLockedSources([]);
+        setLockedErrors({});
+        setPasswordInputs({});
         setStatusMessage("すべてのページをクリアしました。");
     };
 
@@ -362,6 +474,57 @@ export default function PdfStudio() {
                     <p class="ba-text-sm ba-font-semibold" role="status">
                         {statusMessage()}
                     </p>
+                </Show>
+
+                <Show when={lockedSources().length > 0}>
+                    <div
+                        class="ba-stack-2"
+                        style={{
+                            padding: "0.75rem",
+                            "border-radius": "8px",
+                            border: "1px solid var(--ba-border)",
+                            background: "var(--ba-surface-2)",
+                        }}
+                    >
+                        <p class="ba-text-sm ba-font-semibold" style={{ margin: 0 }}>
+                            パスワード保護されたPDFのロック解除（画像変換対応）
+                        </p>
+                        <For each={lockedSources()}>
+                            {(locked) => (
+                                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                                    <span class="ba-text-xs ba-font-semibold">{locked.name}</span>
+                                    <input
+                                        type="password"
+                                        class="ba-input ba-input--sm"
+                                        style={{ "min-width": "180px", flex: "1 1 180px" }}
+                                        placeholder="PDFのパスワードを入力"
+                                        aria-label={`${locked.name} のPDFパスワード`}
+                                        value={passwordInputs()[locked.sourceId] ?? ""}
+                                        onInput={(e) => {
+                                            const val = e.currentTarget.value;
+                                            setPasswordInputs((prev) => ({
+                                                ...prev,
+                                                [locked.sourceId]: val,
+                                            }));
+                                        }}
+                                    />
+                                    <button
+                                        type="button"
+                                        class="ba-btn ba-btn--sm ba-btn--primary"
+                                        disabled={isBusy()}
+                                        onClick={() => void unlockLockedSource(locked.sourceId)}
+                                    >
+                                        ロック解除して読み込む
+                                    </button>
+                                    <Show when={lockedErrors()[locked.sourceId]}>
+                                        <span class="ba-text-xs" role="alert" style={{ color: "#dc2626" }}>
+                                            {lockedErrors()[locked.sourceId]}
+                                        </span>
+                                    </Show>
+                                </div>
+                            )}
+                        </For>
+                    </div>
                 </Show>
             </section>
 

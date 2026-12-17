@@ -1,6 +1,7 @@
 import { render, screen, fireEvent, waitFor } from "@solidjs/testing-library";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { PDFDocument } from "pdf-lib";
+import * as pdfjsLib from "pdfjs-dist";
 import PdfStudio from "../pages/PdfStudio";
 
 vi.mock("pdfjs-dist", () => ({
@@ -99,5 +100,73 @@ describe("PdfStudio Page", () => {
         fireEvent.click(downloadButtons[0]);
         fireEvent.click(downloadButtons[1]);
         expect(clickSpy).toHaveBeenCalledTimes(3);
+    });
+
+    it("パスワード保護PDFを読み込むとパスワード入力UIが表示され、解除後に画像変換できること", async () => {
+        if (!URL.createObjectURL) {
+            URL.createObjectURL = vi.fn(() => "blob:http://localhost/locked-pdf");
+        } else {
+            vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:http://localhost/locked-pdf");
+        }
+        vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(
+            () =>
+                ({
+                    fillStyle: "",
+                    fillRect: vi.fn(),
+                    drawImage: vi.fn(),
+                }) as unknown as CanvasRenderingContext2D,
+        );
+        vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation((cb) => {
+            cb(new Blob(["img"], { type: "image/png" }));
+        });
+
+        vi.mocked(pdfjsLib.getDocument).mockImplementation(((opts: { password?: string }) => {
+            if (opts?.password !== "secret123") {
+                return {
+                    promise: Promise.reject({
+                        name: "PasswordException",
+                        code: opts?.password ? 2 : 1,
+                    }),
+                };
+            }
+            return {
+                promise: Promise.resolve({
+                    numPages: 2,
+                    getPage: async () => ({
+                        getViewport: () => ({ width: 200, height: 300 }),
+                        render: () => ({ promise: Promise.resolve() }),
+                    }),
+                    destroy: async () => {},
+                }),
+            };
+        }) as unknown as typeof pdfjsLib.getDocument);
+
+        render(() => <PdfStudio />);
+        const pdfFile = await makeTestPdfFile("protected.pdf", 2);
+        Object.defineProperty(pdfFile, "arrayBuffer", {
+            value: async () => new Uint8Array([37, 80, 68, 70]).buffer,
+        });
+
+        const input = screen.getByLabelText("PDFファイルを選択") as HTMLInputElement;
+        fireEvent.change(input, { target: { files: [pdfFile] } });
+
+        const pwInput = (await screen.findByLabelText("protected.pdf のPDFパスワード")) as HTMLInputElement;
+        fireEvent.input(pwInput, { target: { value: "wrong-pw" } });
+        fireEvent.click(screen.getByRole("button", { name: "ロック解除して読み込む" }));
+        expect(await screen.findByText("パスワードが一致しません。もう一度ご確認ください。")).toBeInTheDocument();
+
+        fireEvent.input(pwInput, { target: { value: "secret123" } });
+        fireEvent.click(screen.getByRole("button", { name: "ロック解除して読み込む" }));
+
+        await waitFor(() => {
+            expect(screen.getByText("読込済み: 2 ページ")).toBeInTheDocument();
+        });
+
+        fireEvent.click(screen.getByRole("button", { name: "選択ページを画像に変換する" }));
+        await waitFor(() => {
+            expect(
+                screen.getByText(/変換済み画像（2枚・何度でもダウンロード可能）/),
+            ).toBeInTheDocument();
+        });
     });
 });
