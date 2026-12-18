@@ -8,7 +8,7 @@ overrides:
   electron-to-chromium: 1.5.408
   node-releases: 2.0.53
   source-map-js: ^1.2.2
-  seroval: ^1.7.3
+  seroval: ^1.9.4
   undici: ^8.12.3
   update-browserslist-db: 1.3.1
   yaml: ^2.8.3
@@ -1655,7 +1655,7 @@ packages:
     resolution: {integrity: sha512-tu5L02e0+ebhJpw7ODw10mUvGiRiAJxswfW8qqNEyCA+FjXGOutG48e3sp/kkMY9Fs9xrBVs+JI94SNstRTpDw==}
     engines: {node: '>=20'}
     peerDependencies:
-      seroval: ^1.7.3
+      seroval: ^1.9.4
 
   seroval@1.9.4:
     resolution: {integrity: sha512-BJkJTbVUlkbQhP5E2ItIL5Ud5wb3wpJTBC0u1SjD/Ga64rhd1pE5M3vUsf8MjNG+neFgJod0zYobrW815qOw4w==}

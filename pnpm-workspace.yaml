@@ -22,7 +22,7 @@ overrides:
   electron-to-chromium: 1.5.408
   node-releases: 2.0.53
   source-map-js: ^1.2.2
-  seroval: '^1.7.3'
+  seroval: '^1.9.4'
   undici: ^8.12.3
   update-browserslist-db: 1.3.1
   yaml: ^2.8.3
