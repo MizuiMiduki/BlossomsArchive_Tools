@@ -108,3 +108,22 @@ pnpm run type-check && pnpm test && pnpm run build
 3. **作業完了基準**:
    - 最新の CI 監査で全76パターン（ライト/ダーク × モバイル/デスクトップ）において Lighthouse 100/100 満点の回復が確認され、関連する Issue がすべて自動クローズ（Open Issue が 0 件）されたことをもって作業完了とします。
 
+---
+
+## 7. シンプル＆統一 UI 設計規約（Exifフレーム・画像加工・動画編集を除く全ツール共通）
+
+UX の再現性と一貫性を担保するため、専用ワークスペースを持つ3ツール（`/exif-frame`, `/image-editor`, `/video-editor`）を除くすべてのツールは、共通コンポーネント [SimpleToolLayout.tsx](file:///Users/mizui_miduki/Documents/GitHub/BlossomsArchive_Tools/src/components/SimpleToolLayout.tsx) を基盤とした以下の設計思想に準拠してください。
+
+1. **2カラム即応レイアウト (`SimpleToolLayout`)**:
+   - 左カラム（モバイル時は先頭）に **結果／プレビュー・主アクション（保存／コピー等）・ステータス・アイコンのみの SNS シェアバー** を配置し、操作結果へ即座にアクセスできるようにする。
+   - 右カラムに **操作コントロール** を配置する。
+2. **ワンタップ操作の優先**:
+   - 頻出の選択肢（プリセット、色、モード、形式等）はドロップダウン（`<select>`）や大量のスライダーではなく、大きめのワンタップピルボタン（`.ba-btn--sm` / `.ba-btn--xs`）やカラースウォッチで直感的に選べるようにする。
+3. **詳細設定の折りたたみ (`<details class="ba-details">`)**:
+   - 細かい数値パラメータ・出力解像度・高度なオプションは `<details class="ba-details">` 内に折りたたみ、初期画面をシンプルに保つ。
+4. **アイコンのみの SNS 共有 (`SnsShareIconBar`)**:
+   - SNS 共有ボタンを配置する場合は `SnsShareIconBar` を使用し、`ba-btn--square ba-btn--sm` + `aria-label` + `rel="noopener noreferrer"` によるアイコンのみ表示に統一する。
+5. **`.ba-*` デザインシステム準拠**:
+   - 未定義の外部フレームワーククラス（DaisyUI 等）に依存せず、`src/styles/app.css` の `.ba-*` クラスおよび CSS 変数（`--ba-surface`, `--ba-border-strong`, `--ba-primary` 等）を使用してライト／ダーク両テーマのコントラスト比 4.5:1 以上を保証する。
+
+
