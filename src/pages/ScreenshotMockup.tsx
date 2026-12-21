@@ -19,9 +19,9 @@ import {
 
 export default function ScreenshotMockup() {
     const { title, description } = usePageI18n("/screenshot-mockup", {
-        defaultTitle: "スクショ美化・モックアップ生成",
+        defaultTitle: "モックアップ画像ジェネレーター",
         defaultDescription:
-            "スクリーンショットにmacOS風ウィンドウ枠・スマホ枠・グラデーション背景・立体シャドウを1タップで合成し、PNG/WebP画像としてブラウザ完結で保存できる無料ツールです。",
+            "スクリーンショットや画像にウィンドウ枠・ブラウザ枠・スマホ枠・グラデーション背景・立体シャドウを1タップで合成し、PNG/WebP画像として保存できる無料ツールです。",
     });
 
     let containerRef: HTMLDivElement | undefined;

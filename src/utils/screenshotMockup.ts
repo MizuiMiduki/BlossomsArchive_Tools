@@ -7,7 +7,7 @@ export type MockupBgPresetId =
     | "light"
     | "transparent";
 
-export type MockupFrameStyle = "none" | "macos" | "browser" | "phone";
+export type MockupFrameStyle = "none" | "window_dots" | "window_classic" | "browser" | "phone";
 export type MockupAspectRatio = "auto" | "16:9" | "4:3" | "1:1" | "9:16";
 
 export interface MockupBgPreset {
@@ -28,7 +28,8 @@ export const MOCKUP_BG_PRESETS: MockupBgPreset[] = [
 ];
 
 export const MOCKUP_FRAME_STYLES: Array<{ id: MockupFrameStyle; label: string }> = [
-    { id: "macos", label: "macOS風" },
+    { id: "window_dots", label: "丸ボタン枠" },
+    { id: "window_classic", label: "標準ウィンドウ枠" },
     { id: "browser", label: "ブラウザ枠" },
     { id: "phone", label: "スマホ枠" },
     { id: "none", label: "枠なし" },
@@ -55,7 +56,7 @@ export interface MockupConfig {
 export function createDefaultMockupConfig(): MockupConfig {
     return {
         bgPreset: "ocean",
-        frameStyle: "macos",
+        frameStyle: "window_dots",
         aspectRatio: "auto",
         paddingPercent: 12,
         cornerRadius: 16,
@@ -155,7 +156,7 @@ export function renderScreenshotMockup(
     config: MockupConfig,
 ): { width: number; height: number } {
     const headerH =
-        config.frameStyle === "macos"
+        config.frameStyle === "window_dots" || config.frameStyle === "window_classic"
             ? Math.max(28, Math.round(imgWidth * 0.032))
             : config.frameStyle === "browser"
               ? Math.max(38, Math.round(imgWidth * 0.044))
@@ -220,19 +221,63 @@ export function renderScreenshotMockup(
     const scaledHeaderH = headerH * scale;
     const scaledBezel = phoneBezel * scale;
 
-    if (config.frameStyle === "macos" || config.frameStyle === "browser") {
+    if (
+        config.frameStyle === "window_dots" ||
+        config.frameStyle === "window_classic" ||
+        config.frameStyle === "browser"
+    ) {
         ctx.fillStyle = "#f1f5f9";
         ctx.fillRect(frameX, frameY, drawFrameW, scaledHeaderH);
 
-        const dotR = Math.max(3, scaledHeaderH * 0.16);
         const dotY = frameY + scaledHeaderH / 2;
-        const dotStartX = frameX + scaledHeaderH * 0.55;
-        const dotColors = ["#ef4444", "#f59e0b", "#22c55e"];
-        for (let i = 0; i < 3; i++) {
+
+        if (config.frameStyle === "window_classic") {
+            // Classic right-aligned minimize, maximize, close vector controls
+            ctx.strokeStyle = "#e2e8f0";
+            ctx.lineWidth = 1;
             ctx.beginPath();
-            ctx.arc(dotStartX + i * dotR * 3.1, dotY, dotR, 0, Math.PI * 2);
-            ctx.fillStyle = dotColors[i];
-            ctx.fill();
+            ctx.moveTo(frameX, frameY + scaledHeaderH);
+            ctx.lineTo(frameX + drawFrameW, frameY + scaledHeaderH);
+            ctx.stroke();
+
+            const iconSize = Math.max(6, scaledHeaderH * 0.28);
+            const btnGap = iconSize * 2.4;
+            const rightPad = scaledHeaderH * 0.65;
+            const closeX = frameX + drawFrameW - rightPad;
+            const maxX = closeX - btnGap;
+            const minX = maxX - btnGap;
+            const half = iconSize / 2;
+
+            ctx.strokeStyle = "#475569";
+            ctx.lineWidth = Math.max(1.2, scaledHeaderH * 0.055);
+            ctx.lineCap = "round";
+
+            // Minimize (─)
+            ctx.beginPath();
+            ctx.moveTo(minX - half, dotY);
+            ctx.lineTo(minX + half, dotY);
+            ctx.stroke();
+
+            // Maximize (□)
+            ctx.strokeRect(maxX - half, dotY - half, iconSize, iconSize);
+
+            // Close (×)
+            ctx.beginPath();
+            ctx.moveTo(closeX - half, dotY - half);
+            ctx.lineTo(closeX + half, dotY + half);
+            ctx.moveTo(closeX + half, dotY - half);
+            ctx.lineTo(closeX - half, dotY + half);
+            ctx.stroke();
+        } else {
+            const dotR = Math.max(3, scaledHeaderH * 0.16);
+            const dotStartX = frameX + scaledHeaderH * 0.55;
+            const dotColors = ["#ef4444", "#f59e0b", "#22c55e"];
+            for (let i = 0; i < 3; i++) {
+                ctx.beginPath();
+                ctx.arc(dotStartX + i * dotR * 3.1, dotY, dotR, 0, Math.PI * 2);
+                ctx.fillStyle = dotColors[i];
+                ctx.fill();
+            }
         }
 
         if (config.frameStyle === "browser") {

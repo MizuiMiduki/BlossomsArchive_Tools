@@ -1249,15 +1249,15 @@
     },
     {
       "identifier": "urn:air:tools.blossomsarchive.com:webtools:screenshot-mockup",
-      "displayName": "スクショ美化・モックアップ生成 | BlossomsArchive Tools",
+      "displayName": "モックアップ画像ジェネレーター | BlossomsArchive Tools",
       "type": "application/agent-skills+md",
       "url": "https://tools.blossomsarchive.com/screenshot-mockup",
-      "description": "スクリーンショットにmacOS風ウィンドウ枠・スマホ枠・グラデーション背景・立体シャドウを1タップで合成し、PNG/WebP画像としてブラウザ完結で保存できる無料ツールです。",
-      "capabilities": ["ScreenshotBeautification", "DeviceFrameMockup"],
-      "tags": ["スクショ美化", "モックアップ生成", "デバイス枠"],
+      "description": "スクリーンショットや画像にウィンドウ枠・ブラウザ枠・スマホ枠・グラデーション背景・立体シャドウを1タップで合成し、PNG/WebP画像として保存できる無料ツールです。",
+      "capabilities": ["ImageMockup", "DeviceFrameMockup"],
+      "tags": ["モックアップ生成", "ウィンドウ枠", "デバイス枠"],
       "version": "1.0.0",
       "updatedAt": "2026-12-22T00:00:00Z",
-      "representativeQueries": ["スクリーンショットにmacOS風ウィンドウ枠とグラデーション背景を付けて保存したい"]
+      "representativeQueries": ["スクリーンショットにウィンドウ枠とグラデーション背景を付けてモックアップ画像を作りたい"]
     },
     {
       "identifier": "urn:air:tools.blossomsarchive.com:webtools:unit-converter",

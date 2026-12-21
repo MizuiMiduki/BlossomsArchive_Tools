@@ -1996,10 +1996,10 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
     },
     "/screenshot-mockup": {
         ja: {
-            title: "スクショ美化・モックアップ生成",
+            title: "モックアップ画像ジェネレーター",
             description:
-                "スクリーンショットにmacOS風ウィンドウ枠・スマホ枠・グラデーション背景・立体シャドウを1タップで合成し、PNG/WebP画像としてブラウザ完結で保存できる無料ツールです。",
-            keywords: ["スクショ美化", "モックアップ生成", "スクリーンショット加工"],
+                "スクリーンショットや画像にウィンドウ枠・ブラウザ枠・スマホ枠・グラデーション背景・立体シャドウを1タップで合成し、PNG/WebP画像として保存できる無料ツールです。",
+            keywords: ["モックアップ生成", "スクリーンショット加工", "デバイス枠"],
         },
         en: {
             title: "Screenshot Mockup Generator",

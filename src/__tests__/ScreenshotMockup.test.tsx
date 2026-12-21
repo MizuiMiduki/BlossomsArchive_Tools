@@ -36,12 +36,16 @@ describe("ScreenshotMockup Page", () => {
 
     it("背景スタイル・デバイス枠・アスペクト比のワンタップ切り替えができること", () => {
         render(() => <ScreenshotMockup />);
-        const macBtn = screen.getByRole("button", { name: "macOS風" });
+        const dotsBtn = screen.getByRole("button", { name: "丸ボタン枠" });
+        const classicBtn = screen.getByRole("button", { name: "標準ウィンドウ枠" });
         const browserBtn = screen.getByRole("button", { name: "ブラウザ枠" });
-        expect(macBtn).toHaveClass("ba-btn--primary");
+        expect(dotsBtn).toHaveClass("ba-btn--primary");
+        fireEvent.click(classicBtn);
+        expect(classicBtn).toHaveClass("ba-btn--primary");
+        expect(dotsBtn).not.toHaveClass("ba-btn--primary");
+
         fireEvent.click(browserBtn);
         expect(browserBtn).toHaveClass("ba-btn--primary");
-        expect(macBtn).not.toHaveClass("ba-btn--primary");
 
         const ratioBtn = screen.getByRole("button", { name: "16:9" });
         fireEvent.click(ratioBtn);

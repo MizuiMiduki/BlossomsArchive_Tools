@@ -40,7 +40,7 @@ describe("screenshotMockup utils", () => {
     it("デフォルト設定とクランプが正しく動作すること", () => {
         const cfg = createDefaultMockupConfig();
         expect(cfg.bgPreset).toBe("ocean");
-        expect(cfg.frameStyle).toBe("macos");
+        expect(cfg.frameStyle).toBe("window_dots");
         expect(clampMockupNumber(NaN, 0, 30, 12)).toBe(12);
         expect(clampMockupNumber(99, 0, 30, 12)).toBe(30);
         expect(clampMockupNumber(-5, 0, 30, 12)).toBe(0);
