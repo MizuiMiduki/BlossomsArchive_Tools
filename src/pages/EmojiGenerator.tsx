@@ -31,7 +31,7 @@ const SIZE_OPTIONS = [64, 128, 256, 512];
 
 export default function EmojiGenerator() {
     const { title, description } = usePageI18n("/emoji-generator", {
-        defaultTitle: "Slack・Misskey絵文字ジェネレーター",
+        defaultTitle: "カスタム絵文字ジェネレーター",
         defaultDescription:
             "テキストや画像からSlack・Misskey・Discord用のカスタム絵文字（静止画PNG/WebP・透過アニメGIF）をブラウザ完結で作成・容量チェックできる無料ツールです。",
     });

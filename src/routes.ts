@@ -593,7 +593,7 @@ export const routes: Route[] = [
     },
     {
         path: "/emoji-generator",
-        title: "Slack・Misskey絵文字ジェネレーター",
+        title: "カスタム絵文字ジェネレーター",
         description:
             "テキストや画像からSlack・Misskey・Discord用のカスタム絵文字（静止画PNG/WebP・透過アニメGIF）をブラウザ完結で作成・容量チェックできる無料ツールです。",
         applicationCategory: "DesignApplication",

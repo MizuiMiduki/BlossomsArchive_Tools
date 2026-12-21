@@ -1224,7 +1224,7 @@
     },
     {
       "identifier": "urn:air:tools.blossomsarchive.com:webtools:emoji-generator",
-      "displayName": "Slack・Misskey絵文字ジェネレーター | BlossomsArchive Tools",
+      "displayName": "カスタム絵文字ジェネレーター | BlossomsArchive Tools",
       "type": "application/agent-skills+md",
       "url": "https://tools.blossomsarchive.com/emoji-generator",
       "description": "テキストや画像からSlack・Misskey・Discord用のカスタム絵文字（静止画PNG/WebP・透過アニメGIF）をブラウザ完結で作成・容量チェックできる無料ツールです。",

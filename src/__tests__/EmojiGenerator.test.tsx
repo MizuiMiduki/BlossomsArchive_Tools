@@ -46,7 +46,7 @@ describe("EmojiGenerator Page", () => {
     it("初期描画で見出し・プレビュー・テキスト入力・ダウンロードボタンが表示されること", () => {
         render(() => <EmojiGenerator />);
         expect(
-            screen.getByRole("heading", { level: 1, name: /絵文字ジェネレーター/ }),
+            screen.getByRole("heading", { level: 1, name: "カスタム絵文字ジェネレーター" }),
         ).toBeInTheDocument();
         expect(screen.getByLabelText("カスタム絵文字プレビュー")).toBeInTheDocument();
         expect(screen.getByLabelText("ライト背景リアクション表示例")).toBeInTheDocument();
