@@ -96,4 +96,19 @@ describe("EmojiGenerator Page", () => {
         const alert = await screen.findByText(/Slack 基準クリア/);
         expect(alert).toBeInTheDocument();
     });
+
+    it("MisskeyやX等のSNS共有リンクと画像共有ボタンが表示されること", () => {
+        render(() => <EmojiGenerator />);
+        expect(screen.getByRole("button", { name: "画像を共有/コピー" })).toBeInTheDocument();
+
+        const misskeyLink = screen.getByRole("link", { name: "Misskeyでシェア" });
+        expect(misskeyLink).toHaveAttribute("rel", "noopener noreferrer");
+        expect(misskeyLink.getAttribute("href")).toContain("https://misskey-hub.net/share/");
+        expect(misskeyLink.getAttribute("href")).toContain("emoji-generator");
+
+        expect(screen.getByRole("link", { name: "Xでシェア" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Blueskyでシェア" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Threadsでシェア" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Mastodonでシェア" })).toBeInTheDocument();
+    });
 });

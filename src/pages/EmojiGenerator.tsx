@@ -4,6 +4,7 @@ import BudouX from "../components/BudouX";
 import ToolIcon from "../components/ToolIcon";
 import { usePageI18n } from "../i18n/index";
 import { playPageEntrance } from "../utils/animations";
+import { buildSnsShareLinks, downloadBlobAsFile } from "../utils/snsShare";
 import {
     EMOJI_ANIMATIONS,
     EMOJI_FONT_PRESETS,
@@ -25,18 +26,6 @@ import {
     type EmojiStaticFormat,
     type EmojiTextAlign,
 } from "../utils/emojiGenerator";
-
-function triggerSafeBlobDownload(blob: Blob, fileName: string) {
-    const url = URL.createObjectURL(blob);
-    if (!url.startsWith("blob:")) return;
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 const SIZE_OPTIONS = [64, 128, 256, 512];
 
@@ -79,6 +68,19 @@ export default function EmojiGenerator() {
         if (size === null) return null;
         return checkPlatformCompliance(size, config().platform);
     });
+    const shareText = createMemo(() => {
+        const cfg = config();
+        const kindLabel =
+            cfg.animation === "none"
+                ? cfg.staticFormat === "image/webp"
+                    ? "WebP"
+                    : "PNG"
+                : "アニメGIF";
+        return `カスタム絵文字「:${sanitizedShortcode()}:」(${cfg.size}×${cfg.size}px・${kindLabel})を作成しました！ #BlossomsArchiveTools`;
+    });
+    const shareLinks = createMemo(() =>
+        buildSnsShareLinks(shareText(), "/emoji-generator"),
+    );
 
     const handlePlatformChange = (platform: EmojiPlatform) => {
         const spec = EMOJI_PLATFORMS[platform];
@@ -207,7 +209,7 @@ export default function EmojiGenerator() {
             const result = await exportEmojiBlob(current, img);
             setLastByteSize(result.blob.size);
             const fileName = `${sanitizedShortcode()}.${result.extension}`;
-            triggerSafeBlobDownload(result.blob, fileName);
+            downloadBlobAsFile(result.blob, fileName);
             const kb = (result.blob.size / 1024).toFixed(1);
             setStatusMessage(
                 `${fileName} (${result.width}×${result.height}px, ${kb} KB, ${result.frameCount}フレーム) を保存しました。`,
@@ -239,6 +241,62 @@ export default function EmojiGenerator() {
         } catch (err) {
             setErrorMessage(
                 err instanceof Error ? err.message : "サイズ計測に失敗しました。",
+            );
+        } finally {
+            setIsExporting(false);
+        }
+    };
+
+    const handleShareFile = async () => {
+        if (isExporting()) return;
+        setErrorMessage("");
+        setStatusMessage("");
+        const current = config();
+        if (current.mode === "image" && !loadedImageEl) {
+            setErrorMessage("画像モードで共有するには先に画像をアップロードしてください。");
+            return;
+        }
+        setIsExporting(true);
+        try {
+            const img = current.mode === "image" ? loadedImageEl : null;
+            const result = await exportEmojiBlob(current, img);
+            setLastByteSize(result.blob.size);
+            const fileName = `${sanitizedShortcode()}.${result.extension}`;
+            const file = new File([result.blob], fileName, { type: result.mimeType });
+            if (
+                typeof navigator !== "undefined" &&
+                typeof navigator.share === "function" &&
+                typeof navigator.canShare === "function" &&
+                navigator.canShare({ files: [file] })
+            ) {
+                await navigator.share({
+                    title: `:${sanitizedShortcode()}: | ${title()}`,
+                    text: shareText(),
+                    files: [file],
+                });
+                setStatusMessage("共有シートを開きました。");
+                return;
+            }
+            if (
+                result.extension === "png" &&
+                typeof navigator !== "undefined" &&
+                navigator.clipboard &&
+                typeof navigator.clipboard.write === "function" &&
+                typeof ClipboardItem !== "undefined"
+            ) {
+                await navigator.clipboard.write([
+                    new ClipboardItem({ "image/png": result.blob }),
+                ]);
+                setStatusMessage("絵文字画像をクリップボードにコピーしました。SNSにそのまま貼り付けできます。");
+                return;
+            }
+            setStatusMessage("お使いの環境ではファイル直接共有に未対応のため、下のSNSシェアボタンまたはダウンロードをご利用ください。");
+        } catch (err) {
+            if (err instanceof Error && err.name === "AbortError") {
+                return;
+            }
+            setErrorMessage(
+                err instanceof Error ? err.message : "共有処理中にエラーが発生しました。",
             );
         } finally {
             setIsExporting(false);
@@ -406,6 +464,32 @@ export default function EmojiGenerator() {
                                 >
                                     容量チェック
                                 </button>
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn--outline"
+                                    onClick={handleShareFile}
+                                    disabled={isExporting()}
+                                >
+                                    画像を共有/コピー
+                                </button>
+                            </div>
+
+                            <div class="pt-2 border-t border-base-300 space-y-2">
+                                <div class="text-xs font-semibold">SNSでシェア</div>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <For each={shareLinks()}>
+                                        {(link) => (
+                                            <a
+                                                href={link.href}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                class="ba-btn ba-btn--outline ba-btn--xs"
+                                            >
+                                                {link.label}
+                                            </a>
+                                        )}
+                                    </For>
+                                </div>
                             </div>
                         </div>
                     </section>
