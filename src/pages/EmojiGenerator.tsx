@@ -122,10 +122,11 @@ export default function EmojiGenerator() {
         img.src = url;
     };
 
-    const renderAllPreviewCanvases = (progress: number) => {
-        const current = config();
-        const img = imageVersion() > 0 ? loadedImageEl : null;
-
+    const renderAllPreviewCanvases = (
+        current: EmojiConfig,
+        img: HTMLImageElement | null,
+        progress: number,
+    ) => {
         if (mainPreviewCanvasRef) {
             const ctx = mainPreviewCanvasRef.getContext("2d");
             if (ctx) {
@@ -164,13 +165,14 @@ export default function EmojiGenerator() {
 
     createEffect(
         () => ({ cfg: config(), ver: imageVersion() }),
-        ({ cfg }) => {
+        ({ cfg, ver }) => {
             if (rafId) {
                 window.cancelAnimationFrame(rafId);
                 rafId = 0;
             }
+            const img = ver > 0 ? loadedImageEl : null;
             if (cfg.animation === "none") {
-                renderAllPreviewCanvases(0);
+                renderAllPreviewCanvases(cfg, img, 0);
                 return;
             }
             const start = performance.now();
@@ -180,7 +182,7 @@ export default function EmojiGenerator() {
             const tick = (now: number) => {
                 const elapsed = now - start;
                 const progress = (elapsed % cycleMs) / cycleMs;
-                renderAllPreviewCanvases(progress);
+                renderAllPreviewCanvases(cfg, img, progress);
                 rafId = window.requestAnimationFrame(tick);
             };
             rafId = window.requestAnimationFrame(tick);
@@ -245,16 +247,11 @@ export default function EmojiGenerator() {
 
     return (
         <div ref={containerRef} class="ba-page-container">
-            <header class="mb-6">
-                <div class="flex items-center gap-3 mb-2">
-                    <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                        <ToolIcon name="image" class="w-5 h-5" />
-                    </div>
-                    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
-                        <BudouX text={title()} />
-                    </h1>
-                </div>
-                <p class="text-sm sm:text-base text-base-content/80 leading-relaxed">
+            <header class="ba-page-header">
+                <h1 class="ba-page-title">
+                    <BudouX text={title()} />
+                </h1>
+                <p class="ba-page-description">
                     <BudouX text={description()} />
                 </p>
             </header>
@@ -270,11 +267,11 @@ export default function EmojiGenerator() {
             >
                 {/* Left / Preview & Export Column */}
                 <div class="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
-                    <section class="card bg-base-100 border border-base-300 shadow-sm ba-card">
-                        <div class="card-body p-4 sm:p-5 space-y-4">
+                    <section class="ba-card">
+                        <div class="ba-card-body space-y-4">
                             <div class="flex items-center justify-between gap-2">
-                                <h2 class="card-title text-base font-bold">ライブプレビュー</h2>
-                                <span class="badge badge-outline badge-sm font-mono">
+                                <h2 class="text-base font-bold">ライブプレビュー</h2>
+                                <span class="ba-badge ba-badge--outline font-mono">
                                     {config().size}×{config().size}px
                                 </span>
                             </div>
@@ -303,11 +300,11 @@ export default function EmojiGenerator() {
                             {/* Light & Dark Chat Reaction Mockups */}
                             <div class="grid grid-cols-2 gap-2.5">
                                 <div class="rounded-lg border border-base-300 p-2.5 bg-white text-slate-900">
-                                    <div class="text-[11px] font-semibold text-slate-600 mb-1.5">
+                                    <div class="text-[11px] font-semibold text-slate-700 mb-1.5">
                                         ライトテーマ表示例
                                     </div>
                                     <div class="flex items-center gap-2">
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-medium">
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-medium text-slate-900">
                                             <canvas
                                                 ref={lightSmallCanvasRef}
                                                 width={48}
@@ -317,18 +314,18 @@ export default function EmojiGenerator() {
                                             />
                                             <span>1</span>
                                         </span>
-                                        <span class="text-xs font-mono truncate">
+                                        <span class="text-xs font-mono truncate text-slate-800">
                                             :{sanitizedShortcode()}:
                                         </span>
                                     </div>
                                 </div>
 
                                 <div class="rounded-lg border border-base-300 p-2.5 bg-[#1a1d21] text-slate-100">
-                                    <div class="text-[11px] font-semibold text-slate-300 mb-1.5">
+                                    <div class="text-[11px] font-semibold text-slate-200 mb-1.5">
                                         ダークテーマ表示例
                                     </div>
                                     <div class="flex items-center gap-2">
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#2b2f36] border border-[#444a54] text-xs font-medium">
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#2b2f36] border border-[#444a54] text-xs font-medium text-slate-100">
                                             <canvas
                                                 ref={darkSmallCanvasRef}
                                                 width={48}
@@ -338,7 +335,7 @@ export default function EmojiGenerator() {
                                             />
                                             <span>1</span>
                                         </span>
-                                        <span class="text-xs font-mono truncate">
+                                        <span class="text-xs font-mono truncate text-slate-200">
                                             :{sanitizedShortcode()}:
                                         </span>
                                     </div>
@@ -346,19 +343,15 @@ export default function EmojiGenerator() {
                             </div>
 
                             {/* Shortcode & Export */}
-                            <div class="form-control">
-                                <label class="label py-1" for="emoji-shortcode-input">
-                                    <span class="label-text font-semibold text-xs">
-                                        絵文字コード名（ファイル名）
-                                    </span>
-                                    <span class="label-text-alt font-mono text-xs">
-                                        :{sanitizedShortcode()}:
-                                    </span>
+                            <div class="ba-field">
+                                <label class="ba-label" for="emoji-shortcode-input">
+                                    <span>絵文字コード名（ファイル名）</span>
+                                    <span class="font-mono text-xs">:{sanitizedShortcode()}:</span>
                                 </label>
                                 <input
                                     id="emoji-shortcode-input"
                                     type="text"
-                                    class="input input-bordered input-sm w-full font-mono"
+                                    class="ba-input font-mono"
                                     value={config().shortcode}
                                     onInput={(e) => updateConfig("shortcode", e.currentTarget.value)}
                                     placeholder="lgtm"
@@ -369,8 +362,8 @@ export default function EmojiGenerator() {
                                 {(comp) => (
                                     <div
                                         role="status"
-                                        class={`alert py-2 px-3 text-xs ${
-                                            comp().ok ? "alert-success" : "alert-warning"
+                                        class={`ba-alert ${
+                                            comp().ok ? "ba-alert--success" : "ba-alert--warning"
                                         }`}
                                     >
                                         <span>{comp().label}</span>
@@ -379,13 +372,13 @@ export default function EmojiGenerator() {
                             </Show>
 
                             <Show when={errorMessage()}>
-                                <div role="alert" class="alert alert-error py-2 px-3 text-xs">
+                                <div role="alert" class="ba-alert ba-alert--error">
                                     <span>{errorMessage()}</span>
                                 </div>
                             </Show>
 
                             <Show when={statusMessage()}>
-                                <div role="status" class="alert alert-info py-2 px-3 text-xs">
+                                <div role="status" class="ba-alert ba-alert--info">
                                     <span>{statusMessage()}</span>
                                 </div>
                             </Show>
@@ -393,7 +386,7 @@ export default function EmojiGenerator() {
                             <div class="flex flex-col sm:flex-row gap-2">
                                 <button
                                     type="submit"
-                                    class="btn btn-primary flex-1"
+                                    class="ba-btn ba-btn--primary flex-1"
                                     disabled={isExporting()}
                                 >
                                     <ToolIcon name="download" class="w-4 h-4" />
@@ -407,7 +400,7 @@ export default function EmojiGenerator() {
                                 </button>
                                 <button
                                     type="button"
-                                    class="btn btn-outline"
+                                    class="ba-btn ba-btn--outline"
                                     onClick={handleCheckSizeOnly}
                                     disabled={isExporting()}
                                 >
@@ -421,19 +414,19 @@ export default function EmojiGenerator() {
                 {/* Right / Configuration Column */}
                 <div class="lg:col-span-7 space-y-4">
                     {/* Platform & Output Settings */}
-                    <section class="card bg-base-100 border border-base-300 shadow-sm ba-card">
-                        <div class="card-body p-4 sm:p-5 space-y-4">
-                            <h2 class="card-title text-base font-bold">1. 投稿先・出力設定</h2>
+                    <section class="ba-card">
+                        <div class="ba-card-body space-y-4">
+                            <h2 class="text-base font-bold">1. 投稿先・出力設定</h2>
 
                             <div class="grid grid-cols-3 gap-2" role="group" aria-label="投稿先プラットフォーム">
                                 <For each={Object.values(EMOJI_PLATFORMS)}>
                                     {(spec) => (
                                         <button
                                             type="button"
-                                            class={`btn btn-sm ${
+                                            class={`ba-btn ba-btn--sm ${
                                                 config().platform === spec.id
-                                                    ? "btn-primary"
-                                                    : "btn-outline"
+                                                    ? "ba-btn--primary"
+                                                    : "ba-btn--outline"
                                             }`}
                                             onClick={() => handlePlatformChange(spec.id)}
                                         >
@@ -443,18 +436,18 @@ export default function EmojiGenerator() {
                                 </For>
                             </div>
 
-                            <p class="text-xs text-base-content/80">
+                            <p class="text-xs ba-text-muted">
                                 目安: {platformSpec().note}
                             </p>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div class="form-control">
-                                    <label class="label py-1" for="emoji-size-select">
-                                        <span class="label-text text-xs font-semibold">出力解像度</span>
+                                <div class="ba-field">
+                                    <label class="ba-label" for="emoji-size-select">
+                                        <span>出力解像度</span>
                                     </label>
                                     <select
                                         id="emoji-size-select"
-                                        class="select select-bordered select-sm w-full"
+                                        class="ba-select"
                                         value={config().size}
                                         onChange={(e) =>
                                             updateConfig(
@@ -479,15 +472,13 @@ export default function EmojiGenerator() {
                                 </div>
 
                                 <Show when={config().animation === "none"}>
-                                    <div class="form-control">
-                                        <label class="label py-1" for="emoji-format-select">
-                                            <span class="label-text text-xs font-semibold">
-                                                静止画フォーマット
-                                            </span>
+                                    <div class="ba-field">
+                                        <label class="ba-label" for="emoji-format-select">
+                                            <span>静止画フォーマット</span>
                                         </label>
                                         <select
                                             id="emoji-format-select"
-                                            class="select select-bordered select-sm w-full"
+                                            class="ba-select"
                                             value={config().staticFormat}
                                             onChange={(e) =>
                                                 updateConfig(
@@ -506,15 +497,15 @@ export default function EmojiGenerator() {
                     </section>
 
                     {/* Content Mode: Text vs Image */}
-                    <section class="card bg-base-100 border border-base-300 shadow-sm ba-card">
-                        <div class="card-body p-4 sm:p-5 space-y-4">
+                    <section class="ba-card">
+                        <div class="ba-card-body space-y-4">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <h2 class="card-title text-base font-bold">2. 絵文字の内容</h2>
-                                <div class="join" role="group" aria-label="作成モード切り替え">
+                                <h2 class="text-base font-bold">2. 絵文字の内容</h2>
+                                <div class="ba-tabs" role="group" aria-label="作成モード切り替え">
                                     <button
                                         type="button"
-                                        class={`btn btn-sm join-item ${
-                                            config().mode === "text" ? "btn-primary" : "btn-outline"
+                                        class={`ba-tab ${
+                                            config().mode === "text" ? "is-active" : ""
                                         }`}
                                         onClick={() => updateConfig("mode", "text" as EmojiMode)}
                                     >
@@ -522,8 +513,8 @@ export default function EmojiGenerator() {
                                     </button>
                                     <button
                                         type="button"
-                                        class={`btn btn-sm join-item ${
-                                            config().mode === "image" ? "btn-primary" : "btn-outline"
+                                        class={`ba-tab ${
+                                            config().mode === "image" ? "is-active" : ""
                                         }`}
                                         onClick={() => updateConfig("mode", "image" as EmojiMode)}
                                     >
@@ -560,7 +551,7 @@ export default function EmojiGenerator() {
                                                 type="file"
                                                 accept="image/*"
                                                 aria-label="絵文字にする画像ファイルを選択"
-                                                class="hidden"
+                                                style={{ display: "none" }}
                                                 onChange={(e) => {
                                                     const file = e.currentTarget.files?.[0];
                                                     if (file) loadImageFile(file);
@@ -571,21 +562,19 @@ export default function EmojiGenerator() {
                                                     ? `選択中: ${imageFileName()}`
                                                     : "画像をドラッグ＆ドロップ、またはクリックして選択"}
                                             </p>
-                                            <p class="text-xs text-base-content/75 mt-1">
+                                            <p class="text-xs ba-text-muted mt-1">
                                                 PNG / JPEG / WebP / GIF / SVG（完全ブラウザ内処理）
                                             </p>
                                         </div>
 
                                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                            <div class="form-control">
-                                                <label class="label py-1" for="image-shape-select">
-                                                    <span class="label-text text-xs font-semibold">
-                                                        切り抜き形状
-                                                    </span>
+                                            <div class="ba-field">
+                                                <label class="ba-label" for="image-shape-select">
+                                                    <span>切り抜き形状</span>
                                                 </label>
                                                 <select
                                                     id="image-shape-select"
-                                                    class="select select-bordered select-sm w-full"
+                                                    class="ba-select"
                                                     value={config().imageShape}
                                                     onChange={(e) =>
                                                         updateConfig(
@@ -600,15 +589,13 @@ export default function EmojiGenerator() {
                                                 </select>
                                             </div>
 
-                                            <div class="form-control">
-                                                <label class="label py-1" for="image-fit-select">
-                                                    <span class="label-text text-xs font-semibold">
-                                                        フィット方法
-                                                    </span>
+                                            <div class="ba-field">
+                                                <label class="ba-label" for="image-fit-select">
+                                                    <span>フィット方法</span>
                                                 </label>
                                                 <select
                                                     id="image-fit-select"
-                                                    class="select select-bordered select-sm w-full"
+                                                    class="ba-select"
                                                     value={config().imageFit}
                                                     onChange={(e) =>
                                                         updateConfig(
@@ -624,9 +611,9 @@ export default function EmojiGenerator() {
                                         </div>
 
                                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                            <div class="form-control">
-                                                <label class="label py-1" for="image-scale-range">
-                                                    <span class="label-text text-xs font-semibold">
+                                            <div class="ba-field">
+                                                <label class="ba-label" for="image-scale-range">
+                                                    <span>
                                                         拡大率 ({Math.round(config().imageScale * 100)}%)
                                                     </span>
                                                 </label>
@@ -636,7 +623,7 @@ export default function EmojiGenerator() {
                                                     min="0.4"
                                                     max="3"
                                                     step="0.05"
-                                                    class="range range-xs range-primary"
+                                                    class="ba-range"
                                                     value={config().imageScale}
                                                     onInput={(e) =>
                                                         updateConfig(
@@ -652,11 +639,9 @@ export default function EmojiGenerator() {
                                                 />
                                             </div>
 
-                                            <div class="form-control">
-                                                <label class="label py-1" for="image-offset-x-range">
-                                                    <span class="label-text text-xs font-semibold">
-                                                        横位置 ({config().imageOffsetX}%)
-                                                    </span>
+                                            <div class="ba-field">
+                                                <label class="ba-label" for="image-offset-x-range">
+                                                    <span>横位置 ({config().imageOffsetX}%)</span>
                                                 </label>
                                                 <input
                                                     id="image-offset-x-range"
@@ -664,7 +649,7 @@ export default function EmojiGenerator() {
                                                     min="-50"
                                                     max="50"
                                                     step="1"
-                                                    class="range range-xs"
+                                                    class="ba-range"
                                                     value={config().imageOffsetX}
                                                     onInput={(e) =>
                                                         updateConfig(
@@ -680,11 +665,9 @@ export default function EmojiGenerator() {
                                                 />
                                             </div>
 
-                                            <div class="form-control">
-                                                <label class="label py-1" for="image-offset-y-range">
-                                                    <span class="label-text text-xs font-semibold">
-                                                        縦位置 ({config().imageOffsetY}%)
-                                                    </span>
+                                            <div class="ba-field">
+                                                <label class="ba-label" for="image-offset-y-range">
+                                                    <span>縦位置 ({config().imageOffsetY}%)</span>
                                                 </label>
                                                 <input
                                                     id="image-offset-y-range"
@@ -692,7 +675,7 @@ export default function EmojiGenerator() {
                                                     min="-50"
                                                     max="50"
                                                     step="1"
-                                                    class="range range-xs"
+                                                    class="ba-range"
                                                     value={config().imageOffsetY}
                                                     onInput={(e) =>
                                                         updateConfig(
@@ -713,16 +696,14 @@ export default function EmojiGenerator() {
                             >
                                 {/* Text Mode Controls */}
                                 <div class="space-y-4">
-                                    <div class="form-control">
-                                        <label class="label py-1" for="emoji-text-input">
-                                            <span class="label-text text-xs font-semibold">
-                                                表示テキスト（改行で複数行対応）
-                                            </span>
+                                    <div class="ba-field">
+                                        <label class="ba-label" for="emoji-text-input">
+                                            <span>表示テキスト（改行で複数行対応）</span>
                                         </label>
                                         <textarea
                                             id="emoji-text-input"
                                             rows={3}
-                                            class="textarea textarea-bordered w-full font-bold text-base"
+                                            class="ba-textarea font-bold text-base"
                                             value={config().text}
                                             onInput={(e) => updateConfig("text", e.currentTarget.value)}
                                             placeholder="例: LGTM&#10;了解です！"
@@ -730,13 +711,13 @@ export default function EmojiGenerator() {
                                     </div>
 
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                        <div class="form-control">
-                                            <label class="label py-1" for="emoji-font-select">
-                                                <span class="label-text text-xs font-semibold">フォント</span>
+                                        <div class="ba-field">
+                                            <label class="ba-label" for="emoji-font-select">
+                                                <span>フォント</span>
                                             </label>
                                             <select
                                                 id="emoji-font-select"
-                                                class="select select-bordered select-sm w-full"
+                                                class="ba-select"
                                                 value={config().fontPreset}
                                                 onChange={(e) =>
                                                     updateConfig(
@@ -751,13 +732,13 @@ export default function EmojiGenerator() {
                                             </select>
                                         </div>
 
-                                        <div class="form-control">
-                                            <label class="label py-1" for="emoji-align-select">
-                                                <span class="label-text text-xs font-semibold">文字揃え</span>
+                                        <div class="ba-field">
+                                            <label class="ba-label" for="emoji-align-select">
+                                                <span>文字揃え</span>
                                             </label>
                                             <select
                                                 id="emoji-align-select"
-                                                class="select select-bordered select-sm w-full"
+                                                class="ba-select"
                                                 value={config().textAlign}
                                                 onChange={(e) =>
                                                     updateConfig(
@@ -774,15 +755,15 @@ export default function EmojiGenerator() {
                                     </div>
 
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                        <div class="form-control">
-                                            <label class="label py-1" for="emoji-text-color">
-                                                <span class="label-text text-xs font-semibold">文字色</span>
+                                        <div class="ba-field">
+                                            <label class="ba-label" for="emoji-text-color">
+                                                <span>文字色</span>
                                             </label>
                                             <div class="flex items-center gap-2">
                                                 <input
                                                     id="emoji-text-color"
                                                     type="color"
-                                                    class="w-10 h-8 rounded border border-base-300 cursor-pointer"
+                                                    class="w-10 h-9 rounded border border-base-300 cursor-pointer"
                                                     value={config().textColor}
                                                     onInput={(e) =>
                                                         updateConfig("textColor", e.currentTarget.value)
@@ -791,7 +772,7 @@ export default function EmojiGenerator() {
                                                 <input
                                                     type="text"
                                                     aria-label="文字色のHEXコード"
-                                                    class="input input-bordered input-sm flex-1 font-mono"
+                                                    class="ba-input font-mono flex-1"
                                                     value={config().textColor}
                                                     onChange={(e) =>
                                                         updateConfig(
@@ -806,17 +787,15 @@ export default function EmojiGenerator() {
                                             </div>
                                         </div>
 
-                                        <div class="form-control">
-                                            <label class="label py-1" for="emoji-outline-color">
-                                                <span class="label-text text-xs font-semibold">
-                                                    縁取り色・太さ ({config().outlineWidth}px)
-                                                </span>
+                                        <div class="ba-field">
+                                            <label class="ba-label" for="emoji-outline-color">
+                                                <span>縁取り色・太さ ({config().outlineWidth}px)</span>
                                             </label>
                                             <div class="flex items-center gap-2">
                                                 <input
                                                     id="emoji-outline-color"
                                                     type="color"
-                                                    class="w-10 h-8 rounded border border-base-300 cursor-pointer"
+                                                    class="w-10 h-9 rounded border border-base-300 cursor-pointer"
                                                     value={config().outlineColor}
                                                     onInput={(e) =>
                                                         updateConfig("outlineColor", e.currentTarget.value)
@@ -828,7 +807,7 @@ export default function EmojiGenerator() {
                                                     min="0"
                                                     max="18"
                                                     step="1"
-                                                    class="range range-xs flex-1"
+                                                    class="ba-range flex-1"
                                                     value={config().outlineWidth}
                                                     onInput={(e) =>
                                                         updateConfig(
@@ -847,32 +826,28 @@ export default function EmojiGenerator() {
                                     </div>
 
                                     <div class="flex flex-wrap items-center gap-4">
-                                        <label class="label cursor-pointer gap-2 py-0">
+                                        <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold">
                                             <input
                                                 type="checkbox"
-                                                class="checkbox checkbox-sm checkbox-primary"
+                                                class="ba-checkbox"
                                                 checked={config().stretchToFit}
                                                 onChange={(e) =>
                                                     updateConfig("stretchToFit", e.currentTarget.checked)
                                                 }
                                             />
-                                            <span class="label-text text-xs font-semibold">
-                                                横幅いっぱいに自動フィット
-                                            </span>
+                                            <span>横幅いっぱいに自動フィット</span>
                                         </label>
 
-                                        <label class="label cursor-pointer gap-2 py-0">
+                                        <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold">
                                             <input
                                                 type="checkbox"
-                                                class="checkbox checkbox-sm checkbox-primary"
+                                                class="ba-checkbox"
                                                 checked={config().useGradient}
                                                 onChange={(e) =>
                                                     updateConfig("useGradient", e.currentTarget.checked)
                                                 }
                                             />
-                                            <span class="label-text text-xs font-semibold">
-                                                縦グラデーション
-                                            </span>
+                                            <span>縦グラデーション</span>
                                         </label>
 
                                         <Show when={config().useGradient}>
@@ -896,21 +871,21 @@ export default function EmojiGenerator() {
                     </section>
 
                     {/* Background & Animation */}
-                    <section class="card bg-base-100 border border-base-300 shadow-sm ba-card">
-                        <div class="card-body p-4 sm:p-5 space-y-4">
-                            <h2 class="card-title text-base font-bold">3. 背景・アニメーション効果</h2>
+                    <section class="ba-card">
+                        <div class="ba-card-body space-y-4">
+                            <h2 class="text-base font-bold">3. 背景・アニメーション効果</h2>
 
                             <div class="flex flex-wrap items-center gap-4">
-                                <label class="label cursor-pointer gap-2 py-0">
+                                <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold">
                                     <input
                                         type="checkbox"
-                                        class="checkbox checkbox-sm checkbox-primary"
+                                        class="ba-checkbox"
                                         checked={config().transparentBg}
                                         onChange={(e) =>
                                             updateConfig("transparentBg", e.currentTarget.checked)
                                         }
                                     />
-                                    <span class="label-text text-xs font-semibold">背景を透過する</span>
+                                    <span>背景を透過する</span>
                                 </label>
 
                                 <Show when={!config().transparentBg}>
@@ -924,10 +899,10 @@ export default function EmojiGenerator() {
                                                 updateConfig("backgroundColor", e.currentTarget.value)
                                             }
                                         />
-                                        <label class="label cursor-pointer gap-2 py-0">
+                                        <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold">
                                             <input
                                                 type="checkbox"
-                                                class="checkbox checkbox-sm"
+                                                class="ba-checkbox"
                                                 checked={config().roundedBadgeBg}
                                                 onChange={(e) =>
                                                     updateConfig(
@@ -936,9 +911,7 @@ export default function EmojiGenerator() {
                                                     )
                                                 }
                                             />
-                                            <span class="label-text text-xs font-semibold">
-                                                角丸バッジ背景
-                                            </span>
+                                            <span>角丸バッジ背景</span>
                                         </label>
                                     </div>
                                 </Show>
@@ -953,7 +926,7 @@ export default function EmojiGenerator() {
                                         min="0"
                                         max="24"
                                         step="1"
-                                        class="range range-xs flex-1"
+                                        class="ba-range flex-1"
                                         value={config().paddingPercent}
                                         onInput={(e) =>
                                             updateConfig(
@@ -970,7 +943,7 @@ export default function EmojiGenerator() {
                                 </div>
                             </div>
 
-                            <div class="divider my-1" />
+                            <hr class="border-base-300" />
 
                             <div class="space-y-3">
                                 <div class="text-xs font-semibold">
@@ -985,10 +958,10 @@ export default function EmojiGenerator() {
                                         {(anim) => (
                                             <button
                                                 type="button"
-                                                class={`btn btn-xs sm:btn-sm ${
+                                                class={`ba-btn ba-btn--sm ${
                                                     config().animation === anim.id
-                                                        ? "btn-secondary"
-                                                        : "btn-outline"
+                                                        ? "ba-btn--primary"
+                                                        : "ba-btn--outline"
                                                 }`}
                                                 onClick={() =>
                                                     updateConfig(
@@ -1005,9 +978,9 @@ export default function EmojiGenerator() {
 
                                 <Show when={config().animation !== "none"}>
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                                        <div class="form-control">
-                                            <label class="label py-1" for="anim-speed-range">
-                                                <span class="label-text text-xs font-semibold">
+                                        <div class="ba-field">
+                                            <label class="ba-label" for="anim-speed-range">
+                                                <span>
                                                     再生速度 ({config().animationSpeed.toFixed(1)}x)
                                                 </span>
                                             </label>
@@ -1017,7 +990,7 @@ export default function EmojiGenerator() {
                                                 min="0.5"
                                                 max="2.5"
                                                 step="0.1"
-                                                class="range range-xs range-secondary"
+                                                class="ba-range"
                                                 value={config().animationSpeed}
                                                 onInput={(e) =>
                                                     updateConfig(
@@ -1033,9 +1006,9 @@ export default function EmojiGenerator() {
                                             />
                                         </div>
 
-                                        <div class="form-control">
-                                            <label class="label py-1" for="anim-frames-range">
-                                                <span class="label-text text-xs font-semibold">
+                                        <div class="ba-field">
+                                            <label class="ba-label" for="anim-frames-range">
+                                                <span>
                                                     フレーム数 ({config().gifFrames}枚 / 軽量化調整)
                                                 </span>
                                             </label>
@@ -1045,7 +1018,7 @@ export default function EmojiGenerator() {
                                                 min="8"
                                                 max="24"
                                                 step="2"
-                                                class="range range-xs range-secondary"
+                                                class="ba-range"
                                                 value={config().gifFrames}
                                                 onInput={(e) =>
                                                     updateConfig(
