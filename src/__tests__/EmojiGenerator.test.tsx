@@ -50,8 +50,8 @@ describe("EmojiGenerator Page", () => {
         ).toBeInTheDocument();
         expect(screen.getByLabelText("カスタム絵文字プレビュー")).toBeInTheDocument();
         expect(screen.getByLabelText("チャット表示サイズプレビュー")).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "文字色 あか" })).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "好きな文字色をえらぶ" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "文字色 赤" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "カスタム文字色を選択" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "白フチ" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: /PNGを保存/ })).toBeInTheDocument();
     });
@@ -78,16 +78,16 @@ describe("EmojiGenerator Page", () => {
         expect(screen.getByLabelText(/フレーム数/)).toBeInTheDocument();
     });
 
-    it("作成モードを画像から作るに切り替えると画像選択UIとかたちボタンが表示されること", () => {
+    it("作成モードを画像に切り替えると画像選択UIと形状ボタンが表示されること", () => {
         render(() => <EmojiGenerator />);
-        const imageModeBtn = screen.getByRole("button", { name: "画像から作る" });
+        const imageModeBtn = screen.getByRole("button", { name: "画像" });
         fireEvent.click(imageModeBtn);
 
         expect(
             screen.getByLabelText("絵文字にする画像ファイルを選択"),
         ).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "かどまる" })).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "まる" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "角丸" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "丸型" })).toBeInTheDocument();
     });
 
     it("保存ボタン押下でSlack基準ステータスとファイル名が表示され、2回目以降も保存できること", async () => {

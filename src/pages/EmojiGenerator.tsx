@@ -29,15 +29,15 @@ const SIZE_OPTIONS = [64, 128, 256, 512];
 
 const COLOR_SWATCHES = [
     { hex: "#ec4899", label: "ピンク" },
-    { hex: "#ef4444", label: "あか" },
+    { hex: "#ef4444", label: "赤" },
     { hex: "#f97316", label: "オレンジ" },
-    { hex: "#eab308", label: "きいろ" },
-    { hex: "#22c55e", label: "みどり" },
-    { hex: "#06b6d4", label: "みずいろ" },
-    { hex: "#3b82f6", label: "あお" },
-    { hex: "#8b5cf6", label: "むらさき" },
-    { hex: "#111827", label: "くろ" },
-    { hex: "#ffffff", label: "しろ" },
+    { hex: "#eab308", label: "黄" },
+    { hex: "#22c55e", label: "緑" },
+    { hex: "#06b6d4", label: "水色" },
+    { hex: "#3b82f6", label: "青" },
+    { hex: "#8b5cf6", label: "紫" },
+    { hex: "#111827", label: "黒" },
+    { hex: "#ffffff", label: "白" },
 ];
 
 const OUTLINE_PRESETS = [
@@ -345,35 +345,63 @@ export default function EmojiGenerator() {
                         "文字や画像からカスタム絵文字（静止画PNG/WebP・アニメGIF）をかんたんに作成する",
                 } as Record<string, string>)}
                 onSubmit={handleExport}
-                class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"
+                style={{
+                    display: "flex",
+                    "flex-wrap": "wrap",
+                    gap: "1.25rem",
+                    "align-items": "flex-start",
+                }}
             >
                 {/* Left / Sticky Preview & One-Tap Save */}
-                <div class="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
+                <div style={{ flex: "1 1 320px", "min-width": "0" }}>
                     <section class="ba-card">
-                        <div class="ba-card-body space-y-4">
+                        <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "1rem" }}>
                             {/* Preview Stage */}
                             <div
-                                class={`rounded-xl border border-base-300 p-4 flex flex-col items-center gap-3 transition-colors ${
-                                    previewDarkBg() ? "bg-[#1a1d21] text-slate-100" : "bg-white text-slate-900"
-                                }`}
+                                style={{
+                                    "border-radius": "var(--ba-radius)",
+                                    border: "1px solid var(--ba-border-strong)",
+                                    padding: "1rem",
+                                    display: "flex",
+                                    "flex-direction": "column",
+                                    "align-items": "center",
+                                    gap: "0.75rem",
+                                    "background-color": previewDarkBg() ? "#1a1d21" : "#ffffff",
+                                    color: previewDarkBg() ? "#f1f5f9" : "#0f172a",
+                                    transition: "background-color 0.2s ease, color 0.2s ease",
+                                }}
                             >
-                                <div class="w-full flex items-center justify-between text-xs">
-                                    <span class="font-bold">できあがり</span>
+                                <div
+                                    style={{
+                                        width: "100%",
+                                        display: "flex",
+                                        "align-items": "center",
+                                        "justify-content": "space-between",
+                                        "font-size": "0.75rem",
+                                    }}
+                                >
+                                    <span style={{ "font-weight": "700" }}>プレビュー</span>
                                     <button
                                         type="button"
                                         class="ba-btn ba-btn--xs ba-btn--outline"
+                                        style={{
+                                            "background-color": previewDarkBg() ? "#2b2f36" : "#f8fafc",
+                                            color: previewDarkBg() ? "#f1f5f9" : "#0f172a",
+                                            "border-color": previewDarkBg() ? "#4b5563" : "#cbd5e1",
+                                        }}
                                         onClick={() => setPreviewDarkBg((v) => !v)}
                                     >
                                         <ToolIcon name={previewDarkBg() ? "sun" : "moon"} class="w-3.5 h-3.5" />
-                                        {previewDarkBg() ? "明るい背景で見る" : "暗い背景で見る"}
+                                        {previewDarkBg() ? "ライト背景" : "ダーク背景"}
                                     </button>
                                 </div>
 
                                 <div
-                                    class="p-2 rounded-xl"
                                     style={{
+                                        padding: "0.5rem",
+                                        "border-radius": "var(--ba-radius-sm)",
                                         "background-image":
-                                            "linear-gradient(45deg, rgba(128,128,128,0.14) 25%, transparent 25%), linear-gradient(-45deg, rgba(128,128,128,0.14) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(128,128,128,0.14) 75%), linear-gradient(-45deg, transparent 75%, rgba(128,128,128,0.14) 75%)",
+                                            "linear-gradient(45deg, rgba(128,128,128,0.16) 25%, transparent 25%), linear-gradient(-45deg, rgba(128,128,128,0.16) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(128,128,128,0.16) 75%), linear-gradient(-45deg, transparent 75%, rgba(128,128,128,0.16) 75%)",
                                         "background-size": "16px 16px",
                                         "background-position": "0 0, 0 8px, 8px -8px, -8px 0",
                                     }}
@@ -383,27 +411,46 @@ export default function EmojiGenerator() {
                                         width={160}
                                         height={160}
                                         aria-label="カスタム絵文字プレビュー"
-                                        class="w-36 h-36 sm:w-40 sm:h-40 block"
+                                        style={{ width: "160px", height: "160px", display: "block" }}
                                     />
                                 </div>
 
                                 {/* Actual chat reaction size */}
                                 <div
-                                    class={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold ${
-                                        previewDarkBg()
-                                            ? "bg-[#2b2f36] border-[#444a54] text-slate-100"
-                                            : "bg-slate-100 border-slate-300 text-slate-900"
-                                    }`}
+                                    style={{
+                                        display: "flex",
+                                        "align-items": "center",
+                                        gap: "0.5rem",
+                                        "font-size": "0.75rem",
+                                    }}
                                 >
-                                    <canvas
-                                        ref={miniPreviewCanvasRef}
-                                        width={48}
-                                        height={48}
-                                        aria-label="チャット表示サイズプレビュー"
-                                        class="w-5 h-5"
-                                    />
-                                    <span>1</span>
-                                    <span class="font-mono opacity-80">:{sanitizedShortcode()}:</span>
+                                    <span
+                                        style={{
+                                            display: "inline-flex",
+                                            "align-items": "center",
+                                            gap: "0.35rem",
+                                            padding: "0.2rem 0.6rem",
+                                            "border-radius": "9999px",
+                                            "font-weight": "600",
+                                            "background-color": previewDarkBg() ? "#2b2f36" : "#f1f5f9",
+                                            border: previewDarkBg()
+                                                ? "1px solid #444a54"
+                                                : "1px solid #cbd5e1",
+                                            color: previewDarkBg() ? "#f1f5f9" : "#0f172a",
+                                        }}
+                                    >
+                                        <canvas
+                                            ref={miniPreviewCanvasRef}
+                                            width={48}
+                                            height={48}
+                                            aria-label="チャット表示サイズプレビュー"
+                                            style={{ width: "20px", height: "20px", display: "block" }}
+                                        />
+                                        <span>1</span>
+                                    </span>
+                                    <span style={{ "font-family": "monospace", opacity: "0.85" }}>
+                                        :{sanitizedShortcode()}:
+                                    </span>
                                 </div>
                             </div>
 
@@ -508,24 +555,24 @@ export default function EmojiGenerator() {
                 </div>
 
                 {/* Right / Simple Step-by-Step Controls */}
-                <div class="lg:col-span-7 space-y-4">
+                <div style={{ flex: "1.4 1 380px", "min-width": "0" }}>
                     <section class="ba-card">
-                        <div class="ba-card-body space-y-5">
+                        <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "1.15rem" }}>
                             {/* Mode Switcher */}
-                            <div class="ba-tabs w-full" role="group" aria-label="つくりかたをえらぶ">
+                            <div class="ba-tabs w-full" role="group" aria-label="作成モード">
                                 <button
                                     type="button"
                                     class={`ba-tab flex-1 ${config().mode === "text" ? "is-active" : ""}`}
                                     onClick={() => updateConfig("mode", "text" as EmojiMode)}
                                 >
-                                    文字で作る
+                                    テキスト
                                 </button>
                                 <button
                                     type="button"
                                     class={`ba-tab flex-1 ${config().mode === "image" ? "is-active" : ""}`}
                                     onClick={() => updateConfig("mode", "image" as EmojiMode)}
                                 >
-                                    画像から作る
+                                    画像
                                 </button>
                             </div>
 
@@ -534,11 +581,19 @@ export default function EmojiGenerator() {
                                 fallback={
                                     <div class="space-y-4">
                                         <div
-                                            class={`border-2 border-dashed rounded-xl p-6 text-center transition-colors cursor-pointer ${
-                                                isDraggingOver()
-                                                    ? "border-primary bg-primary/5"
-                                                    : "border-base-300 hover:border-primary/60"
-                                            }`}
+                                            style={{
+                                                border: isDraggingOver()
+                                                    ? "2px dashed var(--ba-primary)"
+                                                    : "2px dashed var(--ba-border-strong)",
+                                                "border-radius": "var(--ba-radius)",
+                                                padding: "1.5rem 1rem",
+                                                "text-align": "center",
+                                                "background-color": isDraggingOver()
+                                                    ? "var(--ba-surface-3)"
+                                                    : "var(--ba-surface-2)",
+                                                cursor: "pointer",
+                                                transition: "border-color 0.15s ease, background-color 0.15s ease",
+                                            }}
                                             onDragOver={(e) => {
                                                 e.preventDefault();
                                                 setIsDraggingOver(true);
@@ -566,23 +621,23 @@ export default function EmojiGenerator() {
                                             />
                                             <p class="text-sm font-bold">
                                                 {imageFileName()
-                                                    ? `えらんだ画像: ${imageFileName()}`
-                                                    : "ここをタップして画像をえらぶ"}
+                                                    ? `選択中: ${imageFileName()}`
+                                                    : "タップまたはドロップで画像を選択"}
                                             </p>
                                             <p class="text-xs ba-text-muted mt-1">
-                                                写真やイラストをそのまま絵文字にできます
+                                                PNG / JPEG / WebP / GIF / SVG 対応
                                             </p>
                                         </div>
 
                                         {/* Shape Pills */}
                                         <div class="space-y-2">
-                                            <div class="text-xs font-bold">かたち</div>
+                                            <div class="text-xs font-bold">切り抜き形状</div>
                                             <div class="grid grid-cols-3 gap-2" role="group" aria-label="切り抜き形状">
                                                 {(
                                                     [
-                                                        { id: "square", label: "しかく" },
-                                                        { id: "rounded", label: "かどまる" },
-                                                        { id: "circle", label: "まる" },
+                                                        { id: "square", label: "四角" },
+                                                        { id: "rounded", label: "角丸" },
+                                                        { id: "circle", label: "丸型" },
                                                     ] as const
                                                 ).map((s) => (
                                                     <button
@@ -605,7 +660,7 @@ export default function EmojiGenerator() {
                                         {/* Fit Pills + Zoom */}
                                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                                             <div class="space-y-2">
-                                                <div class="text-xs font-bold">おさめかた</div>
+                                                <div class="text-xs font-bold">フィット</div>
                                                 <div class="grid grid-cols-2 gap-2" role="group" aria-label="フィット方法">
                                                     <button
                                                         type="button"
@@ -618,7 +673,7 @@ export default function EmojiGenerator() {
                                                             updateConfig("imageFit", "contain" as EmojiImageFit)
                                                         }
                                                     >
-                                                        ぜんぶ入れる
+                                                        全体収め
                                                     </button>
                                                     <button
                                                         type="button"
@@ -631,14 +686,14 @@ export default function EmojiGenerator() {
                                                             updateConfig("imageFit", "cover" as EmojiImageFit)
                                                         }
                                                     >
-                                                        いっぱいに埋める
+                                                        余白なし
                                                     </button>
                                                 </div>
                                             </div>
 
                                             <div class="ba-field">
                                                 <label class="ba-label" for="image-scale-range">
-                                                    <span>おおきさ ({Math.round(config().imageScale * 100)}%)</span>
+                                                    <span>拡大 ({Math.round(config().imageScale * 100)}%)</span>
                                                 </label>
                                                 <input
                                                     id="image-scale-range"
@@ -669,7 +724,7 @@ export default function EmojiGenerator() {
                                 <div class="space-y-4">
                                     <div class="ba-field">
                                         <label class="ba-label" for="emoji-text-input">
-                                            <span>文字を入れる（改行もできます）</span>
+                                            <span>テキスト（改行で複数行）</span>
                                         </label>
                                         <textarea
                                             id="emoji-text-input"
@@ -693,7 +748,8 @@ export default function EmojiGenerator() {
                                                         height: "0.875rem",
                                                         "border-radius": "9999px",
                                                         "background-color": config().textColor,
-                                                        border: "1px solid var(--ba-border-strong)",
+                                                        border: "1.5px solid var(--ba-border-strong)",
+                                                        "box-shadow": "0 0 0 1px rgba(0,0,0,0.08)",
                                                         display: "inline-block",
                                                     }}
                                                 />
@@ -736,9 +792,9 @@ export default function EmojiGenerator() {
                                                 type="button"
                                                 class="ba-btn ba-btn--outline ba-btn--sm"
                                                 onClick={openNativeColorPicker}
-                                                aria-label="好きな文字色をえらぶ"
+                                                aria-label="カスタム文字色を選択"
                                             >
-                                                ＋ ほかの色
+                                                ＋ カスタム
                                             </button>
                                             <input
                                                 ref={colorInputRef}
@@ -820,7 +876,7 @@ export default function EmojiGenerator() {
 
                                     {/* Font Pills */}
                                     <div class="space-y-2">
-                                        <div class="text-xs font-bold">文字のデザイン</div>
+                                        <div class="text-xs font-bold">フォント</div>
                                         <div class="flex flex-wrap gap-1.5" role="group" aria-label="フォント">
                                             <For each={EMOJI_FONT_PRESETS}>
                                                 {(fp) => (
@@ -851,7 +907,7 @@ export default function EmojiGenerator() {
 
                             {/* One-Tap Animation */}
                             <div class="space-y-2">
-                                <div class="text-xs font-bold">動きをつける（アニメGIFになります）</div>
+                                <div class="text-xs font-bold">アニメーション（アニメGIF）</div>
                                 <div
                                     class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"
                                     role="group"
@@ -884,7 +940,7 @@ export default function EmojiGenerator() {
 
                             {/* Platform Preset */}
                             <div class="space-y-2">
-                                <div class="text-xs font-bold">使う場所に合わせて自動調整</div>
+                                <div class="text-xs font-bold">投稿先プリセット</div>
                                 <div class="grid grid-cols-3 gap-2" role="group" aria-label="投稿先プラットフォーム">
                                     <For each={Object.values(EMOJI_PLATFORMS)}>
                                         {(spec) => (
@@ -907,7 +963,7 @@ export default function EmojiGenerator() {
                             {/* Collapsible Advanced Settings */}
                             <details class="ba-details">
                                 <summary class="ba-details-summary text-xs font-bold cursor-pointer">
-                                    くわしい設定（サイズ・ファイル名・動きの速さ）
+                                    詳細設定（サイズ・ファイル名・速度）
                                 </summary>
                                 <div class="pt-3 space-y-3">
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">

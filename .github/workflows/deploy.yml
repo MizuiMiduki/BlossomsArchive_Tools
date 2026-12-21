@@ -25,8 +25,8 @@ concurrency:
     cancel-in-progress: true
 
 jobs:
-    # ─── 1. 本番ビルド ───
-    build:
+    # ─── ビルド & 並列 FTP デプロイ (単一ジョブで Artifact 転送を省略) ───
+    build-and-deploy:
         runs-on: ubuntu-latest
         steps:
             - name: Checkout repository
@@ -63,18 +63,6 @@ jobs:
                   VITE_ADSENSE_DEFAULT_SLOT: ${{ secrets.VITE_ADSENSE_DEFAULT_SLOT }}
               run: pnpm run build
 
-            - name: Upload Build Artifacts
-              uses: actions/upload-artifact@v7
-              with:
-                  name: dist-artifacts
-                  path: dist/
-                  retention-days: 1
-
-    # ─── 2. FTP デプロイ ───
-    deploy-ftp:
-        needs: [build]
-        runs-on: ubuntu-latest
-        steps:
             - name: Mask FTP Server IP Addresses
               env:
                   FTP_SERVER: ${{ secrets.FTP_SERVER }}
@@ -91,21 +79,39 @@ jobs:
                     fi
                   fi
 
-            - name: Download Build Artifacts
-              uses: actions/download-artifact@v8
-              with:
-                  name: dist-artifacts
-                  path: dist/
+            - name: Install lftp for parallel FTP sync
+              run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
 
-            - name: Deploy via FTP
-              uses: SamKirkland/FTP-Deploy-Action@v4.4.0
-              with:
-                  server: ${{ secrets.FTP_SERVER }}
-                  username: ${{ secrets.FTP_USERNAME }}
-                  password: ${{ secrets.FTP_PASSWORD }}
-                  local-dir: "./dist/"
-                  server-dir: "${{ secrets.FTP_TARGET_DIR }}"
-                  dangerous-clean-slate: ${{ github.event_name == 'workflow_dispatch' && inputs['サーバーを全削除して再デプロイ'] || false }}
+            - name: Deploy via Parallel lftp
+              shell: bash
+              env:
+                  FTP_SERVER: ${{ secrets.FTP_SERVER }}
+                  FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+                  FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+                  FTP_TARGET_DIR: ${{ secrets.FTP_TARGET_DIR }}
+                  CLEAN_SLATE: ${{ github.event_name == 'workflow_dispatch' && inputs['サーバーを全削除して再デプロイ'] || 'false' }}
+              run: |
+                  set -euo pipefail
+                  HOST="${FTP_SERVER#ftp://}"
+                  HOST="${HOST#ftps://}"
+                  HOST="${HOST%%/*}"
+                  TARGET_DIR="${FTP_TARGET_DIR:-/}"
+                  TARGET_DIR="${TARGET_DIR%/}"
+                  if [ -z "$TARGET_DIR" ]; then TARGET_DIR="/"; fi
+
+                  lftp -u "$FTP_USERNAME","$FTP_PASSWORD" "$HOST" <<EOF
+                  set ftp:ssl-allow true
+                  set ftp:ssl-force false
+                  set ssl:verify-certificate false
+                  set net:timeout 20
+                  set net:max-retries 3
+                  set net:reconnect-interval-base 3
+                  $(if [ "$CLEAN_SLATE" = "true" ]; then echo "glob -a rm -rf $TARGET_DIR/* || true"; fi)
+                  mkdir -p -f "$TARGET_DIR/assets"
+                  mirror -R --parallel=12 --size-only --delete --verbose=1 "./dist/assets" "$TARGET_DIR/assets"
+                  mirror -R --parallel=12 --delete --exclude-glob "assets/*" --exclude-glob "assets/" --verbose=1 "./dist" "$TARGET_DIR"
+                  bye
+                  EOF
 
             - name: Submit URLs to IndexNow
               shell: bash
