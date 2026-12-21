@@ -107,9 +107,7 @@ jobs:
                   set net:max-retries 3
                   set net:reconnect-interval-base 3
                   $(if [ "$CLEAN_SLATE" = "true" ]; then echo "glob -a rm -rf $TARGET_DIR/* || true"; fi)
-                  mkdir -p -f "$TARGET_DIR/assets"
-                  mirror -R --parallel=12 --size-only --delete --verbose=1 "./dist/assets" "$TARGET_DIR/assets"
-                  mirror -R --parallel=12 --delete --exclude-glob "assets/*" --exclude-glob "assets/" --verbose=1 "./dist" "$TARGET_DIR"
+                  mirror -R --parallel=12 --delete --verbose=1 "./dist" "$TARGET_DIR"
                   bye
                   EOF
 
