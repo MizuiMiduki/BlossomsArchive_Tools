@@ -13,7 +13,6 @@ import {
     clampFiniteNumber,
     createDefaultEmojiConfig,
     exportEmojiBlob,
-    normalizeHexColor,
     renderEmojiFrame,
     sanitizeShortcode,
     type EmojiAnimation,
@@ -24,10 +23,36 @@ import {
     type EmojiMode,
     type EmojiPlatform,
     type EmojiStaticFormat,
-    type EmojiTextAlign,
 } from "../utils/emojiGenerator";
 
 const SIZE_OPTIONS = [64, 128, 256, 512];
+
+const COLOR_SWATCHES = [
+    { hex: "#ec4899", label: "ピンク" },
+    { hex: "#ef4444", label: "あか" },
+    { hex: "#f97316", label: "オレンジ" },
+    { hex: "#eab308", label: "きいろ" },
+    { hex: "#22c55e", label: "みどり" },
+    { hex: "#06b6d4", label: "みずいろ" },
+    { hex: "#3b82f6", label: "あお" },
+    { hex: "#8b5cf6", label: "むらさき" },
+    { hex: "#111827", label: "くろ" },
+    { hex: "#ffffff", label: "しろ" },
+];
+
+const OUTLINE_PRESETS = [
+    { id: "white", label: "白フチ", color: "#ffffff", width: 6 },
+    { id: "black", label: "黒フチ", color: "#111827", width: 6 },
+    { id: "none", label: "フチなし", color: "#ffffff", width: 0 },
+] as const;
+
+const BG_PRESETS = [
+    { id: "transparent", label: "透明", transparent: true, color: "#ffffff", rounded: false },
+    { id: "white", label: "白", transparent: false, color: "#ffffff", rounded: true },
+    { id: "dark", label: "黒", transparent: false, color: "#111827", rounded: true },
+    { id: "blue", label: "青", transparent: false, color: "#3b82f6", rounded: true },
+    { id: "pink", label: "ピンク", transparent: false, color: "#ec4899", rounded: true },
+] as const;
 
 export default function EmojiGenerator() {
     const { title, description } = usePageI18n("/emoji-generator", {
@@ -39,8 +64,7 @@ export default function EmojiGenerator() {
     let containerRef: HTMLDivElement | undefined;
     let fileInputRef: HTMLInputElement | undefined;
     let mainPreviewCanvasRef: HTMLCanvasElement | undefined;
-    let lightSmallCanvasRef: HTMLCanvasElement | undefined;
-    let darkSmallCanvasRef: HTMLCanvasElement | undefined;
+    let miniPreviewCanvasRef: HTMLCanvasElement | undefined;
     let loadedImageEl: HTMLImageElement | null = null;
     let activeObjectUrl = "";
     let rafId = 0;
@@ -48,6 +72,7 @@ export default function EmojiGenerator() {
     const [config, setConfig] = createSignal<EmojiConfig>(createDefaultEmojiConfig());
     const [imageVersion, setImageVersion] = createSignal(0);
     const [imageFileName, setImageFileName] = createSignal("");
+    const [previewDarkBg, setPreviewDarkBg] = createSignal(false);
     const [isDraggingOver, setIsDraggingOver] = createSignal(false);
     const [isExporting, setIsExporting] = createSignal(false);
     const [lastByteSize, setLastByteSize] = createSignal<number | null>(null);
@@ -59,7 +84,6 @@ export default function EmojiGenerator() {
         setLastByteSize(null);
     };
 
-    const platformSpec = createMemo(() => EMOJI_PLATFORMS[config().platform]);
     const sanitizedShortcode = createMemo(() =>
         sanitizeShortcode(config().shortcode, config().platform),
     );
@@ -82,6 +106,23 @@ export default function EmojiGenerator() {
         buildSnsShareLinks(shareText(), "/emoji-generator"),
     );
 
+    const activeOutlinePresetId = createMemo(() => {
+        const cfg = config();
+        if (cfg.outlineWidth <= 0) return "none";
+        return cfg.outlineColor.toLowerCase() === "#111827" ? "black" : "white";
+    });
+
+    const activeBgPresetId = createMemo(() => {
+        const cfg = config();
+        if (cfg.transparentBg) return "transparent";
+        const c = cfg.backgroundColor.toLowerCase();
+        if (c === "#ffffff") return "white";
+        if (c === "#111827") return "dark";
+        if (c === "#3b82f6") return "blue";
+        if (c === "#ec4899") return "pink";
+        return "custom";
+    });
+
     const handlePlatformChange = (platform: EmojiPlatform) => {
         const spec = EMOJI_PLATFORMS[platform];
         setConfig((prev) => ({
@@ -95,7 +136,7 @@ export default function EmojiGenerator() {
 
     const loadImageFile = (file: File) => {
         if (!file.type.startsWith("image/")) {
-            setErrorMessage("画像ファイル（PNG / JPEG / WebP / GIF / SVG）を選択してください。");
+            setErrorMessage("画像ファイル（PNG / JPEG / WebP / GIF / SVG）をえらんでください。");
             return;
         }
         setErrorMessage("");
@@ -119,7 +160,7 @@ export default function EmojiGenerator() {
             }
         };
         img.onerror = () => {
-            setErrorMessage("画像の読み込みに失敗しました。別のファイルをお試しください。");
+            setErrorMessage("画像を読み込めませんでした。別の画像をお試しください。");
         };
         img.src = url;
     };
@@ -135,14 +176,8 @@ export default function EmojiGenerator() {
                 renderEmojiFrame(ctx, current, 160, progress, img);
             }
         }
-        if (lightSmallCanvasRef) {
-            const ctx = lightSmallCanvasRef.getContext("2d");
-            if (ctx) {
-                renderEmojiFrame(ctx, current, 48, progress, img);
-            }
-        }
-        if (darkSmallCanvasRef) {
-            const ctx = darkSmallCanvasRef.getContext("2d");
+        if (miniPreviewCanvasRef) {
+            const ctx = miniPreviewCanvasRef.getContext("2d");
             if (ctx) {
                 renderEmojiFrame(ctx, current, 48, progress, img);
             }
@@ -199,7 +234,7 @@ export default function EmojiGenerator() {
 
         const current = config();
         if (current.mode === "image" && !loadedImageEl) {
-            setErrorMessage("画像モードで出力するには先に画像をアップロードしてください。");
+            setErrorMessage("先に画像をえらんでください。");
             return;
         }
 
@@ -211,36 +246,10 @@ export default function EmojiGenerator() {
             const fileName = `${sanitizedShortcode()}.${result.extension}`;
             downloadBlobAsFile(result.blob, fileName);
             const kb = (result.blob.size / 1024).toFixed(1);
-            setStatusMessage(
-                `${fileName} (${result.width}×${result.height}px, ${kb} KB, ${result.frameCount}フレーム) を保存しました。`,
-            );
+            setStatusMessage(`${fileName}（${kb} KB）を保存しました！`);
         } catch (err) {
             setErrorMessage(
-                err instanceof Error ? err.message : "絵文字の生成中にエラーが発生しました。",
-            );
-        } finally {
-            setIsExporting(false);
-        }
-    };
-
-    const handleCheckSizeOnly = async () => {
-        if (isExporting()) return;
-        setErrorMessage("");
-        const current = config();
-        if (current.mode === "image" && !loadedImageEl) {
-            setErrorMessage("画像モードでは先に画像をアップロードしてください。");
-            return;
-        }
-        setIsExporting(true);
-        try {
-            const img = current.mode === "image" ? loadedImageEl : null;
-            const result = await exportEmojiBlob(current, img);
-            setLastByteSize(result.blob.size);
-            const kb = (result.blob.size / 1024).toFixed(1);
-            setStatusMessage(`出力サイズを計測しました: ${kb} KB (${result.extension.toUpperCase()})`);
-        } catch (err) {
-            setErrorMessage(
-                err instanceof Error ? err.message : "サイズ計測に失敗しました。",
+                err instanceof Error ? err.message : "絵文字の保存中にエラーが発生しました。",
             );
         } finally {
             setIsExporting(false);
@@ -253,7 +262,7 @@ export default function EmojiGenerator() {
         setStatusMessage("");
         const current = config();
         if (current.mode === "image" && !loadedImageEl) {
-            setErrorMessage("画像モードで共有するには先に画像をアップロードしてください。");
+            setErrorMessage("先に画像をえらんでください。");
             return;
         }
         setIsExporting(true);
@@ -287,10 +296,10 @@ export default function EmojiGenerator() {
                 await navigator.clipboard.write([
                     new ClipboardItem({ "image/png": result.blob }),
                 ]);
-                setStatusMessage("絵文字画像をクリップボードにコピーしました。SNSにそのまま貼り付けできます。");
+                setStatusMessage("画像をコピーしました。そのままSNSに貼り付けできます。");
                 return;
             }
-            setStatusMessage("お使いの環境ではファイル直接共有に未対応のため、下のSNSシェアボタンまたはダウンロードをご利用ください。");
+            setStatusMessage("下のSNSボタンからシェア、または保存ボタンでダウンロードしてください。");
         } catch (err) {
             if (err instanceof Error && err.name === "AbortError") {
                 return;
@@ -318,26 +327,35 @@ export default function EmojiGenerator() {
                 {...({
                     toolname: "generate_custom_emoji",
                     tooldescription:
-                        "Slack・Misskey・Discord向けのカスタム絵文字（テキストまたは画像、静止画PNG/WebP・アニメGIF）を生成する",
+                        "文字や画像からカスタム絵文字（静止画PNG/WebP・アニメGIF）をかんたんに作成する",
                 } as Record<string, string>)}
                 onSubmit={handleExport}
-                class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+                class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"
             >
-                {/* Left / Preview & Export Column */}
+                {/* Left / Sticky Preview & One-Tap Save */}
                 <div class="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
                     <section class="ba-card">
                         <div class="ba-card-body space-y-4">
-                            <div class="flex items-center justify-between gap-2">
-                                <h2 class="text-base font-bold">ライブプレビュー</h2>
-                                <span class="ba-badge ba-badge--outline font-mono">
-                                    {config().size}×{config().size}px
-                                </span>
-                            </div>
+                            {/* Preview Stage */}
+                            <div
+                                class={`rounded-xl border border-base-300 p-4 flex flex-col items-center gap-3 transition-colors ${
+                                    previewDarkBg() ? "bg-[#1a1d21] text-slate-100" : "bg-white text-slate-900"
+                                }`}
+                            >
+                                <div class="w-full flex items-center justify-between text-xs">
+                                    <span class="font-bold">できあがり</span>
+                                    <button
+                                        type="button"
+                                        class="ba-btn ba-btn--xs ba-btn--outline"
+                                        onClick={() => setPreviewDarkBg((v) => !v)}
+                                    >
+                                        <ToolIcon name={previewDarkBg() ? "sun" : "moon"} class="w-3.5 h-3.5" />
+                                        {previewDarkBg() ? "明るい背景で見る" : "暗い背景で見る"}
+                                    </button>
+                                </div>
 
-                            {/* Checkerboard Canvas Preview */}
-                            <div class="flex justify-center">
                                 <div
-                                    class="p-3 rounded-xl border border-base-300"
+                                    class="p-2 rounded-xl"
                                     style={{
                                         "background-image":
                                             "linear-gradient(45deg, rgba(128,128,128,0.14) 25%, transparent 25%), linear-gradient(-45deg, rgba(128,128,128,0.14) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(128,128,128,0.14) 75%), linear-gradient(-45deg, transparent 75%, rgba(128,128,128,0.14) 75%)",
@@ -350,72 +368,31 @@ export default function EmojiGenerator() {
                                         width={160}
                                         height={160}
                                         aria-label="カスタム絵文字プレビュー"
-                                        class="w-40 h-40 block"
+                                        class="w-36 h-36 sm:w-40 sm:h-40 block"
                                     />
                                 </div>
-                            </div>
 
-                            {/* Light & Dark Chat Reaction Mockups */}
-                            <div class="grid grid-cols-2 gap-2.5">
-                                <div class="rounded-lg border border-base-300 p-2.5 bg-white text-slate-900">
-                                    <div class="text-[11px] font-semibold text-slate-700 mb-1.5">
-                                        ライトテーマ表示例
-                                    </div>
-                                    <div class="flex items-center gap-2">
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-medium text-slate-900">
-                                            <canvas
-                                                ref={lightSmallCanvasRef}
-                                                width={48}
-                                                height={48}
-                                                aria-label="ライト背景リアクション表示例"
-                                                class="w-5 h-5"
-                                            />
-                                            <span>1</span>
-                                        </span>
-                                        <span class="text-xs font-mono truncate text-slate-800">
-                                            :{sanitizedShortcode()}:
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <div class="rounded-lg border border-base-300 p-2.5 bg-[#1a1d21] text-slate-100">
-                                    <div class="text-[11px] font-semibold text-slate-200 mb-1.5">
-                                        ダークテーマ表示例
-                                    </div>
-                                    <div class="flex items-center gap-2">
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#2b2f36] border border-[#444a54] text-xs font-medium text-slate-100">
-                                            <canvas
-                                                ref={darkSmallCanvasRef}
-                                                width={48}
-                                                height={48}
-                                                aria-label="ダーク背景リアクション表示例"
-                                                class="w-5 h-5"
-                                            />
-                                            <span>1</span>
-                                        </span>
-                                        <span class="text-xs font-mono truncate text-slate-200">
-                                            :{sanitizedShortcode()}:
-                                        </span>
-                                    </div>
+                                {/* Actual chat reaction size */}
+                                <div
+                                    class={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold ${
+                                        previewDarkBg()
+                                            ? "bg-[#2b2f36] border-[#444a54] text-slate-100"
+                                            : "bg-slate-100 border-slate-300 text-slate-900"
+                                    }`}
+                                >
+                                    <canvas
+                                        ref={miniPreviewCanvasRef}
+                                        width={48}
+                                        height={48}
+                                        aria-label="チャット表示サイズプレビュー"
+                                        class="w-5 h-5"
+                                    />
+                                    <span>1</span>
+                                    <span class="font-mono opacity-80">:{sanitizedShortcode()}:</span>
                                 </div>
                             </div>
 
-                            {/* Shortcode & Export */}
-                            <div class="ba-field">
-                                <label class="ba-label" for="emoji-shortcode-input">
-                                    <span>絵文字コード名（ファイル名）</span>
-                                    <span class="font-mono text-xs">:{sanitizedShortcode()}:</span>
-                                </label>
-                                <input
-                                    id="emoji-shortcode-input"
-                                    type="text"
-                                    class="ba-input font-mono"
-                                    value={config().shortcode}
-                                    onInput={(e) => updateConfig("shortcode", e.currentTarget.value)}
-                                    placeholder="lgtm"
-                                />
-                            </div>
-
+                            {/* Status & Compliance */}
                             <Show when={compliance()}>
                                 {(comp) => (
                                     <div
@@ -441,32 +418,25 @@ export default function EmojiGenerator() {
                                 </div>
                             </Show>
 
+                            {/* Primary Download & Share */}
                             <div class="flex flex-col sm:flex-row gap-2">
                                 <button
                                     type="submit"
-                                    class="ba-btn ba-btn--primary flex-1"
+                                    class="ba-btn ba-btn--primary ba-btn--lg flex-1"
                                     disabled={isExporting()}
                                 >
                                     <ToolIcon name="download" class="w-4 h-4" />
                                     {isExporting()
-                                        ? "生成中..."
+                                        ? "作成中..."
                                         : config().animation === "none"
                                           ? `${
                                                 config().staticFormat === "image/webp" ? "WebP" : "PNG"
-                                            }をダウンロード`
-                                          : "アニメGIFをダウンロード"}
+                                            }を保存`
+                                          : "アニメGIFを保存"}
                                 </button>
                                 <button
                                     type="button"
-                                    class="ba-btn ba-btn--outline"
-                                    onClick={handleCheckSizeOnly}
-                                    disabled={isExporting()}
-                                >
-                                    容量チェック
-                                </button>
-                                <button
-                                    type="button"
-                                    class="ba-btn ba-btn--outline"
+                                    class="ba-btn ba-btn--outline ba-btn--lg"
                                     onClick={handleShareFile}
                                     disabled={isExporting()}
                                 >
@@ -474,6 +444,7 @@ export default function EmojiGenerator() {
                                 </button>
                             </div>
 
+                            {/* SNS Share Links */}
                             <div class="pt-2 border-t border-base-300 space-y-2">
                                 <div class="text-xs font-semibold">SNSでシェア</div>
                                 <div class="flex flex-wrap gap-1.5">
@@ -495,116 +466,26 @@ export default function EmojiGenerator() {
                     </section>
                 </div>
 
-                {/* Right / Configuration Column */}
+                {/* Right / Simple Step-by-Step Controls */}
                 <div class="lg:col-span-7 space-y-4">
-                    {/* Platform & Output Settings */}
                     <section class="ba-card">
-                        <div class="ba-card-body space-y-4">
-                            <h2 class="text-base font-bold">1. 投稿先・出力設定</h2>
-
-                            <div class="grid grid-cols-3 gap-2" role="group" aria-label="投稿先プラットフォーム">
-                                <For each={Object.values(EMOJI_PLATFORMS)}>
-                                    {(spec) => (
-                                        <button
-                                            type="button"
-                                            class={`ba-btn ba-btn--sm ${
-                                                config().platform === spec.id
-                                                    ? "ba-btn--primary"
-                                                    : "ba-btn--outline"
-                                            }`}
-                                            onClick={() => handlePlatformChange(spec.id)}
-                                        >
-                                            {spec.label}
-                                        </button>
-                                    )}
-                                </For>
-                            </div>
-
-                            <p class="text-xs ba-text-muted">
-                                目安: {platformSpec().note}
-                            </p>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div class="ba-field">
-                                    <label class="ba-label" for="emoji-size-select">
-                                        <span>出力解像度</span>
-                                    </label>
-                                    <select
-                                        id="emoji-size-select"
-                                        class="ba-select"
-                                        value={config().size}
-                                        onChange={(e) =>
-                                            updateConfig(
-                                                "size",
-                                                clampFiniteNumber(
-                                                    Number(e.currentTarget.value),
-                                                    64,
-                                                    512,
-                                                    128,
-                                                ),
-                                            )
-                                        }
-                                    >
-                                        <For each={SIZE_OPTIONS}>
-                                            {(sz) => (
-                                                <option value={sz}>
-                                                    {sz} × {sz} px
-                                                </option>
-                                            )}
-                                        </For>
-                                    </select>
-                                </div>
-
-                                <Show when={config().animation === "none"}>
-                                    <div class="ba-field">
-                                        <label class="ba-label" for="emoji-format-select">
-                                            <span>静止画フォーマット</span>
-                                        </label>
-                                        <select
-                                            id="emoji-format-select"
-                                            class="ba-select"
-                                            value={config().staticFormat}
-                                            onChange={(e) =>
-                                                updateConfig(
-                                                    "staticFormat",
-                                                    e.currentTarget.value as EmojiStaticFormat,
-                                                )
-                                            }
-                                        >
-                                            <option value="image/png">PNG（透過・高互換）</option>
-                                            <option value="image/webp">WebP（軽量・Misskey向け）</option>
-                                        </select>
-                                    </div>
-                                </Show>
-                            </div>
-                        </div>
-                    </section>
-
-                    {/* Content Mode: Text vs Image */}
-                    <section class="ba-card">
-                        <div class="ba-card-body space-y-4">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <h2 class="text-base font-bold">2. 絵文字の内容</h2>
-                                <div class="ba-tabs" role="group" aria-label="作成モード切り替え">
-                                    <button
-                                        type="button"
-                                        class={`ba-tab ${
-                                            config().mode === "text" ? "is-active" : ""
-                                        }`}
-                                        onClick={() => updateConfig("mode", "text" as EmojiMode)}
-                                    >
-                                        テキスト絵文字
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class={`ba-tab ${
-                                            config().mode === "image" ? "is-active" : ""
-                                        }`}
-                                        onClick={() => updateConfig("mode", "image" as EmojiMode)}
-                                    >
-                                        画像から作成
-                                    </button>
-                                </div>
+                        <div class="ba-card-body space-y-5">
+                            {/* Mode Switcher */}
+                            <div class="ba-tabs w-full" role="group" aria-label="つくりかたをえらぶ">
+                                <button
+                                    type="button"
+                                    class={`ba-tab flex-1 ${config().mode === "text" ? "is-active" : ""}`}
+                                    onClick={() => updateConfig("mode", "text" as EmojiMode)}
+                                >
+                                    文字で作る
+                                </button>
+                                <button
+                                    type="button"
+                                    class={`ba-tab flex-1 ${config().mode === "image" ? "is-active" : ""}`}
+                                    onClick={() => updateConfig("mode", "image" as EmojiMode)}
+                                >
+                                    画像から作る
+                                </button>
                             </div>
 
                             <Show
@@ -612,7 +493,7 @@ export default function EmojiGenerator() {
                                 fallback={
                                     <div class="space-y-4">
                                         <div
-                                            class={`border-2 border-dashed rounded-xl p-5 text-center transition-colors cursor-pointer ${
+                                            class={`border-2 border-dashed rounded-xl p-6 text-center transition-colors cursor-pointer ${
                                                 isDraggingOver()
                                                     ? "border-primary bg-primary/5"
                                                     : "border-base-300 hover:border-primary/60"
@@ -639,73 +520,90 @@ export default function EmojiGenerator() {
                                                 onChange={(e) => {
                                                     const file = e.currentTarget.files?.[0];
                                                     if (file) loadImageFile(file);
+                                                    e.currentTarget.value = "";
                                                 }}
                                             />
-                                            <p class="text-sm font-semibold">
+                                            <p class="text-sm font-bold">
                                                 {imageFileName()
-                                                    ? `選択中: ${imageFileName()}`
-                                                    : "画像をドラッグ＆ドロップ、またはクリックして選択"}
+                                                    ? `えらんだ画像: ${imageFileName()}`
+                                                    : "ここをタップして画像をえらぶ"}
                                             </p>
                                             <p class="text-xs ba-text-muted mt-1">
-                                                PNG / JPEG / WebP / GIF / SVG（完全ブラウザ内処理）
+                                                写真やイラストをそのまま絵文字にできます
                                             </p>
                                         </div>
 
-                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                            <div class="ba-field">
-                                                <label class="ba-label" for="image-shape-select">
-                                                    <span>切り抜き形状</span>
-                                                </label>
-                                                <select
-                                                    id="image-shape-select"
-                                                    class="ba-select"
-                                                    value={config().imageShape}
-                                                    onChange={(e) =>
-                                                        updateConfig(
-                                                            "imageShape",
-                                                            e.currentTarget.value as EmojiImageShape,
-                                                        )
-                                                    }
-                                                >
-                                                    <option value="square">四角</option>
-                                                    <option value="rounded">角丸</option>
-                                                    <option value="circle">丸型</option>
-                                                </select>
-                                            </div>
-
-                                            <div class="ba-field">
-                                                <label class="ba-label" for="image-fit-select">
-                                                    <span>フィット方法</span>
-                                                </label>
-                                                <select
-                                                    id="image-fit-select"
-                                                    class="ba-select"
-                                                    value={config().imageFit}
-                                                    onChange={(e) =>
-                                                        updateConfig(
-                                                            "imageFit",
-                                                            e.currentTarget.value as EmojiImageFit,
-                                                        )
-                                                    }
-                                                >
-                                                    <option value="contain">全体を収める (Contain)</option>
-                                                    <option value="cover">隙間なく埋める (Cover)</option>
-                                                </select>
+                                        {/* Shape Pills */}
+                                        <div class="space-y-2">
+                                            <div class="text-xs font-bold">かたち</div>
+                                            <div class="grid grid-cols-3 gap-2" role="group" aria-label="切り抜き形状">
+                                                {(
+                                                    [
+                                                        { id: "square", label: "しかく" },
+                                                        { id: "rounded", label: "かどまる" },
+                                                        { id: "circle", label: "まる" },
+                                                    ] as const
+                                                ).map((s) => (
+                                                    <button
+                                                        type="button"
+                                                        class={`ba-btn ba-btn--sm ${
+                                                            config().imageShape === s.id
+                                                                ? "ba-btn--primary"
+                                                                : "ba-btn--outline"
+                                                        }`}
+                                                        onClick={() =>
+                                                            updateConfig("imageShape", s.id as EmojiImageShape)
+                                                        }
+                                                    >
+                                                        {s.label}
+                                                    </button>
+                                                ))}
                                             </div>
                                         </div>
 
-                                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                        {/* Fit Pills + Zoom */}
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                                            <div class="space-y-2">
+                                                <div class="text-xs font-bold">おさめかた</div>
+                                                <div class="grid grid-cols-2 gap-2" role="group" aria-label="フィット方法">
+                                                    <button
+                                                        type="button"
+                                                        class={`ba-btn ba-btn--sm ${
+                                                            config().imageFit === "contain"
+                                                                ? "ba-btn--primary"
+                                                                : "ba-btn--outline"
+                                                        }`}
+                                                        onClick={() =>
+                                                            updateConfig("imageFit", "contain" as EmojiImageFit)
+                                                        }
+                                                    >
+                                                        ぜんぶ入れる
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        class={`ba-btn ba-btn--sm ${
+                                                            config().imageFit === "cover"
+                                                                ? "ba-btn--primary"
+                                                                : "ba-btn--outline"
+                                                        }`}
+                                                        onClick={() =>
+                                                            updateConfig("imageFit", "cover" as EmojiImageFit)
+                                                        }
+                                                    >
+                                                        いっぱいに埋める
+                                                    </button>
+                                                </div>
+                                            </div>
+
                                             <div class="ba-field">
                                                 <label class="ba-label" for="image-scale-range">
-                                                    <span>
-                                                        拡大率 ({Math.round(config().imageScale * 100)}%)
-                                                    </span>
+                                                    <span>おおきさ ({Math.round(config().imageScale * 100)}%)</span>
                                                 </label>
                                                 <input
                                                     id="image-scale-range"
                                                     type="range"
-                                                    min="0.4"
-                                                    max="3"
+                                                    min="0.5"
+                                                    max="2.5"
                                                     step="0.05"
                                                     class="ba-range"
                                                     value={config().imageScale}
@@ -714,61 +612,9 @@ export default function EmojiGenerator() {
                                                             "imageScale",
                                                             clampFiniteNumber(
                                                                 Number(e.currentTarget.value),
-                                                                0.4,
-                                                                3,
+                                                                0.5,
+                                                                2.5,
                                                                 1,
-                                                            ),
-                                                        )
-                                                    }
-                                                />
-                                            </div>
-
-                                            <div class="ba-field">
-                                                <label class="ba-label" for="image-offset-x-range">
-                                                    <span>横位置 ({config().imageOffsetX}%)</span>
-                                                </label>
-                                                <input
-                                                    id="image-offset-x-range"
-                                                    type="range"
-                                                    min="-50"
-                                                    max="50"
-                                                    step="1"
-                                                    class="ba-range"
-                                                    value={config().imageOffsetX}
-                                                    onInput={(e) =>
-                                                        updateConfig(
-                                                            "imageOffsetX",
-                                                            clampFiniteNumber(
-                                                                Number(e.currentTarget.value),
-                                                                -50,
-                                                                50,
-                                                                0,
-                                                            ),
-                                                        )
-                                                    }
-                                                />
-                                            </div>
-
-                                            <div class="ba-field">
-                                                <label class="ba-label" for="image-offset-y-range">
-                                                    <span>縦位置 ({config().imageOffsetY}%)</span>
-                                                </label>
-                                                <input
-                                                    id="image-offset-y-range"
-                                                    type="range"
-                                                    min="-50"
-                                                    max="50"
-                                                    step="1"
-                                                    class="ba-range"
-                                                    value={config().imageOffsetY}
-                                                    onInput={(e) =>
-                                                        updateConfig(
-                                                            "imageOffsetY",
-                                                            clampFiniteNumber(
-                                                                Number(e.currentTarget.value),
-                                                                -50,
-                                                                50,
-                                                                0,
                                                             ),
                                                         )
                                                     }
@@ -778,263 +624,155 @@ export default function EmojiGenerator() {
                                     </div>
                                 }
                             >
-                                {/* Text Mode Controls */}
+                                {/* Simple Text Mode */}
                                 <div class="space-y-4">
                                     <div class="ba-field">
                                         <label class="ba-label" for="emoji-text-input">
-                                            <span>表示テキスト（改行で複数行対応）</span>
+                                            <span>文字を入れる（改行もできます）</span>
                                         </label>
                                         <textarea
                                             id="emoji-text-input"
-                                            rows={3}
-                                            class="ba-textarea font-bold text-base"
+                                            rows={2}
+                                            class="ba-textarea font-bold text-lg"
                                             value={config().text}
                                             onInput={(e) => updateConfig("text", e.currentTarget.value)}
-                                            placeholder="例: LGTM&#10;了解です！"
+                                            placeholder="例: LGTM / 了解！ / すごい"
                                         />
                                     </div>
 
-                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                        <div class="ba-field">
-                                            <label class="ba-label" for="emoji-font-select">
-                                                <span>フォント</span>
-                                            </label>
-                                            <select
-                                                id="emoji-font-select"
-                                                class="ba-select"
-                                                value={config().fontPreset}
-                                                onChange={(e) =>
-                                                    updateConfig(
-                                                        "fontPreset",
-                                                        e.currentTarget.value as EmojiFontPresetId,
-                                                    )
-                                                }
-                                            >
-                                                <For each={EMOJI_FONT_PRESETS}>
-                                                    {(fp) => <option value={fp.id}>{fp.label}</option>}
-                                                </For>
-                                            </select>
-                                        </div>
-
-                                        <div class="ba-field">
-                                            <label class="ba-label" for="emoji-align-select">
-                                                <span>文字揃え</span>
-                                            </label>
-                                            <select
-                                                id="emoji-align-select"
-                                                class="ba-select"
-                                                value={config().textAlign}
-                                                onChange={(e) =>
-                                                    updateConfig(
-                                                        "textAlign",
-                                                        e.currentTarget.value as EmojiTextAlign,
-                                                    )
-                                                }
-                                            >
-                                                <option value="center">中央揃え</option>
-                                                <option value="left">左揃え</option>
-                                                <option value="right">右揃え</option>
-                                            </select>
-                                        </div>
-                                    </div>
-
-                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                        <div class="ba-field">
-                                            <label class="ba-label" for="emoji-text-color">
-                                                <span>文字色</span>
-                                            </label>
-                                            <div class="flex items-center gap-2">
-                                                <input
-                                                    id="emoji-text-color"
-                                                    type="color"
-                                                    class="w-10 h-9 rounded border border-base-300 cursor-pointer"
-                                                    value={config().textColor}
-                                                    onInput={(e) =>
-                                                        updateConfig("textColor", e.currentTarget.value)
-                                                    }
-                                                />
-                                                <input
-                                                    type="text"
-                                                    aria-label="文字色のHEXコード"
-                                                    class="ba-input font-mono flex-1"
-                                                    value={config().textColor}
-                                                    onChange={(e) =>
-                                                        updateConfig(
-                                                            "textColor",
-                                                            normalizeHexColor(
-                                                                e.currentTarget.value,
-                                                                config().textColor,
-                                                            ),
-                                                        )
-                                                    }
-                                                />
-                                            </div>
-                                        </div>
-
-                                        <div class="ba-field">
-                                            <label class="ba-label" for="emoji-outline-color">
-                                                <span>縁取り色・太さ ({config().outlineWidth}px)</span>
-                                            </label>
-                                            <div class="flex items-center gap-2">
-                                                <input
-                                                    id="emoji-outline-color"
-                                                    type="color"
-                                                    class="w-10 h-9 rounded border border-base-300 cursor-pointer"
-                                                    value={config().outlineColor}
-                                                    onInput={(e) =>
-                                                        updateConfig("outlineColor", e.currentTarget.value)
-                                                    }
-                                                />
-                                                <input
-                                                    type="range"
-                                                    aria-label="縁取りの太さ"
-                                                    min="0"
-                                                    max="18"
-                                                    step="1"
-                                                    class="ba-range flex-1"
-                                                    value={config().outlineWidth}
-                                                    onInput={(e) =>
-                                                        updateConfig(
-                                                            "outlineWidth",
-                                                            clampFiniteNumber(
-                                                                Number(e.currentTarget.value),
-                                                                0,
-                                                                18,
-                                                                6,
-                                                            ),
-                                                        )
-                                                    }
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="flex flex-wrap items-center gap-4">
-                                        <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold">
+                                    {/* Color Swatches */}
+                                    <div class="space-y-2">
+                                        <div class="text-xs font-bold">文字の色</div>
+                                        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="文字の色">
+                                            <For each={COLOR_SWATCHES}>
+                                                {(swatch) => (
+                                                    <button
+                                                        type="button"
+                                                        aria-label={`文字色 ${swatch.label}`}
+                                                        title={swatch.label}
+                                                        class="w-8 h-8 rounded-full border-2 transition-transform cursor-pointer"
+                                                        style={{
+                                                            "background-color": swatch.hex,
+                                                            "border-color":
+                                                                config().textColor.toLowerCase() === swatch.hex
+                                                                    ? "var(--ba-primary)"
+                                                                    : "var(--ba-border-strong)",
+                                                            transform:
+                                                                config().textColor.toLowerCase() === swatch.hex
+                                                                    ? "scale(1.15)"
+                                                                    : "scale(1)",
+                                                        }}
+                                                        onClick={() => updateConfig("textColor", swatch.hex)}
+                                                    />
+                                                )}
+                                            </For>
                                             <input
-                                                type="checkbox"
-                                                class="ba-checkbox"
-                                                checked={config().stretchToFit}
-                                                onChange={(e) =>
-                                                    updateConfig("stretchToFit", e.currentTarget.checked)
-                                                }
-                                            />
-                                            <span>横幅いっぱいに自動フィット</span>
-                                        </label>
-
-                                        <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold">
-                                            <input
-                                                type="checkbox"
-                                                class="ba-checkbox"
-                                                checked={config().useGradient}
-                                                onChange={(e) =>
-                                                    updateConfig("useGradient", e.currentTarget.checked)
-                                                }
-                                            />
-                                            <span>縦グラデーション</span>
-                                        </label>
-
-                                        <Show when={config().useGradient}>
-                                            <input
+                                                id="emoji-text-color"
                                                 type="color"
-                                                aria-label="グラデーション終端色"
-                                                class="w-8 h-7 rounded border border-base-300 cursor-pointer"
-                                                value={config().gradientEndColor}
+                                                aria-label="好きな文字色をえらぶ"
+                                                class="w-8 h-8 rounded-full border border-base-300 cursor-pointer"
+                                                value={config().textColor}
                                                 onInput={(e) =>
-                                                    updateConfig(
-                                                        "gradientEndColor",
-                                                        e.currentTarget.value,
-                                                    )
+                                                    updateConfig("textColor", e.currentTarget.value)
                                                 }
                                             />
-                                        </Show>
+                                        </div>
+                                    </div>
+
+                                    {/* Outline & Background Presets */}
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div class="space-y-2">
+                                            <div class="text-xs font-bold">フチ取り</div>
+                                            <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="フチ取り">
+                                                <For each={OUTLINE_PRESETS}>
+                                                    {(preset) => (
+                                                        <button
+                                                            type="button"
+                                                            class={`ba-btn ba-btn--xs ${
+                                                                activeOutlinePresetId() === preset.id
+                                                                    ? "ba-btn--primary"
+                                                                    : "ba-btn--outline"
+                                                            }`}
+                                                            onClick={() =>
+                                                                setConfig((prev) => ({
+                                                                    ...prev,
+                                                                    outlineColor: preset.color,
+                                                                    outlineWidth: preset.width,
+                                                                }))
+                                                            }
+                                                        >
+                                                            {preset.label}
+                                                        </button>
+                                                    )}
+                                                </For>
+                                            </div>
+                                        </div>
+
+                                        <div class="space-y-2">
+                                            <div class="text-xs font-bold">背景</div>
+                                            <div class="flex flex-wrap gap-1.5" role="group" aria-label="背景">
+                                                <For each={BG_PRESETS}>
+                                                    {(bg) => (
+                                                        <button
+                                                            type="button"
+                                                            class={`ba-btn ba-btn--xs ${
+                                                                activeBgPresetId() === bg.id
+                                                                    ? "ba-btn--primary"
+                                                                    : "ba-btn--outline"
+                                                            }`}
+                                                            onClick={() =>
+                                                                setConfig((prev) => ({
+                                                                    ...prev,
+                                                                    transparentBg: bg.transparent,
+                                                                    backgroundColor: bg.color,
+                                                                    roundedBadgeBg: bg.rounded,
+                                                                }))
+                                                            }
+                                                        >
+                                                            {bg.label}
+                                                        </button>
+                                                    )}
+                                                </For>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Font Pills */}
+                                    <div class="space-y-2">
+                                        <div class="text-xs font-bold">文字のデザイン</div>
+                                        <div class="flex flex-wrap gap-1.5" role="group" aria-label="フォント">
+                                            <For each={EMOJI_FONT_PRESETS}>
+                                                {(fp) => (
+                                                    <button
+                                                        type="button"
+                                                        class={`ba-btn ba-btn--xs ${
+                                                            config().fontPreset === fp.id
+                                                                ? "ba-btn--primary"
+                                                                : "ba-btn--outline"
+                                                        }`}
+                                                        onClick={() =>
+                                                            updateConfig(
+                                                                "fontPreset",
+                                                                fp.id as EmojiFontPresetId,
+                                                            )
+                                                        }
+                                                    >
+                                                        {fp.label}
+                                                    </button>
+                                                )}
+                                            </For>
+                                        </div>
                                     </div>
                                 </div>
                             </Show>
-                        </div>
-                    </section>
-
-                    {/* Background & Animation */}
-                    <section class="ba-card">
-                        <div class="ba-card-body space-y-4">
-                            <h2 class="text-base font-bold">3. 背景・アニメーション効果</h2>
-
-                            <div class="flex flex-wrap items-center gap-4">
-                                <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold">
-                                    <input
-                                        type="checkbox"
-                                        class="ba-checkbox"
-                                        checked={config().transparentBg}
-                                        onChange={(e) =>
-                                            updateConfig("transparentBg", e.currentTarget.checked)
-                                        }
-                                    />
-                                    <span>背景を透過する</span>
-                                </label>
-
-                                <Show when={!config().transparentBg}>
-                                    <div class="flex items-center gap-2">
-                                        <input
-                                            type="color"
-                                            aria-label="背景色"
-                                            class="w-8 h-7 rounded border border-base-300 cursor-pointer"
-                                            value={config().backgroundColor}
-                                            onInput={(e) =>
-                                                updateConfig("backgroundColor", e.currentTarget.value)
-                                            }
-                                        />
-                                        <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold">
-                                            <input
-                                                type="checkbox"
-                                                class="ba-checkbox"
-                                                checked={config().roundedBadgeBg}
-                                                onChange={(e) =>
-                                                    updateConfig(
-                                                        "roundedBadgeBg",
-                                                        e.currentTarget.checked,
-                                                    )
-                                                }
-                                            />
-                                            <span>角丸バッジ背景</span>
-                                        </label>
-                                    </div>
-                                </Show>
-
-                                <div class="flex items-center gap-2 flex-1 min-w-[160px]">
-                                    <label class="text-xs font-semibold whitespace-nowrap" for="emoji-padding-range">
-                                        余白 ({config().paddingPercent}%)
-                                    </label>
-                                    <input
-                                        id="emoji-padding-range"
-                                        type="range"
-                                        min="0"
-                                        max="24"
-                                        step="1"
-                                        class="ba-range flex-1"
-                                        value={config().paddingPercent}
-                                        onInput={(e) =>
-                                            updateConfig(
-                                                "paddingPercent",
-                                                clampFiniteNumber(
-                                                    Number(e.currentTarget.value),
-                                                    0,
-                                                    24,
-                                                    8,
-                                                ),
-                                            )
-                                        }
-                                    />
-                                </div>
-                            </div>
 
                             <hr class="border-base-300" />
 
-                            <div class="space-y-3">
-                                <div class="text-xs font-semibold">
-                                    アニメーション効果（選択すると透過アニメGIFとして出力）
-                                </div>
+                            {/* One-Tap Animation */}
+                            <div class="space-y-2">
+                                <div class="text-xs font-bold">動きをつける（アニメGIFになります）</div>
                                 <div
-                                    class="grid grid-cols-2 sm:grid-cols-4 gap-2"
+                                    class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"
                                     role="group"
                                     aria-label="アニメーション効果"
                                 >
@@ -1042,7 +780,7 @@ export default function EmojiGenerator() {
                                         {(anim) => (
                                             <button
                                                 type="button"
-                                                class={`ba-btn ba-btn--sm ${
+                                                class={`ba-btn ba-btn--xs sm:ba-btn--sm ${
                                                     config().animation === anim.id
                                                         ? "ba-btn--primary"
                                                         : "ba-btn--outline"
@@ -1059,67 +797,167 @@ export default function EmojiGenerator() {
                                         )}
                                     </For>
                                 </div>
+                            </div>
 
-                                <Show when={config().animation !== "none"}>
-                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            <hr class="border-base-300" />
+
+                            {/* Platform Preset */}
+                            <div class="space-y-2">
+                                <div class="text-xs font-bold">使う場所に合わせて自動調整</div>
+                                <div class="grid grid-cols-3 gap-2" role="group" aria-label="投稿先プラットフォーム">
+                                    <For each={Object.values(EMOJI_PLATFORMS)}>
+                                        {(spec) => (
+                                            <button
+                                                type="button"
+                                                class={`ba-btn ba-btn--sm ${
+                                                    config().platform === spec.id
+                                                        ? "ba-btn--primary"
+                                                        : "ba-btn--outline"
+                                                }`}
+                                                onClick={() => handlePlatformChange(spec.id)}
+                                            >
+                                                {spec.label}
+                                            </button>
+                                        )}
+                                    </For>
+                                </div>
+                            </div>
+
+                            {/* Collapsible Advanced Settings */}
+                            <details class="ba-details">
+                                <summary class="ba-details-summary text-xs font-bold cursor-pointer">
+                                    くわしい設定（サイズ・ファイル名・動きの速さ）
+                                </summary>
+                                <div class="pt-3 space-y-3">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         <div class="ba-field">
-                                            <label class="ba-label" for="anim-speed-range">
-                                                <span>
-                                                    再生速度 ({config().animationSpeed.toFixed(1)}x)
-                                                </span>
+                                            <label class="ba-label" for="emoji-shortcode-input">
+                                                <span>ファイル名</span>
                                             </label>
                                             <input
-                                                id="anim-speed-range"
-                                                type="range"
-                                                min="0.5"
-                                                max="2.5"
-                                                step="0.1"
-                                                class="ba-range"
-                                                value={config().animationSpeed}
+                                                id="emoji-shortcode-input"
+                                                type="text"
+                                                class="ba-input font-mono"
+                                                value={config().shortcode}
                                                 onInput={(e) =>
-                                                    updateConfig(
-                                                        "animationSpeed",
-                                                        clampFiniteNumber(
-                                                            Number(e.currentTarget.value),
-                                                            0.5,
-                                                            2.5,
-                                                            1,
-                                                        ),
-                                                    )
+                                                    updateConfig("shortcode", e.currentTarget.value)
                                                 }
+                                                placeholder="lgtm"
                                             />
                                         </div>
 
                                         <div class="ba-field">
-                                            <label class="ba-label" for="anim-frames-range">
-                                                <span>
-                                                    フレーム数 ({config().gifFrames}枚 / 軽量化調整)
-                                                </span>
+                                            <label class="ba-label" for="emoji-size-select">
+                                                <span>出力解像度</span>
                                             </label>
-                                            <input
-                                                id="anim-frames-range"
-                                                type="range"
-                                                min="8"
-                                                max="24"
-                                                step="2"
-                                                class="ba-range"
-                                                value={config().gifFrames}
-                                                onInput={(e) =>
+                                            <select
+                                                id="emoji-size-select"
+                                                class="ba-select"
+                                                value={config().size}
+                                                onChange={(e) =>
                                                     updateConfig(
-                                                        "gifFrames",
+                                                        "size",
                                                         clampFiniteNumber(
                                                             Number(e.currentTarget.value),
-                                                            8,
-                                                            24,
-                                                            16,
+                                                            64,
+                                                            512,
+                                                            128,
                                                         ),
                                                     )
                                                 }
-                                            />
+                                            >
+                                                <For each={SIZE_OPTIONS}>
+                                                    {(sz) => (
+                                                        <option value={sz}>
+                                                            {sz} × {sz} px
+                                                        </option>
+                                                    )}
+                                                </For>
+                                            </select>
                                         </div>
                                     </div>
-                                </Show>
-                            </div>
+
+                                    <Show when={config().animation === "none"}>
+                                        <div class="ba-field">
+                                            <label class="ba-label" for="emoji-format-select">
+                                                <span>画像形式</span>
+                                            </label>
+                                            <select
+                                                id="emoji-format-select"
+                                                class="ba-select"
+                                                value={config().staticFormat}
+                                                onChange={(e) =>
+                                                    updateConfig(
+                                                        "staticFormat",
+                                                        e.currentTarget.value as EmojiStaticFormat,
+                                                    )
+                                                }
+                                            >
+                                                <option value="image/png">PNG（標準・高互換）</option>
+                                                <option value="image/webp">WebP（軽量）</option>
+                                            </select>
+                                        </div>
+                                    </Show>
+
+                                    <Show when={config().animation !== "none"}>
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                            <div class="ba-field">
+                                                <label class="ba-label" for="anim-speed-range">
+                                                    <span>
+                                                        動きの速さ ({config().animationSpeed.toFixed(1)}x)
+                                                    </span>
+                                                </label>
+                                                <input
+                                                    id="anim-speed-range"
+                                                    type="range"
+                                                    min="0.5"
+                                                    max="2.5"
+                                                    step="0.1"
+                                                    class="ba-range"
+                                                    value={config().animationSpeed}
+                                                    onInput={(e) =>
+                                                        updateConfig(
+                                                            "animationSpeed",
+                                                            clampFiniteNumber(
+                                                                Number(e.currentTarget.value),
+                                                                0.5,
+                                                                2.5,
+                                                                1,
+                                                            ),
+                                                        )
+                                                    }
+                                                />
+                                            </div>
+
+                                            <div class="ba-field">
+                                                <label class="ba-label" for="anim-frames-range">
+                                                    <span>フレーム数 ({config().gifFrames}枚)</span>
+                                                </label>
+                                                <input
+                                                    id="anim-frames-range"
+                                                    type="range"
+                                                    min="8"
+                                                    max="24"
+                                                    step="2"
+                                                    class="ba-range"
+                                                    value={config().gifFrames}
+                                                    onInput={(e) =>
+                                                        updateConfig(
+                                                            "gifFrames",
+                                                            clampFiniteNumber(
+                                                                Number(e.currentTarget.value),
+                                                                8,
+                                                                24,
+                                                                16,
+                                                            ),
+                                                        )
+                                                    }
+                                                />
+                                            </div>
+                                        </div>
+                                    </Show>
+                                </div>
+                            </details>
                         </div>
                     </section>
                 </div>

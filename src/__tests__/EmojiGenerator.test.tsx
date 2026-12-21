@@ -43,58 +43,64 @@ describe("EmojiGenerator Page", () => {
         }
     });
 
-    it("初期描画で見出し・プレビュー・テキスト入力・ダウンロードボタンが表示されること", () => {
+    it("初期描画で見出し・プレビュー・かんたん操作ボタン・保存ボタンが表示されること", () => {
         render(() => <EmojiGenerator />);
         expect(
             screen.getByRole("heading", { level: 1, name: "カスタム絵文字ジェネレーター" }),
         ).toBeInTheDocument();
         expect(screen.getByLabelText("カスタム絵文字プレビュー")).toBeInTheDocument();
-        expect(screen.getByLabelText("ライト背景リアクション表示例")).toBeInTheDocument();
-        expect(screen.getByLabelText("ダーク背景リアクション表示例")).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: /PNGをダウンロード/ })).toBeInTheDocument();
+        expect(screen.getByLabelText("チャット表示サイズプレビュー")).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "文字色 あか" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "白フチ" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: /PNGを保存/ })).toBeInTheDocument();
     });
 
-    it("プラットフォームを Misskey に切り替えると解像度256px・WebP出力に切り替わること", () => {
+    it("プラットフォームを Misskey に切り替えると解像度256px・WebP保存に切り替わること", () => {
         render(() => <EmojiGenerator />);
         const misskeyBtn = screen.getByRole("button", { name: "Misskey" });
         fireEvent.click(misskeyBtn);
 
         const sizeSelect = screen.getByLabelText("出力解像度") as HTMLSelectElement;
         expect(sizeSelect.value).toBe("256");
-        expect(screen.getByRole("button", { name: /WebPをダウンロード/ })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: /WebPを保存/ })).toBeInTheDocument();
     });
 
-    it("アニメーション効果を選択するとアニメGIF出力に切り替わること", () => {
+    it("アニメーション効果を選択するとアニメGIF保存に切り替わること", () => {
         render(() => <EmojiGenerator />);
         const shakeBtn = screen.getByRole("button", { name: "ぷるぷる" });
         fireEvent.click(shakeBtn);
 
         expect(
-            screen.getByRole("button", { name: /アニメGIFをダウンロード/ }),
+            screen.getByRole("button", { name: /アニメGIFを保存/ }),
         ).toBeInTheDocument();
-        expect(screen.getByLabelText(/再生速度/)).toBeInTheDocument();
+        expect(screen.getByLabelText(/動きの速さ/)).toBeInTheDocument();
         expect(screen.getByLabelText(/フレーム数/)).toBeInTheDocument();
     });
 
-    it("作成モードを画像から作成に切り替えると画像アップロードUIが表示されること", () => {
+    it("作成モードを画像から作るに切り替えると画像選択UIとかたちボタンが表示されること", () => {
         render(() => <EmojiGenerator />);
-        const imageModeBtn = screen.getByRole("button", { name: "画像から作成" });
+        const imageModeBtn = screen.getByRole("button", { name: "画像から作る" });
         fireEvent.click(imageModeBtn);
 
         expect(
             screen.getByLabelText("絵文字にする画像ファイルを選択"),
         ).toBeInTheDocument();
-        expect(screen.getByLabelText("切り抜き形状")).toBeInTheDocument();
-        expect(screen.getByLabelText("フィット方法")).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "かどまる" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "まる" })).toBeInTheDocument();
     });
 
-    it("容量チェックボタンでプラットフォーム基準のステータスが表示されること", async () => {
+    it("保存ボタン押下でSlack基準ステータスとファイル名が表示され、2回目以降も保存できること", async () => {
+        const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
         render(() => <EmojiGenerator />);
-        const checkBtn = screen.getByRole("button", { name: "容量チェック" });
-        fireEvent.click(checkBtn);
 
-        const alert = await screen.findByText(/Slack 基準クリア/);
-        expect(alert).toBeInTheDocument();
+        const saveBtn = screen.getByRole("button", { name: /PNGを保存/ });
+        fireEvent.click(saveBtn);
+        expect(await screen.findByText(/Slack 基準クリア/)).toBeInTheDocument();
+        expect(await screen.findByText(/lgtm\.png/)).toBeInTheDocument();
+
+        fireEvent.click(saveBtn);
+        expect(await screen.findByText(/lgtm\.png/)).toBeInTheDocument();
+        expect(clickSpy).toHaveBeenCalledTimes(2);
     });
 
     it("MisskeyやX等のSNS共有リンクと画像共有ボタンが表示されること", () => {
@@ -110,18 +116,5 @@ describe("EmojiGenerator Page", () => {
         expect(screen.getByRole("link", { name: "Blueskyでシェア" })).toBeInTheDocument();
         expect(screen.getByRole("link", { name: "Threadsでシェア" })).toBeInTheDocument();
         expect(screen.getByRole("link", { name: "Mastodonでシェア" })).toBeInTheDocument();
-    });
-
-    it("ダウンロードを2回連続で実行しても2回目以降も正常に保存できること", async () => {
-        const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
-        render(() => <EmojiGenerator />);
-
-        const downloadBtn = screen.getByRole("button", { name: /PNGをダウンロード/ });
-        fireEvent.click(downloadBtn);
-        await screen.findByText(/1回目|lgtm\.png/);
-
-        fireEvent.click(downloadBtn);
-        await screen.findByText(/lgtm\.png/);
-        expect(clickSpy).toHaveBeenCalledTimes(2);
     });
 });
