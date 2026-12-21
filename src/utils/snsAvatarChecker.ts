@@ -143,9 +143,11 @@ export async function exportCroppedCanvasDownload(
     const a = document.createElement("a");
     a.href = url;
     a.download = fileName;
+    a.rel = "noopener noreferrer";
+    a.style.display = "none";
     document.body.appendChild(a);
     a.click();
-    document.body.removeChild(a);
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    window.setTimeout(() => a.remove(), 1000);
+    window.setTimeout(() => URL.revokeObjectURL(url), 60000);
     return true;
 }

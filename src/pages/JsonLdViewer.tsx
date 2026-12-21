@@ -378,10 +378,12 @@ export default function JsonLdViewer() {
             const a = document.createElement("a");
             a.href = url;
             a.download = "schema.jsonld";
+            a.rel = "noopener noreferrer";
+            a.style.display = "none";
             document.body.appendChild(a);
             a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            setTimeout(() => a.remove(), 1000);
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
         } catch {
             setCopyMessage("ダウンロードに失敗しました");
         }

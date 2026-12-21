@@ -3,6 +3,7 @@ import AdSense from "../components/AdSense";
 import BudouX from "../components/BudouX";
 import { playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
+import { downloadBlobAsFile } from "../utils/snsShare";
 import {
     COMPRESS_PRESETS,
     CompressPreset,
@@ -29,14 +30,7 @@ interface BatchCompressedVideoItem {
 }
 
 function triggerSafeVideoDownload(blob: Blob, fileName: string) {
-    const url = createSafeObjectUrl(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadBlobAsFile(blob, fileName);
 }
 
 export default function VideoCompressor() {

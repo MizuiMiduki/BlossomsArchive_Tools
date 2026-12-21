@@ -30,7 +30,7 @@ import {
     importSnsPostOrProfile,
     fetchCorsImageAsElement,
 } from "../utils/snsImportApi";
-import { buildSnsShareLinks, shareOrCopyPngBlob } from "../utils/snsShare";
+import { buildSnsShareLinks, downloadBlobAsFile, shareOrCopyPngBlob } from "../utils/snsShare";
 
 export default function SnsAnnouncementMaker() {
     const { title: pageTitle, description } = usePageI18n("/sns-announcement-maker", {
@@ -324,14 +324,7 @@ export default function SnsAnnouncementMaker() {
                 showStatus("PNGの生成に失敗しました。");
                 return;
             }
-            const url = createSafeObjectUrl(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `sns-announcement-${purpose()}-${design()}.png`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+            downloadBlobAsFile(blob, `sns-announcement-${purpose()}-${design()}.png`);
             showStatus("PNG画像をダウンロードしました。");
         } finally {
             setIsExporting(false);

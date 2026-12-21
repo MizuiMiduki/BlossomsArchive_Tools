@@ -111,4 +111,17 @@ describe("EmojiGenerator Page", () => {
         expect(screen.getByRole("link", { name: "Threadsでシェア" })).toBeInTheDocument();
         expect(screen.getByRole("link", { name: "Mastodonでシェア" })).toBeInTheDocument();
     });
+
+    it("ダウンロードを2回連続で実行しても2回目以降も正常に保存できること", async () => {
+        const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+        render(() => <EmojiGenerator />);
+
+        const downloadBtn = screen.getByRole("button", { name: /PNGをダウンロード/ });
+        fireEvent.click(downloadBtn);
+        await screen.findByText(/1回目|lgtm\.png/);
+
+        fireEvent.click(downloadBtn);
+        await screen.findByText(/lgtm\.png/);
+        expect(clickSpy).toHaveBeenCalledTimes(2);
+    });
 });

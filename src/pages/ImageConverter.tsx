@@ -4,6 +4,7 @@ import BudouX from "../components/BudouX";
 import ToolIcon from "../components/ToolIcon";
 import { animatePop, playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
+import { downloadBlobAsFile } from "../utils/snsShare";
 
 interface ConvertedImageItem {
     id: string;
@@ -16,15 +17,7 @@ interface ConvertedImageItem {
 }
 
 function triggerSafeBlobDownload(blob: Blob, fileName: string) {
-    const url = URL.createObjectURL(blob);
-    if (!url.startsWith("blob:")) return;
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadBlobAsFile(blob, fileName);
 }
 
 export default function ImageConverter() {

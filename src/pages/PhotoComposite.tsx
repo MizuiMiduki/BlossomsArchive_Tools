@@ -10,6 +10,7 @@ import AdSense from "../components/AdSense";
 import ToolIcon from "../components/ToolIcon";
 import { playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
+import { downloadBlobAsFile, downloadUrlAsFile } from "../utils/snsShare";
 import { detectMizunaQueryParam, getMizunaIncomingImage, registerMizunaExporter, useMizunaMode } from "../utils/mizunaBridge";
 import {
     type AlphaBounds,
@@ -1345,18 +1346,15 @@ export default function PhotoComposite() {
 
     const downloadExported = () => {
         const blob = exportedBlob();
-        const fallbackUrl = exportedUrl();
-        const url = blob ? createSafeObjectUrl(blob) : fallbackUrl;
-        if (!url || !url.startsWith("blob:")) return;
         const ext = exportFormat() === "image/jpeg" ? "jpg" : exportFormat() === "image/webp" ? "webp" : "png";
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `photo-composite-${Date.now()}.${ext}`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+        const fileName = `photo-composite-${Date.now()}.${ext}`;
         if (blob) {
-            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+            downloadBlobAsFile(blob, fileName);
+            return;
+        }
+        const fallbackUrl = exportedUrl();
+        if (fallbackUrl && fallbackUrl.startsWith("blob:")) {
+            downloadUrlAsFile(fallbackUrl, fileName);
         }
     };
 

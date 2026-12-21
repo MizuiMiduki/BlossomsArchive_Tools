@@ -78,14 +78,15 @@ export async function shareOrCopyPngBlob(
     return "unsupported";
 }
 
+const DOWNLOAD_ANCHOR_CLEANUP_MS = 1000;
+const DOWNLOAD_BLOB_REVOKE_MS = 60_000;
+
 /**
- * Blob を DOM 接続済み <a> 要素経由で安全にダウンロードする（2回目以降のクリックでも確実に動作させる）
+ * 既存の安全な blob: / data: URL を DOM 接続済み <a> 要素経由でダウンロードする（2回目以降やスマホでも確実に動作させる）
  */
-export function downloadBlobAsFile(blob: Blob, fileName: string): void {
-    const url = URL.createObjectURL(blob);
-    if (!url.startsWith("blob:")) {
-        URL.revokeObjectURL(url);
-        throw new Error("安全なオブジェクトURLを生成できませんでした。");
+export function downloadUrlAsFile(url: string, fileName: string): void {
+    if (!url || (!url.startsWith("blob:") && !url.startsWith("data:"))) {
+        throw new Error("安全なダウンロードURLではありません。");
     }
     const a = document.createElement("a");
     a.href = url;
@@ -96,6 +97,20 @@ export function downloadBlobAsFile(blob: Blob, fileName: string): void {
     a.click();
     window.setTimeout(() => {
         a.remove();
+    }, DOWNLOAD_ANCHOR_CLEANUP_MS);
+}
+
+/**
+ * Blob を DOM 接続済み <a> 要素経由で安全にダウンロードする（2回目以降・スマホブラウザでも確実に動作させる）
+ */
+export function downloadBlobAsFile(blob: Blob, fileName: string): void {
+    const url = URL.createObjectURL(blob);
+    if (!url.startsWith("blob:")) {
         URL.revokeObjectURL(url);
-    }, 10000);
+        throw new Error("安全なオブジェクトURLを生成できませんでした。");
+    }
+    downloadUrlAsFile(url, fileName);
+    window.setTimeout(() => {
+        URL.revokeObjectURL(url);
+    }, DOWNLOAD_BLOB_REVOKE_MS);
 }

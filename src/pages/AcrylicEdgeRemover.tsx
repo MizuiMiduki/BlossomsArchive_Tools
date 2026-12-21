@@ -433,9 +433,11 @@ export default function AcrylicEdgeRemover() {
         const a = document.createElement("a");
         a.href = url;
         a.download = `acrylic-edge-removed-${Date.now()}.${ext}`;
+        a.rel = "noopener noreferrer";
+        a.style.display = "none";
         document.body.appendChild(a);
         a.click();
-        document.body.removeChild(a);
+        window.setTimeout(() => a.remove(), 1000);
     };
 
     createEffect(

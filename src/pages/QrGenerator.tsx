@@ -141,13 +141,14 @@ export default function QrGenerator() {
             }
         }
 
+        link.rel = "noopener noreferrer";
         link.style.display = "none";
         document.body.appendChild(link);
         link.click();
-        document.body.removeChild(link);
+        delayedCall(1, () => link.remove());
         if (revokeUrl) {
             const urlToRevoke = revokeUrl;
-            delayedCall(1, () => URL.revokeObjectURL(urlToRevoke));
+            delayedCall(60, () => URL.revokeObjectURL(urlToRevoke));
         }
     };
 

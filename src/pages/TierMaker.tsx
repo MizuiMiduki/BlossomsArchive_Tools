@@ -369,9 +369,11 @@ export default function TierMaker() {
         const link = document.createElement("a");
         link.download = `${title().trim() || "tier_list"}.png`;
         link.href = url;
+        link.rel = "noopener noreferrer";
+        link.style.display = "none";
         document.body.appendChild(link);
         link.click();
-        document.body.removeChild(link);
+        window.setTimeout(() => link.remove(), 1000);
     };
 
     return (

@@ -2388,10 +2388,14 @@ export default function ExifFrame() {
             const link = document.createElement("a");
             link.href = blobUrl;
             link.download = fileName;
+            link.rel = "noopener noreferrer";
+            link.style.display = "none";
             document.body.appendChild(link);
             link.click();
             delayedCall(1, () => {
-                document.body.removeChild(link);
+                link.remove();
+            });
+            delayedCall(60, () => {
                 URL.revokeObjectURL(blobUrl);
             });
 

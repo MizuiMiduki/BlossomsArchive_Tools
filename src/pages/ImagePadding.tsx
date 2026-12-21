@@ -4,6 +4,7 @@ import BudouX from "../components/BudouX";
 import ToolIcon from "../components/ToolIcon";
 import { usePageI18n } from "../i18n/index";
 import { playPageEntrance } from "../utils/animations";
+import { downloadBlobAsFile } from "../utils/snsShare";
 import {
     ASPECT_RATIO_PRESETS,
     PADDING_COLOR_PRESETS,
@@ -20,15 +21,7 @@ import {
 } from "../utils/imagePadding";
 
 function triggerSafeBlobDownload(blob: Blob, fileName: string) {
-    const url = URL.createObjectURL(blob);
-    if (!url.startsWith("blob:")) return;
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadBlobAsFile(blob, fileName);
 }
 
 export default function ImagePadding() {

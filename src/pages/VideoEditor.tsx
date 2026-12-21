@@ -3,6 +3,7 @@ import AdSense from "../components/AdSense";
 import BudouX from "../components/BudouX";
 import { usePageI18n } from "../i18n/index";
 import { playPageEntrance } from "../utils/animations";
+import { downloadBlobAsFile } from "../utils/snsShare";
 import {
     detectMizunaQueryParam,
     getMizunaIncomingVideo,
@@ -831,14 +832,7 @@ export default function VideoEditor() {
     const handleDownloadResult = () => {
         const blob = resultBlob();
         if (!blob) return;
-        if (currentResultUrl) {
-            URL.revokeObjectURL(currentResultUrl);
-        }
-        currentResultUrl = createSafeObjectUrl(blob);
-        const a = document.createElement("a");
-        a.href = currentResultUrl;
-        a.download = resultFileName() || "edited-video.webm";
-        a.click();
+        downloadBlobAsFile(blob, resultFileName() || "edited-video.webm");
     };
 
     const toggleTool = (tool: EditorTool) => {

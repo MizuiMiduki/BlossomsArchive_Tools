@@ -4,6 +4,7 @@ import BudouX from "../components/BudouX";
 import { usePageI18n } from "../i18n/index";
 import { playPageEntrance } from "../utils/animations";
 import { safeSetPointerCapture } from "../utils/pointerCapture";
+import { downloadBlobAsFile } from "../utils/snsShare";
 import {
     detectMizunaQueryParam,
     getMizunaIncomingImage,
@@ -276,15 +277,7 @@ const SIGNATURE_POSITIONS: Array<{ id: SignaturePosition; label: string }> = [
 ];
 
 function triggerSafeBlobDownload(blob: Blob, fileName: string) {
-    const url = URL.createObjectURL(blob);
-    if (!url.startsWith("blob:")) return;
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadBlobAsFile(blob, fileName);
 }
 
 type DragInteraction =
