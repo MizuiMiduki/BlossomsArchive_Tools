@@ -18,7 +18,7 @@ describe("EmojiGenerator Page", () => {
             } as Record<string, unknown>,
             {
                 get(target, prop) {
-                    if (prop in target) return target[prop];
+                    if (typeof prop === "string" && prop in target) return target[prop];
                     return vi.fn();
                 },
                 set(target, prop, value) {
