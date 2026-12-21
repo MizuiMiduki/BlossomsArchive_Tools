@@ -1246,6 +1246,66 @@
         "SlackやMisskey用のテキストカスタム絵文字や動くGIF絵文字を作りたい",
         "手持ちの画像を128x128や256x256のカスタム絵文字用PNG/WebP/GIFに変換したい"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:screenshot-mockup",
+      "displayName": "スクショ美化・モックアップ生成 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/screenshot-mockup",
+      "description": "スクリーンショットにmacOS風ウィンドウ枠・スマホ枠・グラデーション背景・立体シャドウを1タップで合成し、PNG/WebP画像としてブラウザ完結で保存できる無料ツールです。",
+      "capabilities": ["ScreenshotBeautification", "DeviceFrameMockup"],
+      "tags": ["スクショ美化", "モックアップ生成", "デバイス枠"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-22T00:00:00Z",
+      "representativeQueries": ["スクリーンショットにmacOS風ウィンドウ枠とグラデーション背景を付けて保存したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:unit-converter",
+      "displayName": "単位・紙サイズ一括変換 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/unit-converter",
+      "description": "長さ・重さ・データ容量(KB/MB/GB/KiB/MiB)・温度・面積(坪/畳)・A4/B5/L判など紙サイズ一覧をワンタップで一括換算できる無料Webツールです。",
+      "capabilities": ["UnitConversion", "PaperSizeReference"],
+      "tags": ["単位変換", "紙サイズ", "データ容量変換"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-22T00:00:00Z",
+      "representativeQueries": ["GBとGiBの違いやA4サイズの300dpiピクセル数を確認したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:favicon-generator",
+      "displayName": "ファビコン・アイコン一括生成 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/favicon-generator",
+      "description": "1枚の画像からfavicon.ico(16/32/48pxマルチサイズ)・Apple Touch Icon(180px)・PWA用アイコン(192/512px)とHTML/manifestコードをブラウザ完結で生成できる無料ツールです。",
+      "capabilities": ["FaviconIcoGeneration", "PwaIconGeneration"],
+      "tags": ["ファビコン生成", "favicon.ico", "PWAアイコン"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-22T00:00:00Z",
+      "representativeQueries": ["画像1枚からfavicon.icoとapple-touch-icon.pngを作りたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:video-to-audio",
+      "displayName": "動画から音声抽出 (WAV) | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/video-to-audio",
+      "description": "MP4・WebM・MOVなどの動画ファイルから音声トラックを完全ブラウザ処理で抽出し、高音質WAVとしてダウンロードできる無料ツールです。",
+      "capabilities": ["VideoAudioExtraction", "WavEncoding"],
+      "tags": ["動画音声抽出", "WAV変換", "ローカル処理"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-22T00:00:00Z",
+      "representativeQueries": ["MP4動画から音声だけをブラウザ内でWAVとして抜き出したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:date-timezone-calculator",
+      "displayName": "日数・タイムゾーン計算 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/date-timezone-calculator",
+      "description": "2つの日付の日数差・何週間後かの計算・前後日数の加算減算・東京/UTC/米国/欧州など世界のタイムゾーン時差変換をシンプルに計算できる無料ツールです。",
+      "capabilities": ["DateDifferenceCalculation", "TimezoneConversion"],
+      "tags": ["日数計算", "日付計算", "タイムゾーン変換"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-22T00:00:00Z",
+      "representativeQueries": ["2つの日付の間の日数や世界のタイムゾーン時差を確認したい"]
     }
   ]
 }

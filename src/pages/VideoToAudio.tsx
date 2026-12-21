@@ -1,0 +1,324 @@
+import { Show, createMemo, createSignal, onSettled } from "solid-js";
+import { SimpleToolLayout } from "../components/SimpleToolLayout";
+import ToolIcon from "../components/ToolIcon";
+import { usePageI18n } from "../i18n/index";
+import { playPageEntrance } from "../utils/animations";
+import { downloadBlobAsFile } from "../utils/snsShare";
+import {
+    clampAudioNumber,
+    encodePcmWavBlob,
+    estimateWavBytes,
+    formatAudioDuration,
+} from "../utils/videoToAudio";
+
+export default function VideoToAudio() {
+    const { title, description } = usePageI18n("/video-to-audio", {
+        defaultTitle: "動画から音声抽出 (WAV)",
+        defaultDescription:
+            "MP4・WebM・MOVなどの動画ファイルから音声トラックを完全ブラウザ処理で抽出し、高音質WAVとしてダウンロードできる無料ツールです。モノラル化や音量正規化にも対応します。",
+    });
+
+    let containerRef: HTMLDivElement | undefined;
+    let fileInputRef: HTMLInputElement | undefined;
+    let decodedBuffer: AudioBuffer | null = null;
+    let activeAudioUrl = "";
+
+    const [sourceFile, setSourceFile] = createSignal<File | null>(null);
+    const [durationSec, setDurationSec] = createSignal(0);
+    const [sampleRate, setSampleRate] = createSignal(44100);
+    const [channelsCount, setChannelsCount] = createSignal(2);
+    const [mono, setMono] = createSignal(false);
+    const [normalize, setNormalize] = createSignal(false);
+    const [fadeInSec, setFadeInSec] = createSignal(0);
+    const [fadeOutSec, setFadeOutSec] = createSignal(0);
+    const [previewAudioUrl, setPreviewAudioUrl] = createSignal("");
+    const [isDragging, setIsDragging] = createSignal(false);
+    const [isProcessing, setIsProcessing] = createSignal(false);
+    const [statusMessage, setStatusMessage] = createSignal("");
+    const [errorMessage, setErrorMessage] = createSignal("");
+
+    const estimatedSizeMb = createMemo(() => {
+        const bytes = estimateWavBytes(durationSec(), sampleRate(), mono() ? 1 : channelsCount());
+        return (bytes / (1024 * 1024)).toFixed(2);
+    });
+
+    onSettled(() => {
+        if (containerRef) playPageEntrance(containerRef, ".ba-card");
+        return () => {
+            if (activeAudioUrl.startsWith("blob:")) URL.revokeObjectURL(activeAudioUrl);
+        };
+    });
+
+    const loadMediaFile = async (file: File) => {
+        if (!file.type.startsWith("video/") && !file.type.startsWith("audio/")) {
+            setErrorMessage("動画または音声ファイル（MP4 / WebM / MOV / MP3 / M4A 等）を選択してください。");
+            return;
+        }
+        setErrorMessage("");
+        setStatusMessage("音声トラックを解析しています...");
+        setIsProcessing(true);
+
+        try {
+            const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+            if (!AudioCtx) {
+                throw new Error("お使いのブラウザは Web Audio API に対応していません。");
+            }
+            const ctx = new AudioCtx();
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const audioBuf = await ctx.decodeAudioData(arrayBuffer);
+                decodedBuffer = audioBuf;
+                setSourceFile(file);
+                setDurationSec(audioBuf.duration);
+                setSampleRate(audioBuf.sampleRate);
+                setChannelsCount(audioBuf.numberOfChannels);
+
+                const channels: Float32Array[] = [];
+                for (let c = 0; c < Math.min(2, audioBuf.numberOfChannels); c++) {
+                    channels.push(audioBuf.getChannelData(c));
+                }
+                const previewBlob = encodePcmWavBlob(channels, audioBuf.sampleRate);
+                if (activeAudioUrl.startsWith("blob:")) URL.revokeObjectURL(activeAudioUrl);
+                activeAudioUrl = URL.createObjectURL(previewBlob);
+                setPreviewAudioUrl(activeAudioUrl);
+                setStatusMessage(`音声を抽出しました（${formatAudioDuration(audioBuf.duration)} / ${audioBuf.sampleRate}Hz）`);
+            } finally {
+                await ctx.close().catch(() => {});
+            }
+        } catch (err) {
+            decodedBuffer = null;
+            setErrorMessage(
+                err instanceof Error
+                    ? `音声の抽出に失敗しました: ${err.message}`
+                    : "音声トラックが見つからないか、未対応の形式です。",
+            );
+            setStatusMessage("");
+        } finally {
+            setIsProcessing(false);
+        }
+    };
+
+    const handleDownloadWav = () => {
+        if (!decodedBuffer || isProcessing()) return;
+        setErrorMessage("");
+        try {
+            const channels: Float32Array[] = [];
+            for (let c = 0; c < Math.min(2, decodedBuffer.numberOfChannels); c++) {
+                channels.push(decodedBuffer.getChannelData(c));
+            }
+            const wavBlob = encodePcmWavBlob(channels, decodedBuffer.sampleRate, {
+                mono: mono(),
+                normalize: normalize(),
+                fadeInSec: fadeInSec(),
+                fadeOutSec: fadeOutSec(),
+            });
+            const base = (sourceFile()?.name || "extracted-audio").replace(/\.[^.]+$/, "");
+            const outName = `${base}.wav`;
+            downloadBlobAsFile(wavBlob, outName);
+            setStatusMessage(`${outName}（${(wavBlob.size / (1024 * 1024)).toFixed(2)} MB）を保存しました。`);
+        } catch (err) {
+            setErrorMessage(err instanceof Error ? err.message : "WAV書き出しに失敗しました。");
+        }
+    };
+
+    return (
+        <SimpleToolLayout
+            containerRef={(el) => {
+                containerRef = el;
+            }}
+            title={title()}
+            description={description()}
+            preview={
+                <section class="ba-card" aria-label="抽出結果とダウンロード">
+                    <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "0.9rem" }}>
+                        <h2 class="ba-text-base ba-font-semibold">抽出された音声</h2>
+
+                        <Show
+                            when={sourceFile()}
+                            fallback={
+                                <div
+                                    style={{
+                                        padding: "2.5rem 1rem",
+                                        "text-align": "center",
+                                        "background-color": "var(--ba-surface-2)",
+                                        "border-radius": "var(--ba-radius)",
+                                        border: "1px solid var(--ba-border)",
+                                        display: "flex",
+                                        "flex-direction": "column",
+                                        "align-items": "center",
+                                        gap: "0.75rem",
+                                    }}
+                                >
+                                    <ToolIcon name="music" />
+                                    <p class="ba-text-sm" style={{ color: "var(--ba-text-muted)" }}>
+                                        動画を選ぶとここに再生プレイヤーと保存ボタンが表示されます
+                                    </p>
+                                    <button
+                                        type="button"
+                                        class="ba-btn ba-btn--primary ba-btn--sm"
+                                        onClick={() => fileInputRef?.click()}
+                                    >
+                                        動画ファイルを選択
+                                    </button>
+                                </div>
+                            }
+                        >
+                            <div
+                                style={{
+                                    padding: "1rem",
+                                    "border-radius": "var(--ba-radius)",
+                                    "background-color": "var(--ba-surface-2)",
+                                    border: "1px solid var(--ba-border)",
+                                    display: "flex",
+                                    "flex-direction": "column",
+                                    gap: "0.75rem",
+                                }}
+                            >
+                                <div class="text-xs font-mono">
+                                    長さ: {formatAudioDuration(durationSec())} / 推定サイズ: 約 {estimatedSizeMb()} MB
+                                </div>
+                                <Show when={previewAudioUrl()}>
+                                    <audio controls src={previewAudioUrl()} style={{ width: "100%" }} />
+                                </Show>
+                            </div>
+
+                            <Show when={errorMessage()}>
+                                <div role="alert" class="ba-alert ba-alert--error">{errorMessage()}</div>
+                            </Show>
+                            <Show when={statusMessage()}>
+                                <div role="status" class="ba-alert ba-alert--info">{statusMessage()}</div>
+                            </Show>
+
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn--primary ba-btn--lg ba-w-full"
+                                disabled={isProcessing()}
+                                onClick={handleDownloadWav}
+                            >
+                                <ToolIcon name="download" class="w-4 h-4" />
+                                {isProcessing() ? "解析中..." : "WAV音声をダウンロード"}
+                            </button>
+                        </Show>
+                    </div>
+                </section>
+            }
+            controls={
+                <section class="ba-card" aria-label="音声抽出設定">
+                    <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "1.1rem" }}>
+                        <input
+                            ref={fileInputRef}
+                            type="file"
+                            accept="video/*,audio/*"
+                            aria-label="音声を抽出する動画ファイルを選択"
+                            style={{ display: "none" }}
+                            onChange={(e) => {
+                                const f = e.currentTarget.files?.[0];
+                                if (f) void loadMediaFile(f);
+                                e.currentTarget.value = "";
+                            }}
+                        />
+
+                        <div
+                            role="region"
+                            aria-label="動画ドロップエリア"
+                            onDragOver={(e) => {
+                                e.preventDefault();
+                                setIsDragging(true);
+                            }}
+                            onDragLeave={() => setIsDragging(false)}
+                            onDrop={(e) => {
+                                e.preventDefault();
+                                setIsDragging(false);
+                                const f = e.dataTransfer?.files?.[0];
+                                if (f) void loadMediaFile(f);
+                            }}
+                            onClick={() => fileInputRef?.click()}
+                            style={{
+                                border: isDragging()
+                                    ? "2px dashed var(--ba-primary)"
+                                    : "2px dashed var(--ba-border-strong)",
+                                "border-radius": "var(--ba-radius)",
+                                padding: "1.25rem",
+                                "text-align": "center",
+                                "background-color": isDragging() ? "var(--ba-surface-3)" : "var(--ba-surface-2)",
+                                cursor: "pointer",
+                            }}
+                        >
+                            <span class="ba-text-sm font-semibold">
+                                {sourceFile()
+                                    ? `選択中: ${sourceFile()!.name}`
+                                    : "タップまたはドロップで動画を選択（外部送信なし）"}
+                            </span>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="text-xs font-bold">チャンネル・音量</div>
+                            <div class="ba-flex ba-flex-wrap ba-gap-2">
+                                <button
+                                    type="button"
+                                    class={`ba-btn ba-btn--sm ${!mono() ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                    onClick={() => setMono(false)}
+                                >
+                                    ステレオ維持
+                                </button>
+                                <button
+                                    type="button"
+                                    class={`ba-btn ba-btn--sm ${mono() ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                    onClick={() => setMono(true)}
+                                >
+                                    モノラル化（軽量）
+                                </button>
+                                <button
+                                    type="button"
+                                    class={`ba-btn ba-btn--sm ${normalize() ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                    onClick={() => setNormalize((v) => !v)}
+                                >
+                                    音量ノーマライズ
+                                </button>
+                            </div>
+                        </div>
+
+                        <details class="ba-details">
+                            <summary class="ba-details-summary text-xs font-bold cursor-pointer">
+                                詳細設定（フェードイン・フェードアウト）
+                            </summary>
+                            <div class="pt-3" style={{ display: "flex", "flex-direction": "column", gap: "0.85rem" }}>
+                                <label class="ba-flex ba-flex-col ba-gap-1 ba-text-xs">
+                                    <span>フェードイン ({fadeInSec().toFixed(1)}秒)</span>
+                                    <input
+                                        type="range"
+                                        aria-label="フェードイン秒数"
+                                        class="ba-range"
+                                        min="0"
+                                        max="5"
+                                        step="0.5"
+                                        value={fadeInSec()}
+                                        onInput={(e) =>
+                                            setFadeInSec(clampAudioNumber(Number(e.currentTarget.value), 0, 5, 0))
+                                        }
+                                    />
+                                </label>
+
+                                <label class="ba-flex ba-flex-col ba-gap-1 ba-text-xs">
+                                    <span>フェードアウト ({fadeOutSec().toFixed(1)}秒)</span>
+                                    <input
+                                        type="range"
+                                        aria-label="フェードアウト秒数"
+                                        class="ba-range"
+                                        min="0"
+                                        max="5"
+                                        step="0.5"
+                                        value={fadeOutSec()}
+                                        onInput={(e) =>
+                                            setFadeOutSec(clampAudioNumber(Number(e.currentTarget.value), 0, 5, 0))
+                                        }
+                                    />
+                                </label>
+                            </div>
+                        </details>
+                    </div>
+                </section>
+            }
+        />
+    );
+}

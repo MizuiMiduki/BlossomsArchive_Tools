@@ -607,6 +607,46 @@ export const routes: Route[] = [
         ],
     },
     {
+        path: "/screenshot-mockup",
+        title: "スクショ美化・モックアップ生成",
+        description:
+            "スクリーンショットにmacOS風ウィンドウ枠・スマホ枠・グラデーション背景・立体シャドウを1タップで合成し、PNG/WebP画像としてブラウザ完結で保存できる無料ツールです。",
+        applicationCategory: "DesignApplication",
+        keywords: ["スクショ美化", "モックアップ生成", "スクリーンショット加工", "デバイス枠"],
+    },
+    {
+        path: "/unit-converter",
+        title: "単位・紙サイズ一括変換",
+        description:
+            "長さ・重さ・データ容量(KB/MB/GB/KiB/MiB)・温度・面積(坪/畳)・A4/B5/L判など紙サイズ一覧をワンタップで一括換算できる無料Webツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["単位変換", "紙サイズ", "A4サイズ", "データ容量変換", "坪畳換算"],
+    },
+    {
+        path: "/favicon-generator",
+        title: "ファビコン・アイコン一括生成",
+        description:
+            "1枚の画像からfavicon.ico(16/32/48pxマルチサイズ)・Apple Touch Icon(180px)・PWA用アイコン(192/512px)とHTML/manifestコードをブラウザ完結で生成できる無料ツールです。",
+        applicationCategory: "DeveloperApplication",
+        keywords: ["ファビコン生成", "favicon.ico", "アプリアイコン", "apple-touch-icon"],
+    },
+    {
+        path: "/video-to-audio",
+        title: "動画から音声抽出 (WAV)",
+        description:
+            "MP4・WebM・MOVなどの動画ファイルから音声トラックを完全ブラウザ処理で抽出し、高音質WAVとしてダウンロードできる無料ツールです。モノラル化や音量正規化にも対応します。",
+        applicationCategory: "MultimediaApplication",
+        keywords: ["動画音声抽出", "MP4音声抜き出し", "WAV変換", "オーディオ抽出"],
+    },
+    {
+        path: "/date-timezone-calculator",
+        title: "日数・タイムゾーン計算",
+        description:
+            "2つの日付の日数差・何週間後かの計算・前後日数の加算減算・東京/UTC/米国/欧州など世界のタイムゾーン時差変換をシンプルに計算できる無料ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["日数計算", "日付計算", "タイムゾーン変換", "時差計算", "何日後"],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

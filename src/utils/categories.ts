@@ -37,6 +37,8 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/obs-overlay": { category: "utility", icon: "monitor" },
     "/sns-style-analyzer": { category: "utility", icon: "text" },
     "/sns-wrapped": { category: "utility", icon: "frame" },
+    "/unit-converter": { category: "utility", icon: "ruler" },
+    "/date-timezone-calculator": { category: "utility", icon: "clock" },
 
     // 写真・カメラ・メディア
     "/ar-camera": { category: "camera", icon: "camera" },
@@ -55,6 +57,7 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/video-editor": { category: "camera", icon: "video" },
     "/image-padding": { category: "camera", icon: "frame" },
     "/emoji-generator": { category: "camera", icon: "image" },
+    "/screenshot-mockup": { category: "camera", icon: "monitor" },
 
     // 開発者・Web制作
     "/json-formatter": { category: "developer", icon: "code" },
@@ -69,11 +72,13 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/access-info": { category: "developer", icon: "radio" },
     "/rss-checker": { category: "developer", icon: "radio" },
     "/color-palette": { category: "developer", icon: "layers" },
+    "/favicon-generator": { category: "developer", icon: "globe" },
 
     // 音響・オーディオ
     "/bpm-calculator": { category: "audio", icon: "music" },
     "/headphone-driveability": { category: "audio", icon: "headphones" },
     "/healing-sound": { category: "audio", icon: "music" },
+    "/video-to-audio": { category: "audio", icon: "music" },
 };
 
 export function getToolIcon(path: string): ToolIconName {

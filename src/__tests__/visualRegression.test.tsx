@@ -53,6 +53,11 @@ import ImagePadding from "../pages/ImagePadding";
 import RssChecker from "../pages/RssChecker";
 import ColorPalette from "../pages/ColorPalette";
 import EmojiGenerator from "../pages/EmojiGenerator";
+import ScreenshotMockup from "../pages/ScreenshotMockup";
+import UnitConverter from "../pages/UnitConverter";
+import FaviconGenerator from "../pages/FaviconGenerator";
+import VideoToAudio from "../pages/VideoToAudio";
+import DateTimezoneCalculator from "../pages/DateTimezoneCalculator";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -267,6 +272,31 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/emoji-generator",
         name: "EmojiGenerator",
         component: EmojiGenerator,
+    },
+    {
+        path: "/screenshot-mockup",
+        name: "ScreenshotMockup",
+        component: ScreenshotMockup,
+    },
+    {
+        path: "/unit-converter",
+        name: "UnitConverter",
+        component: UnitConverter,
+    },
+    {
+        path: "/favicon-generator",
+        name: "FaviconGenerator",
+        component: FaviconGenerator,
+    },
+    {
+        path: "/video-to-audio",
+        name: "VideoToAudio",
+        component: VideoToAudio,
+    },
+    {
+        path: "/date-timezone-calculator",
+        name: "DateTimezoneCalculator",
+        component: DateTimezoneCalculator,
     },
     { path: "/privacy", name: "PrivacyPolicy", component: PrivacyPolicy },
     { path: "/credits", name: "Credits", component: Credits },

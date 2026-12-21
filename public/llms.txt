@@ -59,6 +59,11 @@
 - [RSSチェッカー・フィード検証](https://tools.blossomsarchive.com/rss-checker/): RSS 2.0・RSS 1.0(RDF)・Atom・JSON FeedのURLやXMLを解析し、チャンネル情報・記事一覧・日付・リンク・バリデーション警告を一括チェックできる無料ツールです。
 - [色見本・カラーパレット作成](https://tools.blossomsarchive.com/color-palette/): 任意のHEX・RGB・HSLカラーコードやカラーピッカーから、明度・彩度グラデーション、補色・類似色・トライアド等の配色見本とWCAGコントラスト比を一括生成できる無料ツールです。
 - [カスタム絵文字ジェネレーター](https://tools.blossomsarchive.com/emoji-generator/): テキストや画像からSlack・Misskey・Discord用のカスタム絵文字（静止画PNG/WebP・透過アニメGIF）をブラウザ完結で作成・容量チェックできる無料ツールです。
+- [スクショ美化・モックアップ生成](https://tools.blossomsarchive.com/screenshot-mockup/): スクリーンショットにmacOS風ウィンドウ枠・スマホ枠・グラデーション背景・立体シャドウを1タップで合成し、PNG/WebP画像としてブラウザ完結で保存できる無料ツールです。
+- [単位・紙サイズ一括変換](https://tools.blossomsarchive.com/unit-converter/): 長さ・重さ・データ容量(KB/MB/GB/KiB/MiB)・温度・面積(坪/畳)・A4/B5/L判など紙サイズ一覧をワンタップで一括換算できる無料Webツールです。
+- [ファビコン・アイコン一括生成](https://tools.blossomsarchive.com/favicon-generator/): 1枚の画像からfavicon.ico(16/32/48pxマルチサイズ)・Apple Touch Icon(180px)・PWA用アイコン(192/512px)とHTML/manifestコードをブラウザ完結で生成できる無料ツールです。
+- [動画から音声抽出 (WAV)](https://tools.blossomsarchive.com/video-to-audio/): MP4・WebM・MOVなどの動画ファイルから音声トラックを完全ブラウザ処理で抽出し、高音質WAVとしてダウンロードできる無料ツールです。
+- [日数・タイムゾーン計算](https://tools.blossomsarchive.com/date-timezone-calculator/): 2つの日付の日数差・何週間後かの計算・前後日数の加算減算・東京/UTC/米国/欧州など世界のタイムゾーン時差変換をシンプルに計算できる無料ツールです。
 
 ## 開発・運営情報
 - 運営元: BlossomsArchive (https://blossomsarchive.com)

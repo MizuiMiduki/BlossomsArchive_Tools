@@ -55,6 +55,11 @@ const ImagePadding = lazy(() => import("./pages/ImagePadding"));
 const RssChecker = lazy(() => import("./pages/RssChecker"));
 const ColorPalette = lazy(() => import("./pages/ColorPalette"));
 const EmojiGenerator = lazy(() => import("./pages/EmojiGenerator"));
+const ScreenshotMockup = lazy(() => import("./pages/ScreenshotMockup"));
+const UnitConverter = lazy(() => import("./pages/UnitConverter"));
+const FaviconGenerator = lazy(() => import("./pages/FaviconGenerator"));
+const VideoToAudio = lazy(() => import("./pages/VideoToAudio"));
+const DateTimezoneCalculator = lazy(() => import("./pages/DateTimezoneCalculator"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -109,6 +114,11 @@ const baseRoutes = [
     { path: "/rss-checker", component: RssChecker },
     { path: "/color-palette", component: ColorPalette },
     { path: "/emoji-generator", component: EmojiGenerator },
+    { path: "/screenshot-mockup", component: ScreenshotMockup },
+    { path: "/unit-converter", component: UnitConverter },
+    { path: "/favicon-generator", component: FaviconGenerator },
+    { path: "/video-to-audio", component: VideoToAudio },
+    { path: "/date-timezone-calculator", component: DateTimezoneCalculator },
 ];
 
 const allRoutes = [...baseRoutes];

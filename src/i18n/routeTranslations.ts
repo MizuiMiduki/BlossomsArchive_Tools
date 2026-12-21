@@ -1994,6 +1994,196 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["генератор эмодзи", "эмодзи Slack", "эмодзи Misskey", "анимированный GIF"],
         },
     },
+    "/screenshot-mockup": {
+        ja: {
+            title: "スクショ美化・モックアップ生成",
+            description:
+                "スクリーンショットにmacOS風ウィンドウ枠・スマホ枠・グラデーション背景・立体シャドウを1タップで合成し、PNG/WebP画像としてブラウザ完結で保存できる無料ツールです。",
+            keywords: ["スクショ美化", "モックアップ生成", "スクリーンショット加工"],
+        },
+        en: {
+            title: "Screenshot Mockup Generator",
+            description:
+                "Wrap screenshots in macOS, browser, or phone frames with gradient backgrounds and drop shadows right in your browser and export PNG or WebP.",
+            keywords: ["screenshot mockup", "device frame", "screenshot beautifier"],
+        },
+        ko: {
+            title: "스크린샷 목업 생성기",
+            description:
+                "스크린샷에 macOS 창, 브라우저, 스마트폰 프레임과 그라데이션 배경 및 그림자를 브라우저에서 바로 합성해 PNG/WebP로 저장할 수 있는 무료 도구입니다.",
+            keywords: ["스크린샷 목업", "디바이스 프레임", "스크린샷 꾸미기"],
+        },
+        "zh-hans": {
+            title: "截图美化与设备样机生成器",
+            description:
+                "一键为屏幕截图添加 macOS 窗口、浏览器或手机边框、渐变背景与立体阴影，纯浏览器本地处理并导出高清 PNG 或 WebP 图片。",
+            keywords: ["截图美化", "样机生成", "设备边框"],
+        },
+        "zh-hant": {
+            title: "截圖美化與裝置樣機產生器",
+            description:
+                "一鍵為螢幕截圖加上 macOS 視窗、瀏覽器或手機邊框、漸層背景與立體陰影，純瀏覽器本地處理並匯出高畫質 PNG 或 WebP 圖片。",
+            keywords: ["截圖美化", "樣機產生", "裝置邊框"],
+        },
+        ru: {
+            title: "Генератор мокапов скриншотов",
+            description:
+                "Оформляйте скриншоты в рамки macOS, браузера или смартфона с градиентным фоном и тенью прямо в браузере и сохраняйте в PNG или WebP.",
+            keywords: ["мокап скриншота", "рамка устройства", "оформление скриншотов"],
+        },
+    },
+    "/unit-converter": {
+        ja: {
+            title: "単位・紙サイズ一括変換",
+            description:
+                "長さ・重さ・データ容量(KB/MB/GB/KiB/MiB)・温度・面積(坪/畳)・A4/B5/L判など紙サイズ一覧をワンタップで一括換算できる無料Webツールです。",
+            keywords: ["単位変換", "紙サイズ", "データ容量変換"],
+        },
+        en: {
+            title: "Unit & Paper Size Converter",
+            description:
+                "Convert length, weight, data sizes (KB/MB/GB/KiB/MiB), temperature, area, and reference A4/B5/photo paper dimensions in one clean browser tool.",
+            keywords: ["unit converter", "paper sizes", "data size converter"],
+        },
+        ko: {
+            title: "단위·용지 크기 일괄 변환기",
+            description:
+                "길이, 무게, 데이터 용량(KB/MB/GB/KiB/MiB), 온도, 면적과 A4/B5 등 용지 규격표를 한 번에 변환하고 확인할 수 있는 무료 웹 도구입니다.",
+            keywords: ["단위 변환기", "용지 크기", "데이터 용량 변환"],
+        },
+        "zh-hans": {
+            title: "单位与纸张尺寸批量转换器",
+            description:
+                "一键批量换算长度、重量、数据容量（KB/MB/GB/KiB/MiB）、温度、面积及 A4/B5/照片纸张尺寸与 300dpi 像素参考的免费网页工具。",
+            keywords: ["单位转换", "纸张尺寸", "容量换算"],
+        },
+        "zh-hant": {
+            title: "單位與紙張尺寸批次轉換器",
+            description:
+                "一鍵批次換算長度、重量、資料容量（KB/MB/GB/KiB/MiB）、溫度、面積與 A4/B5/相片紙張尺寸及 300dpi 像素參考的免費網頁工具。",
+            keywords: ["單位轉換", "紙張尺寸", "容量換算"],
+        },
+        ru: {
+            title: "Конвертер единиц и форматов",
+            description:
+                "Быстрый перевод длины, веса, объёма данных (КБ/МБ/ГБ/КиБ/МиБ), температуры, площади и справочник размеров бумаги A4/B5/фото в браузере.",
+            keywords: ["конвертер единиц", "форматы бумаги", "перевод величин"],
+        },
+    },
+    "/favicon-generator": {
+        ja: {
+            title: "ファビコン・アイコン一括生成",
+            description:
+                "1枚の画像からfavicon.ico(16/32/48pxマルチサイズ)・Apple Touch Icon(180px)・PWA用アイコン(192/512px)とHTML/manifestコードをブラウザ完結で生成できる無料ツールです。",
+            keywords: ["ファビコン生成", "favicon.ico", "アプリアイコン"],
+        },
+        en: {
+            title: "Favicon & App Icon Generator",
+            description:
+                "Generate multi-size favicon.ico (16/32/48px), Apple Touch Icon (180px), PWA PNG icons (192/512px), and webmanifest snippets right in your browser.",
+            keywords: ["favicon generator", "ico generator", "apple-touch-icon"],
+        },
+        ko: {
+            title: "파비콘·앱 아이콘 일괄 생성기",
+            description:
+                "이미지 한 장으로 멀티 사이즈 favicon.ico(16/32/48px), Apple Touch Icon(180px), PWA 아이콘 및 HTML/manifest 코드를 브라우저에서 바로 생성합니다.",
+            keywords: ["파비콘 생성기", "favicon.ico", "앱 아이콘"],
+        },
+        "zh-hans": {
+            title: "Favicon 与应用图标批量生成器",
+            description:
+                "从一张图片纯本地生成多尺寸 favicon.ico（16/32/48px）、Apple Touch Icon（180px）、PWA 图标（192/512px）以及 HTML 与 manifest 代码。",
+            keywords: ["Favicon生成", "ICO图标制作", "应用图标"],
+        },
+        "zh-hant": {
+            title: "Favicon 與應用圖示批次產生器",
+            description:
+                "從一張圖片純本地產生多尺寸 favicon.ico（16/32/48px）、Apple Touch Icon（180px）、PWA 圖示（192/512px）以及 HTML 與 manifest 程式碼。",
+            keywords: ["Favicon產生", "ICO圖示製作", "應用圖示"],
+        },
+        ru: {
+            title: "Генератор фавиконок и иконок",
+            description:
+                "Создавайте многоразмерный favicon.ico (16/32/48px), Apple Touch Icon (180px), иконки PWA (192/512px) и код HTML/manifest прямо в браузере.",
+            keywords: ["генератор favicon", "создать ico", "иконки сайта"],
+        },
+    },
+    "/video-to-audio": {
+        ja: {
+            title: "動画から音声抽出 (WAV)",
+            description:
+                "MP4・WebM・MOVなどの動画ファイルから音声トラックを完全ブラウザ処理で抽出し、高音質WAVとしてダウンロードできる無料ツールです。モノラル化や音量正規化にも対応します。",
+            keywords: ["動画音声抽出", "WAV変換", "オーディオ抽出"],
+        },
+        en: {
+            title: "Video to Audio Extractor (WAV)",
+            description:
+                "Extract audio tracks from MP4, WebM, and MOV videos directly in your browser and export lossless WAV with optional mono downmix and normalization.",
+            keywords: ["video to audio", "extract wav", "audio extractor"],
+        },
+        ko: {
+            title: "동영상 오디오 추출기 (WAV)",
+            description:
+                "MP4, WebM, MOV 동영상에서 오디오 트랙을 브라우저에서 바로 추출해 고음질 WAV로 저장하며 모노 변환 및 볼륨 정규화를 지원하는 무료 도구입니다.",
+            keywords: ["동영상 음성 추출", "WAV 변환", "오디오 추출"],
+        },
+        "zh-hans": {
+            title: "视频音频提取器 (WAV)",
+            description:
+                "在浏览器中纯本地从 MP4、WebM、MOV 等视频文件提取音轨并导出无损 WAV，支持单声道转换、音量标准化与淡入淡出效果。",
+            keywords: ["视频提取音频", "WAV转换", "音频提取"],
+        },
+        "zh-hant": {
+            title: "影片音訊擷取器 (WAV)",
+            description:
+                "在瀏覽器中純本地從 MP4、WebM、MOV 等影片檔案擷取音軌並匯出無損 WAV，支援單聲道轉換、音量標準化與淡入淡出效果。",
+            keywords: ["影片擷取音訊", "WAV轉換", "音訊擷取"],
+        },
+        ru: {
+            title: "Извлечение аудио из видео",
+            description:
+                "Извлекайте звуковую дорожку из видео MP4, WebM и MOV прямо в браузере и сохраняйте в WAV с нормализацией громкости и моно-режимом.",
+            keywords: ["извлечь аудио", "видео в wav", "аудио из видео"],
+        },
+    },
+    "/date-timezone-calculator": {
+        ja: {
+            title: "日数・タイムゾーン計算",
+            description:
+                "2つの日付の日数差・何週間後かの計算・前後日数の加算減算・東京/UTC/米国/欧州など世界のタイムゾーン時差変換をシンプルに計算できる無料ツールです。",
+            keywords: ["日数計算", "タイムゾーン変換", "時差計算"],
+        },
+        en: {
+            title: "Date & Timezone Calculator",
+            description:
+                "Calculate day differences between dates, add or subtract days/weeks/months, and convert times across Tokyo, UTC, US, and European timezones.",
+            keywords: ["date calculator", "days between dates", "timezone converter"],
+        },
+        ko: {
+            title: "날짜·시간대 계산기",
+            description:
+                "두 날짜 사이의 일수 계산, 특정 날짜 전후 일수/주/개월 계산 및 서울·도쿄·UTC·미국·유럽 시간대 변환을 간편하게 수행하는 무료 도구입니다.",
+            keywords: ["날짜 계산기", "일수 계산", "시간대 변환"],
+        },
+        "zh-hans": {
+            title: "日期天数与时区转换计算器",
+            description:
+                "轻松计算两个日期之间的相隔天数、推算几天或几个月后的日期与星期，并一键换算东京、UTC、欧美等全球主要时区时间。",
+            keywords: ["日期计算器", "天数计算", "时区转换"],
+        },
+        "zh-hant": {
+            title: "日期天數與時區轉換計算機",
+            description:
+                "輕鬆計算兩個日期之間的相隔天數、推算幾天或幾個月後的日期與星期，並一鍵換算東京、UTC、歐美等全球主要時區時間。",
+            keywords: ["日期計算機", "天數計算", "時區轉換"],
+        },
+        ru: {
+            title: "Калькулятор дат и часовых поясов",
+            description:
+                "Рассчитывайте разницу в днях между датами, прибавляйте дни, недели и месяцы и переводите время между Токио, UTC, США и Европой.",
+            keywords: ["калькулятор дат", "разница дат", "часовые пояса"],
+        },
+    },
 };
 
 export function getLocalizedRouteMeta(
