@@ -32,6 +32,8 @@ import {
     calculateDateDiff,
     addDateOffset,
     convertEpochToTimezones,
+    projectLatLonToMap,
+    searchTimezoneCities,
 } from "../utils/dateTimezoneCalculator";
 
 describe("screenshotMockup utils", () => {
@@ -176,5 +178,16 @@ describe("dateTimezoneCalculator utils", () => {
         const zones = convertEpochToTimezones(Date.UTC(2026, 0, 1, 0, 0, 0));
         expect(zones.length).toBeGreaterThanOrEqual(5);
         expect(zones.some((z) => z.id === "Asia/Tokyo")).toBe(true);
+
+        const pos = projectLatLonToMap(0, 0);
+        expect(pos).toEqual({ x: 360, y: 180 });
+
+        const candidates = searchTimezoneCities("バンコク", ["Asia/Tokyo"]);
+        expect(candidates.some((c) => c.id === "Asia/Bangkok")).toBe(true);
+
+        const customZones = convertEpochToTimezones(Date.UTC(2026, 0, 1, 0, 0, 0), [
+            { id: "Asia/Bangkok" },
+        ]);
+        expect(customZones[0].mapX).toBeGreaterThan(360);
     });
 });

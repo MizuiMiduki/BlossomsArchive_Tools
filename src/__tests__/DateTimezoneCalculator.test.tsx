@@ -20,6 +20,13 @@ describe("DateTimezoneCalculator Page", () => {
         const tzTab = screen.getByRole("button", { name: "時差変換" });
         fireEvent.click(tzTab);
         expect(tzTab).toHaveClass("is-active");
-        expect(screen.getByText(/東京 \(JST\)/)).toBeInTheDocument();
+        expect(screen.getByRole("img", { name: "世界タイムゾーン地図" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "東京 (JST)" })).toBeInTheDocument();
+
+        const searchInput = screen.getByLabelText(/任意都市を追加/);
+        fireEvent.input(searchInput, { target: { value: "バンコク" } });
+        const addBangkokBtn = screen.getByRole("button", { name: /\+ バンコク/ });
+        fireEvent.click(addBangkokBtn);
+        expect(screen.getByRole("button", { name: "バンコク (ICT)" })).toBeInTheDocument();
     });
 });
