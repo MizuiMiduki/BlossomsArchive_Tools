@@ -1300,7 +1300,7 @@
       "displayName": "日数・タイムゾーン計算 | BlossomsArchive Tools",
       "type": "application/agent-skills+md",
       "url": "https://tools.blossomsarchive.com/date-timezone-calculator",
-      "description": "2つの日付の日数差・何週間後かの計算・前後日数の加算減算・東京/UTC/米国/欧州など世界のタイムゾーン時差変換をシンプルに計算できる無料ツールです。",
+      "description": "2つの日付の日数差・〇日後/前の加減算・世界地図や任意都市でのタイムゾーン時差変換を行える無料ツールです。",
       "capabilities": ["DateDifferenceCalculation", "TimezoneConversion"],
       "tags": ["日数計算", "日付計算", "タイムゾーン変換"],
       "version": "1.0.0",

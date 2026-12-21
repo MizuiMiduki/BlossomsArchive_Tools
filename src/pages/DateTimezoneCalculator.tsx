@@ -40,7 +40,7 @@ export default function DateTimezoneCalculator() {
     const { title, description } = usePageI18n("/date-timezone-calculator", {
         defaultTitle: "日数・タイムゾーン計算",
         defaultDescription:
-            "2つの日付の日数差・何週間後かの計算・前後日数の加算減算・東京/UTC/米国/欧州など世界のタイムゾーン時差変換をシンプルに計算できる無料ツールです。",
+            "2つの日付の日数差・〇日後/前の加減算・世界地図や任意都市でのタイムゾーン時差変換を行える無料ツールです。",
     });
 
     let containerRef: HTMLDivElement | undefined;
