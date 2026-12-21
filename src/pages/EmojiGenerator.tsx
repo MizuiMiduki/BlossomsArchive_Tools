@@ -71,10 +71,25 @@ export default function EmojiGenerator() {
     let activeObjectUrl = "";
     let rafId = 0;
 
+    const detectInitialDarkTheme = (): boolean => {
+        if (typeof document === "undefined") return false;
+        const attr = document.documentElement.getAttribute("data-theme");
+        if (attr === "dark") return true;
+        if (attr === "light") return false;
+        try {
+            const stored = localStorage.getItem("theme");
+            if (stored === "dark") return true;
+            if (stored === "light") return false;
+        } catch {
+            // ignore storage errors
+        }
+        return Boolean(window.matchMedia?.("(prefers-color-scheme: dark)")?.matches);
+    };
+
     const [config, setConfig] = createSignal<EmojiConfig>(createDefaultEmojiConfig());
     const [imageVersion, setImageVersion] = createSignal(0);
     const [imageFileName, setImageFileName] = createSignal("");
-    const [previewDarkBg, setPreviewDarkBg] = createSignal(false);
+    const [previewDarkBg, setPreviewDarkBg] = createSignal(detectInitialDarkTheme());
     const [isDraggingOver, setIsDraggingOver] = createSignal(false);
     const [isExporting, setIsExporting] = createSignal(false);
     const [lastByteSize, setLastByteSize] = createSignal<number | null>(null);

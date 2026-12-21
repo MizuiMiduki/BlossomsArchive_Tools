@@ -143,5 +143,18 @@ describe("EmojiGenerator Page", () => {
         expect(screen.getByRole("link", { name: "Blueskyでシェア" })).toBeInTheDocument();
         expect(screen.getByRole("link", { name: "Threadsでシェア" })).toBeInTheDocument();
         expect(screen.getByRole("link", { name: "Mastodonでシェア" })).toBeInTheDocument();
+
+        const xSvg = screen.getByRole("link", { name: "Xでシェア" }).querySelector("svg");
+        expect(xSvg).toHaveAttribute("fill", "currentColor");
+    });
+
+    it("ダークモード時はプレビュー背景の初期値がダークモードになること", () => {
+        document.documentElement.setAttribute("data-theme", "dark");
+        try {
+            render(() => <EmojiGenerator />);
+            expect(screen.getByRole("button", { name: "ライト背景" })).toBeInTheDocument();
+        } finally {
+            document.documentElement.removeAttribute("data-theme");
+        }
     });
 });
