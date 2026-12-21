@@ -51,6 +51,7 @@ describe("EmojiGenerator Page", () => {
         expect(screen.getByLabelText("カスタム絵文字プレビュー")).toBeInTheDocument();
         expect(screen.getByLabelText("チャット表示サイズプレビュー")).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "文字色 あか" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "好きな文字色をえらぶ" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "白フチ" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: /PNGを保存/ })).toBeInTheDocument();
     });
