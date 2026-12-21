@@ -7,6 +7,7 @@ import { playPageEntrance } from "../utils/animations";
 import { buildSnsShareLinks, downloadBlobAsFile } from "../utils/snsShare";
 import {
     EMOJI_ANIMATIONS,
+    EMOJI_DECORATIONS,
     EMOJI_FONT_PRESETS,
     EMOJI_PLATFORMS,
     checkPlatformCompliance,
@@ -17,6 +18,7 @@ import {
     sanitizeShortcode,
     type EmojiAnimation,
     type EmojiConfig,
+    type EmojiDecoration,
     type EmojiFontPresetId,
     type EmojiImageFit,
     type EmojiImageShape,
@@ -717,6 +719,67 @@ export default function EmojiGenerator() {
                                                 />
                                             </div>
                                         </div>
+
+                                        {/* Position Nudge */}
+                                        <div class="space-y-1.5">
+                                            <div class="text-xs font-bold">位置調整</div>
+                                            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="画像の位置調整">
+                                                <button
+                                                    type="button"
+                                                    class="ba-btn ba-btn--xs ba-btn--outline"
+                                                    aria-label="画像を左へ移動"
+                                                    onClick={() =>
+                                                        updateConfig("imageOffsetX", clampFiniteNumber(config().imageOffsetX - 5, -50, 50, 0))
+                                                    }
+                                                >
+                                                    ← 左
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="ba-btn ba-btn--xs ba-btn--outline"
+                                                    aria-label="画像を上へ移動"
+                                                    onClick={() =>
+                                                        updateConfig("imageOffsetY", clampFiniteNumber(config().imageOffsetY - 5, -50, 50, 0))
+                                                    }
+                                                >
+                                                    ↑ 上
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="ba-btn ba-btn--xs ba-btn--outline"
+                                                    onClick={() =>
+                                                        setConfig((prev) => ({
+                                                            ...prev,
+                                                            imageOffsetX: 0,
+                                                            imageOffsetY: 0,
+                                                            imageScale: 1,
+                                                        }))
+                                                    }
+                                                >
+                                                    中央リセット
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="ba-btn ba-btn--xs ba-btn--outline"
+                                                    aria-label="画像を下へ移動"
+                                                    onClick={() =>
+                                                        updateConfig("imageOffsetY", clampFiniteNumber(config().imageOffsetY + 5, -50, 50, 0))
+                                                    }
+                                                >
+                                                    ↓ 下
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="ba-btn ba-btn--xs ba-btn--outline"
+                                                    aria-label="画像を右へ移動"
+                                                    onClick={() =>
+                                                        updateConfig("imageOffsetX", clampFiniteNumber(config().imageOffsetX + 5, -50, 50, 0))
+                                                    }
+                                                >
+                                                    → 右
+                                                </button>
+                                            </div>
+                                        </div>
                                     </div>
                                 }
                             >
@@ -796,6 +859,32 @@ export default function EmojiGenerator() {
                                             >
                                                 ＋ カスタム
                                             </button>
+                                            <button
+                                                type="button"
+                                                class={`ba-btn ba-btn--sm ${
+                                                    config().useGradient ? "ba-btn--primary" : "ba-btn--outline"
+                                                }`}
+                                                onClick={() => updateConfig("useGradient", !config().useGradient)}
+                                            >
+                                                グラデ
+                                            </button>
+                                            <Show when={config().useGradient}>
+                                                <input
+                                                    type="color"
+                                                    aria-label="グラデーション終端色"
+                                                    style={{
+                                                        width: "2rem",
+                                                        height: "2rem",
+                                                        "border-radius": "9999px",
+                                                        border: "1px solid var(--ba-border-strong)",
+                                                        cursor: "pointer",
+                                                    }}
+                                                    value={config().gradientEndColor}
+                                                    onInput={(e) =>
+                                                        updateConfig("gradientEndColor", e.currentTarget.value)
+                                                    }
+                                                />
+                                            </Show>
                                             <input
                                                 ref={colorInputRef}
                                                 id="emoji-text-color"
@@ -876,7 +965,7 @@ export default function EmojiGenerator() {
 
                                     {/* Font Pills */}
                                     <div class="space-y-2">
-                                        <div class="text-xs font-bold">フォント</div>
+                                        <div class="text-xs font-bold">フォント・効果</div>
                                         <div class="flex flex-wrap gap-1.5" role="group" aria-label="フォント">
                                             <For each={EMOJI_FONT_PRESETS}>
                                                 {(fp) => (
@@ -898,10 +987,56 @@ export default function EmojiGenerator() {
                                                     </button>
                                                 )}
                                             </For>
+                                            <button
+                                                type="button"
+                                                class={`ba-btn ba-btn--xs ${
+                                                    config().textShadow ? "ba-btn--primary" : "ba-btn--outline"
+                                                }`}
+                                                onClick={() => updateConfig("textShadow", !config().textShadow)}
+                                            >
+                                                影あり
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class={`ba-btn ba-btn--xs ${
+                                                    config().textTiltDeg !== 0 ? "ba-btn--primary" : "ba-btn--outline"
+                                                }`}
+                                                onClick={() =>
+                                                    updateConfig("textTiltDeg", config().textTiltDeg === 0 ? -8 : 0)
+                                                }
+                                            >
+                                                ななめ
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
                             </Show>
+
+                            <hr class="border-base-300" />
+
+                            {/* Decoration Overlay */}
+                            <div class="space-y-2">
+                                <div class="text-xs font-bold">デコレーション</div>
+                                <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="デコレーション">
+                                    <For each={EMOJI_DECORATIONS}>
+                                        {(dec) => (
+                                            <button
+                                                type="button"
+                                                class={`ba-btn ba-btn--xs sm:ba-btn--sm ${
+                                                    config().decoration === dec.id
+                                                        ? "ba-btn--primary"
+                                                        : "ba-btn--outline"
+                                                }`}
+                                                onClick={() =>
+                                                    updateConfig("decoration", dec.id as EmojiDecoration)
+                                                }
+                                            >
+                                                {dec.label}
+                                            </button>
+                                        )}
+                                    </For>
+                                </div>
+                            </div>
 
                             <hr class="border-base-300" />
 
@@ -934,6 +1069,31 @@ export default function EmojiGenerator() {
                                         )}
                                     </For>
                                 </div>
+
+                                <Show when={config().animation !== "none"}>
+                                    <div class="flex items-center gap-2 pt-1" role="group" aria-label="アニメーション速度">
+                                        <span class="text-xs font-bold">速さ:</span>
+                                        {(
+                                            [
+                                                { label: "ゆっくり", speed: 0.6 },
+                                                { label: "ふつう", speed: 1.0 },
+                                                { label: "はやい", speed: 1.8 },
+                                            ] as const
+                                        ).map((sp) => (
+                                            <button
+                                                type="button"
+                                                class={`ba-btn ba-btn--xs ${
+                                                    Math.abs(config().animationSpeed - sp.speed) < 0.15
+                                                        ? "ba-btn--primary"
+                                                        : "ba-btn--outline"
+                                                }`}
+                                                onClick={() => updateConfig("animationSpeed", sp.speed)}
+                                            >
+                                                {sp.label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </Show>
                             </div>
 
                             <hr class="border-base-300" />

@@ -138,5 +138,8 @@ describe("emojiGenerator utilities", () => {
         expect(cfg.platform).toBe("slack");
         expect(cfg.size).toBe(128);
         expect(cfg.transparentBg).toBe(true);
+        expect(cfg.decoration).toBe("none");
+        expect(cfg.textShadow).toBe(false);
+        expect(cfg.textTiltDeg).toBe(0);
     });
 });

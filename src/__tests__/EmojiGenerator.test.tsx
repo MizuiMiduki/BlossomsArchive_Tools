@@ -104,6 +104,32 @@ describe("EmojiGenerator Page", () => {
         expect(clickSpy).toHaveBeenCalledTimes(2);
     });
 
+    it("グラデ・影あり・ななめ・デコレーション・速さプリセットが操作できること", () => {
+        render(() => <EmojiGenerator />);
+        fireEvent.click(screen.getByRole("button", { name: "グラデ" }));
+        expect(screen.getByLabelText("グラデーション終端色")).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: "影あり" }));
+        fireEvent.click(screen.getByRole("button", { name: "ななめ" }));
+        fireEvent.click(screen.getByRole("button", { name: "キラキラ" }));
+        fireEvent.click(screen.getByRole("button", { name: "集中線" }));
+        fireEvent.click(screen.getByRole("button", { name: "ハート" }));
+
+        fireEvent.click(screen.getByRole("button", { name: "ぷるぷる" }));
+        expect(screen.getByRole("button", { name: "ゆっくり" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "はやい" })).toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: "はやい" }));
+    });
+
+    it("画像モードで位置調整ボタンが表示・操作できること", () => {
+        render(() => <EmojiGenerator />);
+        fireEvent.click(screen.getByRole("button", { name: "画像" }));
+        expect(screen.getByRole("button", { name: "画像を左へ移動" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "中央リセット" })).toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: "画像を左へ移動" }));
+        fireEvent.click(screen.getByRole("button", { name: "中央リセット" }));
+    });
+
     it("MisskeyやX等のSNS共有リンクと画像共有ボタンが表示されること", () => {
         render(() => <EmojiGenerator />);
         expect(screen.getByRole("button", { name: "画像を共有/コピー" })).toBeInTheDocument();

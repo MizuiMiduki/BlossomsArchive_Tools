@@ -17,6 +17,14 @@ export type EmojiImageFit = "contain" | "cover";
 export type EmojiImageShape = "square" | "rounded" | "circle";
 export type EmojiTextAlign = "left" | "center" | "right";
 export type EmojiStaticFormat = "image/png" | "image/webp";
+export type EmojiDecoration = "none" | "sparkles" | "burst" | "hearts";
+
+export const EMOJI_DECORATIONS: Array<{ id: EmojiDecoration; label: string }> = [
+    { id: "none", label: "なし" },
+    { id: "sparkles", label: "キラキラ" },
+    { id: "burst", label: "集中線" },
+    { id: "hearts", label: "ハート" },
+];
 
 export interface PlatformSpec {
     id: EmojiPlatform;
@@ -135,6 +143,9 @@ export interface EmojiConfig {
     textAlign: EmojiTextAlign;
     stretchToFit: boolean;
     paddingPercent: number;
+    textShadow: boolean;
+    textTiltDeg: number;
+    decoration: EmojiDecoration;
     // Image mode
     imageFit: EmojiImageFit;
     imageShape: EmojiImageShape;
@@ -167,6 +178,9 @@ export function createDefaultEmojiConfig(): EmojiConfig {
         textAlign: "center",
         stretchToFit: true,
         paddingPercent: 8,
+        textShadow: false,
+        textTiltDeg: 0,
+        decoration: "none",
         imageFit: "contain",
         imageShape: "rounded",
         imageScale: 1,
@@ -375,6 +389,109 @@ function getSourceImageDimensions(source: CanvasImageSource): { width: number; h
     return { width: 128, height: 128 };
 }
 
+function drawSparkleStar(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    r: number,
+) {
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+        const angle = (i * Math.PI) / 4;
+        const rad = i % 2 === 0 ? r : r * 0.28;
+        const x = cx + Math.cos(angle) * rad;
+        const y = cy + Math.sin(angle) * rad;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+}
+
+function drawHeartShape(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    size: number,
+) {
+    ctx.beginPath();
+    const topCurveHeight = size * 0.3;
+    ctx.moveTo(cx, cy + size * 0.35);
+    ctx.bezierCurveTo(
+        cx - size * 0.55,
+        cy - size * 0.05,
+        cx - size * 0.5,
+        cy - topCurveHeight * 1.8,
+        cx,
+        cy - topCurveHeight * 0.4,
+    );
+    ctx.bezierCurveTo(
+        cx + size * 0.5,
+        cy - topCurveHeight * 1.8,
+        cx + size * 0.55,
+        cy - size * 0.05,
+        cx,
+        cy + size * 0.35,
+    );
+    ctx.closePath();
+    ctx.fill();
+}
+
+function drawDecorationOverlay(
+    ctx: CanvasRenderingContext2D,
+    decoration: EmojiDecoration,
+    size: number,
+    progress: number,
+) {
+    if (decoration === "none") return;
+    const phase = progress * Math.PI * 2;
+    ctx.save();
+
+    if (decoration === "sparkles") {
+        const spots = [
+            { x: 0.18, y: 0.2, r: 0.1, color: "#facc15", shift: 0 },
+            { x: 0.84, y: 0.22, r: 0.085, color: "#fde047", shift: 2.1 },
+            { x: 0.82, y: 0.8, r: 0.095, color: "#facc15", shift: 4.2 },
+            { x: 0.16, y: 0.78, r: 0.07, color: "#fef08a", shift: 1.1 },
+        ];
+        for (const s of spots) {
+            const pulse = 0.75 + 0.35 * Math.sin(phase + s.shift);
+            ctx.fillStyle = s.color;
+            ctx.strokeStyle = "rgba(0,0,0,0.25)";
+            ctx.lineWidth = Math.max(1, size * 0.012);
+            drawSparkleStar(ctx, s.x * size, s.y * size, s.r * size * pulse);
+            ctx.stroke();
+        }
+    } else if (decoration === "burst") {
+        const lines = 16;
+        ctx.strokeStyle = "rgba(239, 68, 68, 0.8)";
+        ctx.lineWidth = Math.max(1.5, size * 0.02);
+        ctx.lineCap = "round";
+        for (let i = 0; i < lines; i++) {
+            const angle = (i / lines) * Math.PI * 2 + (progress > 0 ? Math.sin(phase) * 0.06 : 0);
+            const innerR = size * (0.34 + ((i % 2) * 0.06));
+            const outerR = size * 0.56;
+            ctx.beginPath();
+            ctx.moveTo(size / 2 + Math.cos(angle) * innerR, size / 2 + Math.sin(angle) * innerR);
+            ctx.lineTo(size / 2 + Math.cos(angle) * outerR, size / 2 + Math.sin(angle) * outerR);
+            ctx.stroke();
+        }
+    } else if (decoration === "hearts") {
+        const hearts = [
+            { x: 0.18, y: 0.22, s: 0.19, color: "#f43f5e", shift: 0 },
+            { x: 0.83, y: 0.2, s: 0.16, color: "#ec4899", shift: 2.0 },
+            { x: 0.82, y: 0.78, s: 0.18, color: "#fb7185", shift: 4.0 },
+        ];
+        for (const h of hearts) {
+            const dy = Math.sin(phase + h.shift) * size * 0.03;
+            ctx.fillStyle = h.color;
+            drawHeartShape(ctx, h.x * size, h.y * size + dy, h.s * size);
+        }
+    }
+
+    ctx.restore();
+}
+
 export function renderEmojiFrame(
     ctx: CanvasRenderingContext2D,
     config: EmojiConfig,
@@ -521,40 +638,40 @@ export function renderEmojiFrame(
             const availableW = Math.max(4, innerWidth - outlineScaled);
 
             ctx.save();
+            const anchorX =
+                config.textAlign === "left"
+                    ? pad
+                    : config.textAlign === "right"
+                      ? safeSize - pad
+                      : safeSize / 2;
+            ctx.translate(anchorX, centerY);
+            if (config.textTiltDeg) {
+                ctx.rotate((clampFiniteNumber(config.textTiltDeg, -35, 35, 0) * Math.PI) / 180);
+            }
             if (config.stretchToFit) {
                 const scaleX = availableW / measuredW;
-                const scaleY = 1;
-                const anchorX =
-                    config.textAlign === "left"
-                        ? pad
-                        : config.textAlign === "right"
-                          ? safeSize - pad
-                          : safeSize / 2;
-                ctx.translate(anchorX, centerY);
-                ctx.scale(scaleX, scaleY);
-                if (hasOutline) {
-                    ctx.strokeText(line, 0, 0);
-                }
-                ctx.fillText(line, 0, 0);
+                ctx.scale(scaleX, 1);
             } else {
-                const anchorX =
-                    config.textAlign === "left"
-                        ? pad
-                        : config.textAlign === "right"
-                          ? safeSize - pad
-                          : safeSize / 2;
-                ctx.translate(anchorX, centerY);
                 ctx.scale(uniformScale, uniformScale);
-                if (hasOutline) {
-                    ctx.strokeText(line, 0, 0);
-                }
-                ctx.fillText(line, 0, 0);
             }
+            if (config.textShadow) {
+                ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+                ctx.shadowBlur = Math.max(2, safeSize * 0.04);
+                ctx.shadowOffsetX = Math.max(1, safeSize * 0.025);
+                ctx.shadowOffsetY = Math.max(1, safeSize * 0.035);
+            }
+            if (hasOutline) {
+                ctx.strokeText(line, 0, 0);
+            }
+            ctx.fillText(line, 0, 0);
             ctx.restore();
         }
     }
 
     ctx.restore();
+
+    // Decoration overlay (sparkles, burst, hearts)
+    drawDecorationOverlay(ctx, config.decoration, safeSize, progress);
 }
 
 export interface EmojiExportResult {
