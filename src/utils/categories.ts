@@ -54,6 +54,7 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/youtube-thumbnail": { category: "camera", icon: "video" },
     "/video-editor": { category: "camera", icon: "video" },
     "/image-padding": { category: "camera", icon: "frame" },
+    "/emoji-generator": { category: "camera", icon: "image" },
 
     // 開発者・Web制作
     "/json-formatter": { category: "developer", icon: "code" },

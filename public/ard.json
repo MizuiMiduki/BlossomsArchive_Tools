@@ -1221,6 +1221,31 @@
         "指定したカラーコードの色見本を大画面で確認し、補色やグラデーションを作りたい",
         "HEXやRGBコードと背景色のWCAGコントラスト比を確認したい"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:emoji-generator",
+      "displayName": "Slack・Misskey絵文字ジェネレーター | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/emoji-generator",
+      "description": "テキストや画像からSlack・Misskey・Discord用のカスタム絵文字（静止画PNG/WebP・透過アニメGIF）をブラウザ完結で作成・容量チェックできる無料ツールです。",
+      "capabilities": [
+        "CustomTextEmojiGeneration",
+        "ImageToEmojiConversion",
+        "AnimatedTransparentGifExport"
+      ],
+      "tags": [
+        "絵文字ジェネレーター",
+        "Slack絵文字",
+        "Misskey絵文字",
+        "カスタム絵文字",
+        "アニメGIF"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "representativeQueries": [
+        "SlackやMisskey用のテキストカスタム絵文字や動くGIF絵文字を作りたい",
+        "手持ちの画像を128x128や256x256のカスタム絵文字用PNG/WebP/GIFに変換したい"
+      ]
     }
   ]
 }

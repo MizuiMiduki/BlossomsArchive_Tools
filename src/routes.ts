@@ -592,6 +592,21 @@ export const routes: Route[] = [
         ],
     },
     {
+        path: "/emoji-generator",
+        title: "Slack・Misskey絵文字ジェネレーター",
+        description:
+            "テキストや画像からSlack・Misskey・Discord用のカスタム絵文字（静止画PNG/WebP・透過アニメGIF）をブラウザ完結で作成・容量チェックできる無料ツールです。",
+        applicationCategory: "DesignApplication",
+        keywords: [
+            "絵文字ジェネレーター",
+            "Slack絵文字",
+            "Misskey絵文字",
+            "カスタム絵文字",
+            "GIF絵文字",
+            "えもじ作成",
+        ],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

@@ -58,6 +58,7 @@
 - [画像余白追加・比率調整](https://tools.blossomsarchive.com/image-padding/): 画像の上下や左右に指定色の余白（レターボックス・ピラーボックス）を追加し、1:1や4:5・16:9・9:16などSNSや投稿先向けのアスペクト比に調整できる無料Webツールです。
 - [RSSチェッカー・フィード検証](https://tools.blossomsarchive.com/rss-checker/): RSS 2.0・RSS 1.0(RDF)・Atom・JSON FeedのURLやXMLを解析し、チャンネル情報・記事一覧・日付・リンク・バリデーション警告を一括チェックできる無料ツールです。
 - [色見本・カラーパレット作成](https://tools.blossomsarchive.com/color-palette/): 任意のHEX・RGB・HSLカラーコードやカラーピッカーから、明度・彩度グラデーション、補色・類似色・トライアド等の配色見本とWCAGコントラスト比を一括生成できる無料ツールです。
+- [Slack・Misskey絵文字ジェネレーター](https://tools.blossomsarchive.com/emoji-generator/): テキストや画像からSlack・Misskey・Discord用のカスタム絵文字（静止画PNG/WebP・透過アニメGIF）をブラウザ完結で作成・容量チェックできる無料ツールです。
 
 ## 開発・運営情報
 - 運営元: BlossomsArchive (https://blossomsarchive.com)

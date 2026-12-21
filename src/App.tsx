@@ -54,6 +54,7 @@ const VideoEditor = lazy(() => import("./pages/VideoEditor"));
 const ImagePadding = lazy(() => import("./pages/ImagePadding"));
 const RssChecker = lazy(() => import("./pages/RssChecker"));
 const ColorPalette = lazy(() => import("./pages/ColorPalette"));
+const EmojiGenerator = lazy(() => import("./pages/EmojiGenerator"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -107,6 +108,7 @@ const baseRoutes = [
     { path: "/image-padding", component: ImagePadding },
     { path: "/rss-checker", component: RssChecker },
     { path: "/color-palette", component: ColorPalette },
+    { path: "/emoji-generator", component: EmojiGenerator },
 ];
 
 const allRoutes = [...baseRoutes];

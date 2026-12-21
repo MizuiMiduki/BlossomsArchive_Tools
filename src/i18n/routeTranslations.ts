@@ -1950,6 +1950,50 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["палитра цветов", "образцы цвета", "контраст WCAG", "цветовой круг"],
         },
     },
+    "/emoji-generator": {
+        ja: {
+            title: "Slack・Misskey絵文字ジェネレーター",
+            description:
+                "テキストや画像からSlack・Misskey・Discord用のカスタム絵文字（静止画PNG/WebP・透過アニメGIF）をブラウザ完結で作成・容量チェックできる無料ツールです。",
+            keywords: [
+                "絵文字ジェネレーター",
+                "Slack絵文字",
+                "Misskey絵文字",
+                "カスタム絵文字",
+                "GIF絵文字",
+            ],
+        },
+        en: {
+            title: "Slack & Misskey Emoji Maker",
+            description:
+                "Create custom static PNG/WebP and animated transparent GIF emojis for Slack, Misskey, and Discord right in your browser with size checks.",
+            keywords: ["emoji generator", "slack emoji", "misskey emoji", "custom emoji", "animated gif"],
+        },
+        ko: {
+            title: "Slack·Misskey 이모지 생성기",
+            description:
+                "텍스트나 이미지로 Slack, Misskey, Discord용 커스텀 이모지(PNG/WebP 및 투명 애니메이션 GIF)를 브라우저에서 바로 만들고 용량을 확인할 수 있는 무료 도구입니다.",
+            keywords: ["이모지 생성기", "Slack 이모지", "Misskey 이모지", "커스텀 이모지"],
+        },
+        "zh-hans": {
+            title: "Slack / Misskey 自定义表情生成器",
+            description:
+                "在浏览器中纯本地通过文字或图片制作适用于 Slack、Misskey 和 Discord 的自定义静态 PNG/WebP 与透明动态 GIF 表情，并实时检测文件大小。",
+            keywords: ["表情生成器", "Slack表情", "Misskey表情", "自定义GIF表情"],
+        },
+        "zh-hant": {
+            title: "Slack / Misskey 自訂表情產生器",
+            description:
+                "在瀏覽器中純本地透過文字或圖片製作適用於 Slack、Misskey 與 Discord 的自訂靜態 PNG/WebP 與透明動態 GIF 表情，並即時檢測檔案大小。",
+            keywords: ["表情產生器", "Slack表情", "Misskey表情", "自訂GIF表情"],
+        },
+        ru: {
+            title: "Генератор эмодзи для Slack и Misskey",
+            description:
+                "Создавайте пользовательские эмодзи PNG, WebP и анимированные прозрачные GIF для Slack, Misskey и Discord прямо в браузере с проверкой размера.",
+            keywords: ["генератор эмодзи", "эмодзи Slack", "эмодзи Misskey", "анимированный GIF"],
+        },
+    },
 };
 
 export function getLocalizedRouteMeta(
