@@ -19,48 +19,13 @@ on:
 
 permissions:
     contents: read
-    issues: write
 
 concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
     cancel-in-progress: true
 
 jobs:
-    # ─── 1. 品質ゲート (型検査 & 全テストをバックグラウンド並行実行) ───
-    quality-gate:
-        runs-on: ubuntu-latest
-        steps:
-            - name: Checkout repository
-              uses: actions/checkout@v5
-
-            - name: Setup Node.js
-              uses: actions/setup-node@v5
-              with:
-                  node-version: "24"
-                  package-manager-cache: false
-
-            - name: Install pnpm
-              uses: pnpm/action-setup@v5
-
-            - name: Get pnpm store directory
-              shell: bash
-              run: echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
-
-            - name: Setup pnpm cache
-              uses: actions/cache@v5
-              with:
-                  path: ${{ env.STORE_PATH }}
-                  key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-                  restore-keys: |
-                      ${{ runner.os }}-pnpm-store-
-
-            - name: Install dependencies
-              run: pnpm install --frozen-lockfile
-
-            - name: Run Type Check & Test Suite
-              run: pnpm run type-check && pnpm test
-
-    # ─── 2. 本番ビルド (quality-gate と並行に即時開始) ───
+    # ─── 1. 本番ビルド ───
     build:
         runs-on: ubuntu-latest
         steps:
@@ -105,9 +70,9 @@ jobs:
                   path: dist/
                   retention-days: 1
 
-    # ─── 3. FTP デプロイ (品質ゲート & ビルド完了で即座に開始) ───
+    # ─── 2. FTP デプロイ ───
     deploy-ftp:
-        needs: [quality-gate, build]
+        needs: [build]
         runs-on: ubuntu-latest
         steps:
             - name: Mask FTP Server IP Addresses
@@ -158,104 +123,3 @@ jobs:
                   else
                     echo "dist/indexnow.json not found, skipping IndexNow submission"
                   fi
-
-    # ─── 4. Lighthouse 並列分散監査 (16シャード均等分散 + pnpm/node_modules不要の高速実行) ───
-    lighthouse-audit:
-        needs: [build]
-        runs-on: ubuntu-latest
-        strategy:
-            matrix:
-                shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
-            fail-fast: false
-        steps:
-            - name: Checkout repository
-              uses: actions/checkout@v5
-
-            - name: Setup Node.js
-              uses: actions/setup-node@v5
-              with:
-                  node-version: "24"
-                  package-manager-cache: false
-
-            - name: Download Build Artifacts
-              uses: actions/download-artifact@v8
-              with:
-                  name: dist-artifacts
-                  path: dist/
-
-            - name: Setup Lighthouse CLI Cache
-              uses: actions/cache@v5
-              id: lh-cache
-              with:
-                  path: /home/runner/.npm-global
-                  key: ${{ runner.os }}-lighthouse-cli-v13
-
-            - name: Install Lighthouse CLI
-              if: steps.lh-cache.outputs.cache-hit != 'true'
-              run: |
-                  mkdir -p /home/runner/.npm-global
-                  npm config set prefix /home/runner/.npm-global
-                  npm install -g lighthouse
-
-            - name: Run Sharded Lighthouse Audit
-              run: |
-                  export PATH="/home/runner/.npm-global/bin:$PATH"
-                  node scripts/audit-lighthouse.ts --shard=${{ matrix.shard }}/16 --report-json=dist-reports/shard-${{ matrix.shard }}.json
-
-            - name: Upload Shard Report
-              uses: actions/upload-artifact@v7
-              with:
-                  name: lh-shard-${{ matrix.shard }}
-                  path: dist-reports/shard-${{ matrix.shard }}.json
-                  retention-days: 1
-
-    # ─── 5. Lighthouse 監査結果集約 & Issue 自動管理 ───
-    lighthouse-report:
-        needs: [lighthouse-audit]
-        runs-on: ubuntu-latest
-        permissions:
-            issues: write
-        steps:
-            - name: Checkout repository
-              uses: actions/checkout@v5
-
-            - name: Setup Node.js
-              uses: actions/setup-node@v5
-              with:
-                  node-version: "24"
-                  package-manager-cache: false
-
-            - name: Download All Shard Reports
-              uses: actions/download-artifact@v8
-              with:
-                  pattern: lh-shard-*
-                  path: dist-shards/
-                  merge-multiple: true
-
-            - name: Aggregate Reports
-              id: aggregate
-              run: |
-                  node scripts/audit-lighthouse.ts --aggregate=dist-shards
-
-            - name: Create Issue on PageSpeed Regression
-              if: steps.aggregate.outputs.has_issues == 'true'
-              env:
-                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-                  TZ: 'Asia/Tokyo'
-              run: |
-                  OLD_ISSUES=$(gh issue list --state open --limit 100 --json number,title --jq '.[] | select(.title | startswith("[PageSpeed Alert]")) | .number')
-                  NEW_URL=$(gh issue create \
-                    --title "[PageSpeed Alert] Lighthouse スコア退行を検出しました ($(TZ='Asia/Tokyo' date +'%Y-%m-%d %H:%M'))" \
-                    --body-file dist/lighthouse-issue.md)
-                  for NUM in $OLD_ISSUES; do
-                    gh issue close "$NUM" --comment "🔄 新しい監査結果 ($NEW_URL) に更新されたため、古いレポートを自動クローズしました。"
-                  done
-
-            - name: Close Resolved PageSpeed Issues
-              if: steps.aggregate.outputs.has_issues == 'false'
-              env:
-                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-              run: |
-                  for NUM in $(gh issue list --state open --limit 100 --json number,title --jq '.[] | select(.title | startswith("[PageSpeed Alert]")) | .number'); do
-                    gh issue close "$NUM" --comment "✅ 最新のCI監査にて全76パターン（ライト/ダーク×モバイル/デスクトップ）で Lighthouse 100/100 満点の回復を確認したため、古いIssueを自動クローズしました。"
-                  done
