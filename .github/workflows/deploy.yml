@@ -107,7 +107,13 @@ jobs:
                   set net:max-retries 3
                   set net:reconnect-interval-base 3
                   $(if [ "$CLEAN_SLATE" = "true" ]; then echo "glob -a rm -rf $TARGET_DIR/* || true"; fi)
-                  mirror -R --parallel=12 --delete --verbose=1 "./dist" "$TARGET_DIR"
+                  mkdir -p -f "$TARGET_DIR/assets"
+                  # 1. 新しいハッシュ付きアセットを先にアップロード（削除なし・ゼロダウンタイム）
+                  mirror -R --parallel=12 --size-only --verbose=1 "./dist/assets" "$TARGET_DIR/assets"
+                  # 2. 全HTML/設定ファイルを並列アップロード（--delete無しなのでassets/は消えない）
+                  mirror -R --parallel=12 --exclude-glob "assets/*" --exclude-glob "assets/" --verbose=1 "./dist" "$TARGET_DIR"
+                  # 3. HTML更新後に古い未使用ハッシュアセットを安全に削除
+                  mirror -R --parallel=12 --size-only --delete --verbose=1 "./dist/assets" "$TARGET_DIR/assets"
                   bye
                   EOF
 
