@@ -107,6 +107,11 @@ jobs:
                   set net:max-retries 3
                   set net:reconnect-interval-base 3
                   $(if [ "$CLEAN_SLATE" = "true" ]; then echo "glob -a rm -rf $TARGET_DIR/* || true"; fi)
+                  # Phase 1: Upload new hashed assets FIRST without deleting old assets (prevents 404 during rollout)
+                  mirror -R --parallel=8 --verbose=1 "./dist/assets" "$TARGET_DIR/assets"
+                  # Phase 2: Upload HTML / JSON / XML / route pages after all assets are already on server
+                  mirror -R --parallel=8 -x "^assets/" --verbose=1 "./dist" "$TARGET_DIR"
+                  # Phase 3: Clean up obsolete old files only after new HTML + assets are live
                   mirror -R --parallel=8 --delete --verbose=1 "./dist" "$TARGET_DIR"
                   bye
                   EOF
