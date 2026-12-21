@@ -2110,10 +2110,10 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
     },
     "/video-to-audio": {
         ja: {
-            title: "動画から音声抽出 (WAV)",
+            title: "動画から音声抽出 (MP3/WAV/M4A)",
             description:
-                "MP4・WebM・MOVなどの動画ファイルから音声トラックを完全ブラウザ処理で抽出し、高音質WAVとしてダウンロードできる無料ツールです。モノラル化や音量正規化にも対応します。",
-            keywords: ["動画音声抽出", "WAV変換", "オーディオ抽出"],
+                "MP4・WebM・MOVなどの動画ファイルから音声トラックを完全ブラウザ処理で抽出し、MP3・WAV・M4A・AIFFとしてダウンロードできる無料ツールです。",
+            keywords: ["動画音声抽出", "MP3変換", "WAV変換", "M4A変換"],
         },
         en: {
             title: "Video to Audio Extractor (WAV)",

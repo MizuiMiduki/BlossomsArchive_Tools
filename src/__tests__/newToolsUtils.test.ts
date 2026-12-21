@@ -20,7 +20,11 @@ import {
     clampAudioNumber,
     formatAudioDuration,
     estimateWavBytes,
+    estimateAudioBytes,
     encodePcmWavBytes,
+    encodePcmAiffBytes,
+    encodeMp3Blob,
+    AUDIO_FORMAT_OPTIONS,
 } from "../utils/videoToAudio";
 import {
     parseIsoDateUTC,
@@ -131,6 +135,23 @@ describe("videoToAudio utils", () => {
         expect(formatAudioDuration(NaN)).toBe("0:00");
         expect(clampAudioNumber(Infinity, 0, 10, 1)).toBe(1);
         expect(estimateWavBytes(1, 44100, 2)).toBe(44 + 44100 * 2 * 2);
+        expect(estimateAudioBytes("mp3", 10, 44100, 2)).toBeLessThan(estimateAudioBytes("wav", 10, 44100, 2));
+        expect(AUDIO_FORMAT_OPTIONS.map((f) => f.id)).toEqual(["mp3", "wav", "m4a", "aiff"]);
+    });
+
+    it("AIFFとMP3エンコードが有効なヘッダ/バイト列を生成すること", async () => {
+        const ch0 = new Float32Array(2048).fill(0.1);
+        const ch1 = new Float32Array(2048).fill(-0.1);
+        const aiff = encodePcmAiffBytes([ch0, ch1], 44100);
+        const ascii = (start: number, len: number) =>
+            String.fromCharCode(...aiff.slice(start, start + len));
+        expect(ascii(0, 4)).toBe("FORM");
+        expect(ascii(8, 4)).toBe("AIFF");
+        expect(ascii(12, 4)).toBe("COMM");
+
+        const mp3Blob = await encodeMp3Blob([ch0, ch1], 44100, { mono: true });
+        expect(mp3Blob.type).toBe("audio/mpeg");
+        expect(mp3Blob.size).toBeGreaterThan(0);
     });
 });
 

@@ -632,11 +632,11 @@ export const routes: Route[] = [
     },
     {
         path: "/video-to-audio",
-        title: "動画から音声抽出 (WAV)",
+        title: "動画から音声抽出 (MP3/WAV/M4A)",
         description:
-            "MP4・WebM・MOVなどの動画ファイルから音声トラックを完全ブラウザ処理で抽出し、高音質WAVとしてダウンロードできる無料ツールです。モノラル化や音量正規化にも対応します。",
+            "MP4・WebM・MOVなどの動画ファイルから音声トラックを完全ブラウザ処理で抽出し、MP3・WAV・M4A・AIFFとしてダウンロードできる無料ツールです。",
         applicationCategory: "MultimediaApplication",
-        keywords: ["動画音声抽出", "MP4音声抜き出し", "WAV変換", "オーディオ抽出"],
+        keywords: ["動画音声抽出", "MP4音声抜き出し", "MP3変換", "WAV変換", "M4A変換"],
     },
     {
         path: "/date-timezone-calculator",

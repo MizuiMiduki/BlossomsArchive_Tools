@@ -1,21 +1,25 @@
-import { Show, createMemo, createSignal, onSettled } from "solid-js";
+import { For, Show, createMemo, createSignal, onSettled } from "solid-js";
 import { SimpleToolLayout } from "../components/SimpleToolLayout";
 import ToolIcon from "../components/ToolIcon";
 import { usePageI18n } from "../i18n/index";
 import { playPageEntrance } from "../utils/animations";
 import { downloadBlobAsFile } from "../utils/snsShare";
 import {
+    AUDIO_FORMAT_OPTIONS,
+    type AudioOutputFormat,
     clampAudioNumber,
+    encodeAudioByFormat,
     encodePcmWavBlob,
-    estimateWavBytes,
+    estimateAudioBytes,
     formatAudioDuration,
+    isM4aEncodingSupported,
 } from "../utils/videoToAudio";
 
 export default function VideoToAudio() {
     const { title, description } = usePageI18n("/video-to-audio", {
-        defaultTitle: "動画から音声抽出 (WAV)",
+        defaultTitle: "動画から音声抽出 (MP3/WAV/M4A)",
         defaultDescription:
-            "MP4・WebM・MOVなどの動画ファイルから音声トラックを完全ブラウザ処理で抽出し、高音質WAVとしてダウンロードできる無料ツールです。モノラル化や音量正規化にも対応します。",
+            "MP4・WebM・MOVなどの動画ファイルから音声トラックを完全ブラウザ処理で抽出し、MP3・WAV・M4A・AIFFとしてダウンロードできる無料ツールです。",
     });
 
     let containerRef: HTMLDivElement | undefined;
@@ -27,6 +31,8 @@ export default function VideoToAudio() {
     const [durationSec, setDurationSec] = createSignal(0);
     const [sampleRate, setSampleRate] = createSignal(44100);
     const [channelsCount, setChannelsCount] = createSignal(2);
+    const [outputFormat, setOutputFormat] = createSignal<AudioOutputFormat>("mp3");
+    const [m4aSupported, setM4aSupported] = createSignal(true);
     const [mono, setMono] = createSignal(false);
     const [normalize, setNormalize] = createSignal(false);
     const [fadeInSec, setFadeInSec] = createSignal(0);
@@ -37,13 +43,23 @@ export default function VideoToAudio() {
     const [statusMessage, setStatusMessage] = createSignal("");
     const [errorMessage, setErrorMessage] = createSignal("");
 
+    const selectedFormatInfo = createMemo(
+        () => AUDIO_FORMAT_OPTIONS.find((f) => f.id === outputFormat()) ?? AUDIO_FORMAT_OPTIONS[0],
+    );
+
     const estimatedSizeMb = createMemo(() => {
-        const bytes = estimateWavBytes(durationSec(), sampleRate(), mono() ? 1 : channelsCount());
+        const bytes = estimateAudioBytes(
+            outputFormat(),
+            durationSec(),
+            sampleRate(),
+            mono() ? 1 : channelsCount(),
+        );
         return (bytes / (1024 * 1024)).toFixed(2);
     });
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef, ".ba-card");
+        void isM4aEncodingSupported().then((ok) => setM4aSupported(ok));
         return () => {
             if (activeAudioUrl.startsWith("blob:")) URL.revokeObjectURL(activeAudioUrl);
         };
@@ -98,26 +114,32 @@ export default function VideoToAudio() {
         }
     };
 
-    const handleDownloadWav = () => {
+    const handleDownloadAudio = async () => {
         if (!decodedBuffer || isProcessing()) return;
         setErrorMessage("");
+        setIsProcessing(true);
+        const fmt = selectedFormatInfo();
+        setStatusMessage(`${fmt.label} に変換しています...`);
         try {
             const channels: Float32Array[] = [];
             for (let c = 0; c < Math.min(2, decodedBuffer.numberOfChannels); c++) {
                 channels.push(decodedBuffer.getChannelData(c));
             }
-            const wavBlob = encodePcmWavBlob(channels, decodedBuffer.sampleRate, {
+            const outBlob = await encodeAudioByFormat(fmt.id, channels, decodedBuffer.sampleRate, {
                 mono: mono(),
                 normalize: normalize(),
                 fadeInSec: fadeInSec(),
                 fadeOutSec: fadeOutSec(),
             });
             const base = (sourceFile()?.name || "extracted-audio").replace(/\.[^.]+$/, "");
-            const outName = `${base}.wav`;
-            downloadBlobAsFile(wavBlob, outName);
-            setStatusMessage(`${outName}（${(wavBlob.size / (1024 * 1024)).toFixed(2)} MB）を保存しました。`);
+            const outName = `${base}.${fmt.ext}`;
+            downloadBlobAsFile(outBlob, outName);
+            setStatusMessage(`${outName}（${(outBlob.size / (1024 * 1024)).toFixed(2)} MB）を保存しました。`);
         } catch (err) {
-            setErrorMessage(err instanceof Error ? err.message : "WAV書き出しに失敗しました。");
+            setErrorMessage(err instanceof Error ? err.message : `${fmt.label}書き出しに失敗しました。`);
+            setStatusMessage("");
+        } finally {
+            setIsProcessing(false);
         }
     };
 
@@ -193,10 +215,12 @@ export default function VideoToAudio() {
                                 type="button"
                                 class="ba-btn ba-btn--primary ba-btn--lg ba-w-full"
                                 disabled={isProcessing()}
-                                onClick={handleDownloadWav}
+                                onClick={() => void handleDownloadAudio()}
                             >
                                 <ToolIcon name="download" class="w-4 h-4" />
-                                {isProcessing() ? "解析中..." : "WAV音声をダウンロード"}
+                                {isProcessing()
+                                    ? "変換・処理中..."
+                                    : `${selectedFormatInfo().label}音声をダウンロード`}
                             </button>
                         </Show>
                     </div>
@@ -249,6 +273,31 @@ export default function VideoToAudio() {
                                     ? `選択中: ${sourceFile()!.name}`
                                     : "タップまたはドロップで動画を選択（外部送信なし）"}
                             </span>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="text-xs font-bold">出力ファイル形式</div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" role="group" aria-label="出力ファイル形式">
+                                <For each={AUDIO_FORMAT_OPTIONS}>
+                                    {(fmt) => (
+                                        <button
+                                            type="button"
+                                            class={`ba-btn ba-btn--sm ${
+                                                outputFormat() === fmt.id ? "ba-btn--primary" : "ba-btn--outline"
+                                            }`}
+                                            onClick={() => setOutputFormat(fmt.id)}
+                                        >
+                                            {fmt.label}
+                                        </button>
+                                    )}
+                                </For>
+                            </div>
+                            <p class="ba-text-xs" style={{ color: "var(--ba-text-muted)" }}>
+                                {selectedFormatInfo().note}
+                                <Show when={outputFormat() === "m4a" && !m4aSupported()}>
+                                    <span>（このブラウザでは M4A 非対応のため MP3/WAV を推奨）</span>
+                                </Show>
+                            </p>
                         </div>
 
                         <div class="space-y-2">

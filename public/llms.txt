@@ -62,7 +62,7 @@
 - [スクショ美化・モックアップ生成](https://tools.blossomsarchive.com/screenshot-mockup/): スクリーンショットにmacOS風ウィンドウ枠・スマホ枠・グラデーション背景・立体シャドウを1タップで合成し、PNG/WebP画像としてブラウザ完結で保存できる無料ツールです。
 - [単位・紙サイズ一括変換](https://tools.blossomsarchive.com/unit-converter/): 長さ・重さ・データ容量(KB/MB/GB/KiB/MiB)・温度・面積(坪/畳)・A4/B5/L判など紙サイズ一覧をワンタップで一括換算できる無料Webツールです。
 - [ファビコン・アイコン一括生成](https://tools.blossomsarchive.com/favicon-generator/): 1枚の画像からfavicon.ico(16/32/48pxマルチサイズ)・Apple Touch Icon(180px)・PWA用アイコン(192/512px)とHTML/manifestコードをブラウザ完結で生成できる無料ツールです。
-- [動画から音声抽出 (WAV)](https://tools.blossomsarchive.com/video-to-audio/): MP4・WebM・MOVなどの動画ファイルから音声トラックを完全ブラウザ処理で抽出し、高音質WAVとしてダウンロードできる無料ツールです。
+- [動画から音声抽出 (MP3/WAV/M4A)](https://tools.blossomsarchive.com/video-to-audio/): MP4・WebM・MOVなどの動画ファイルから音声トラックを完全ブラウザ処理で抽出し、MP3・WAV・M4A・AIFFとしてダウンロードできる無料ツールです。
 - [日数・タイムゾーン計算](https://tools.blossomsarchive.com/date-timezone-calculator/): 2つの日付の日数差・何週間後かの計算・前後日数の加算減算・東京/UTC/米国/欧州など世界のタイムゾーン時差変換をシンプルに計算できる無料ツールです。
 
 ## 開発・運営情報

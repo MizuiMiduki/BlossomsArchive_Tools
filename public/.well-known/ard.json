@@ -1285,12 +1285,12 @@
     },
     {
       "identifier": "urn:air:tools.blossomsarchive.com:webtools:video-to-audio",
-      "displayName": "動画から音声抽出 (WAV) | BlossomsArchive Tools",
+      "displayName": "動画から音声抽出 (MP3/WAV/M4A) | BlossomsArchive Tools",
       "type": "application/agent-skills+md",
       "url": "https://tools.blossomsarchive.com/video-to-audio",
-      "description": "MP4・WebM・MOVなどの動画ファイルから音声トラックを完全ブラウザ処理で抽出し、高音質WAVとしてダウンロードできる無料ツールです。",
-      "capabilities": ["VideoAudioExtraction", "WavEncoding"],
-      "tags": ["動画音声抽出", "WAV変換", "ローカル処理"],
+      "description": "MP4・WebM・MOVなどの動画ファイルから音声トラックを完全ブラウザ処理で抽出し、MP3・WAV・M4A・AIFFとしてダウンロードできる無料ツールです。",
+      "capabilities": ["VideoAudioExtraction", "Mp3Encoding", "WavEncoding", "M4aEncoding", "AiffEncoding"],
+      "tags": ["動画音声抽出", "MP3変換", "WAV変換", "M4A変換", "ローカル処理"],
       "version": "1.0.0",
       "updatedAt": "2026-12-22T00:00:00Z",
       "representativeQueries": ["MP4動画から音声だけをブラウザ内でWAVとして抜き出したい"]
