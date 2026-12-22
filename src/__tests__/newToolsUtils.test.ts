@@ -178,6 +178,7 @@ describe("dateTimezoneCalculator utils", () => {
         const zones = convertEpochToTimezones(Date.UTC(2026, 0, 1, 0, 0, 0));
         expect(zones.length).toBeGreaterThanOrEqual(5);
         expect(zones.some((z) => z.id === "Asia/Tokyo")).toBe(true);
+        expect(zones.some((z) => z.id === "Africa/Cairo")).toBe(true);
 
         const pos = projectLatLonToMap(0, 0);
         expect(pos).toEqual({ x: 360, y: 180 });

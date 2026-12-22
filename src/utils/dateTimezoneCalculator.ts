@@ -31,8 +31,11 @@ export const WORLD_TIMEZONES: TimezoneCityMeta[] = [
     { id: "UTC", label: "協定世界時 (UTC)", lat: 51.48, lon: 0.0, keywords: "utc gmt greenwich" },
     { id: "America/Los_Angeles", label: "ロサンゼルス (PST/PDT)", lat: 34.05, lon: -118.24, keywords: "la los angeles usa カリフォルニア" },
     { id: "America/New_York", label: "ニューヨーク (EST/EDT)", lat: 40.71, lon: -74.01, keywords: "ny new york usa" },
+    { id: "America/Sao_Paulo", label: "サンパウロ (BRT)", lat: -23.55, lon: -46.63, keywords: "sao paulo brazil ブラジル 南米" },
     { id: "Europe/London", label: "ロンドン (GMT/BST)", lat: 51.51, lon: -0.13, keywords: "london uk イギリス" },
     { id: "Europe/Paris", label: "パリ (CET/CEST)", lat: 48.86, lon: 2.35, keywords: "paris france フランス" },
+    { id: "Africa/Cairo", label: "カイロ (EET)", lat: 30.04, lon: 31.24, keywords: "cairo egypt africa エジプト アフリカ" },
+    { id: "Africa/Johannesburg", label: "ヨハネスブルグ (SAST)", lat: -26.2, lon: 28.05, keywords: "johannesburg south africa アフリカ" },
     { id: "Asia/Seoul", label: "ソウル (KST)", lat: 37.57, lon: 126.98, keywords: "seoul korea 韓国" },
     { id: "Asia/Singapore", label: "シンガポール (SGT)", lat: 1.35, lon: 103.82, keywords: "singapore" },
     { id: "Australia/Sydney", label: "シドニー (AEST/AEDT)", lat: -33.87, lon: 151.21, keywords: "sydney australia オーストラリア" },
@@ -43,7 +46,6 @@ export const EXTRA_WORLD_CITIES: TimezoneCityMeta[] = [
     { id: "America/Vancouver", label: "バンクーバー (PST/PDT)", lat: 49.28, lon: -123.12, keywords: "vancouver canada カナダ" },
     { id: "America/Chicago", label: "シカゴ (CST/CDT)", lat: 41.88, lon: -87.63, keywords: "chicago usa" },
     { id: "America/Mexico_City", label: "メキシコシティ (CST)", lat: 19.43, lon: -99.13, keywords: "mexico" },
-    { id: "America/Sao_Paulo", label: "サンパウロ (BRT)", lat: -23.55, lon: -46.63, keywords: "sao paulo brazil ブラジル" },
     { id: "America/Argentina/Buenos_Aires", label: "ブエノスアイレス (ART)", lat: -34.6, lon: -58.38, keywords: "buenos aires argentina" },
     { id: "Atlantic/Reykjavik", label: "レイキャビク (GMT)", lat: 64.15, lon: -21.94, keywords: "reykjavik iceland" },
     { id: "Europe/Berlin", label: "ベルリン (CET/CEST)", lat: 52.52, lon: 13.4, keywords: "berlin germany ドイツ" },
@@ -51,8 +53,9 @@ export const EXTRA_WORLD_CITIES: TimezoneCityMeta[] = [
     { id: "Europe/Rome", label: "ローマ (CET/CEST)", lat: 41.9, lon: 12.5, keywords: "rome italy イタリア" },
     { id: "Europe/Zurich", label: "チューリッヒ (CET/CEST)", lat: 47.37, lon: 8.54, keywords: "zurich switzerland スイス" },
     { id: "Europe/Istanbul", label: "イスタンブール (TRT)", lat: 41.01, lon: 28.98, keywords: "istanbul turkey トルコ" },
-    { id: "Africa/Cairo", label: "カイロ (EET)", lat: 30.04, lon: 31.24, keywords: "cairo egypt エジプト" },
-    { id: "Africa/Johannesburg", label: "ヨハネスブルグ (SAST)", lat: -26.2, lon: 28.05, keywords: "johannesburg south africa" },
+    { id: "Africa/Nairobi", label: "ナイロビ (EAT)", lat: -1.29, lon: 36.82, keywords: "nairobi kenya africa ケニア アフリカ" },
+    { id: "Africa/Casablanca", label: "カサブランカ (WET)", lat: 33.57, lon: -7.59, keywords: "casablanca morocco africa モロッコ アフリカ" },
+    { id: "Africa/Lagos", label: "ラゴス (WAT)", lat: 6.52, lon: 3.38, keywords: "lagos nigeria africa ナイジェリア アフリカ" },
     { id: "Asia/Dubai", label: "ドバイ (GST)", lat: 25.2, lon: 55.27, keywords: "dubai uae" },
     { id: "Asia/Kolkata", label: "ムンバイ / デリー (IST)", lat: 19.08, lon: 72.88, keywords: "india mumbai delhi kolkata インド" },
     { id: "Asia/Bangkok", label: "バンコク (ICT)", lat: 13.76, lon: 100.5, keywords: "bangkok thailand タイ" },
@@ -118,7 +121,7 @@ export function resolveCityMeta(tzId: string, offsetLabel = "UTC"): TimezoneCity
 export function searchTimezoneCities(
     query: string,
     excludeIds: string[] = [],
-    limit = 12,
+    limit = 60,
 ): TimezoneCityMeta[] {
     const excludeSet = new Set(excludeIds);
     const q = query.trim().toLowerCase();
@@ -140,12 +143,12 @@ export function searchTimezoneCities(
         }
     }
 
-    if (q && typeof Intl !== "undefined" && typeof Intl.supportedValuesOf === "function") {
+    if (typeof Intl !== "undefined" && typeof Intl.supportedValuesOf === "function") {
         try {
             const allZones = Intl.supportedValuesOf("timeZone");
             for (const tzId of allZones) {
                 if (excludeSet.has(tzId) || seen.has(tzId)) continue;
-                if (tzId.toLowerCase().includes(q)) {
+                if (!q || tzId.toLowerCase().includes(q)) {
                     results.push(resolveCityMeta(tzId));
                     seen.add(tzId);
                     if (results.length >= limit) break;

@@ -22,11 +22,12 @@ describe("DateTimezoneCalculator Page", () => {
         expect(tzTab).toHaveClass("is-active");
         expect(screen.getByRole("img", { name: "世界タイムゾーン地図" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "東京 (JST)" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "カイロ (EET)" })).toBeInTheDocument();
 
         const searchInput = screen.getByLabelText(/任意都市を追加/);
         fireEvent.input(searchInput, { target: { value: "バンコク" } });
-        const addBangkokBtn = screen.getByRole("button", { name: /\+ バンコク/ });
-        fireEvent.click(addBangkokBtn);
+        const citySelect = screen.getByRole("combobox", { name: "追加する都市を選択" });
+        fireEvent.change(citySelect, { target: { value: "Asia/Bangkok" } });
         expect(screen.getByRole("button", { name: "バンコク (ICT)" })).toBeInTheDocument();
     });
 });

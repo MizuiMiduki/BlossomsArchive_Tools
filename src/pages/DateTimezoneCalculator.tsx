@@ -14,25 +14,41 @@ import {
 } from "../utils/dateTimezoneCalculator";
 
 const WORLD_CONTINENT_PATHS = [
-    // North America
-    "M30 50 L140 40 L240 70 L210 100 L198 128 L166 130 L180 148 L202 162 L150 140 L124 112 L110 84 L80 60 Z",
+    // North & Central America
+    "M28 60 L30 50 L48 38 L64 40 L88 42 L140 36 L196 44 L172 60 L196 76 L204 56 L240 64 L248 76 L240 88 L226 90 L220 96 L212 100 L208 106 L209 110 L200 130 L195 124 L182 120 L166 128 L168 142 L180 138 L186 138 L184 148 L192 150 L204 164 L200 164 L190 160 L176 152 L160 146 L140 134 L130 118 L124 112 L115 104 L112 94 L114 84 L100 72 L88 64 L58 60 L36 70 Z",
+    // Greenland
+    "M272 60 L256 44 L224 26 L270 14 L320 18 L324 36 L288 50 Z",
+    // Cuba & Hispaniola
+    "M192 136 L202 134 L212 140 L204 140 Z",
+    "M214 142 L223 143 L218 144 Z",
     // South America
-    "M208 160 L236 160 L290 192 L274 226 L226 288 L214 270 L198 190 Z",
-    // Europe
-    "M342 106 L356 84 L370 60 L416 40 L470 50 L436 90 L406 104 L390 104 L350 108 Z",
-    // UK
-    "M348 80 L356 64 L362 76 Z",
+    "M206 162 L212 158 L228 159 L240 162 L264 182 L290 192 L284 206 L274 226 L254 248 L244 250 L236 258 L228 274 L226 290 L214 286 L212 268 L217 246 L220 216 L206 204 L198 188 L202 176 Z",
+    // Eurasia (Iberia, Europe, Scandinavia, Mediterranean, Arabia, India, SE Asia, China, Siberia)
+    "M349 108 L341 102 L342 94 L354 93 L351 84 L360 81 L370 74 L377 66 L381 61 L370 59 L380 52 L398 41 L412 38 L428 42 L444 48 L480 42 L500 36 L568 26 L620 36 L680 40 L716 48 L684 66 L673.4 78 L662 61 L642 74 L624 94 L618 110 L612 106 L604 106 L596 102 L603 117.6 L588.4 135.4 L576.4 148 L570 162.8 L561 153 L567.6 177.4 L552 147 L536.6 136 L520.6 154 L515 163.8 L505.6 142 L494 130.4 L473 127 L460 122 L479 135 L446 154.8 L430 126 L425 120 L432 108 L422 106.4 L418 98 L407.4 104 L392 93 L385 89.2 L396.8 100 L392 104 L386 98 L378 91.2 L370.8 93.4 L364 97 L360 101 Z",
+    // UK & Ireland & Iceland
+    "M349 80 L352 70 L350 63 L356 65 L363.4 75 L362.6 77.6 Z",
+    "M340 76 L342 71 L348 70 L348 76 Z",
+    "M312 50 L332 48 L330 52 L314 52 Z",
     // Africa
-    "M342 112 L380 108 L424 118 L462 156 L440 200 L400 248 L388 224 L376 172 L326 150 Z",
-    // Asia
-    "M430 108 L460 96 L470 50 L570 30 L710 48 L684 68 L616 104 L602 118 L568 176 L514 164 L476 136 Z",
+    "M348.4 108.4 L380.4 106.4 L386.4 114.2 L420 117.6 L425 120 L434.4 140.8 L446 156.8 L462.4 156.2 L450.6 176 L439.4 188 L441 210 L422 240 L396.8 248.8 L389 226 L386.4 198 L378.8 179.2 L366.8 167.2 L352 169.4 L338 167 L325 150.6 L340.8 119.2 Z",
+    // Madagascar
+    "M458.6 204 L460 212 L454 230 L448 230 L448 216 Z",
     // Japan
-    "M620 116 L638 108 L648 92 L640 98 L624 112 Z",
-    // Australia
-    "M588 224 L620 204 L644 202 L666 234 L656 256 L620 244 L590 248 Z",
-    // New Zealand
-    "M708 252 L716 256 L696 272 L702 262 Z",
+    "M620 117 L622 112 L631 111 L639.6 108.8 L642 104 L642 98 L650 93.4 L644 89.2 L640 96 L634 106 L624 111 Z",
+    // Taiwan, Philippines, Sumatra, Java, Borneo, New Guinea
+    "M600.4 136 L603.8 130 L602 135 Z",
+    "M600 152 L604 144 L612 166 L604 166 Z",
+    "M550.6 169 L571 191.6 L564 188 Z",
+    "M571 193 L589 197 L588 195 L572 192 Z",
+    "M578 177 L594 167 L596 187 L582 186 Z",
+    "M622 183 L642 185 L661 201 L646 197 L626 188 Z",
+    // Australia & New Zealand
+    "M588 224 L604 214 L621.6 204.8 L633.6 204.4 L632 210 L643 210 L645 201.4 L658 220 L667 236 L660 255 L649.6 256.8 L637 250 L622 244 L604 248 L590 248.6 Z",
+    "M705.4 248.8 L717 255.4 L710 263 L693 272.4 L700 264 Z",
 ];
+
+const MAP_MERIDIANS = [-150, -120, -90, -60, -30, 0, 30, 60, 90, 120, 150];
+const MAP_PARALLELS = [60, 30, 0, -30, -60];
 
 type DateToolMode = "diff" | "offset" | "timezone";
 
@@ -81,7 +97,7 @@ export default function DateTimezoneCalculator() {
         () => timezoneList().find((t) => t.id === selectedTzId()) ?? timezoneList()[0] ?? null,
     );
     const citySearchCandidates = createMemo(() =>
-        searchTimezoneCities(citySearchQuery(), activeCityIds(), 8),
+        searchTimezoneCities(citySearchQuery(), activeCityIds(), 60),
     );
 
     const addCity = (id: string) => {
@@ -191,8 +207,71 @@ export default function DateTimezoneCalculator() {
                                             "background-color": "var(--ba-surface)",
                                         }}
                                     >
-                                        <line x1="0" y1="180" x2="720" y2="180" stroke="var(--ba-border)" stroke-width="1" stroke-dasharray="4 4" />
-                                        <line x1="360" y1="0" x2="360" y2="360" stroke="var(--ba-border)" stroke-width="1" stroke-dasharray="4 4" />
+                                        {/* Parallels (Latitude lines) */}
+                                        <For each={MAP_PARALLELS}>
+                                            {(lat) => {
+                                                const y = ((90 - lat) / 180) * MAP_HEIGHT;
+                                                const isEq = lat === 0;
+                                                return (
+                                                    <line
+                                                        x1="0"
+                                                        y1={y}
+                                                        x2={MAP_WIDTH}
+                                                        y2={y}
+                                                        stroke={isEq ? "var(--ba-border-strong)" : "var(--ba-border)"}
+                                                        stroke-width={isEq ? "1.1" : "0.7"}
+                                                        stroke-dasharray={isEq ? "5 3" : "2 4"}
+                                                    />
+                                                );
+                                            }}
+                                        </For>
+                                        {/* Meridians (Longitude lines) */}
+                                        <For each={MAP_MERIDIANS}>
+                                            {(lon) => {
+                                                const x = ((lon + 180) / 360) * MAP_WIDTH;
+                                                const isPrime = lon === 0;
+                                                const label = lon === 0 ? "0°" : lon > 0 ? `${lon}°E` : `${Math.abs(lon)}°W`;
+                                                return (
+                                                    <g>
+                                                        <line
+                                                            x1={x}
+                                                            y1="0"
+                                                            x2={x}
+                                                            y2={MAP_HEIGHT}
+                                                            stroke={isPrime ? "var(--ba-primary)" : "var(--ba-border)"}
+                                                            stroke-width={isPrime ? "1.3" : "0.7"}
+                                                            stroke-dasharray={isPrime ? "5 3" : "2 4"}
+                                                        />
+                                                        <text
+                                                            x={x}
+                                                            y={MAP_HEIGHT - 5}
+                                                            text-anchor="middle"
+                                                            font-size="9"
+                                                            font-weight={isPrime ? "700" : "500"}
+                                                            fill={isPrime ? "var(--ba-primary)" : "var(--ba-text-muted)"}
+                                                        >
+                                                            {label}
+                                                        </text>
+                                                    </g>
+                                                );
+                                            }}
+                                        </For>
+                                        {/* Japan Standard Meridian (135°E) & Date Line (±180°) */}
+                                        <line
+                                            x1="630"
+                                            y1="0"
+                                            x2="630"
+                                            y2={MAP_HEIGHT}
+                                            stroke="var(--ba-primary)"
+                                            stroke-width="1"
+                                            stroke-dasharray="3 3"
+                                            opacity="0.7"
+                                        />
+                                        <text x="630" y="11" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--ba-primary)">
+                                            135°E
+                                        </text>
+                                        <line x1="2" y1="0" x2="2" y2={MAP_HEIGHT} stroke="var(--ba-border-strong)" stroke-width="1" stroke-dasharray="4 4" />
+                                        <line x1="718" y1="0" x2="718" y2={MAP_HEIGHT} stroke="var(--ba-border-strong)" stroke-width="1" stroke-dasharray="4 4" />
                                         <For each={WORLD_CONTINENT_PATHS}>
                                             {(d) => (
                                                 <path
@@ -431,29 +510,40 @@ export default function DateTimezoneCalculator() {
 
                             <div class="ba-field">
                                 <label class="ba-label" for="tz-city-search">
-                                    <span>任意都市を追加（都市名 / IANAタイムゾーン）</span>
+                                    <span>任意都市を追加（検索＋プルダウン）</span>
                                 </label>
                                 <input
                                     id="tz-city-search"
                                     type="search"
                                     class="ba-input"
-                                    placeholder="例: バンコク, Berlin, Dubai, Honolulu"
+                                    placeholder="都市名や地域で絞り込み（例: バンコク, Nairobi, Berlin）"
                                     value={citySearchQuery()}
                                     onInput={(e) => setCitySearchQuery(e.currentTarget.value)}
                                 />
-                                <div class="ba-flex ba-flex-wrap ba-gap-1.5 mt-2" role="group" aria-label="追加可能な都市候補">
+                                <select
+                                    id="tz-city-select"
+                                    aria-label="追加する都市を選択"
+                                    class="ba-select mt-2"
+                                    value=""
+                                    onChange={(e) => {
+                                        const val = e.currentTarget.value;
+                                        if (val) {
+                                            addCity(val);
+                                            e.currentTarget.value = "";
+                                        }
+                                    }}
+                                >
+                                    <option value="">
+                                        {`-- 都市を選択して追加（${citySearchCandidates().length}件）--`}
+                                    </option>
                                     <For each={citySearchCandidates()}>
                                         {(city) => (
-                                            <button
-                                                type="button"
-                                                class="ba-btn ba-btn--xs ba-btn--outline"
-                                                onClick={() => addCity(city.id)}
-                                            >
-                                                + {city.label}
-                                            </button>
+                                            <option value={city.id}>
+                                                {`${city.label} [${city.id}]`}
+                                            </option>
                                         )}
                                     </For>
-                                </div>
+                                </select>
                             </div>
 
                             <div>
