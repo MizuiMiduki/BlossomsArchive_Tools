@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { encodeGif, encodeGifBlob } from "../utils/gifEncoder";
 import {
+    EMOJI_ANIMATIONS,
     checkPlatformCompliance,
     clampFiniteNumber,
     computeAnimationFrameTransform,
@@ -112,14 +113,12 @@ describe("emojiGenerator utilities", () => {
             hueShiftDeg: 0,
         });
 
-        const rainbow = computeAnimationFrameTransform("rainbow", 0.5, 128);
-        expect(rainbow.hueShiftDeg).toBeCloseTo(180);
-
         const spin = computeAnimationFrameTransform("spin", 0.25, 128);
         expect(spin.rotationRad).toBeCloseTo(Math.PI / 2);
 
         const bounce = computeAnimationFrameTransform("bounce", 0.5, 128);
         expect(Number.isFinite(bounce.dy)).toBe(true);
+        expect(EMOJI_ANIMATIONS.some((a) => (a.id as string) === "rainbow")).toBe(false);
     });
 
     it("checkPlatformCompliance が Slack 128KB 上限を正しく判定すること", () => {

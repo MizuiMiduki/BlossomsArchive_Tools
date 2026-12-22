@@ -6,7 +6,6 @@ export type EmojiAnimation =
     | "none"
     | "shake"
     | "bounce"
-    | "rainbow"
     | "spin"
     | "pulse"
     | "scroll"
@@ -115,7 +114,6 @@ export const EMOJI_ANIMATIONS: AnimationOption[] = [
     { id: "none", label: "静止画" },
     { id: "shake", label: "ぷるぷる" },
     { id: "bounce", label: "ぴょんぴょん" },
-    { id: "rainbow", label: "ゲーミング虹" },
     { id: "spin", label: "くるくる" },
     { id: "pulse", label: "どーん" },
     { id: "scroll", label: "流れる" },
@@ -311,16 +309,6 @@ export function computeAnimationFrameTransform(
             const dy = -jump * (safeSize * 0.14) + safeSize * 0.04;
             const scale = 1 + (1 - jump) * 0.05;
             return { dx: 0, dy, scale, rotationRad: 0, alpha: 1, hueShiftDeg: 0 };
-        }
-        case "rainbow": {
-            return {
-                dx: 0,
-                dy: 0,
-                scale: 1,
-                rotationRad: 0,
-                alpha: 1,
-                hueShiftDeg: t * 360,
-            };
         }
         case "spin": {
             return {
@@ -592,13 +580,10 @@ export function renderEmojiFrame(
         ctx.textBaseline = "middle";
         ctx.textAlign = config.textAlign;
 
-        // Fill style (supports rainbow hue shift or gradient)
-        const primaryColor =
-            transform.hueShiftDeg > 0
-                ? hslToHex(transform.hueShiftDeg, 92, 56)
-                : normalizeHexColor(config.textColor, "#ec4899");
+        // Fill style (supports gradient)
+        const primaryColor = normalizeHexColor(config.textColor, "#ec4899");
 
-        if (config.useGradient && transform.hueShiftDeg === 0) {
+        if (config.useGradient) {
             const grad = ctx.createLinearGradient(pad, pad, pad, safeSize - pad);
             grad.addColorStop(0, primaryColor);
             grad.addColorStop(1, normalizeHexColor(config.gradientEndColor, "#f59e0b"));
