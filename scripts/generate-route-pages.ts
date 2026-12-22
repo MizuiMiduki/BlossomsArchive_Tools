@@ -214,6 +214,11 @@ const ROUTE_CHUNK_PREFIX: Record<string, string> = {
     "/favicon-generator": "FaviconGenerator",
     "/video-to-audio": "VideoToAudio",
     "/date-timezone-calculator": "DateTimezoneCalculator",
+    "/gif-maker": "GifMaker",
+    "/signature-pad": "SignaturePad",
+    "/audio-device-test": "AudioDeviceTest",
+    "/regex-tester": "RegexTester",
+    "/font-preview": "FontPreview",
 };
 
 function findRouteChunk(routePath: string): string | undefined {

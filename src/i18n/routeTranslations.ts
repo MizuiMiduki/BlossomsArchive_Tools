@@ -2184,6 +2184,196 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["калькулятор дат", "разница дат", "часовые пояса"],
         },
     },
+    "/gif-maker": {
+        ja: {
+            title: "GIFアニメ作成・コマ抜きツール",
+            description:
+                "複数の画像や動画からアニメーションGIFを作成したり、GIFアニメから全フレームをPNG画像としてコマ抜き・分解保存できる無料ツールです。",
+            keywords: ["GIF作成", "GIFコマ抜き", "GIF分解"],
+        },
+        en: {
+            title: "GIF Maker & Frame Splitter",
+            description:
+                "Create animated GIFs from multiple images or split existing animated GIFs into individual PNG frames directly in your browser.",
+            keywords: ["gif maker", "gif splitter", "extract gif frames"],
+        },
+        ko: {
+            title: "GIF 애니메이션 제작·프레임 추출",
+            description:
+                "여러 이미지로 애니메이션 GIF를 만들거나 GIF 파일의 모든 프레임을 PNG 이미지로 분리 저장할 수 있는 무료 브라우저 도구입니다.",
+            keywords: ["GIF 제작", "GIF 프레임 추출", "GIF 분해"],
+        },
+        "zh-hans": {
+            title: "GIF动画制作与逐帧拆分工具",
+            description:
+                "在浏览器中将多张图片合成为GIF动图，支持调整帧间隔与循环次数，也可将GIF动画逐帧拆分为PNG图片下载保存的免费在线工具。",
+            keywords: ["GIF制作", "GIF拆帧", "GIF分解"],
+        },
+        "zh-hant": {
+            title: "GIF動畫製作與逐格拆分工具",
+            description:
+                "在瀏覽器中將多張圖片合成為GIF動圖，支援調整影格間隔與循環次數，也可將GIF動畫逐格拆分為PNG圖片下載保存的免費線上工具。",
+            keywords: ["GIF製作", "GIF拆格", "GIF分解"],
+        },
+        ru: {
+            title: "Создание и разбор GIF на кадры",
+            description:
+                "Создавайте анимированные GIF из нескольких изображений или извлекайте все кадры из GIF в формате PNG прямо в браузере.",
+            keywords: ["создать gif", "разделить gif", "кадры gif"],
+        },
+    },
+    "/signature-pad": {
+        ja: {
+            title: "電子署名・透過サイン画像メーカー",
+            description:
+                "マウスや指で書いた手書きサインを背景透過PNGとしてブラウザ完結で作成・保存できる無料ツールです。インク色や線の太さ変更、余白トリミングにも対応します。",
+            keywords: ["電子署名", "透過サイン", "手書きサイン"],
+        },
+        en: {
+            title: "Signature Pad (Transparent PNG)",
+            description:
+                "Draw your handwritten signature with mouse or touch and export it as a clean transparent PNG with auto-trimming in your browser.",
+            keywords: ["signature pad", "transparent png signature", "handwritten sign"],
+        },
+        ko: {
+            title: "전자 서명·투명 사인 이미지 제작",
+            description:
+                "마우스나 터치로 직접 그린 손글씨 사인을 투명 배경 PNG 이미지로 즉시 저장할 수 있는 무료 브라우저 도구입니다.",
+            keywords: ["전자서명", "투명 사인", "서명 만들기"],
+        },
+        "zh-hans": {
+            title: "手写电子签名与透明PNG生成",
+            description:
+                "在浏览器中使用鼠标或触屏手写签名，支持更换墨水颜色、线条粗细与自动裁边，并免费导出透明背景PNG签名图片。",
+            keywords: ["电子签名", "手写签名", "透明PNG"],
+        },
+        "zh-hant": {
+            title: "手寫電子簽名與透明PNG產生器",
+            description:
+                "在瀏覽器中使用滑鼠或觸控螢幕手寫簽名，支援更換墨水顏色、線條粗細與自動裁邊，並免費匯出透明背景PNG簽名圖片。",
+            keywords: ["電子簽名", "手寫簽名", "透明PNG"],
+        },
+        ru: {
+            title: "Генератор рукописной подписи (PNG)",
+            description:
+                "Нарисуйте подпись мышью или пальцем и сохраните её в PNG с прозрачным фоном и автообрезкой прямо в браузере.",
+            keywords: ["электронная подпись", "подпись png", "прозрачный фон"],
+        },
+    },
+    "/audio-device-test": {
+        ja: {
+            title: "マイク・スピーカー音質テスト",
+            description:
+                "イヤホン・ヘッドホン・スピーカーの左右(L/R)定位や低音〜高音チェック、マイクの入力レベル確認・テスト録音をブラウザ完結で行える無料ツールです。",
+            keywords: ["スピーカーテスト", "イヤホン左右", "マイクテスト"],
+        },
+        en: {
+            title: "Speaker, Headphone & Mic Tester",
+            description:
+                "Test left/right stereo channels, bass-to-treble tones, and microphone input levels with instant test recording right in your browser.",
+            keywords: ["speaker test", "left right audio test", "mic test"],
+        },
+        ko: {
+            title: "마이크·스피커·이어폰 음질 테스트",
+            description:
+                "이어폰·스피커의 좌우(L/R) 채널과 저음~고음 테스트, 마이크 입력 레벨 확인 및 테스트 녹음을 브라우저에서 바로 실행할 수 있습니다.",
+            keywords: ["스피커 테스트", "이어폰 좌우", "마이크 테스트"],
+        },
+        "zh-hans": {
+            title: "麦克风与扬声器/耳机音质测试",
+            description:
+                "在浏览器中一键测试耳机/音响的左右声道(L/R)、低频至高频响应，以及实时麦克风音量检测与录音回放。",
+            keywords: ["扬声器测试", "耳机左右声道", "麦克风测试"],
+        },
+        "zh-hant": {
+            title: "麥克風與喇叭/耳機音質測試",
+            description:
+                "在瀏覽器中一鍵測試耳機/喇叭的左右聲道(L/R)、低頻至高頻響應，以及即時麥克風音量檢測與錄音回放。",
+            keywords: ["喇叭測試", "耳機左右聲道", "麥克風測試"],
+        },
+        ru: {
+            title: "Проверка микрофона и динамиков",
+            description:
+                "Проверьте левый и правый каналы наушников/колонок, частоты от басов до высоких и уровень микрофона с записью прямо в браузере.",
+            keywords: ["тест динамиков", "тест наушников", "тест микрофона"],
+        },
+    },
+    "/regex-tester": {
+        ja: {
+            title: "正規表現テスター＆チートシート",
+            description:
+                "郵便番号・電話番号・メールアドレス・URLなど日本語向けプリセット付きで、正規表現の一致箇所をリアルタイムにハイライト確認できる無料開発者ツールです。",
+            keywords: ["正規表現テスター", "RegExp", "チートシート"],
+        },
+        en: {
+            title: "Regex Tester & Cheat Sheet",
+            description:
+                "Test regular expressions in real time with match highlighting, flags, syntax cheat sheet, and practical presets in your browser.",
+            keywords: ["regex tester", "regular expression", "regex cheat sheet"],
+        },
+        ko: {
+            title: "정규표현식 테스터 & 치트시트",
+            description:
+                "우편번호·전화번호·이메일·URL 등 실용 프리셋과 문법 치트시트를 통해 정규표현식 일치 결과를 실시간 하이라이트로 확인하세요.",
+            keywords: ["정규표현식 테스터", "정규식 검사", "치트시트"],
+        },
+        "zh-hans": {
+            title: "正则表达式测试与速查表",
+            description:
+                "内置邮箱、网址、日期、邮编与电话号码等常用正则预设与语法速查表，在浏览器中实时高亮匹配结果与分组详情。",
+            keywords: ["正则表达式测试", "RegExp", "正则速查表"],
+        },
+        "zh-hant": {
+            title: "正規表示式測試與速查表",
+            description:
+                "內建信箱、網址、日期、郵遞區號與電話號碼等常用正則預設與語法速查表，在瀏覽器中即時高亮匹配結果與分組詳情。",
+            keywords: ["正規表示式測試", "RegExp", "正則速查表"],
+        },
+        ru: {
+            title: "Тестер регулярных выражений (Regex)",
+            description:
+                "Тестируйте регулярные выражения в реальном времени с подсветкой совпадений, пресетами и шпаргалкой по синтаксису.",
+            keywords: ["тестер regex", "регулярные выражения", "шпаргалка regex"],
+        },
+    },
+    "/font-preview": {
+        ja: {
+            title: "フォント見比べ・文字サイズ確認",
+            description:
+                "游ゴシック・ヒラギノ・メイリオ・明朝・等幅など主要フォントに任意の文章を入力し、太さ・文字サイズ・行間を並べて見比べられる無料ツールです。",
+            keywords: ["フォント比較", "文字サイズ", "書体見比べ"],
+        },
+        en: {
+            title: "Font Comparison & Size Preview",
+            description:
+                "Compare sans-serif, serif, rounded, and monospace fonts side by side with custom text, font size, weight, and letter spacing.",
+            keywords: ["font preview", "font comparison", "typography checker"],
+        },
+        ko: {
+            title: "폰트 비교·글자 크기 미리보기",
+            description:
+                "원하는 문장을 입력해 고딕·명조·둥근 고딕·고정폭 등 주요 폰트의 굵기와 크기, 자간을 한눈에 비교할 수 있는 무료 도구입니다.",
+            keywords: ["폰트 비교", "글꼴 미리보기", "타이포그래피"],
+        },
+        "zh-hans": {
+            title: "字体对比与字号排版预览",
+            description:
+                "输入任意文本，在浏览器中实时对比黑体、宋体、圆体与等宽字体在不同字号、字重与字间距下的实际排版显示效果。",
+            keywords: ["字体对比", "字号预览", "排版工具"],
+        },
+        "zh-hant": {
+            title: "字體對比與字級排版預覽",
+            description:
+                "輸入任意文字，在瀏覽器中即時對比黑體、明體、圓體與等寬字體在不同字級、字重與字距下的實際排版顯示效果。",
+            keywords: ["字體對比", "字級預覽", "排版工具"],
+        },
+        ru: {
+            title: "Сравнение шрифтов и размеров текста",
+            description:
+                "Введите любой текст и сравните системные шрифты (без засечек, с засечками, моноширинные) по размеру, насыщенности и трекингу.",
+            keywords: ["сравнение шрифтов", "превью шрифта", "типографика"],
+        },
+    },
 };
 
 export function getLocalizedRouteMeta(

@@ -122,6 +122,12 @@ describe("EmojiGenerator Page", () => {
         expect(rightBtn).toHaveClass("ba-btn--primary");
         fireEvent.click(centerBtn);
         expect(centerBtn).toHaveClass("ba-btn--primary");
+
+        fireEvent.click(screen.getByRole("button", { name: "スタンプ風" }));
+        fireEvent.click(screen.getByRole("button", { name: "お気に入りに保存" }));
+        expect(screen.getByRole("group", { name: "保存済み絵文字設定" })).toBeInTheDocument();
+        const delBtn = screen.getByRole("button", { name: /を削除$/ });
+        fireEvent.click(delBtn);
         fireEvent.click(screen.getByRole("button", { name: "キラキラ" }));
         fireEvent.click(screen.getByRole("button", { name: "集中線" }));
         fireEvent.click(screen.getByRole("button", { name: "ハート" }));

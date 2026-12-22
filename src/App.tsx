@@ -60,6 +60,11 @@ const UnitConverter = lazy(() => import("./pages/UnitConverter"));
 const FaviconGenerator = lazy(() => import("./pages/FaviconGenerator"));
 const VideoToAudio = lazy(() => import("./pages/VideoToAudio"));
 const DateTimezoneCalculator = lazy(() => import("./pages/DateTimezoneCalculator"));
+const GifMaker = lazy(() => import("./pages/GifMaker"));
+const SignaturePad = lazy(() => import("./pages/SignaturePad"));
+const AudioDeviceTest = lazy(() => import("./pages/AudioDeviceTest"));
+const RegexTester = lazy(() => import("./pages/RegexTester"));
+const FontPreview = lazy(() => import("./pages/FontPreview"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -119,6 +124,11 @@ const baseRoutes = [
     { path: "/favicon-generator", component: FaviconGenerator },
     { path: "/video-to-audio", component: VideoToAudio },
     { path: "/date-timezone-calculator", component: DateTimezoneCalculator },
+    { path: "/gif-maker", component: GifMaker },
+    { path: "/signature-pad", component: SignaturePad },
+    { path: "/audio-device-test", component: AudioDeviceTest },
+    { path: "/regex-tester", component: RegexTester },
+    { path: "/font-preview", component: FontPreview },
 ];
 
 const allRoutes = [...baseRoutes];

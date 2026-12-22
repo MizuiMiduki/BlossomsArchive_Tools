@@ -34,5 +34,9 @@ describe("VideoToAudio Page", () => {
         const monoBtn = screen.getByRole("button", { name: /モノラル/ });
         fireEvent.click(monoBtn);
         expect(monoBtn).toHaveClass("ba-btn--primary");
+
+        expect(screen.getByLabelText("開始秒")).toBeInTheDocument();
+        expect(screen.getByLabelText("終了秒")).toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: "全範囲に戻す" }));
     });
 });

@@ -20,6 +20,22 @@ export interface WavEncodeOptions {
     normalize?: boolean;
     fadeInSec?: number;
     fadeOutSec?: number;
+    trimStartSec?: number;
+    trimEndSec?: number;
+}
+
+export function getTrimmedDurationSec(
+    totalSec: number,
+    trimStartSec = 0,
+    trimEndSec?: number,
+): number {
+    const safeTotal = Math.max(0, Number.isFinite(totalSec) ? totalSec : 0);
+    const start = clampAudioNumber(trimStartSec, 0, safeTotal, 0);
+    const end =
+        trimEndSec !== undefined && Number.isFinite(trimEndSec)
+            ? clampAudioNumber(trimEndSec, start, safeTotal, safeTotal)
+            : safeTotal;
+    return Math.max(0, end - start);
 }
 
 export function clampAudioNumber(
@@ -81,7 +97,19 @@ export function prepareAudioChannels(
     }
 
     const safeSr = clampAudioNumber(Math.round(sampleRate), 8000, 192000, 44100);
-    const sampleCount = inputChannels[0].length;
+    const rawCount = inputChannels[0].length;
+    const startSample = Math.max(
+        0,
+        Math.min(rawCount - 1, Math.round(clampAudioNumber(options.trimStartSec ?? 0, 0, rawCount / safeSr, 0) * safeSr)),
+    );
+    const endSample =
+        options.trimEndSec !== undefined && Number.isFinite(options.trimEndSec) && options.trimEndSec > 0
+            ? Math.max(
+                  startSample + 1,
+                  Math.min(rawCount, Math.round(options.trimEndSec * safeSr)),
+              )
+            : rawCount;
+    const sampleCount = Math.max(1, endSample - startSample);
 
     let channels: Float32Array[];
     if (options.mono || inputChannels.length === 1) {
@@ -90,15 +118,15 @@ export function prepareAudioChannels(
         for (let i = 0; i < sampleCount; i++) {
             let sum = 0;
             for (let c = 0; c < chLen; c++) {
-                sum += inputChannels[c][i] ?? 0;
+                sum += inputChannels[c][startSample + i] ?? 0;
             }
             mono[i] = sum / chLen;
         }
         channels = [mono];
     } else {
         channels = [
-            new Float32Array(inputChannels[0]),
-            new Float32Array(inputChannels[1]),
+            new Float32Array(inputChannels[0].subarray(startSample, endSample)),
+            new Float32Array(inputChannels[1].subarray(startSample, endSample)),
         ];
     }
 

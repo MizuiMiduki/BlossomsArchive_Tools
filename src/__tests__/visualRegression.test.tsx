@@ -58,6 +58,11 @@ import UnitConverter from "../pages/UnitConverter";
 import FaviconGenerator from "../pages/FaviconGenerator";
 import VideoToAudio from "../pages/VideoToAudio";
 import DateTimezoneCalculator from "../pages/DateTimezoneCalculator";
+import GifMaker from "../pages/GifMaker";
+import SignaturePad from "../pages/SignaturePad";
+import AudioDeviceTest from "../pages/AudioDeviceTest";
+import RegexTester from "../pages/RegexTester";
+import FontPreview from "../pages/FontPreview";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -297,6 +302,31 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/date-timezone-calculator",
         name: "DateTimezoneCalculator",
         component: DateTimezoneCalculator,
+    },
+    {
+        path: "/gif-maker",
+        name: "GifMaker",
+        component: GifMaker,
+    },
+    {
+        path: "/signature-pad",
+        name: "SignaturePad",
+        component: SignaturePad,
+    },
+    {
+        path: "/audio-device-test",
+        name: "AudioDeviceTest",
+        component: AudioDeviceTest,
+    },
+    {
+        path: "/regex-tester",
+        name: "RegexTester",
+        component: RegexTester,
+    },
+    {
+        path: "/font-preview",
+        name: "FontPreview",
+        component: FontPreview,
     },
     { path: "/privacy", name: "PrivacyPolicy", component: PrivacyPolicy },
     { path: "/credits", name: "Credits", component: Credits },

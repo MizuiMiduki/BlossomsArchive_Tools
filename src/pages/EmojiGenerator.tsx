@@ -9,16 +9,21 @@ import {
     EMOJI_DECORATIONS,
     EMOJI_FONT_PRESETS,
     EMOJI_PLATFORMS,
+    applyStampPreset,
     checkPlatformCompliance,
     clampFiniteNumber,
     createDefaultEmojiConfig,
     exportEmojiBlob,
+    loadEmojiHistory,
+    removeEmojiHistoryItem,
     renderEmojiFrame,
     sanitizeShortcode,
+    saveEmojiToHistory,
     type EmojiAnimation,
     type EmojiConfig,
     type EmojiDecoration,
     type EmojiFontPresetId,
+    type EmojiHistoryEntry,
     type EmojiImageFit,
     type EmojiImageShape,
     type EmojiMode,
@@ -88,6 +93,7 @@ export default function EmojiGenerator() {
     };
 
     const [config, setConfig] = createSignal<EmojiConfig>(createDefaultEmojiConfig());
+    const [historyItems, setHistoryItems] = createSignal<EmojiHistoryEntry[]>(loadEmojiHistory());
     const [imageVersion, setImageVersion] = createSignal(0);
     const [imageFileName, setImageFileName] = createSignal("");
     const [previewDarkBg, setPreviewDarkBg] = createSignal(detectInitialDarkTheme());
@@ -1013,7 +1019,59 @@ export default function EmojiGenerator() {
                                             >
                                                 横幅フィット
                                             </button>
+                                            <button
+                                                type="button"
+                                                class="ba-btn ba-btn--xs ba-btn--outline"
+                                                onClick={() => {
+                                                    setConfig((prev) => applyStampPreset(prev));
+                                                    setLastByteSize(null);
+                                                }}
+                                            >
+                                                スタンプ風
+                                            </button>
                                         </div>
+                                    </div>
+
+                                    {/* Local Favorites / History */}
+                                    <div class="space-y-2">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-xs font-bold">お気に入り・履歴</span>
+                                            <button
+                                                type="button"
+                                                class="ba-btn ba-btn--xs ba-btn--outline"
+                                                onClick={() => setHistoryItems(saveEmojiToHistory(config()))}
+                                            >
+                                                お気に入りに保存
+                                            </button>
+                                        </div>
+                                        <Show when={historyItems().length > 0}>
+                                            <div class="flex flex-wrap gap-1.5" role="group" aria-label="保存済み絵文字設定">
+                                                <For each={historyItems()}>
+                                                    {(item) => (
+                                                        <div class="inline-flex items-center gap-1">
+                                                            <button
+                                                                type="button"
+                                                                class="ba-btn ba-btn--xs ba-btn--outline"
+                                                                onClick={() => {
+                                                                    setConfig({ ...item.config });
+                                                                    setLastByteSize(null);
+                                                                }}
+                                                            >
+                                                                {item.label}
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                class="ba-btn ba-btn--xs ba-btn--outline"
+                                                                aria-label={`${item.label}を削除`}
+                                                                onClick={() => setHistoryItems(removeEmojiHistoryItem(item.id))}
+                                                            >
+                                                                ×
+                                                            </button>
+                                                        </div>
+                                                    )}
+                                                </For>
+                                            </div>
+                                        </Show>
                                     </div>
                                 </div>
                             </Show>

@@ -39,6 +39,11 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/sns-wrapped": { category: "utility", icon: "frame" },
     "/unit-converter": { category: "utility", icon: "ruler" },
     "/date-timezone-calculator": { category: "utility", icon: "clock" },
+    "/gif-maker": { category: "camera", icon: "image" },
+    "/signature-pad": { category: "utility", icon: "file-text" },
+    "/audio-device-test": { category: "audio", icon: "headphones" },
+    "/regex-tester": { category: "developer", icon: "code" },
+    "/font-preview": { category: "developer", icon: "type" },
 
     // 写真・カメラ・メディア
     "/ar-camera": { category: "camera", icon: "camera" },

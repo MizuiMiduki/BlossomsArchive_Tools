@@ -12,6 +12,7 @@ import {
     encodePcmWavBlob,
     estimateAudioBytes,
     formatAudioDuration,
+    getTrimmedDurationSec,
     isM4aEncodingSupported,
 } from "../utils/videoToAudio";
 
@@ -37,6 +38,8 @@ export default function VideoToAudio() {
     const [normalize, setNormalize] = createSignal(false);
     const [fadeInSec, setFadeInSec] = createSignal(0);
     const [fadeOutSec, setFadeOutSec] = createSignal(0);
+    const [trimStartSec, setTrimStartSec] = createSignal(0);
+    const [trimEndSec, setTrimEndSec] = createSignal(0);
     const [previewAudioUrl, setPreviewAudioUrl] = createSignal("");
     const [isDragging, setIsDragging] = createSignal(false);
     const [isProcessing, setIsProcessing] = createSignal(false);
@@ -47,10 +50,14 @@ export default function VideoToAudio() {
         () => AUDIO_FORMAT_OPTIONS.find((f) => f.id === outputFormat()) ?? AUDIO_FORMAT_OPTIONS[0],
     );
 
+    const effectiveDurationSec = createMemo(() =>
+        getTrimmedDurationSec(durationSec(), trimStartSec(), trimEndSec() > 0 ? trimEndSec() : durationSec()),
+    );
+
     const estimatedSizeMb = createMemo(() => {
         const bytes = estimateAudioBytes(
             outputFormat(),
-            durationSec(),
+            effectiveDurationSec(),
             sampleRate(),
             mono() ? 1 : channelsCount(),
         );
@@ -86,6 +93,8 @@ export default function VideoToAudio() {
                 decodedBuffer = audioBuf;
                 setSourceFile(file);
                 setDurationSec(audioBuf.duration);
+                setTrimStartSec(0);
+                setTrimEndSec(Math.round(audioBuf.duration * 10) / 10);
                 setSampleRate(audioBuf.sampleRate);
                 setChannelsCount(audioBuf.numberOfChannels);
 
@@ -130,6 +139,8 @@ export default function VideoToAudio() {
                 normalize: normalize(),
                 fadeInSec: fadeInSec(),
                 fadeOutSec: fadeOutSec(),
+                trimStartSec: trimStartSec(),
+                trimEndSec: trimEndSec() > trimStartSec() ? trimEndSec() : undefined,
             });
             const base = (sourceFile()?.name || "extracted-audio").replace(/\.[^.]+$/, "");
             const outName = `${base}.${fmt.ext}`;
@@ -197,7 +208,7 @@ export default function VideoToAudio() {
                                 }}
                             >
                                 <div class="text-xs font-mono">
-                                    長さ: {formatAudioDuration(durationSec())} / 推定サイズ: 約 {estimatedSizeMb()} MB
+                                    切り出し: {formatAudioDuration(effectiveDurationSec())} / 全体: {formatAudioDuration(durationSec())} / 推定: 約 {estimatedSizeMb()} MB
                                 </div>
                                 <Show when={previewAudioUrl()}>
                                     <audio controls src={previewAudioUrl()} style={{ width: "100%" }} />
@@ -324,6 +335,54 @@ export default function VideoToAudio() {
                                 >
                                     音量ノーマライズ
                                 </button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold">切り出し範囲（開始〜終了秒）</span>
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn--xs ba-btn--outline"
+                                    onClick={() => {
+                                        setTrimStartSec(0);
+                                        setTrimEndSec(Math.round(durationSec() * 10) / 10);
+                                    }}
+                                >
+                                    全範囲に戻す
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="ba-field">
+                                    <span class="ba-text-xs">開始 (秒)</span>
+                                    <input
+                                        type="number"
+                                        aria-label="開始秒"
+                                        class="ba-input"
+                                        min="0"
+                                        step="0.1"
+                                        value={trimStartSec()}
+                                        onInput={(e) => {
+                                            const maxVal = durationSec() > 0 ? durationSec() : 86400;
+                                            setTrimStartSec(clampAudioNumber(Number(e.currentTarget.value), 0, maxVal, 0));
+                                        }}
+                                    />
+                                </label>
+                                <label class="ba-field">
+                                    <span class="ba-text-xs">終了 (秒・0で末尾まで)</span>
+                                    <input
+                                        type="number"
+                                        aria-label="終了秒"
+                                        class="ba-input"
+                                        min="0"
+                                        step="0.1"
+                                        value={trimEndSec()}
+                                        onInput={(e) => {
+                                            const maxVal = durationSec() > 0 ? durationSec() : 86400;
+                                            setTrimEndSec(clampAudioNumber(Number(e.currentTarget.value), 0, maxVal, 0));
+                                        }}
+                                    />
+                                </label>
                             </div>
                         </div>
 

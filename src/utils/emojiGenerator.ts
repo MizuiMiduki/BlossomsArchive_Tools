@@ -782,3 +782,83 @@ export function checkPlatformCompliance(
         label: `${kb} KB / ${spec.maxSizeLabel} (${spec.label} 上限超過: サイズやフレーム数を下げてください)`,
     };
 }
+
+export const EMOJI_HISTORY_STORAGE_KEY = "ba_emoji_history_v1";
+
+export interface EmojiHistoryEntry {
+    id: string;
+    savedAt: number;
+    label: string;
+    config: EmojiConfig;
+}
+
+export function applyStampPreset(prev: EmojiConfig): EmojiConfig {
+    return {
+        ...prev,
+        mode: "text",
+        transparentBg: true,
+        roundedBadgeBg: false,
+        outlineWidth: 10,
+        outlineColor: "#ffffff",
+        textShadow: true,
+        stretchToFit: false,
+        textAlign: "center",
+        paddingPercent: 6,
+    };
+}
+
+export function loadEmojiHistory(): EmojiHistoryEntry[] {
+    if (typeof localStorage === "undefined") return [];
+    try {
+        const raw = localStorage.getItem(EMOJI_HISTORY_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter(
+            (item): item is EmojiHistoryEntry =>
+                Boolean(item) &&
+                typeof item.id === "string" &&
+                typeof item.label === "string" &&
+                typeof item.config === "object" &&
+                item.config !== null,
+        );
+    } catch {
+        return [];
+    }
+}
+
+export function saveEmojiToHistory(config: EmojiConfig): EmojiHistoryEntry[] {
+    const current = loadEmojiHistory();
+    const label = (config.text.trim() || config.shortcode || "emoji").slice(0, 16);
+    const randArr = new Uint32Array(1);
+    if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+        crypto.getRandomValues(randArr);
+    }
+    const entry: EmojiHistoryEntry = {
+        id: `${Date.now().toString(36)}-${randArr[0].toString(36)}`,
+        savedAt: Date.now(),
+        label,
+        config: { ...config },
+    };
+    const next = [entry, ...current].slice(0, 12);
+    if (typeof localStorage !== "undefined") {
+        try {
+            localStorage.setItem(EMOJI_HISTORY_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+            // ignore quota errors
+        }
+    }
+    return next;
+}
+
+export function removeEmojiHistoryItem(id: string): EmojiHistoryEntry[] {
+    const next = loadEmojiHistory().filter((item) => item.id !== id);
+    if (typeof localStorage !== "undefined") {
+        try {
+            localStorage.setItem(EMOJI_HISTORY_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+            // ignore storage errors
+        }
+    }
+    return next;
+}

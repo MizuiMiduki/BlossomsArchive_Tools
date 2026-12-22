@@ -1306,6 +1306,66 @@
       "version": "1.0.0",
       "updatedAt": "2026-12-22T00:00:00Z",
       "representativeQueries": ["2つの日付の間の日数や世界のタイムゾーン時差を確認したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:gif-maker",
+      "displayName": "GIFアニメ作成・コマ抜きツール | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/gif-maker",
+      "description": "複数の画像や動画からアニメーションGIFを作成したり、GIFアニメから全フレームをPNG画像としてコマ抜き・分解保存できる無料ツールです。",
+      "capabilities": ["GifCreation", "GifFrameExtraction"],
+      "tags": ["GIF作成", "GIFコマ抜き", "GIF分解"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-22T00:00:00Z",
+      "representativeQueries": ["複数画像からGIFアニメを作ったりGIFをコマ抜きしたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:signature-pad",
+      "displayName": "電子署名・透過サイン画像メーカー | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/signature-pad",
+      "description": "マウスや指で書いた手書きサインを背景透過PNGとしてブラウザ完結で作成・保存できる無料ツールです。",
+      "capabilities": ["SignatureDrawing", "TransparentPngExport"],
+      "tags": ["電子署名", "手書きサイン", "透過PNG"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-22T00:00:00Z",
+      "representativeQueries": ["手書きの電子署名やサインを透過PNGとして保存したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:audio-device-test",
+      "displayName": "マイク・スピーカー音質テスト | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/audio-device-test",
+      "description": "イヤホン・ヘッドホン・スピーカーの左右(L/R)定位や低音〜高音チェック、マイクの入力レベル確認・テスト録音をブラウザ完結で行える無料ツールです。",
+      "capabilities": ["StereoChannelTest", "MicrophoneLevelCheck"],
+      "tags": ["スピーカーテスト", "イヤホン左右", "マイクテスト"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-22T00:00:00Z",
+      "representativeQueries": ["イヤホンの左右チャンネルやマイクの入力テストをしたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:regex-tester",
+      "displayName": "正規表現テスター＆チートシート | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/regex-tester",
+      "description": "郵便番号・電話番号・メールアドレス・URLなど日本語向けプリセット付きで、正規表現の一致箇所をリアルタイムにハイライト確認できる無料開発者ツールです。",
+      "capabilities": ["RegexTesting", "SyntaxCheatsheet"],
+      "tags": ["正規表現", "RegExp", "チートシート"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-22T00:00:00Z",
+      "representativeQueries": ["郵便番号やメールアドレスなどの正規表現をリアルタイムでテストしたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:font-preview",
+      "displayName": "フォント見比べ・文字サイズ確認 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/font-preview",
+      "description": "游ゴシック・ヒラギノ・メイリオ・明朝・等幅など主要フォントに任意の文章を入力し、太さ・文字サイズ・行間を並べて見比べられる無料ツールです。",
+      "capabilities": ["FontComparison", "TypographyPreview"],
+      "tags": ["フォント比較", "文字サイズ", "書体見比べ"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-22T00:00:00Z",
+      "representativeQueries": ["游ゴシックやヒラギノや明朝体でテキストの見え方を比較したい"]
     }
   ]
 }

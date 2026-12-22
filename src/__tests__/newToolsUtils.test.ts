@@ -24,8 +24,15 @@ import {
     encodePcmWavBytes,
     encodePcmAiffBytes,
     encodeMp3Blob,
+    getTrimmedDurationSec,
     AUDIO_FORMAT_OPTIONS,
 } from "../utils/videoToAudio";
+import { encodeGif } from "../utils/gifEncoder";
+import { calcFitDimensions, parseGifFrames } from "../utils/gifMaker";
+import { computeSignatureBounds } from "../utils/signaturePad";
+import { computeRmsAndPeak, clampTestFreq } from "../utils/audioDeviceTest";
+import { evaluateRegexSafe } from "../utils/regexTester";
+import { clampFontNumber } from "../utils/fontPreview";
 import {
     parseIsoDateUTC,
     formatIsoDateUTC,
@@ -154,6 +161,65 @@ describe("videoToAudio utils", () => {
         const mp3Blob = await encodeMp3Blob([ch0, ch1], 44100, { mono: true });
         expect(mp3Blob.type).toBe("audio/mpeg");
         expect(mp3Blob.size).toBeGreaterThan(0);
+
+        expect(getTrimmedDurationSec(10, 2, 6)).toBe(4);
+        const trimmedWav = encodePcmWavBytes(
+            [new Float32Array(8000).fill(0.1)],
+            8000,
+            { trimStartSec: 0.25, trimEndSec: 0.75 },
+        );
+        // 0.5s * 8000Hz * 2 bytes + 44 header = 8044 bytes
+        expect(trimmedWav.byteLength).toBe(8044);
+    });
+});
+
+describe("A1-A5 new tool utils", () => {
+    it("gifMaker: GIF生成とparseGifFramesによるコマ抜きが動作すること", () => {
+        expect(calcFitDimensions(1000, 500, 480)).toEqual({ width: 480, height: 240 });
+        const rgba = new Uint8ClampedArray(4 * 4 * 4).fill(255);
+        const gifBytes = encodeGif({
+            width: 4,
+            height: 4,
+            frames: [{ rgba, delayMs: 100 }, { rgba, delayMs: 120 }],
+        });
+        const extracted = parseGifFrames(gifBytes);
+        expect(extracted.length).toBe(2);
+        expect(extracted[0].width).toBe(4);
+        expect(extracted[0].height).toBe(4);
+    });
+
+    it("signaturePad: ストロークのバウンディングボックスが計算されること", () => {
+        expect(computeSignatureBounds([])).toBeNull();
+        const b = computeSignatureBounds(
+            [{ points: [{ x: 100, y: 100 }, { x: 200, y: 150 }], color: "#000", width: 4 }],
+            10,
+        );
+        expect(b).not.toBeNull();
+        expect(b!.width).toBeGreaterThan(100);
+    });
+
+    it("audioDeviceTest: RMS/dB計算と周波数クランプが動作すること", () => {
+        expect(clampTestFreq(NaN)).toBe(440);
+        expect(clampTestFreq(50000)).toBe(20000);
+        const stats = computeRmsAndPeak(new Float32Array([0.5, -0.5, 0.5, -0.5]));
+        expect(stats.rmsLinear).toBeCloseTo(0.5, 2);
+        expect(stats.rmsDb).toBeCloseTo(-6, 0);
+    });
+
+    it("regexTester: 正規表現の評価・ゼロ長マッチ防止・不正構文エラーが動作すること", () => {
+        const res = evaluateRegexSafe("\\d{3}-\\d{4}", "g", "〒100-0001");
+        expect(res.ok).toBe(true);
+        expect(res.matches).toHaveLength(1);
+        expect(res.matches[0].text).toBe("100-0001");
+
+        const bad = evaluateRegexSafe("[unclosed", "g", "abc");
+        expect(bad.ok).toBe(false);
+        expect(bad.error.length).toBeGreaterThan(0);
+    });
+
+    it("fontPreview: フォント数値クランプが動作すること", () => {
+        expect(clampFontNumber(NaN, 12, 56, 24)).toBe(24);
+        expect(clampFontNumber(100, 12, 56, 24)).toBe(56);
     });
 });
 

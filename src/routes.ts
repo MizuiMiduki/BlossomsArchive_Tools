@@ -647,6 +647,46 @@ export const routes: Route[] = [
         keywords: ["日数計算", "日付計算", "タイムゾーン変換", "時差計算", "何日後"],
     },
     {
+        path: "/gif-maker",
+        title: "GIFアニメ作成・コマ抜きツール",
+        description:
+            "複数の画像や動画からアニメーションGIFを作成したり、GIFアニメから全フレームをPNG画像としてコマ抜き・分解保存できる無料ツールです。",
+        applicationCategory: "MultimediaApplication",
+        keywords: ["GIF作成", "GIFアニメ", "GIFコマ抜き", "GIF分解", "連番画像GIF"],
+    },
+    {
+        path: "/signature-pad",
+        title: "電子署名・透過サイン画像メーカー",
+        description:
+            "マウスや指で書いた手書きサインを背景透過PNGとしてブラウザ完結で作成・保存できる無料ツールです。インク色や線の太さ変更、余白トリミングにも対応します。",
+        applicationCategory: "DesignApplication",
+        keywords: ["電子署名", "手書きサイン", "透過PNG", "サイン作成", "オンライン署名"],
+    },
+    {
+        path: "/audio-device-test",
+        title: "マイク・スピーカー音質テスト",
+        description:
+            "イヤホン・ヘッドホン・スピーカーの左右(L/R)定位や低音〜高音チェック、マイクの入力レベル確認・テスト録音をブラウザ完結で行える無料ツールです。",
+        applicationCategory: "MultimediaApplication",
+        keywords: ["スピーカーテスト", "イヤホン左右確認", "マイクテスト", "音質チェック"],
+    },
+    {
+        path: "/regex-tester",
+        title: "正規表現テスター＆チートシート",
+        description:
+            "郵便番号・電話番号・メールアドレス・URLなど日本語向けプリセット付きで、正規表現の一致箇所をリアルタイムにハイライト確認できる無料開発者ツールです。",
+        applicationCategory: "DeveloperApplication",
+        keywords: ["正規表現", "RegExpテスター", "正規表現チェッカー", "チートシート"],
+    },
+    {
+        path: "/font-preview",
+        title: "フォント見比べ・文字サイズ確認",
+        description:
+            "游ゴシック・ヒラギノ・メイリオ・明朝・等幅など主要フォントに任意の文章を入力し、太さ・文字サイズ・行間を並べて見比べられる無料ツールです。",
+        applicationCategory: "DesignApplication",
+        keywords: ["フォント比較", "Webフォント", "日本語フォント", "書体確認"],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",
