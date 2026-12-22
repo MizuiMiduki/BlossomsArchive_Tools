@@ -24,6 +24,7 @@ import {
     type EmojiMode,
     type EmojiPlatform,
     type EmojiStaticFormat,
+    type EmojiTextAlign,
 } from "../utils/emojiGenerator";
 
 const SIZE_OPTIONS = [64, 128, 256, 512];
@@ -966,6 +967,51 @@ export default function EmojiGenerator() {
                                                 }
                                             >
                                                 ななめ
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {/* Text Alignment Pills */}
+                                    <div class="space-y-2">
+                                        <div class="text-xs font-bold">文字揃え</div>
+                                        <div class="flex flex-wrap gap-1.5" role="group" aria-label="文字揃え">
+                                            {(
+                                                [
+                                                    { id: "left", label: "左揃え" },
+                                                    { id: "center", label: "中央揃え" },
+                                                    { id: "right", label: "右揃え" },
+                                                ] as Array<{ id: EmojiTextAlign; label: string }>
+                                            ).map((align) => (
+                                                <button
+                                                    type="button"
+                                                    class={`ba-btn ba-btn--xs ${
+                                                        config().textAlign === align.id
+                                                            ? "ba-btn--primary"
+                                                            : "ba-btn--outline"
+                                                    }`}
+                                                    onClick={() => {
+                                                        setConfig((prev) => ({
+                                                            ...prev,
+                                                            textAlign: align.id,
+                                                            stretchToFit:
+                                                                align.id === "center"
+                                                                    ? prev.stretchToFit
+                                                                    : false,
+                                                        }));
+                                                        setLastByteSize(null);
+                                                    }}
+                                                >
+                                                    {align.label}
+                                                </button>
+                                            ))}
+                                            <button
+                                                type="button"
+                                                class={`ba-btn ba-btn--xs ${
+                                                    config().stretchToFit ? "ba-btn--primary" : "ba-btn--outline"
+                                                }`}
+                                                onClick={() => updateConfig("stretchToFit", !config().stretchToFit)}
+                                            >
+                                                横幅フィット
                                             </button>
                                         </div>
                                     </div>

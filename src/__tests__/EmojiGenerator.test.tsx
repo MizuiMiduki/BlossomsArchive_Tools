@@ -111,6 +111,17 @@ describe("EmojiGenerator Page", () => {
 
         fireEvent.click(screen.getByRole("button", { name: "影あり" }));
         fireEvent.click(screen.getByRole("button", { name: "ななめ" }));
+        expect(screen.getByRole("group", { name: "文字揃え" })).toBeInTheDocument();
+        const leftBtn = screen.getByRole("button", { name: "左揃え" });
+        const centerBtn = screen.getByRole("button", { name: "中央揃え" });
+        const rightBtn = screen.getByRole("button", { name: "右揃え" });
+        expect(centerBtn).toHaveClass("ba-btn--primary");
+        fireEvent.click(leftBtn);
+        expect(leftBtn).toHaveClass("ba-btn--primary");
+        fireEvent.click(rightBtn);
+        expect(rightBtn).toHaveClass("ba-btn--primary");
+        fireEvent.click(centerBtn);
+        expect(centerBtn).toHaveClass("ba-btn--primary");
         fireEvent.click(screen.getByRole("button", { name: "キラキラ" }));
         fireEvent.click(screen.getByRole("button", { name: "集中線" }));
         fireEvent.click(screen.getByRole("button", { name: "ハート" }));
