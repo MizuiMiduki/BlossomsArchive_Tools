@@ -118,10 +118,22 @@ describe("OgpChecker Component", () => {
         ).toBeInTheDocument();
     });
 
-    it("「サンプルで試す」をクリックするとサンプルOGPのプレビューと診断結果が表示されること", async () => {
+    it("サンプルボタンが存在せず、HTML直接入力でOGPプレビューと診断結果が表示されること", async () => {
         render(() => <OgpChecker />);
-        const sampleBtn = screen.getByRole("button", { name: "サンプルで試す" });
-        fireEvent.click(sampleBtn);
+        expect(screen.queryByRole("button", { name: /サンプル/ })).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: /HTML直接入力/ }));
+        const textarea = screen.getByLabelText("解析するHTMLソースコード");
+        fireEvent.input(textarea, {
+            target: {
+                value: `<head>
+                    <meta property="og:title" content="OGP確認・SNSシェアプレビューツール | BlossomsArchive Tools" />
+                    <meta property="og:description" content="テスト説明文" />
+                    <meta property="og:image" content="https://example.com/ogp.png" />
+                </head>`,
+            },
+        });
+        fireEvent.click(screen.getByRole("button", { name: "HTMLを解析する" }));
 
         expect(
             await screen.findByText("SNSシェア表示プレビュー"),

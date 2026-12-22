@@ -29,8 +29,8 @@ describe("JsonLdViewer Component", () => {
             screen.getByRole("button", { name: "JSON-LDを取得・解析" }),
         ).toBeInTheDocument();
         expect(
-            screen.getByRole("button", { name: "サンプルで試す" }),
-        ).toBeInTheDocument();
+            screen.queryByRole("button", { name: /サンプル/ }),
+        ).not.toBeInTheDocument();
         expect(
             screen.getByTitle("Google リッチリザルト テストを別タブで開く"),
         ).toBeInTheDocument();
@@ -138,19 +138,24 @@ describe("JsonLdViewer Component", () => {
         expect(screen.getByText("@graph 構造")).toBeInTheDocument();
     });
 
-    it("直接入力モードへ切り替えるとサンプルボタンやテキストエリアが表示され、サンプルを切り替えられること", () => {
+    it("直接入力モードへ切り替えるとテキストエリアが表示され、JSON-LDを入力して解析できること", () => {
         render(() => <JsonLdViewer />);
 
         const directTab = screen.getByRole("button", { name: /直接入力/ });
         fireEvent.click(directTab);
 
-        expect(
-            screen.getByLabelText("JSON-LD入力テキストエリア"),
-        ).toBeInTheDocument();
+        const textarea = screen.getByLabelText("JSON-LD入力テキストエリア") as HTMLTextAreaElement;
+        expect(textarea).toBeInTheDocument();
 
-        // 商品サンプルを読み込み
-        const productBtn = screen.getByRole("button", { name: "商品" });
-        fireEvent.click(productBtn);
+        fireEvent.input(textarea, {
+            target: {
+                value: JSON.stringify({
+                    "@context": "https://schema.org",
+                    "@type": "Product",
+                    name: "ハイレゾ対応 高音質ワイヤレスヘッドホン Pro",
+                }),
+            },
+        });
 
         // エンティティ一覧タブに切り替え
         const cardsTab = screen.getByRole("button", { name: /エンティティ一覧/ });
@@ -230,9 +235,20 @@ describe("JsonLdViewer Component", () => {
         const directTab = screen.getByRole("button", { name: /直接入力/ });
         fireEvent.click(directTab);
 
-        // 初期サンプルのArticleを読み込み
-        const articleBtn = screen.getByRole("button", { name: "記事" });
-        fireEvent.click(articleBtn);
+        const textarea = screen.getByLabelText("JSON-LD入力テキストエリア");
+        fireEvent.input(textarea, {
+            target: {
+                value: JSON.stringify({
+                    "@context": "https://schema.org",
+                    "@type": "BlogPosting",
+                    headline: "テスト記事タイトル",
+                    image: "https://example.com/thumb.png",
+                    author: { "@type": "Person", name: "Tester" },
+                    publisher: { "@type": "Organization", name: "BlossomsArchive" },
+                    datePublished: "2026-12-01",
+                }),
+            },
+        });
 
         // 1. ツリータブ
         const treeTab = screen.getByRole("button", { name: /階層ツリー/ });
@@ -253,6 +269,17 @@ describe("JsonLdViewer Component", () => {
     it("プロパティ検索フィルターに入力すると絞り込みが行われ、リセットで解除できること", () => {
         render(() => <JsonLdViewer />);
 
+        fireEvent.click(screen.getByRole("button", { name: /直接入力/ }));
+        fireEvent.input(screen.getByLabelText("JSON-LD入力テキストエリア"), {
+            target: {
+                value: JSON.stringify({
+                    "@context": "https://schema.org",
+                    "@type": "Article",
+                    headline: "テスト見出し",
+                }),
+            },
+        });
+
         const searchInput = screen.getByLabelText("プロパティ検索フィルター") as HTMLInputElement;
         fireEvent.input(searchInput, { target: { value: "headline" } });
         expect(searchInput.value).toBe("headline");
@@ -271,6 +298,17 @@ describe("JsonLdViewer Component", () => {
         });
 
         render(() => <JsonLdViewer />);
+
+        fireEvent.click(screen.getByRole("button", { name: /直接入力/ }));
+        fireEvent.input(screen.getByLabelText("JSON-LD入力テキストエリア"), {
+            target: {
+                value: JSON.stringify({
+                    "@context": "https://schema.org",
+                    "@type": "WebSite",
+                    name: "BlossomsArchive",
+                }),
+            },
+        });
 
         const copyBtn = screen.getByRole("button", { name: "整形コピー" });
         fireEvent.click(copyBtn);

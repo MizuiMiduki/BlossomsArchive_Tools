@@ -245,13 +245,19 @@ describe("SeoChecker Component", () => {
         expect(
             screen.getByText("HTML直接入力 / ファイル読込"),
         ).toBeInTheDocument();
-        expect(screen.getByText("サンプルで試す")).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /サンプル/ })).not.toBeInTheDocument();
     });
 
-    it("「サンプルで試す」をクリックするとGoogle検索結果プレビューと診断結果が表示されること", async () => {
+    it("HTML直接入力でGoogle検索結果プレビューと診断結果が表示されること", async () => {
         render(() => <SeoChecker />);
-        const sampleBtn = screen.getByText("サンプルで試す");
-        fireEvent.click(sampleBtn);
+        fireEvent.click(screen.getByText("HTML直接入力 / ファイル読込"));
+        const textarea = screen.getByLabelText("解析するHTMLソースコード");
+        fireEvent.input(textarea, {
+            target: {
+                value: `<!doctype html><html><head><title>テストタイトル</title><meta name="description" content="テスト説明文です。" /></head><body><h1>見出し</h1></body></html>`,
+            },
+        });
+        fireEvent.click(screen.getByText("HTMLを解析する"));
 
         expect(
             await screen.findByText("Google検索結果プレビュー (SERP Preview)"),
@@ -295,7 +301,14 @@ describe("SeoChecker Component", () => {
 
     it("デスクトップ表示とモバイル表示のプレビューを切り替えられること", async () => {
         render(() => <SeoChecker />);
-        fireEvent.click(screen.getByText("サンプルで試す"));
+        fireEvent.click(screen.getByText("HTML直接入力 / ファイル読込"));
+        const textarea = screen.getByLabelText("解析するHTMLソースコード");
+        fireEvent.input(textarea, {
+            target: {
+                value: `<!doctype html><html><head><title>テストタイトル</title><meta name="description" content="テスト説明文です。" /></head><body><h1>見出し</h1></body></html>`,
+            },
+        });
+        fireEvent.click(screen.getByText("HTMLを解析する"));
 
         const mobileBtn = await screen.findByText("モバイル (スマホ)");
         fireEvent.click(mobileBtn);

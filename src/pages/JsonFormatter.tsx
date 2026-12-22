@@ -134,27 +134,6 @@ export default function JsonFormatter() {
         }
     };
 
-    const loadSample = () => {
-        const sample = {
-            project: "BlossomsArchive Tools",
-            version: "2.0.0",
-            features: [
-                "100% Client Side Execution",
-                "Solid.js 2.0 High Performance",
-                "CSPRNG Security",
-            ],
-            settings: {
-                darkMode: true,
-                analytics: {
-                    enabled: true,
-                    provider: "Google Analytics 4",
-                },
-            },
-            status: "active",
-        };
-        setRawJson(JSON.stringify(sample, null, 2));
-    };
-
     return (
         <div ref={containerRef} class="ba-page ba-page--wide">
             <div class="ba-card ba-stack-4">
@@ -207,13 +186,6 @@ export default function JsonFormatter() {
                     </div>
 
                     <div class="ba-flex ba-items-center ba-gap-2 ba-flex-wrap">
-                        <button
-                            type="button"
-                            class="ba-btn ba-btn--xs ba-btn--outline"
-                            onClick={loadSample}
-                        >
-                            サンプル読込
-                        </button>
                         <button
                             type="button"
                             class="ba-btn ba-btn--xs ba-btn--primary"

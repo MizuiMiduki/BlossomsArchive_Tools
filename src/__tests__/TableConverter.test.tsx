@@ -7,12 +7,17 @@ describe("TableConverter Page", () => {
         vi.restoreAllMocks();
     });
 
-    it("初期描画で見出し・フォーマット選択・サンプルプレビューが表示される", () => {
+    it("初期描画で見出し・フォーマット選択が表示され、CSV入力でプレビューが表示される", () => {
         render(() => <TableConverter />);
         expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
             "CSV・JSON・Markdown表変換",
         );
-        expect(screen.getByText("テーブルプレビュー（4列 × 3行）")).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /サンプル/ })).not.toBeInTheDocument();
+
+        fireEvent.input(screen.getByLabelText("変換元テキスト入力"), {
+            target: { value: "名前,役割\nみずき,デザイン\nあおい,開発" },
+        });
+        expect(screen.getByText("テーブルプレビュー（2列 × 2行）")).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "コピー" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "ファイル保存" })).toBeInTheDocument();
     });
@@ -20,6 +25,9 @@ describe("TableConverter Page", () => {
     it("フォーマット切り替え・入替・不正JSONエラー表示が動作する", () => {
         render(() => <TableConverter />);
 
+        fireEvent.input(screen.getByLabelText("変換元テキスト入力"), {
+            target: { value: "名前,役割\nみずき,デザイン" },
+        });
         const toSelect = screen.getByLabelText("変換先フォーマット") as HTMLSelectElement;
         fireEvent.change(toSelect, { target: { value: "json" } });
         const outArea = screen.getByLabelText("変換結果テキスト") as HTMLTextAreaElement;
@@ -51,6 +59,9 @@ describe("TableConverter Page", () => {
         const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
 
         render(() => <TableConverter />);
+        fireEvent.input(screen.getByLabelText("変換元テキスト入力"), {
+            target: { value: "a,b\n1,2" },
+        });
         const saveBtn = screen.getByRole("button", { name: "ファイル保存" });
         fireEvent.click(saveBtn);
         fireEvent.click(saveBtn);

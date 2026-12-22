@@ -143,7 +143,14 @@ describe("E2E User Journey Tests (End-to-End Application Workflows)", () => {
             await screen.findByText("メタタグ(SEO)確認ツール"),
         ).toBeInTheDocument();
 
-        fireEvent.click(screen.getByText("サンプルで試す"));
+        fireEvent.click(screen.getByText("HTML直接入力 / ファイル読込"));
+        const htmlTextarea = screen.getByLabelText("解析するHTMLソースコード");
+        fireEvent.input(htmlTextarea, {
+            target: {
+                value: `<!doctype html><html><head><title>E2E SEOテスト</title><meta name="description" content="E2E診断テストの説明文です。" /></head><body><h1>見出し</h1></body></html>`,
+            },
+        });
+        fireEvent.click(screen.getByText("HTMLを解析する"));
         expect(
             await screen.findByText("Google検索結果プレビュー (SERP Preview)"),
         ).toBeInTheDocument();

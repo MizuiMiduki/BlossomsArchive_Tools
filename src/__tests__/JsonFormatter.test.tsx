@@ -8,14 +8,14 @@ describe("JsonFormatter Component", () => {
 
         expect(screen.getByText("JSON整形・検証・ミニファイ")).toBeInTheDocument();
         expect(screen.getByLabelText("JSON入力欄")).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "サンプル読込" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /サンプル/ })).not.toBeInTheDocument();
     });
 
-    it("サンプルを読み込むと構文OKバッジと統計情報が表示されること", () => {
+    it("JSONを入力すると構文OKバッジと統計情報が表示されること", () => {
         render(() => <JsonFormatter />);
 
-        const sampleBtn = screen.getByRole("button", { name: "サンプル読込" });
-        fireEvent.click(sampleBtn);
+        const input = screen.getByLabelText("JSON入力欄");
+        fireEvent.input(input, { target: { value: '{"project":"BlossomsArchive","version":"2.0"}' } });
 
         expect(screen.getByText("構文OK")).toBeInTheDocument();
         expect(screen.getByText("データ統計情報")).toBeInTheDocument();

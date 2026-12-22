@@ -4,9 +4,6 @@ import { usePageI18n } from "../i18n/index";
 import { playPageEntrance } from "../utils/animations";
 import { analyzeJapaneseWriting } from "../utils/writingChecker";
 
-const SAMPLE_DRAFT =
-    "このツールはブラウザ内で完結します。外部サーバーへは送信されないため安心だ。\n申込期限は2026年12月３１日まで見れます。。";
-
 export default function WritingChecker() {
     const { title, description } = usePageI18n("/writing-checker", {
         defaultTitle: "文章チェック・表記ゆれ検証ツール",
@@ -15,7 +12,7 @@ export default function WritingChecker() {
     });
 
     let containerRef: HTMLDivElement | undefined;
-    const [text, setText] = createSignal(SAMPLE_DRAFT);
+    const [text, setText] = createSignal("");
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef, ".ba-card");
@@ -136,13 +133,6 @@ export default function WritingChecker() {
                                 onClick={() => setText("")}
                             >
                                 クリア
-                            </button>
-                            <button
-                                type="button"
-                                class="ba-btn ba-btn--sm ba-btn--outline"
-                                onClick={() => setText(SAMPLE_DRAFT)}
-                            >
-                                サンプル文章を復元
                             </button>
                         </div>
                     </div>

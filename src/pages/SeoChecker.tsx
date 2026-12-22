@@ -65,43 +65,6 @@ export interface DiagnosticItem {
     advice: string;
 }
 
-const SAMPLE_HTML = `<!doctype html>
-<html lang="ja">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>メタタグ(SEO)確認ツール | Google検索結果プレビュー＆診断</title>
-  <meta name="description" content="Webページのタイトル、メタディスクリプション、canonical、robots、JSON-LD構造化データ等のSEO重要タグを即座に解析。Google検索スニペットのPC・スマホ表示をリアルタイムにプレビュー確認できる無料Webツールです。" />
-  <link rel="canonical" href="https://tools.blossomsarchive.com/seo-checker" />
-  <meta name="robots" content="index, follow" />
-  <meta name="author" content="BlossomsArchive Tools" />
-  <link rel="icon" href="https://blossomsarchive.com/wp-content/uploads/2021/10/cropped-d42dee79c2a98cc8da98f9d600398a05-32x32.png" />
-  <link rel="alternate" hreflang="ja" href="https://tools.blossomsarchive.com/seo-checker" />
-  <link rel="alternate" hreflang="en" href="https://tools.blossomsarchive.com/en/seo-checker" />
-  <meta property="og:title" content="メタタグ(SEO)確認ツール | Google検索結果プレビュー＆診断" />
-  <meta property="og:description" content="WebページのSEOメタタグをブラウザ上で解析し、検索結果での見え方や改善点を一目でチェック。" />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://tools.blossomsarchive.com/seo-checker" />
-  <meta property="og:image" content="https://placehold.co/1200x630/2563eb/ffffff/png?text=SEO+Checker" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "メタタグ(SEO)確認ツール",
-    "url": "https://tools.blossomsarchive.com/seo-checker",
-    "description": "WebページのSEOメタタグを解析しGoogle検索結果プレビューと診断を行うWebツール",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "All"
-  }
-  </script>
-</head>
-<body>
-  <h1>メタタグ(SEO)確認ツールのサンプル見出し</h1>
-  <p>サンプルページの本文です。</p>
-</body>
-</html>`;
-
 export function resolveUrl(rawUrl: string, baseUrl?: string): string {
     const trimmed = rawUrl.trim();
     if (!trimmed) return "";
@@ -1257,17 +1220,6 @@ export default function SeoChecker() {
         }
     };
 
-    const loadSample = () => {
-        setError("");
-        setInputMode("html");
-        setHtmlInput(SAMPLE_HTML);
-        const parsed = parseSeoFromHtml(
-            SAMPLE_HTML,
-            "https://tools.blossomsarchive.com/seo-checker",
-        );
-        setSeoData(parsed);
-    };
-
     const diagnostics = createMemo(() => {
         const data = seoData();
         return data ? buildSeoDiagnostics(data) : [];
@@ -1409,13 +1361,6 @@ export default function SeoChecker() {
                             {description()}
                         </p>
                     </div>
-                    <button
-                        type="button"
-                        onClick={loadSample}
-                        class="ba-btn ba-btn--outline ba-btn--sm ba-shrink-0"
-                    >
-                        サンプルで試す
-                    </button>
                 </div>
 
                 {/* 入力モード切替タブ */}

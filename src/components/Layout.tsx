@@ -277,10 +277,89 @@ export default function Layout(props: LayoutProps) {
         return getShareTitle() + "\n" + getCurrentUrl();
     };
 
+    const HOME_SCROLL_STORAGE_KEY = "ba_home_scroll_v1";
     let isFirstNavigation = true;
+    let lastNavigationWasPopstate = false;
+    let prevInternalPath = getPathWithoutLocale(normalizePath(location.pathname));
+
+    const saveHomeScrollPosition = () => {
+        if (typeof window === "undefined") return;
+        try {
+            const winY = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+            const mainY = Math.max(0, mainRef?.scrollTop || 0);
+            window.sessionStorage.setItem(
+                HOME_SCROLL_STORAGE_KEY,
+                JSON.stringify({ winY, mainY }),
+            );
+        } catch {
+            // sessionStorage制限時は無視
+        }
+    };
+
+    const restoreHomeScrollPosition = () => {
+        if (typeof window === "undefined") return false;
+        try {
+            const raw = window.sessionStorage.getItem(HOME_SCROLL_STORAGE_KEY);
+            if (!raw) return false;
+            const parsed = JSON.parse(raw) as { winY?: number; mainY?: number };
+            const winY = Number.isFinite(parsed.winY) ? Math.max(0, parsed.winY!) : 0;
+            const mainY = Number.isFinite(parsed.mainY) ? Math.max(0, parsed.mainY!) : 0;
+            if (winY === 0 && mainY === 0) return false;
+            requestAnimationFrame(() => {
+                if (mainRef && mainY > 0) {
+                    mainRef.scrollTop = mainY;
+                }
+                if (winY > 0) {
+                    window.scrollTo(0, winY);
+                }
+            });
+            return true;
+        } catch {
+            return false;
+        }
+    };
+
+    onSettled(() => {
+        if (typeof window === "undefined") return;
+        const onPopstate = () => {
+            lastNavigationWasPopstate = true;
+        };
+        const onHomeScroll = () => {
+            if (getPathWithoutLocale(normalizePath(window.location.pathname)) === "/") {
+                saveHomeScrollPosition();
+            }
+        };
+        window.addEventListener("popstate", onPopstate);
+        window.addEventListener("scroll", onHomeScroll, { passive: true });
+        mainRef?.addEventListener("scroll", onHomeScroll, { passive: true });
+
+        // MPAの「戻る」でトップページに戻った場合もスクロール位置を復元
+        const navEntry = performance.getEntriesByType?.("navigation")?.[0] as
+            | PerformanceNavigationTiming
+            | undefined;
+        if (
+            navEntry?.type === "back_forward" &&
+            getPathWithoutLocale(normalizePath(window.location.pathname)) === "/"
+        ) {
+            restoreHomeScrollPosition();
+        }
+
+        return () => {
+            window.removeEventListener("popstate", onPopstate);
+            window.removeEventListener("scroll", onHomeScroll);
+            mainRef?.removeEventListener("scroll", onHomeScroll);
+        };
+    });
+
     createEffect(
         () => ({ pathname: location.pathname, hash: location.hash }),
-        ({ hash }) => {
+        ({ pathname, hash }) => {
+            const nextInternalPath = getPathWithoutLocale(normalizePath(pathname));
+            if (prevInternalPath === "/" && nextInternalPath !== "/") {
+                saveHomeScrollPosition();
+            }
+            prevInternalPath = nextInternalPath;
+
             setIsMenuOpen(false);
             setSidebarSearchQuery("");
 
@@ -294,6 +373,12 @@ export default function Layout(props: LayoutProps) {
 
             if (isFirstNavigation) {
                 isFirstNavigation = false;
+                return;
+            }
+
+            const wasPopstate = lastNavigationWasPopstate;
+            lastNavigationWasPopstate = false;
+            if (wasPopstate && nextInternalPath === "/" && restoreHomeScrollPosition()) {
                 return;
             }
 

@@ -11,34 +11,6 @@ import {
     type ParsedPostEntry,
 } from "../utils/snsStyleAnalyzer";
 
-const SAMPLE_PRESETS: Record<"nightCreator" | "morningDev", { label: string; raw: string }> = {
-    nightCreator: {
-        label: "夜型クリエイター例",
-        raw: [
-            "2026-12-01 23:18 今日もイラストの線画が終わらないかも…でも深夜の作業って集中できて最高！！ #イラスト制作",
-            "2026-12-01 23:54 コーヒー淹れた！この配色のコントラストどうかな？かなりお気に入りなんだけど！",
-            "2026-12-02 00:42 やっとレイヤー整理が終わった〜！みんなもう寝てるかな？ #創作クラスタ",
-            "2026-12-02 01:15 線画のブラシ設定変えたらめちゃくちゃ描きやすくなったw 神アップデートかもしれない",
-            "2026-12-02 22:30 帰宅！今日も進捗進めるぞ〜！昨日のラフ見直したら結構いい感じだった！",
-            "2026-12-02 23:40 背景のライティング調整中…あとちょっとで完成しそう！",
-            "2026-12-03 00:25 完成した！！見てもらえると嬉しいです！ #イラスト完成",
-            "2026-12-03 21:50 ネーム考えながら音楽聴いてる。夜がいちばんアイデア浮かぶよね",
-        ].join("\n"),
-    },
-    morningDev: {
-        label: "朝活エンジニア例",
-        raw: [
-            "2026-12-01 06:45 おはようございます！朝イチでTypeScriptの型定義を整理しました。 #朝活",
-            "2026-12-01 07:30 ビルド時間を20%短縮できました。キャッシュ戦略を見直したのが大きいです。 #Web開発",
-            "2026-12-01 12:15 ランチ休憩。午後はテストカバレッジの改善を進めます。",
-            "2026-12-02 07:10 今朝もコードレビュー完了です。読みやすいコンポーネント分割は大事ですね。",
-            "2026-12-02 08:05 リリース準備が整いました！問題なさそうです。 #個人開発",
-            "2026-12-03 06:55 新機能の仕様を整理しています。クライアント完結で動く構成にしました。",
-            "2026-12-03 07:50 おはようございます！パフォーマンス計測の結果、Lighthouse 100点を維持できました！",
-        ].join("\n"),
-    },
-};
-
 export default function SnsStyleAnalyzer() {
     let pageRef: HTMLDivElement | undefined;
     let fileInputRef: HTMLInputElement | undefined;
@@ -260,32 +232,6 @@ export default function SnsStyleAnalyzer() {
                         </div>
 
                         <div class="ba-flex ba-flex-wrap ba-gap-2">
-                            <button
-                                type="button"
-                                class="ba-btn ba-btn--secondary ba-btn--sm"
-                                onClick={() => {
-                                    setFetchedPosts(null);
-                                    setAccountLabel(SAMPLE_PRESETS.nightCreator.label);
-                                    setRawText(SAMPLE_PRESETS.nightCreator.raw);
-                                    setErrorMsg("");
-                                    setStatusMsg("夜型クリエイターのサンプルを読み込みました。");
-                                }}
-                            >
-                                {SAMPLE_PRESETS.nightCreator.label}
-                            </button>
-                            <button
-                                type="button"
-                                class="ba-btn ba-btn--secondary ba-btn--sm"
-                                onClick={() => {
-                                    setFetchedPosts(null);
-                                    setAccountLabel(SAMPLE_PRESETS.morningDev.label);
-                                    setRawText(SAMPLE_PRESETS.morningDev.raw);
-                                    setErrorMsg("");
-                                    setStatusMsg("朝活エンジニアのサンプルを読み込みました。");
-                                }}
-                            >
-                                {SAMPLE_PRESETS.morningDev.label}
-                            </button>
                             <button
                                 type="button"
                                 class="ba-btn ba-btn--outline ba-btn--sm"

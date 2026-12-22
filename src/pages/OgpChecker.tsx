@@ -52,29 +52,6 @@ export interface DiagnosticItem {
     message: string;
 }
 
-const SAMPLE_HTML = `<!doctype html>
-<html lang="ja">
-<head>
-  <meta charset="utf-8" />
-  <title>サンプル記事タイトル | BlossomsArchive Tools</title>
-  <meta name="description" content="OGP確認ツールのサンプルページです。SNSでシェアされた際のタイトル・説明文・サムネイル画像の見え方をリアルタイムに確認できます。" />
-  <link rel="canonical" href="https://tools.blossomsarchive.com/ogp-checker" />
-  <meta property="og:title" content="OGP確認・SNSシェアプレビューツール | BlossomsArchive Tools" />
-  <meta property="og:description" content="URLやHTMLソースからOpen Graph Protocol (OGP) とTwitter Cardの設定状況を解析し、X (Twitter)・Facebook・LINE・Discord等での表示をシミュレーションします。" />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://tools.blossomsarchive.com/ogp-checker" />
-  <meta property="og:image" content="https://placehold.co/1200x630/2563eb/ffffff/png?text=OGP+Preview+1200x630" />
-  <meta property="og:image:alt" content="OGPプレビューのサンプル画像" />
-  <meta property="og:site_name" content="BlossomsArchive Tools" />
-  <meta property="og:locale" content="ja_JP" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="OGP確認・SNSシェアプレビューツール" />
-  <meta name="twitter:description" content="WebページのOGPタグとSNSカード表示をブラウザ上で手軽にチェックできる無料Webツールです。" />
-  <meta name="twitter:image" content="https://placehold.co/1200x630/2563eb/ffffff/png?text=OGP+Preview+1200x630" />
-</head>
-<body></body>
-</html>`;
-
 export function resolveUrl(rawUrl: string, baseUrl?: string): string {
     const trimmed = rawUrl.trim();
     if (!trimmed) return "";
@@ -624,18 +601,6 @@ export default function OgpChecker() {
         target.value = "";
     };
 
-    const loadSample = () => {
-        setError("");
-        setImageError(false);
-        setInputMode("html");
-        setHtmlInput(SAMPLE_HTML);
-        const parsed = parseOgpFromHtml(
-            SAMPLE_HTML,
-            "https://tools.blossomsarchive.com/ogp-checker",
-        );
-        setOgpData(parsed);
-    };
-
     const diagnostics = createMemo(() => {
         const data = ogpData();
         return data ? buildDiagnostics(data) : [];
@@ -800,13 +765,6 @@ export default function OgpChecker() {
                             text={description()}
                         />
                     </div>
-                    <button
-                        type="button"
-                        onClick={loadSample}
-                        class="ba-btn ba-btn--outline ba-btn--sm ba-shrink-0"
-                    >
-                        サンプルで試す
-                    </button>
                 </div>
 
                 {/* 入力モード切替タブ */}

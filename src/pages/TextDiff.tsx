@@ -11,21 +11,6 @@ import {
     formatUnifiedDiff,
 } from "../utils/textDiff";
 
-const SAMPLE_BEFORE = `BlossomsArchive Tools
-バージョン: 1.0.0
-対応機能:
-- 画像変換
-- 動画圧縮
-ステータス: 公開中`;
-
-const SAMPLE_AFTER = `BlossomsArchive Tools
-バージョン: 2.0.0
-対応機能:
-- 画像変換（一括対応）
-- 動画圧縮
-- テキスト差分比較
-ステータス: 公開中`;
-
 export default function TextDiff() {
     const { title: pageTitle, description } = usePageI18n("/text-diff", {
         defaultTitle: "テキスト差分比較 (Diff)",
@@ -35,8 +20,8 @@ export default function TextDiff() {
 
     let containerRef: HTMLDivElement | undefined;
 
-    const [leftText, setLeftText] = createSignal<string>(SAMPLE_BEFORE);
-    const [rightText, setRightText] = createSignal<string>(SAMPLE_AFTER);
+    const [leftText, setLeftText] = createSignal<string>("");
+    const [rightText, setRightText] = createSignal<string>("");
     const [viewMode, setViewMode] = createSignal<"split" | "unified" | "patch">("split");
     const [ignoreWhitespace, setIgnoreWhitespace] = createSignal<boolean>(false);
     const [ignoreCase, setIgnoreCase] = createSignal<boolean>(false);
@@ -221,16 +206,6 @@ export default function TextDiff() {
                             onClick={handleSwapTexts}
                         >
                             左右入替
-                        </button>
-                        <button
-                            type="button"
-                            class="ba-btn ba-btn--sm ba-btn--outline"
-                            onClick={() => {
-                                setLeftText(SAMPLE_BEFORE);
-                                setRightText(SAMPLE_AFTER);
-                            }}
-                        >
-                            サンプル読込
                         </button>
                         <button
                             type="button"

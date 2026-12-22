@@ -12,11 +12,6 @@ import {
     convertTable,
 } from "../utils/tableConverter";
 
-const SAMPLE_CSV = `名前,役割,使用ツール,備考
-みずき,デザイン,Figma,"UI/UX, バナー"
-あおい,開発,TypeScript,Solid.js 2.0
-れん,写真,Lightroom,スナップ撮影`;
-
 export default function TableConverter() {
     const { title: pageTitle, description } = usePageI18n("/table-converter", {
         defaultTitle: "CSV・JSON・Markdown表変換",
@@ -27,7 +22,7 @@ export default function TableConverter() {
     let containerRef: HTMLDivElement | undefined;
     let fileInputRef: HTMLInputElement | undefined;
 
-    const [inputText, setInputText] = createSignal<string>(SAMPLE_CSV);
+    const [inputText, setInputText] = createSignal<string>("");
     const [fromFormat, setFromFormat] = createSignal<TableFormat>("csv");
     const [toFormat, setToFormat] = createSignal<TableFormat>("markdown");
     const [csvDelimiter, setCsvDelimiter] = createSignal<CsvDelimiter>(",");
@@ -187,17 +182,6 @@ export default function TableConverter() {
                         onClick={handleDetectFormat}
                     >
                         形式を自動判定
-                    </button>
-
-                    <button
-                        type="button"
-                        class="ba-btn ba-btn--sm ba-btn--outline"
-                        onClick={() => {
-                            setInputText(SAMPLE_CSV);
-                            setFromFormat("csv");
-                        }}
-                    >
-                        サンプル読込
                     </button>
                 </div>
 

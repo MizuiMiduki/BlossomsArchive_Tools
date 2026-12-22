@@ -10,7 +10,6 @@ import {
     analyzeSitemapEntries,
     buildSitemapTsv,
     isSafeHttpUrl,
-    SITEMAP_SAMPLES,
     type SitemapUrlEntry,
     type SitemapChildEntry,
     type SiteTreeNode,
@@ -255,13 +254,6 @@ export default function SitemapVisualizer() {
         }
     };
 
-    const handleLoadSample = (sampleKey: string) => {
-        const sample = SITEMAP_SAMPLES[sampleKey];
-        if (!sample) return;
-        setInputMode("xml");
-        handleParseDirectXml(sample.xml);
-    };
-
     const handleClear = () => {
         setUrlInput("");
         setXmlInput("");
@@ -438,20 +430,8 @@ export default function SitemapVisualizer() {
                         </button>
                     </div>
 
-                    <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
-                        <span class="ba-text-xs ba-text-muted ba-font-bold">サンプル:</span>
-                        <For each={Object.entries(SITEMAP_SAMPLES)}>
-                            {([key, sample]) => (
-                                <button
-                                    type="button"
-                                    onClick={() => handleLoadSample(key)}
-                                    class="ba-btn ba-btn--secondary ba-btn--xs"
-                                >
-                                    {sample.label}
-                                </button>
-                            )}
-                        </For>
-                        <Show when={hasResult() || urlInput() || xmlInput()}>
+                    <Show when={hasResult() || urlInput() || xmlInput()}>
+                        <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
                             <button
                                 type="button"
                                 onClick={handleClear}
@@ -459,8 +439,8 @@ export default function SitemapVisualizer() {
                             >
                                 クリア
                             </button>
-                        </Show>
-                    </div>
+                        </div>
+                    </Show>
                 </div>
 
                 <Show when={inputMode() === "url"}>
@@ -563,7 +543,7 @@ export default function SitemapVisualizer() {
                             </span>
                         </div>
                         <p class="ba-font-bold ba-text-sm" style={{ margin: 0 }}>
-                            URLを入力して解析するか、サンプルを選択してください
+                            URLまたはXMLを入力して解析してください
                         </p>
                         <p class="ba-text-xs ba-text-muted" style={{ margin: 0 }}>
                             多言語サイト（hreflang / パス言語 / サブドメイン言語）や sitemapindex 構造にも自動対応します。

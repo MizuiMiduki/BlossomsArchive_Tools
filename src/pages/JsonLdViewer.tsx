@@ -4,7 +4,6 @@ import ToolIcon from "../components/ToolIcon";
 import {
     parseJsonLd,
     flattenJsonLdProperties,
-    JSON_LD_SAMPLES,
     type JsonLdTreeNode,
     type JsonLdEntitySummary,
     type JsonLdValidationIssue,
@@ -182,10 +181,7 @@ export default function JsonLdViewer() {
     const [fetchError, setFetchError] = createSignal("");
     const [fetchedUrl, setFetchedUrl] = createSignal("");
     const [noJsonLdNotice, setNoJsonLdNotice] = createSignal("");
-    const [rawInput, setRawInput] = createSignal(
-        JSON.stringify(JSON_LD_SAMPLES.article.data, null, 2),
-    );
-    const [selectedSample, setSelectedSample] = createSignal("article");
+    const [rawInput, setRawInput] = createSignal("");
     const [activeTab, setActiveTab] = createSignal<ViewTab>("tree");
     const [searchTerm, setSearchTerm] = createSignal("");
     const [entityFilter, setEntityFilter] = createSignal("all");
@@ -261,18 +257,6 @@ export default function JsonLdViewer() {
             }
         }
     });
-
-    const handleLoadSample = (key: string) => {
-        setSelectedSample(key);
-        setEntityFilter("all");
-        setFetchError("");
-        setNoJsonLdNotice("");
-        setFetchedUrl("");
-        const sample = JSON_LD_SAMPLES[key];
-        if (sample) {
-            setRawInput(JSON.stringify(sample.data, null, 2));
-        }
-    };
 
     const handleClear = () => {
         setRawInput("");
@@ -506,13 +490,6 @@ export default function JsonLdViewer() {
                                         JSON-LDを取得・解析
                                     </Show>
                                 </button>
-                                <button
-                                    type="button"
-                                    class="ba-btn ba-btn--outline"
-                                    onClick={() => handleLoadSample("article")}
-                                >
-                                    サンプルで試す
-                                </button>
                             </div>
                         </div>
 
@@ -530,28 +507,6 @@ export default function JsonLdViewer() {
                         <h2 class="ba-text-base ba-font-bold" style={{ margin: 0 }}>
                             JSON-LD または HTML の直接入力
                         </h2>
-                        <div class="ba-flex ba-items-center ba-gap-2 ba-flex-wrap">
-                            <span class="ba-text-xs ba-text-muted">
-                                サンプル:
-                            </span>
-                            <div class="ba-flex ba-flex-wrap ba-gap-1">
-                                <For each={Object.entries(JSON_LD_SAMPLES)}>
-                                    {([key, sample]) => (
-                                        <button
-                                            type="button"
-                                            class={`ba-btn ba-btn--xs ${
-                                                selectedSample() === key && rawInput().length > 0
-                                                    ? "ba-btn--primary"
-                                                    : "ba-btn--outline"
-                                            }`}
-                                            onClick={() => handleLoadSample(key)}
-                                        >
-                                            {sample.label.split(" ")[0]}
-                                        </button>
-                                    )}
-                                </For>
-                            </div>
-                        </div>
                     </div>
 
                     <form
@@ -739,9 +694,6 @@ export default function JsonLdViewer() {
                 <Show when={!rawInput().trim() && !noJsonLdNotice()}>
                     <div class="ba-text-center ba-text-muted" style={{ "padding-block": "3rem" }}>
                         <p class="ba-text-lg" style={{ margin: 0 }}>URLを指定するか、JSON-LD / HTMLコードを入力してください</p>
-                        <p class="ba-text-sm" style={{ "margin-top": "0.25rem", "margin-bottom": 0 }}>
-                            「サンプルで試す」ボタンを押すと、代表的なSchema.orgデータを即座にお試しいただけます。
-                        </p>
                     </div>
                 </Show>
 

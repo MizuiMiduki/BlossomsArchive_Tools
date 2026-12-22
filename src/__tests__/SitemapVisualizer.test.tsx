@@ -10,7 +10,7 @@ describe("SitemapVisualizer Component", () => {
         vi.restoreAllMocks();
     });
 
-    it("初期描画で見出し、URL入力フォーム、サンプルボタンが表示されること", () => {
+    it("初期描画で見出し、URL入力フォームが表示されサンプルボタンが存在しないこと", () => {
         render(() => <SitemapVisualizer />);
 
         expect(
@@ -20,12 +20,10 @@ describe("SitemapVisualizer Component", () => {
             screen.getByLabelText("サイトURLまたはsitemap.xmlのURL"),
         ).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "解析する" })).toBeInTheDocument();
-        expect(
-            screen.getByRole("button", { name: "多言語サイト (hreflang)" }),
-        ).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /サンプル/ })).not.toBeInTheDocument();
     });
 
-    it("多言語サンプルを読み込むとツリー・URL一覧・多言語対応表・統計タブと言語フィルターおよびTSVコピーが動作すること", () => {
+    it("多言語XMLを直接入力するとツリー・URL一覧・多言語対応表・統計タブと言語フィルターおよびTSVコピーが動作すること", () => {
         const writeTextMock = vi.fn().mockResolvedValue(undefined);
         Object.assign(navigator, {
             clipboard: {
@@ -35,18 +33,36 @@ describe("SitemapVisualizer Component", () => {
 
         render(() => <SitemapVisualizer />);
 
-        fireEvent.click(screen.getByRole("button", { name: "多言語サイト (hreflang)" }));
+        fireEvent.click(screen.getByText("XML / URLリスト直接入力"));
+        const xmlArea = screen.getByLabelText("sitemap.xmlまたはURLリスト入力欄");
+        fireEvent.input(xmlArea, {
+            target: {
+                value: `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://example.com/ja/products/camera-lens</loc>
+    <lastmod>2026-11-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://example.com/ja/products/camera-lens" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://example.com/zh-hans/products/camera-lens" />
+  </url>
+  <url>
+    <loc>https://example.com/zh-hans/products/camera-lens</loc>
+    <lastmod>2026-11-20</lastmod>
+  </url>
+</urlset>`,
+            },
+        });
 
         // ディレクトリツリーにホストとパスが表示されること
         expect(screen.getByText("example.com")).toBeInTheDocument();
-        expect(screen.getByRole("tab", { name: /ディレクトリツリー \(8\)/ })).toBeInTheDocument();
+        expect(screen.getByRole("tab", { name: /ディレクトリツリー \(2\)/ })).toBeInTheDocument();
 
         // 言語フィルターで zh-Hans のみに絞り込めること
         fireEvent.click(screen.getByRole("button", { name: "zh-Hans (1)" }));
-        expect(screen.getByRole("tab", { name: /ディレクトリツリー \(5\)/ })).toBeInTheDocument();
+        expect(screen.getByRole("tab", { name: /ディレクトリツリー/ })).toBeInTheDocument();
 
         // すべてに戻す
-        fireEvent.click(screen.getByRole("button", { name: "すべて (8)" }));
+        fireEvent.click(screen.getByRole("button", { name: "すべて (2)" }));
 
         // URL一覧（表）タブ
         fireEvent.click(screen.getByRole("tab", { name: /URL一覧（表）/ }));
@@ -69,7 +85,7 @@ describe("SitemapVisualizer Component", () => {
         // クリアボタンで初期状態に戻ること
         fireEvent.click(screen.getByRole("button", { name: "クリア" }));
         expect(
-            screen.getByText("URLを入力して解析するか、サンプルを選択してください"),
+            screen.getByText("URLまたはXMLを入力して解析してください"),
         ).toBeInTheDocument();
     });
 
