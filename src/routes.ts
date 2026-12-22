@@ -249,6 +249,7 @@ export const routes: Route[] = [
         title: "JSON-LD構造可視化・検証",
         description:
             "Schema.orgやJSON-LD構造化データのツリー構造・プロパティ・ネストを視覚的に表示・検証できる無料Webツールです。HTMLからの抽出、構文エラー診断、Googleリッチリザルト連携、整形・コピーに完全ローカルで対応します。",
+        hidden: true,
         applicationCategory: "DeveloperApplication",
         keywords: [
             "JSON-LD",

@@ -7,7 +7,8 @@ import {
 } from "solid-js";
 import AdSense from "../components/AdSense";
 import ToolIcon from "../components/ToolIcon";
-import { scanJsonLdScriptsFromHtml } from "../utils/jsonLd";
+import { scanJsonLdScriptsFromHtml, parseJsonLd } from "../utils/jsonLd";
+import { TreeNodeView } from "../components/JsonLdTreeView";
 import {
     animatePop,
     delayedCall,
@@ -1062,6 +1063,7 @@ export default function SeoChecker() {
     >("all");
     const [copiedKey, setCopiedKey] = createSignal<string | null>(null);
     const [allCopied, setAllCopied] = createSignal(false);
+    const [jsonLdViewMode, setJsonLdViewMode] = createSignal<"tree" | "code">("tree");
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef, ".ba-card");
@@ -1984,70 +1986,103 @@ export default function SeoChecker() {
                             </div>
                         </div>
 
-                        {/* 4. 構造化データ（JSON-LD）プレビュー */}
+                        {/* 4. 構造化データ（JSON-LD）プレビュー＆ツリー可視化 */}
                         <Show when={(seoData()?.jsonLdList.length ?? 0) > 0}>
                             <div class="ba-stack-4">
-                                <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2">
+                                <div class="ba-flex ba-flex-wrap ba-items-center justify-between ba-gap-2" style={{ "justify-content": "space-between" }}>
                                     <h2 class="ba-section-title">
                                         検出された構造化データ (JSON-LD: {seoData()?.jsonLdList.length}件)
                                     </h2>
-                                    <a
-                                        href={
-                                            urlInput().trim()
-                                                ? `/json-ld-viewer?url=${encodeURIComponent(normalizeInputUrl(urlInput()))}`
-                                                : "/json-ld-viewer"
-                                        }
-                                        class="ba-btn ba-btn--xs ba-btn--outline ba-text-primary"
-                                        style={{ "border-color": "var(--ba-primary)" }}
-                                        title="JSON-LD構造可視化・検証ツールでツリー構造やSchema.org診断を確認"
-                                    >
-                                        JSON-LDツリー可視化ツールで開く ↗
-                                    </a>
+                                    <div class="ba-tabs" style={{ padding: "0.2rem" }} role="group" aria-label="JSON-LD表示形式">
+                                        <button
+                                            type="button"
+                                            class={`ba-tab ${jsonLdViewMode() === "tree" ? "is-active" : ""}`}
+                                            style={{ padding: "0.25rem 0.6rem", "font-size": "0.75rem" }}
+                                            onClick={() => setJsonLdViewMode("tree")}
+                                        >
+                                            ツリー表示
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class={`ba-tab ${jsonLdViewMode() === "code" ? "is-active" : ""}`}
+                                            style={{ padding: "0.25rem 0.6rem", "font-size": "0.75rem" }}
+                                            onClick={() => setJsonLdViewMode("code")}
+                                        >
+                                            整形JSON
+                                        </button>
+                                    </div>
                                 </div>
                                 <div class="ba-stack-4">
                                     <For each={seoData()?.jsonLdList}>
-                                        {(jsonItem, idx) => (
-                                            <div class="ba-card ba-stack-3">
-                                                <div class="ba-flex ba-items-center ba-justify-between ba-flex-wrap ba-gap-2">
-                                                    <div class="ba-flex ba-items-center ba-gap-2">
-                                                        <span class={`ba-badge ${jsonItem.isValid ? "ba-badge--success" : "ba-badge--danger"}`}>
-                                                            {jsonItem.isValid ? "有効 (Valid)" : "エラー"}
-                                                        </span>
-                                                        <span class="ba-font-bold ba-text-sm">
-                                                            Type: {jsonItem.type}
-                                                        </span>
+                                        {(jsonItem, idx) => {
+                                            const treeParsed = createMemo(() =>
+                                                jsonItem.isValid ? parseJsonLd(jsonItem.raw) : null,
+                                            );
+                                            return (
+                                                <div class="ba-card ba-stack-3">
+                                                    <div class="ba-flex ba-items-center ba-justify-between ba-flex-wrap ba-gap-2">
+                                                        <div class="ba-flex ba-items-center ba-gap-2">
+                                                            <span class={`ba-badge ${jsonItem.isValid ? "ba-badge--success" : "ba-badge--danger"}`}>
+                                                                {jsonItem.isValid ? "有効 (Valid)" : "エラー"}
+                                                            </span>
+                                                            <span class="ba-font-bold ba-text-sm">
+                                                                Type: {jsonItem.type}
+                                                            </span>
+                                                        </div>
+                                                        <div class="ba-flex ba-items-center ba-gap-2">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => copyText(jsonItem.raw, `jsonld-${idx()}`)}
+                                                                class={`ba-btn ba-btn--xs ${
+                                                                    copiedKey() === `jsonld-${idx()}`
+                                                                        ? "ba-btn--success"
+                                                                        : "ba-btn--secondary"
+                                                                }`}
+                                                            >
+                                                                {copiedKey() === `jsonld-${idx()}` ? "コピー完了" : "JSONをコピー"}
+                                                            </button>
+                                                        </div>
                                                     </div>
-                                                    <div class="ba-flex ba-items-center ba-gap-2">
-                                                        <a
-                                                            href={
-                                                                urlInput().trim()
-                                                                    ? `/json-ld-viewer?url=${encodeURIComponent(normalizeInputUrl(urlInput()))}`
-                                                                    : "/json-ld-viewer"
-                                                            }
-                                                            class="ba-btn ba-btn--xs ba-btn--ghost ba-text-primary ba-underline"
+                                                    <Show
+                                                        when={jsonLdViewMode() === "tree" && treeParsed()?.isValid}
+                                                        fallback={
+                                                            <pre class="ba-code" style={{ "max-height": "15rem" }}>
+                                                                {jsonItem.isValid && jsonItem.parsed
+                                                                    ? JSON.stringify(jsonItem.parsed, null, 2)
+                                                                    : jsonItem.raw}
+                                                            </pre>
+                                                        }
+                                                    >
+                                                        <div class="ba-panel" style={{ "max-height": "20rem", overflow: "auto" }}>
+                                                            <For each={treeParsed()?.treeNodes ?? []}>
+                                                                {(node) => (
+                                                                    <TreeNodeView node={node} searchTerm="" level={0} />
+                                                                )}
+                                                            </For>
+                                                        </div>
+                                                        <Show
+                                                            when={(treeParsed()?.entities ?? []).some(
+                                                                (e) => e.validationIssues.length > 0,
+                                                            )}
                                                         >
-                                                            ツリー表示 ↗
-                                                        </a>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => copyText(jsonItem.raw, `jsonld-${idx()}`)}
-                                                            class={`ba-btn ba-btn--xs ${
-                                                                copiedKey() === `jsonld-${idx()}`
-                                                                    ? "ba-btn--success"
-                                                                    : "ba-btn--secondary"
-                                                            }`}
-                                                        >
-                                                            {copiedKey() === `jsonld-${idx()}` ? "コピー完了" : "JSONをコピー"}
-                                                        </button>
-                                                    </div>
+                                                            <div class="ba-stack-1">
+                                                                <For each={treeParsed()?.entities ?? []}>
+                                                                    {(entity) => (
+                                                                        <For each={entity.validationIssues}>
+                                                                            {(issue) => (
+                                                                                <div class="ba-text-xs ba-text-muted">
+                                                                                    [{entity.type}] {issue.message}
+                                                                                </div>
+                                                                            )}
+                                                                        </For>
+                                                                    )}
+                                                                </For>
+                                                            </div>
+                                                        </Show>
+                                                    </Show>
                                                 </div>
-                                                <pre class="ba-code" style={{ "max-height": "15rem" }}>
-                                                    {jsonItem.isValid && jsonItem.parsed
-                                                        ? JSON.stringify(jsonItem.parsed, null, 2)
-                                                        : jsonItem.raw}
-                                                </pre>
-                                            </div>
-                                        )}
+                                            );
+                                        }}
                                     </For>
                                 </div>
                             </div>

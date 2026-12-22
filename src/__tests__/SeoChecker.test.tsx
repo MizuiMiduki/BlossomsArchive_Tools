@@ -561,4 +561,24 @@ describe("SeoChecker Component", () => {
             }
         });
     });
+
+    it("検出されたJSON-LDをページ内でツリー表示・整形JSON表示切り替えできること", async () => {
+        render(() => <SeoChecker />);
+        fireEvent.click(screen.getByText("HTML直接入力 / ファイル読込"));
+        fireEvent.input(screen.getByLabelText("解析するHTMLソースコード"), {
+            target: {
+                value: `<!doctype html><html><head><title>JSON-LD統合テスト</title><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"BlossomsArchive"}</script></head><body></body></html>`,
+            },
+        });
+        fireEvent.click(screen.getByText("HTMLを解析する"));
+
+        const treeBtn = await screen.findByRole("button", { name: "ツリー表示" });
+        const codeBtn = screen.getByRole("button", { name: "整形JSON" });
+        expect(treeBtn).toBeInTheDocument();
+        expect(codeBtn).toBeInTheDocument();
+        expect(screen.queryByRole("link", { name: /JSON-LDツリー可視化ツールで開く/ })).not.toBeInTheDocument();
+
+        fireEvent.click(codeBtn);
+        expect(codeBtn.className).toContain("is-active");
+    });
 });
