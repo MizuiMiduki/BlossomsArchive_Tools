@@ -17,9 +17,7 @@ const __dirname = path.dirname(__filename);
 const hostname = SITE_URL;
 const withTrailingSlashUrl = (url: string): string => (url.endsWith("/") ? url : `${url}/`);
 
-const validRoutes = routes.filter(
-    (route) => route.path !== "*" && route.path !== "/404" && !route.hidden,
-);
+const validRoutes = routes.filter((route) => route.path !== "*" && route.path !== "/404");
 
 const urlEntries: string[] = [];
 

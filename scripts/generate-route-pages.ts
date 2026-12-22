@@ -298,7 +298,7 @@ const withTrailingSlashUrl = (url: string): string => (url.endsWith("/") ? url :
 for (const route of routes) {
     const routeChunk = findRouteChunk(route.path);
     const hreflangLinks = getHreflangLinks(route.path, SITE_URL);
-    const isNoindex = route.path === "/404" || Boolean(route.hidden);
+    const isNoindex = route.path === "/404";
 
     for (const locale of ALL_LOCALES) {
         const metadata = getPageMetadata(route.path, locale);

@@ -111,7 +111,7 @@ describe("Static Build Output & Sitemap Integrity Tests", () => {
         expect(xml).toContain("<urlset");
 
         for (const route of routes) {
-            if (route.path === "/404" || route.hidden) {
+            if (route.path === "/404") {
                 expect(xml).not.toContain(`<loc>${SITE_URL}${route.path}/</loc>`);
                 continue;
             }
