@@ -2490,7 +2490,7 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
     },
     "/image-compressor": {
         ja: {
-            title: "画像圧縮（容量指定・軽量化）",
+            title: "画像圧縮・容量指定(KB/MB)",
             description:
                 "画像を指定したファイルサイズ（KB・MB以下）に自動で圧縮・軽量化できる無料ツールです。WebP・JPEG・PNG対応、複数画像の一括処理やサイズ縮小もブラウザ完結で安全に行えます。",
             keywords: ["画像圧縮", "容量指定", "KB指定", "画像軽量化"],
@@ -2528,7 +2528,7 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
     },
     "/id-photo-maker": {
         ja: {
-            title: "証明写真・履歴書用写真メーカー",
+            title: "証明写真作成・履歴書＆L判",
             description:
                 "スマホやPCの写真から履歴書(30×40mm)・マイナンバー/パスポート(35×45mm)・免許証サイズを自動作成し、コンビニL判プリント用の4枚/6枚レイアウト画像もブラウザ完結で出力できる無料ツールです。",
             keywords: ["証明写真", "履歴書写真", "L判プリント"],
@@ -2566,7 +2566,7 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
     },
     "/pdf-compressor": {
         ja: {
-            title: "PDF圧縮・軽量化ツール",
+            title: "PDF圧縮・軽量化（無料）",
             description:
                 "PDFファイルの容量をブラウザ内で安全に圧縮・軽量化できる無料ツールです。解像度(DPI)や画質プリセット、モノクロ化に対応し、サーバー送信なしでWeb提出・メール添付用にサイズを削減できます。",
             keywords: ["PDF圧縮", "PDF軽量化", "PDFサイズ削減"],
@@ -2604,7 +2604,7 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
     },
     "/encoder-decoder": {
         ja: {
-            title: "URLエンコード・Base64・ハッシュ変換",
+            title: "URLエンコード・Base64・SHA256",
             description:
                 "URLエンコード・デコード、Base64（UTF-8/URL-Safe）、HTMLエスケープ、Hex、SHA-1/SHA-256/SHA-384/SHA-512ハッシュ値をブラウザ完結で一括変換・コピーできる無料開発者ツールです。",
             keywords: ["URLエンコード", "Base64変換", "SHA256"],

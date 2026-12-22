@@ -8,6 +8,7 @@ import {
     type SupportedLocale,
 } from "./i18n/index";
 import { ROUTE_TRANSLATIONS } from "./i18n/routeTranslations";
+import { buildFaqPageJsonLd } from "./utils/toolFaqs";
 
 export interface Route {
     path: string;
@@ -673,7 +674,7 @@ export const routes: Route[] = [
     },
     {
         path: "/image-compressor",
-        title: "画像圧縮（容量指定・軽量化）",
+        title: "画像圧縮・容量指定(KB/MB)",
         description:
             "画像を指定したファイルサイズ（KB・MB以下）に自動で圧縮・軽量化できる無料ツールです。WebP・JPEG・PNG対応、複数画像の一括処理やサイズ縮小もブラウザ完結で安全に行えます。",
         applicationCategory: "DesignApplication",
@@ -681,7 +682,7 @@ export const routes: Route[] = [
     },
     {
         path: "/id-photo-maker",
-        title: "証明写真・履歴書用写真メーカー",
+        title: "証明写真作成・履歴書＆L判",
         description:
             "スマホやPCの写真から履歴書(30×40mm)・マイナンバー/パスポート(35×45mm)・免許証サイズを自動作成し、コンビニL判プリント用の4枚/6枚レイアウト画像もブラウザ完結で出力できる無料ツールです。",
         applicationCategory: "DesignApplication",
@@ -689,7 +690,7 @@ export const routes: Route[] = [
     },
     {
         path: "/pdf-compressor",
-        title: "PDF圧縮・軽量化ツール",
+        title: "PDF圧縮・軽量化（無料）",
         description:
             "PDFファイルの容量をブラウザ内で安全に圧縮・軽量化できる無料ツールです。解像度(DPI)や画質プリセット、モノクロ化に対応し、サーバー送信なしでWeb提出・メール添付用にサイズを削減できます。",
         applicationCategory: "UtilityApplication",
@@ -697,7 +698,7 @@ export const routes: Route[] = [
     },
     {
         path: "/encoder-decoder",
-        title: "URLエンコード・Base64・ハッシュ変換",
+        title: "URLエンコード・Base64・SHA256",
         description:
             "URLエンコード・デコード、Base64（UTF-8/URL-Safe）、HTMLエスケープ、Hex、SHA-1/SHA-256/SHA-384/SHA-512ハッシュ値をブラウザ完結で一括変換・コピーできる無料開発者ツールです。",
         applicationCategory: "DeveloperApplication",
@@ -993,6 +994,13 @@ export function getPageJsonLd(
                 },
             ],
         });
+
+        if (locale === "ja") {
+            const faqNode = buildFaqPageJsonLd(internalPath, currentUrl);
+            if (faqNode) {
+                graph.push(faqNode);
+            }
+        }
     }
 
     return {

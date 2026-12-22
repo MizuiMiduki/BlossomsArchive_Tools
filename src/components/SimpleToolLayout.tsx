@@ -3,6 +3,7 @@ import type { JSX } from "@solidjs/web";
 import AdSense from "./AdSense";
 import BudouX from "./BudouX";
 import { getRelatedTools } from "../utils/relatedTools";
+import { getToolFaqs } from "../utils/toolFaqs";
 import type { SnsShareLink } from "../utils/snsShare";
 
 export interface SimpleToolLayoutProps {
@@ -28,6 +29,12 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
             props.toolPath ||
             (typeof window !== "undefined" ? window.location.pathname : "/");
         return getRelatedTools(path, 4);
+    });
+    const faqs = createMemo(() => {
+        const path =
+            props.toolPath ||
+            (typeof window !== "undefined" ? window.location.pathname : "/");
+        return getToolFaqs(path);
     });
     return (
         <div ref={props.containerRef} class="ba-page-container">
@@ -112,45 +119,23 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
                 <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "0.75rem" }}>
                     <h2 class="ba-text-base ba-font-semibold">よくある質問（FAQ）</h2>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                        <div
-                            style={{
-                                padding: "0.75rem",
-                                "border-radius": "var(--ba-radius-sm)",
-                                "background-color": "var(--ba-surface-2)",
-                                border: "1px solid var(--ba-border)",
-                            }}
-                        >
-                            <div class="text-xs font-bold mb-1">データは外部に送信されますか？</div>
-                            <p class="text-xs" style={{ color: "var(--ba-text-muted)" }}>
-                                いいえ。画像・音声・テキスト処理はすべてブラウザ内で完結し、サーバーへ送信・保存されません。
-                            </p>
-                        </div>
-                        <div
-                            style={{
-                                padding: "0.75rem",
-                                "border-radius": "var(--ba-radius-sm)",
-                                "background-color": "var(--ba-surface-2)",
-                                border: "1px solid var(--ba-border)",
-                            }}
-                        >
-                            <div class="text-xs font-bold mb-1">無料で登録なしで使えますか？</div>
-                            <p class="text-xs" style={{ color: "var(--ba-text-muted)" }}>
-                                はい。アカウント登録やログイン不要で、個人・商用を問わず完全無料でご利用いただけます。
-                            </p>
-                        </div>
-                        <div
-                            style={{
-                                padding: "0.75rem",
-                                "border-radius": "var(--ba-radius-sm)",
-                                "background-color": "var(--ba-surface-2)",
-                                border: "1px solid var(--ba-border)",
-                            }}
-                        >
-                            <div class="text-xs font-bold mb-1">スマホやタブレットでも使えますか？</div>
-                            <p class="text-xs" style={{ color: "var(--ba-text-muted)" }}>
-                                はい。PC・iPhone・Android など各種モダンブラウザの画面サイズに自動対応しています。
-                            </p>
-                        </div>
+                        <For each={faqs()}>
+                            {(faq) => (
+                                <div
+                                    style={{
+                                        padding: "0.75rem",
+                                        "border-radius": "var(--ba-radius-sm)",
+                                        "background-color": "var(--ba-surface-2)",
+                                        border: "1px solid var(--ba-border)",
+                                    }}
+                                >
+                                    <div class="text-xs font-bold mb-1">{faq.question}</div>
+                                    <p class="text-xs" style={{ color: "var(--ba-text-muted)" }}>
+                                        {faq.answer}
+                                    </p>
+                                </div>
+                            )}
+                        </For>
                     </div>
                 </div>
             </section>
