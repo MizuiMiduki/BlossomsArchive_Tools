@@ -719,6 +719,30 @@ export const routes: Route[] = [
         keywords: ["画像圧縮", "容量指定", "KB指定", "画像軽量化", "WebP圧縮"],
     },
     {
+        path: "/id-photo-maker",
+        title: "証明写真・履歴書用写真メーカー",
+        description:
+            "スマホやPCの写真から履歴書(30×40mm)・マイナンバー/パスポート(35×45mm)・免許証サイズを自動作成し、コンビニL判プリント用の4枚/6枚レイアウト画像もブラウザ完結で出力できる無料ツールです。",
+        applicationCategory: "DesignApplication",
+        keywords: ["証明写真", "履歴書写真", "L判プリント", "パスポート写真", "証明写真作成"],
+    },
+    {
+        path: "/pdf-compressor",
+        title: "PDF圧縮・軽量化ツール",
+        description:
+            "PDFファイルの容量をブラウザ内で安全に圧縮・軽量化できる無料ツールです。解像度(DPI)や画質プリセット、モノクロ化に対応し、サーバー送信なしでWeb提出・メール添付用にサイズを削減できます。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["PDF圧縮", "PDF軽量化", "PDFサイズ削減", "PDF容量減らす"],
+    },
+    {
+        path: "/encoder-decoder",
+        title: "URLエンコード・Base64・ハッシュ変換",
+        description:
+            "URLエンコード・デコード、Base64（UTF-8/URL-Safe）、HTMLエスケープ、Hex、SHA-1/SHA-256/SHA-384/SHA-512ハッシュ値をブラウザ完結で一括変換・コピーできる無料開発者ツールです。",
+        applicationCategory: "DeveloperApplication",
+        keywords: ["URLエンコード", "Base64変換", "SHA256", "ハッシュ生成", "HTMLエスケープ"],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

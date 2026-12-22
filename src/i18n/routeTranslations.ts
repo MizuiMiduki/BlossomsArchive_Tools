@@ -2526,6 +2526,120 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["сжатие изображений", "уменьшить размер фото", "сжать до кб"],
         },
     },
+    "/id-photo-maker": {
+        ja: {
+            title: "証明写真・履歴書用写真メーカー",
+            description:
+                "スマホやPCの写真から履歴書(30×40mm)・マイナンバー/パスポート(35×45mm)・免許証サイズを自動作成し、コンビニL判プリント用の4枚/6枚レイアウト画像もブラウザ完結で出力できる無料ツールです。",
+            keywords: ["証明写真", "履歴書写真", "L判プリント"],
+        },
+        en: {
+            title: "ID Photo & Resume Photo Maker",
+            description:
+                "Create 30x40mm resume photos, 35x45mm passport/ID photos, and 4-up or 6-up L-size print sheets locally in your browser with zero server uploads.",
+            keywords: ["id photo maker", "passport photo", "resume photo"],
+        },
+        ko: {
+            title: "증명사진·이력서 사진 생성기",
+            description:
+                "스마트폰 사진으로 이력서(30×40mm), 여권(35×45mm), 운전면허 규격 증명사진과 L판 4매/6매 인쇄용 시트를 브라우저에서 안전하게 제작하세요.",
+            keywords: ["증명사진 만들기", "이력서 사진", "여권 사진"],
+        },
+        "zh-hans": {
+            title: "证件照与简历照片生成器",
+            description:
+                "使用本地浏览器快速裁剪简历(30×40mm)、护照(35×45mm)、驾照尺寸证件照，并一键生成L尺寸4连/6连冲印排版图，隐私安全零上传。",
+            keywords: ["证件照生成", "简历照片", "护照照片"],
+        },
+        "zh-hant": {
+            title: "證件照與履歷照片生成器",
+            description:
+                "使用本地瀏覽器快速裁切履歷(30×40mm)、護照(35×45mm)、駕照尺寸證件照，並一鍵生成L尺寸4連/6連沖印排版圖，隱私安全免上傳。",
+            keywords: ["證件照生成", "履歷照片", "護照照片"],
+        },
+        ru: {
+            title: "Фото на документы и резюме",
+            description:
+                "Создавайте фото на резюме (30×40 мм), паспорт (35×45 мм) и листы для печати 4 или 6 кадров прямо в браузере без отправки на сервер.",
+            keywords: ["фото на документы", "фото на паспорт", "резюме"],
+        },
+    },
+    "/pdf-compressor": {
+        ja: {
+            title: "PDF圧縮・軽量化ツール",
+            description:
+                "PDFファイルの容量をブラウザ内で安全に圧縮・軽量化できる無料ツールです。解像度(DPI)や画質プリセット、モノクロ化に対応し、サーバー送信なしでWeb提出・メール添付用にサイズを削減できます。",
+            keywords: ["PDF圧縮", "PDF軽量化", "PDFサイズ削減"],
+        },
+        en: {
+            title: "PDF Compressor & Size Reducer",
+            description:
+                "Compress and reduce PDF file sizes safely in your browser. Choose DPI presets, JPEG quality, or grayscale conversion with zero file uploads.",
+            keywords: ["pdf compressor", "reduce pdf size", "compress pdf"],
+        },
+        ko: {
+            title: "PDF 압축 및 용량 줄이기",
+            description:
+                "PDF 파일 용량을 서버 업로드 없이 브라우저에서 안전하게 압축·경량화하세요. DPI 프리셋, 화질 조절 및 흑백 변환을 지원합니다.",
+            keywords: ["PDF 압축", "PDF 용량 줄이기", "PDF 경량화"],
+        },
+        "zh-hans": {
+            title: "PDF在线压缩与瘦身工具",
+            description:
+                "无需上传服务器，在浏览器本地安全压缩PDF文件体积。支持DPI分辨率预设、JPEG画质调节与黑白模式，轻松满足邮件与表单大小限制。",
+            keywords: ["PDF压缩", "PDF瘦身", "减小PDF体积"],
+        },
+        "zh-hant": {
+            title: "PDF線上壓縮與瘦身工具",
+            description:
+                "無需上傳伺服器，在瀏覽器本地安全壓縮PDF檔案體積。支援DPI解析度預設、JPEG畫質調節與黑白模式，輕鬆滿足郵件與表單大小限制。",
+            keywords: ["PDF壓縮", "PDF瘦身", "減小PDF體積"],
+        },
+        ru: {
+            title: "Сжатие PDF-файлов онлайн",
+            description:
+                "Безопасно сжимайте PDF-файлы прямо в браузере без загрузки на сервер. Доступны пресеты DPI, настройка качества JPEG и монохромный режим.",
+            keywords: ["сжатие pdf", "уменьшить pdf", "оптимизация pdf"],
+        },
+    },
+    "/encoder-decoder": {
+        ja: {
+            title: "URLエンコード・Base64・ハッシュ変換",
+            description:
+                "URLエンコード・デコード、Base64（UTF-8/URL-Safe）、HTMLエスケープ、Hex、SHA-1/SHA-256/SHA-384/SHA-512ハッシュ値をブラウザ完結で一括変換・コピーできる無料開発者ツールです。",
+            keywords: ["URLエンコード", "Base64変換", "SHA256"],
+        },
+        en: {
+            title: "URL, Base64 & Hash Converter",
+            description:
+                "Batch convert URL encoding, UTF-8 Base64, HTML entities, Hex, and SHA-1/SHA-256/SHA-512 hashes instantaneously in your browser.",
+            keywords: ["url encoder", "base64 converter", "sha256 generator"],
+        },
+        ko: {
+            title: "URL·Base64·해시 일괄 변환기",
+            description:
+                "URL 인코딩/디코딩, UTF-8 Base64, HTML 이스케이프, Hex, SHA-1/256/512 해시를 브라우저에서 실시간으로 일괄 변환하고 복사하세요.",
+            keywords: ["URL 인코딩", "Base64 변환", "SHA256 해시"],
+        },
+        "zh-hans": {
+            title: "URL / Base64 / 哈希批量转换",
+            description:
+                "在浏览器中实时批量转换 URL 编解码、UTF-8 Base64、HTML 实体转义、十六进制及 SHA-1/256/512 哈希值，支持一键复制。",
+            keywords: ["URL编码", "Base64转换", "SHA256哈希"],
+        },
+        "zh-hant": {
+            title: "URL / Base64 / 雜湊批次轉換",
+            description:
+                "在瀏覽器中即時批次轉換 URL 編解碼、UTF-8 Base64、HTML 實體跳脫、十六進位及 SHA-1/256/512 雜湊值，支援一鍵複製。",
+            keywords: ["URL編碼", "Base64轉換", "SHA256雜湊"],
+        },
+        ru: {
+            title: "URL, Base64 и хеш-конвертер",
+            description:
+                "Мгновенное пакетное кодирование URL, Base64 (UTF-8), HTML-сущностей, Hex и вычисление хешей SHA-1/256/512 прямо в браузере.",
+            keywords: ["url кодирование", "base64 конвертер", "sha256 хеш"],
+        },
+    },
 };
 
 export function getLocalizedRouteMeta(

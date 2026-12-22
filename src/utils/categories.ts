@@ -47,6 +47,8 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/contrast-checker": { category: "developer", icon: "sliders" },
     "/writing-checker": { category: "utility", icon: "text" },
     "/screen-test": { category: "utility", icon: "monitor" },
+    "/pdf-compressor": { category: "utility", icon: "file-text" },
+    "/encoder-decoder": { category: "developer", icon: "code" },
 
     // 写真・カメラ・メディア
     "/ar-camera": { category: "camera", icon: "camera" },
@@ -57,6 +59,7 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/hyperfocal": { category: "camera", icon: "ruler" },
     "/image_conversion": { category: "camera", icon: "image" },
     "/image-compressor": { category: "camera", icon: "image" },
+    "/id-photo-maker": { category: "camera", icon: "camera" },
     "/image-editor": { category: "camera", icon: "image" },
     "/video-compressor": { category: "camera", icon: "video" },
     "/mosaic-art": { category: "camera", icon: "grid" },

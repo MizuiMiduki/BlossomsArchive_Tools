@@ -69,6 +69,9 @@ const ContrastChecker = lazy(() => import("./pages/ContrastChecker"));
 const WritingChecker = lazy(() => import("./pages/WritingChecker"));
 const ScreenTest = lazy(() => import("./pages/ScreenTest"));
 const ImageCompressor = lazy(() => import("./pages/ImageCompressor"));
+const IdPhotoMaker = lazy(() => import("./pages/IdPhotoMaker"));
+const PdfCompressor = lazy(() => import("./pages/PdfCompressor"));
+const EncoderDecoder = lazy(() => import("./pages/EncoderDecoder"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -137,6 +140,9 @@ const baseRoutes = [
     { path: "/writing-checker", component: WritingChecker },
     { path: "/screen-test", component: ScreenTest },
     { path: "/image-compressor", component: ImageCompressor },
+    { path: "/id-photo-maker", component: IdPhotoMaker },
+    { path: "/pdf-compressor", component: PdfCompressor },
+    { path: "/encoder-decoder", component: EncoderDecoder },
 ];
 
 const allRoutes = [...baseRoutes];

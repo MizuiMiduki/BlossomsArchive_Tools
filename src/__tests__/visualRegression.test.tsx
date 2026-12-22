@@ -67,6 +67,9 @@ import ContrastChecker from "../pages/ContrastChecker";
 import WritingChecker from "../pages/WritingChecker";
 import ScreenTest from "../pages/ScreenTest";
 import ImageCompressor from "../pages/ImageCompressor";
+import IdPhotoMaker from "../pages/IdPhotoMaker";
+import PdfCompressor from "../pages/PdfCompressor";
+import EncoderDecoder from "../pages/EncoderDecoder";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -351,6 +354,21 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/image-compressor",
         name: "ImageCompressor",
         component: ImageCompressor,
+    },
+    {
+        path: "/id-photo-maker",
+        name: "IdPhotoMaker",
+        component: IdPhotoMaker,
+    },
+    {
+        path: "/pdf-compressor",
+        name: "PdfCompressor",
+        component: PdfCompressor,
+    },
+    {
+        path: "/encoder-decoder",
+        name: "EncoderDecoder",
+        component: EncoderDecoder,
     },
     { path: "/privacy", name: "PrivacyPolicy", component: PrivacyPolicy },
     { path: "/credits", name: "Credits", component: Credits },

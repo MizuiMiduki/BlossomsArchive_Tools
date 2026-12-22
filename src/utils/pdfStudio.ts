@@ -227,7 +227,7 @@ export async function splitPdfToSinglePageFiles(
 let pdfJsConfigured = false;
 let pdfWorkerBlobUrl: string | null = null;
 
-async function loadPdfJs() {
+export async function loadPdfJs() {
     const pdfjsLib = await import("pdfjs-dist");
     if (!pdfJsConfigured && typeof window !== "undefined") {
         try {

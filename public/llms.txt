@@ -73,6 +73,9 @@
 - [文章チェック・表記ゆれ検証ツール](https://tools.blossomsarchive.com/writing-checker/): です/ます調とだ/である調の混在、全角・半角数字の表記ゆれ、ら抜き言葉、文字数・読了時間をブラウザ内で自動チェックできる無料日本語校正ツールです。
 - [画面ドット抜け・焼き付き確認](https://tools.blossomsarchive.com/screen-test/): モニターやスマホ画面のドット抜け・輝点・黒点・有機ELの焼き付き・色ムラを全画面の単色（赤/緑/青/白/黒/グレー）や階調グラデで確認できる無料ツールです。
 - [画像圧縮（容量指定・軽量化）](https://tools.blossomsarchive.com/image-compressor/): 画像を指定したファイルサイズ（KB・MB以下）に自動で圧縮・軽量化できる無料ツールです。WebP・JPEG・PNG対応、複数画像の一括処理やサイズ縮小もブラウザ完結で安全に行えます。
+- [証明写真・履歴書用写真メーカー](https://tools.blossomsarchive.com/id-photo-maker/): スマホやPCの写真から履歴書(30×40mm)・マイナンバー/パスポート(35×45mm)・免許証サイズを自動作成し、コンビニL判プリント用の4枚/6枚レイアウト画像もブラウザ完結で出力できる無料ツールです。
+- [PDF圧縮・軽量化ツール](https://tools.blossomsarchive.com/pdf-compressor/): PDFファイルの容量をブラウザ内で安全に圧縮・軽量化できる無料ツールです。解像度(DPI)や画質プリセット、モノクロ化に対応し、サーバー送信なしでWeb提出・メール添付用にサイズを削減できます。
+- [URLエンコード・Base64・ハッシュ変換](https://tools.blossomsarchive.com/encoder-decoder/): URLエンコード・デコード、Base64（UTF-8/URL-Safe）、HTMLエスケープ、Hex、SHA-1/SHA-256/SHA-384/SHA-512ハッシュ値をブラウザ完結で一括変換・コピーできる無料開発者ツールです。
 
 ## 開発・運営情報
 - 運営元: BlossomsArchive (https://blossomsarchive.com)
