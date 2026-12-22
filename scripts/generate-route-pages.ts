@@ -292,27 +292,33 @@ function replaceExact(
 
 let totalGeneratedPages = 0;
 
+const withTrailingSlashUrl = (url: string): string => (url.endsWith("/") ? url : `${url}/`);
+
 for (const route of routes) {
     const routeChunk = findRouteChunk(route.path);
     const hreflangLinks = getHreflangLinks(route.path, SITE_URL);
+    const isNoindex = route.path === "/404" || Boolean(route.hidden);
 
     for (const locale of ALL_LOCALES) {
         const metadata = getPageMetadata(route.path, locale);
+        const canonicalUrl = withTrailingSlashUrl(metadata.url);
         const jsonLd = getPageJsonLd(route.path, locale);
 
         const tags = [
             `<title>${escapeAttribute(metadata.title)}</title>`,
             `<meta name="description" content="${escapeAttribute(metadata.description)}" />`,
-            `<link rel="canonical" href="${escapeAttribute(metadata.url)}" />`,
+            `<link rel="canonical" href="${escapeAttribute(canonicalUrl)}" />`,
             ...hreflangLinks.map(
-                (l) => `<link rel="alternate" hreflang="${l.lang}" href="${escapeAttribute(l.href)}" />`,
+                (l) => `<link rel="alternate" hreflang="${l.lang}" href="${escapeAttribute(withTrailingSlashUrl(l.href))}" />`,
             ),
             '<link rel="sitemap" type="application/xml" title="Sitemap" href="https://tools.blossomsarchive.com/sitemap.xml" />',
             '<link rel="alternate" type="text/plain" href="https://tools.blossomsarchive.com/llms.txt" title="LLMs Text" />',
             '<link rel="alternate" type="text/plain" href="https://tools.blossomsarchive.com/llms-full.txt" title="LLMs Full Documentation" />',
             '<link rel="ard" type="application/ai-catalog+json" href="https://tools.blossomsarchive.com/.well-known/ard.json" />',
             '<meta name="theme-color" content="#4f46e5" />',
-            '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />',
+            isNoindex
+                ? '<meta name="robots" content="noindex, nofollow" />'
+                : '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />',
             '<meta name="format-detection" content="telephone=no" />',
             `<meta name="author" content="${escapeAttribute(PUBLISHER_NAME)}" />`,
             metadata.keywords && metadata.keywords.length > 0
@@ -325,7 +331,7 @@ for (const route of routes) {
             `<meta property="og:locale" content="${escapeAttribute(metadata.ogLocale)}" />`,
             `<meta property="og:title" content="${escapeAttribute(metadata.title)}" />`,
             `<meta property="og:description" content="${escapeAttribute(metadata.description)}" />`,
-            `<meta property="og:url" content="${escapeAttribute(metadata.url)}" />`,
+            `<meta property="og:url" content="${escapeAttribute(canonicalUrl)}" />`,
             `<meta property="og:image" content="${escapeAttribute(DEFAULT_OG_IMAGE)}" />`,
             '<meta property="og:image:width" content="192" />',
             '<meta property="og:image:height" content="192" />',

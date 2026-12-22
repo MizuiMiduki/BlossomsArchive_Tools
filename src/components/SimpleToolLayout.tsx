@@ -74,7 +74,7 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
                         <For each={relatedTools()}>
                             {(tool) => (
                                 <a
-                                    href={tool.path}
+                                    href={tool.path === "/" ? "/" : `${tool.path}/`}
                                     class="ba-card"
                                     style={{
                                         padding: "0.85rem 1rem",

@@ -15,7 +15,11 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const hostname = SITE_URL;
-const validRoutes = routes.filter((route) => route.path !== "*");
+const withTrailingSlashUrl = (url: string): string => (url.endsWith("/") ? url : `${url}/`);
+
+const validRoutes = routes.filter(
+    (route) => route.path !== "*" && route.path !== "/404" && !route.hidden,
+);
 
 const urlEntries: string[] = [];
 
@@ -25,13 +29,15 @@ for (const route of validRoutes) {
     const xhtmlLinks = hreflangLinks
         .map(
             (link) =>
-                `    <xhtml:link rel="alternate" hreflang="${link.lang}" href="${link.href}" />`,
+                `    <xhtml:link rel="alternate" hreflang="${link.lang}" href="${withTrailingSlashUrl(link.href)}" />`,
         )
         .join("\n");
 
     for (const locale of ALL_LOCALES) {
         const localizedPath = getPathWithLocale(route.path, locale);
-        const loc = `${hostname}${localizedPath === "/" ? "/" : localizedPath}`;
+        const loc = withTrailingSlashUrl(
+            `${hostname}${localizedPath === "/" ? "/" : localizedPath}`,
+        );
         const priority = isHome
             ? locale === DEFAULT_LOCALE
                 ? "1.0"

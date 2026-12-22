@@ -36,7 +36,8 @@ describe("Static Build Output & Sitemap Integrity Tests", () => {
             const canonicalMatches =
                 html.match(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/g) ?? [];
             expect(canonicalMatches.length).toBe(1);
-            expect(canonicalMatches[0]).toContain(meta.url);
+            const expectedCanonical = meta.url.endsWith("/") ? meta.url : `${meta.url}/`;
+            expect(canonicalMatches[0]).toContain(expectedCanonical);
 
             const jsonLdMatches =
                 html.match(
@@ -110,8 +111,12 @@ describe("Static Build Output & Sitemap Integrity Tests", () => {
         expect(xml).toContain("<urlset");
 
         for (const route of routes) {
+            if (route.path === "/404" || route.hidden) {
+                expect(xml).not.toContain(`<loc>${SITE_URL}${route.path}/</loc>`);
+                continue;
+            }
             const expectedUrl =
-                route.path === "/" ? `${SITE_URL}/` : `${SITE_URL}${route.path}`;
+                route.path === "/" ? `${SITE_URL}/` : `${SITE_URL}${route.path}/`;
             expect(xml).toContain(`<loc>${expectedUrl}</loc>`);
         }
     });
