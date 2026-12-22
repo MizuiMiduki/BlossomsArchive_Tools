@@ -29,5 +29,11 @@ describe("DateTimezoneCalculator Page", () => {
         const citySelect = screen.getByRole("combobox", { name: "追加する都市を選択" });
         fireEvent.change(citySelect, { target: { value: "Asia/Bangkok" } });
         expect(screen.getByRole("button", { name: "バンコク (ICT)" })).toBeInTheDocument();
+
+        const expandBtn = screen.getByRole("button", { name: "地図を拡大" });
+        fireEvent.click(expandBtn);
+        expect(screen.getByRole("img", { name: "拡大世界タイムゾーン地図" })).toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: "2x" }));
+        fireEvent.click(screen.getByRole("button", { name: "閉じる" }));
     });
 });

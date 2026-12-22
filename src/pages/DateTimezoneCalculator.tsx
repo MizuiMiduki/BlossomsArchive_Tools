@@ -60,6 +60,7 @@ export default function DateTimezoneCalculator() {
     });
 
     let containerRef: HTMLDivElement | undefined;
+    let mapDialogRef: HTMLDialogElement | undefined;
     const todayIso = formatIsoDateUTC(new Date());
 
     const [mode, setMode] = createSignal<DateToolMode>("diff");
@@ -79,6 +80,23 @@ export default function DateTimezoneCalculator() {
     );
     const [selectedTzId, setSelectedTzId] = createSignal<string>("Asia/Tokyo");
     const [citySearchQuery, setCitySearchQuery] = createSignal("");
+    const [mapModalOpen, setMapModalOpen] = createSignal(false);
+    const [mapZoomPercent, setMapZoomPercent] = createSignal(100);
+
+    const openMapModal = () => {
+        setMapZoomPercent(150);
+        setMapModalOpen(true);
+        if (mapDialogRef && typeof mapDialogRef.showModal === "function" && !mapDialogRef.open) {
+            mapDialogRef.showModal();
+        }
+    };
+
+    const closeMapModal = () => {
+        setMapModalOpen(false);
+        if (mapDialogRef?.open && typeof mapDialogRef.close === "function") {
+            mapDialogRef.close();
+        }
+    };
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef, ".ba-card");
@@ -115,6 +133,130 @@ export default function DateTimezoneCalculator() {
             if (next) setSelectedTzId(next);
         }
     };
+
+    const renderWorldMapSvg = (ariaLabel: string, widthStyle: string) => (
+        <svg
+            viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
+            role="img"
+            aria-label={ariaLabel}
+            style={{
+                width: widthStyle,
+                height: "auto",
+                display: "block",
+                "border-radius": "var(--ba-radius-sm)",
+                "background-color": "var(--ba-surface)",
+            }}
+        >
+            {/* Parallels (Latitude lines) */}
+            <For each={MAP_PARALLELS}>
+                {(lat) => {
+                    const y = ((90 - lat) / 180) * MAP_HEIGHT;
+                    const isEq = lat === 0;
+                    return (
+                        <line
+                            x1="0"
+                            y1={y}
+                            x2={MAP_WIDTH}
+                            y2={y}
+                            stroke={isEq ? "var(--ba-border-strong)" : "var(--ba-border)"}
+                            stroke-width={isEq ? "1.1" : "0.7"}
+                            stroke-dasharray={isEq ? "5 3" : "2 4"}
+                        />
+                    );
+                }}
+            </For>
+            {/* Meridians (Longitude lines) */}
+            <For each={MAP_MERIDIANS}>
+                {(lon) => {
+                    const x = ((lon + 180) / 360) * MAP_WIDTH;
+                    const isPrime = lon === 0;
+                    const label = lon === 0 ? "0°" : lon > 0 ? `${lon}°E` : `${Math.abs(lon)}°W`;
+                    return (
+                        <g>
+                            <line
+                                x1={x}
+                                y1="0"
+                                x2={x}
+                                y2={MAP_HEIGHT}
+                                stroke={isPrime ? "var(--ba-primary)" : "var(--ba-border)"}
+                                stroke-width={isPrime ? "1.3" : "0.7"}
+                                stroke-dasharray={isPrime ? "5 3" : "2 4"}
+                            />
+                            <text
+                                x={x}
+                                y={MAP_HEIGHT - 5}
+                                text-anchor="middle"
+                                font-size="9"
+                                font-weight={isPrime ? "700" : "500"}
+                                fill={isPrime ? "var(--ba-primary)" : "var(--ba-text-muted)"}
+                            >
+                                {label}
+                            </text>
+                        </g>
+                    );
+                }}
+            </For>
+            {/* Japan Standard Meridian (135°E) & Date Line (±180°) */}
+            <line
+                x1="630"
+                y1="0"
+                x2="630"
+                y2={MAP_HEIGHT}
+                stroke="var(--ba-primary)"
+                stroke-width="1"
+                stroke-dasharray="3 3"
+                opacity="0.7"
+            />
+            <text x="630" y="11" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--ba-primary)">
+                135°E
+            </text>
+            <line x1="2" y1="0" x2="2" y2={MAP_HEIGHT} stroke="var(--ba-border-strong)" stroke-width="1" stroke-dasharray="4 4" />
+            <line x1="718" y1="0" x2="718" y2={MAP_HEIGHT} stroke="var(--ba-border-strong)" stroke-width="1" stroke-dasharray="4 4" />
+            <For each={WORLD_CONTINENT_PATHS}>
+                {(d) => (
+                    <path
+                        d={d}
+                        fill="var(--ba-surface-3)"
+                        stroke="var(--ba-border-strong)"
+                        stroke-width="1.2"
+                    />
+                )}
+            </For>
+            <For each={timezoneList()}>
+                {(tz) => {
+                    const isSelected = () => selectedTimezone()?.id === tz.id;
+                    return (
+                        <g
+                            style={{ cursor: "pointer" }}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedTzId(tz.id);
+                            }}
+                        >
+                            <circle
+                                cx={tz.mapX}
+                                cy={tz.mapY}
+                                r={isSelected() ? 8 : 5}
+                                fill={isSelected() ? "var(--ba-primary)" : "var(--ba-text)"}
+                                stroke="var(--ba-surface)"
+                                stroke-width="2"
+                            />
+                            <text
+                                x={tz.mapX}
+                                y={Math.max(16, tz.mapY - 10)}
+                                text-anchor="middle"
+                                font-size="11"
+                                font-weight="700"
+                                fill="var(--ba-text)"
+                            >
+                                {tz.shortTime}
+                            </text>
+                        </g>
+                    );
+                }}
+            </For>
+        </svg>
+    );
 
     return (
         <SimpleToolLayout
@@ -193,127 +335,116 @@ export default function DateTimezoneCalculator() {
                                         border: "1px solid var(--ba-border)",
                                         padding: "0.5rem",
                                         overflow: "hidden",
+                                        cursor: "zoom-in",
                                     }}
+                                    onClick={openMapModal}
                                 >
-                                    <svg
-                                        viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
-                                        role="img"
-                                        aria-label="世界タイムゾーン地図"
+                                    <div
                                         style={{
-                                            width: "100%",
-                                            height: "auto",
-                                            display: "block",
-                                            "border-radius": "var(--ba-radius-sm)",
-                                            "background-color": "var(--ba-surface)",
+                                            display: "flex",
+                                            "align-items": "center",
+                                            "justify-content": "space-between",
+                                            "margin-bottom": "0.35rem",
+                                            "padding-inline": "0.25rem",
                                         }}
                                     >
-                                        {/* Parallels (Latitude lines) */}
-                                        <For each={MAP_PARALLELS}>
-                                            {(lat) => {
-                                                const y = ((90 - lat) / 180) * MAP_HEIGHT;
-                                                const isEq = lat === 0;
-                                                return (
-                                                    <line
-                                                        x1="0"
-                                                        y1={y}
-                                                        x2={MAP_WIDTH}
-                                                        y2={y}
-                                                        stroke={isEq ? "var(--ba-border-strong)" : "var(--ba-border)"}
-                                                        stroke-width={isEq ? "1.1" : "0.7"}
-                                                        stroke-dasharray={isEq ? "5 3" : "2 4"}
-                                                    />
-                                                );
+                                        <span class="text-xs" style={{ color: "var(--ba-text-muted)" }}>
+                                            地図タップで拡大 / ピン選択で時刻表示
+                                        </span>
+                                        <button
+                                            type="button"
+                                            class="ba-btn ba-btn--xs ba-btn--outline"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                openMapModal();
                                             }}
-                                        </For>
-                                        {/* Meridians (Longitude lines) */}
-                                        <For each={MAP_MERIDIANS}>
-                                            {(lon) => {
-                                                const x = ((lon + 180) / 360) * MAP_WIDTH;
-                                                const isPrime = lon === 0;
-                                                const label = lon === 0 ? "0°" : lon > 0 ? `${lon}°E` : `${Math.abs(lon)}°W`;
-                                                return (
-                                                    <g>
-                                                        <line
-                                                            x1={x}
-                                                            y1="0"
-                                                            x2={x}
-                                                            y2={MAP_HEIGHT}
-                                                            stroke={isPrime ? "var(--ba-primary)" : "var(--ba-border)"}
-                                                            stroke-width={isPrime ? "1.3" : "0.7"}
-                                                            stroke-dasharray={isPrime ? "5 3" : "2 4"}
-                                                        />
-                                                        <text
-                                                            x={x}
-                                                            y={MAP_HEIGHT - 5}
-                                                            text-anchor="middle"
-                                                            font-size="9"
-                                                            font-weight={isPrime ? "700" : "500"}
-                                                            fill={isPrime ? "var(--ba-primary)" : "var(--ba-text-muted)"}
-                                                        >
-                                                            {label}
-                                                        </text>
-                                                    </g>
-                                                );
-                                            }}
-                                        </For>
-                                        {/* Japan Standard Meridian (135°E) & Date Line (±180°) */}
-                                        <line
-                                            x1="630"
-                                            y1="0"
-                                            x2="630"
-                                            y2={MAP_HEIGHT}
-                                            stroke="var(--ba-primary)"
-                                            stroke-width="1"
-                                            stroke-dasharray="3 3"
-                                            opacity="0.7"
-                                        />
-                                        <text x="630" y="11" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--ba-primary)">
-                                            135°E
-                                        </text>
-                                        <line x1="2" y1="0" x2="2" y2={MAP_HEIGHT} stroke="var(--ba-border-strong)" stroke-width="1" stroke-dasharray="4 4" />
-                                        <line x1="718" y1="0" x2="718" y2={MAP_HEIGHT} stroke="var(--ba-border-strong)" stroke-width="1" stroke-dasharray="4 4" />
-                                        <For each={WORLD_CONTINENT_PATHS}>
-                                            {(d) => (
-                                                <path
-                                                    d={d}
-                                                    fill="var(--ba-surface-3)"
-                                                    stroke="var(--ba-border-strong)"
-                                                    stroke-width="1.2"
-                                                />
-                                            )}
-                                        </For>
-                                        <For each={timezoneList()}>
-                                            {(tz) => {
-                                                const isSelected = () => selectedTimezone()?.id === tz.id;
-                                                return (
-                                                    <g
-                                                        style={{ cursor: "pointer" }}
-                                                        onClick={() => setSelectedTzId(tz.id)}
-                                                    >
-                                                        <circle
-                                                            cx={tz.mapX}
-                                                            cy={tz.mapY}
-                                                            r={isSelected() ? 8 : 5}
-                                                            fill={isSelected() ? "var(--ba-primary)" : "var(--ba-text)"}
-                                                            stroke="var(--ba-surface)"
-                                                            stroke-width="2"
-                                                        />
-                                                        <text
-                                                            x={tz.mapX}
-                                                            y={Math.max(16, tz.mapY - 10)}
-                                                            text-anchor="middle"
-                                                            font-size="11"
-                                                            font-weight="700"
-                                                            fill="var(--ba-text)"
-                                                        >
-                                                            {tz.shortTime}
-                                                        </text>
-                                                    </g>
-                                                );
-                                            }}
-                                        </For>
-                                    </svg>
+                                        >
+                                            地図を拡大
+                                        </button>
+                                    </div>
+                                    {renderWorldMapSvg("世界タイムゾーン地図", "100%")}
                                 </div>
+
+                                <dialog
+                                    ref={mapDialogRef}
+                                    aria-label="世界タイムゾーン地図の拡大表示"
+                                    open={mapModalOpen()}
+                                    onClose={() => setMapModalOpen(false)}
+                                    onClick={(e) => {
+                                        if (e.target === mapDialogRef) closeMapModal();
+                                    }}
+                                    style={{
+                                        margin: "auto",
+                                        width: "min(96vw, 1120px)",
+                                        "max-width": "96vw",
+                                        "border-radius": "var(--ba-radius)",
+                                        border: "1px solid var(--ba-border-strong)",
+                                        "background-color": "var(--ba-surface)",
+                                        color: "var(--ba-text)",
+                                        padding: "1rem",
+                                    }}
+                                >
+                                    <div style={{ display: "flex", "flex-direction": "column", gap: "0.75rem" }}>
+                                        <div
+                                            style={{
+                                                display: "flex",
+                                                "align-items": "center",
+                                                "justify-content": "space-between",
+                                                "flex-wrap": "wrap",
+                                                gap: "0.5rem",
+                                            }}
+                                        >
+                                            <span class="text-sm font-bold">世界タイムゾーン地図</span>
+                                            <div class="ba-flex ba-items-center ba-gap-1.5" role="group" aria-label="地図拡大倍率">
+                                                {[100, 150, 200].map((pct) => (
+                                                    <button
+                                                        type="button"
+                                                        class={`ba-btn ba-btn--xs ${mapZoomPercent() === pct ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                                        onClick={() => setMapZoomPercent(pct)}
+                                                    >
+                                                        {pct / 100}x
+                                                    </button>
+                                                ))}
+                                                <button
+                                                    type="button"
+                                                    class="ba-btn ba-btn--xs ba-btn--outline"
+                                                    onClick={closeMapModal}
+                                                >
+                                                    閉じる
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div
+                                            style={{
+                                                overflow: "auto",
+                                                "max-height": "72vh",
+                                                "border-radius": "var(--ba-radius-sm)",
+                                                border: "1px solid var(--ba-border)",
+                                            }}
+                                        >
+                                            {renderWorldMapSvg("拡大世界タイムゾーン地図", `${mapZoomPercent()}%`)}
+                                        </div>
+                                        <Show when={selectedTimezone()}>
+                                            {(sel) => (
+                                                <div
+                                                    style={{
+                                                        padding: "0.6rem 0.8rem",
+                                                        "border-radius": "var(--ba-radius-sm)",
+                                                        "background-color": "var(--ba-surface-2)",
+                                                        border: "1px solid var(--ba-primary)",
+                                                        display: "flex",
+                                                        "align-items": "center",
+                                                        "justify-content": "space-between",
+                                                        gap: "0.5rem",
+                                                    }}
+                                                >
+                                                    <span class="text-xs font-bold">{sel().label} ({sel().offsetLabel})</span>
+                                                    <span class="font-mono text-xs font-black">{sel().formatted}</span>
+                                                </div>
+                                            )}
+                                        </Show>
+                                    </div>
+                                </dialog>
 
                                 <Show when={selectedTimezone()}>
                                     {(sel) => (
