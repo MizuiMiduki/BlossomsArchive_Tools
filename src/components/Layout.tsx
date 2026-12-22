@@ -1,5 +1,6 @@
 // src/components/Layout.tsx
 import { For, Show, createEffect, createMemo, createSignal, lazy, onSettled } from "solid-js";
+import { recordRecentToolPath } from "../utils/recentTools";
 import type { JSX } from "@solidjs/web";
 import { useLocation, useNavigate } from "@solidjs/router";
 import { Link, Meta, Title } from "@solidjs/meta";
@@ -202,6 +203,13 @@ export default function Layout(props: LayoutProps) {
             adStyleObserver?.disconnect();
         };
     });
+
+    createEffect(
+        () => location.pathname,
+        (path) => {
+            recordRecentToolPath(path);
+        },
+    );
 
     createEffect(
         () => isPcMenuOpen(),

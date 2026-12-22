@@ -18,6 +18,7 @@ import {
     type ImageEffectId,
 } from "../utils/imageAnimationEffects";
 import { downloadBlobAsFile } from "../utils/snsShare";
+import { attachImagePasteListener } from "../utils/pasteImage";
 
 type GifToolTab = "create" | "effect" | "split";
 
@@ -71,7 +72,17 @@ export default function GifMaker() {
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef, ".ba-card");
-        return () => revokeAllUrls();
+        const detachPaste = attachImagePasteListener((files) => {
+            if (activeTab() === "effect" && files[0]) {
+                setEffectImage(files[0]);
+            } else if (activeTab() === "create" && files.length > 0) {
+                setSourceImages((prev) => [...prev, ...files]);
+            }
+        });
+        return () => {
+            detachPaste();
+            revokeAllUrls();
+        };
     });
 
     const loadImageElement = (file: File): Promise<HTMLImageElement> =>

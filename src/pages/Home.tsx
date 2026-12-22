@@ -5,6 +5,7 @@ import AdSense from "../components/AdSense";
 import ToolIcon from "../components/ToolIcon";
 import { playPageEntrance } from "../utils/animations";
 import { getFavorites, toggleFavorite } from "../utils/favorites";
+import { getRecentToolPaths } from "../utils/recentTools";
 import {
     CATEGORIES,
     TOOL_CATEGORIES_CONFIG,
@@ -43,6 +44,20 @@ export default function Home() {
             : "";
     const [searchQuery, setSearchQuery] = createSignal(initialQuery);
     const [selectedCategory, setSelectedCategory] = createSignal<ToolCategoryId>("all");
+    const [recentPaths, setRecentPaths] = createSignal<string[]>([]);
+
+    const recentRoutes = createMemo(() => {
+        const paths = recentPaths();
+        if (paths.length === 0) return [];
+        const byPath = new Map(routes.map((r) => [r.path, r]));
+        return paths
+            .map((p) => byPath.get(p))
+            .filter((r): r is Route => r !== undefined && !r.hidden && r.path !== "/");
+    });
+
+    onSettled(() => {
+        setRecentPaths(getRecentToolPaths());
+    });
 
     const availableRoutes = createMemo(() =>
         routes.filter((r) => r.path !== "/" && !r.hidden)
@@ -201,6 +216,31 @@ export default function Home() {
                     </div>
                 </div>
             </header>
+
+            <Show when={recentRoutes().length > 0 && !searchQuery().trim()}>
+                <section aria-label="最近使ったツール" class="ba-flex ba-items-center ba-gap-2 ba-scroll-x" style={{ "margin-bottom": "0.5rem" }}>
+                    <span class="ba-text-xs ba-font-bold ba-text-muted ba-shrink-0">最近使ったツール:</span>
+                    <For each={recentRoutes()}>
+                        {(r) => {
+                            const localized = () => getLocalizedRouteMeta(r.path, currentLocale());
+                            const href = () => {
+                                const p = getPathWithLocale(r.path, currentLocale());
+                                return p === "/" ? "/" : `${p}/`;
+                            };
+                            return (
+                                <a
+                                    href={href()}
+                                    aria-label={`最近使ったツール: ${localized().title || r.title}`}
+                                    class="ba-btn ba-btn--xs ba-btn--outline ba-btn--pill ba-shrink-0"
+                                >
+                                    <ToolIcon name={getToolIcon(r.path)} class="ba-icon-xs" />
+                                    <span>{localized().title || r.title}</span>
+                                </a>
+                            );
+                        }}
+                    </For>
+                </section>
+            </Show>
 
             {/* カテゴリ切り替えフィルター */}
             <div class="ba-flex ba-items-center ba-gap-2 ba-scroll-x" role="tablist" aria-label="ツールカテゴリ">

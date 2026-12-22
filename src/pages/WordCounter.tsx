@@ -1,8 +1,9 @@
-import { createSignal, createMemo, onSettled, Show } from "solid-js";
+import { createSignal, createMemo, onSettled, Show, For } from "solid-js";
 import AdSense from "../components/AdSense";
 import BudouX from "../components/BudouX";
 import { playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
+import { analyzeJapaneseWriting } from "../utils/writingChecker";
 
 export default function WordCounter() {
     const { title, description } = usePageI18n("/word-counter", {
@@ -13,6 +14,7 @@ export default function WordCounter() {
     let containerRef: HTMLDivElement | undefined;
     const [text, setText] = createSignal("");
     const [readingSpeed, setReadingSpeed] = createSignal<number>(500); // 1分あたりの文字数 (標準500字)
+    const writingAnalysis = createMemo(() => analyzeJapaneseWriting(text()));
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef, ".ba-card");
@@ -259,6 +261,51 @@ export default function WordCounter() {
                                 </div>
                             </div>
                         </div>
+
+                        {/* 文章校正・表記ゆれチェック統合パネル */}
+                        <details class="ba-details">
+                            <summary class="ba-text-xs ba-font-bold">
+                                文章校正・表記ゆれチェック（{writingAnalysis().issues.length}件の指摘）
+                            </summary>
+                            <div class="ba-stack-2" style={{ "margin-top": "0.65rem" }}>
+                                <div class="ba-text-xs ba-text-muted">
+                                    です/ます調: {writingAnalysis().desuMasuCount}文 ／ だ/である調: {writingAnalysis().daDearuCount}文
+                                </div>
+                                <Show
+                                    when={writingAnalysis().issues.length > 0}
+                                    fallback={
+                                        <p class="ba-text-xs" style={{ color: "var(--ba-text-muted)", margin: 0 }}>
+                                            表記ゆれや文体混在は見つかりませんでした。
+                                        </p>
+                                    }
+                                >
+                                    <For each={writingAnalysis().issues}>
+                                        {(issue) => (
+                                            <div
+                                                style={{
+                                                    padding: "0.5rem 0.65rem",
+                                                    "border-radius": "var(--ba-radius-sm)",
+                                                    "background-color": "var(--ba-surface)",
+                                                    border: "1px solid var(--ba-border)",
+                                                }}
+                                            >
+                                                <div class="ba-text-xs ba-font-bold">
+                                                    {issue.category}: {issue.message}
+                                                </div>
+                                                <Show when={issue.examples.length > 0}>
+                                                    <div class="ba-text-xs ba-text-muted">
+                                                        例: {issue.examples.join(", ")}
+                                                    </div>
+                                                </Show>
+                                            </div>
+                                        )}
+                                    </For>
+                                </Show>
+                                <a href="/writing-checker/" class="ba-btn ba-btn--xs ba-btn--outline">
+                                    詳細な文章チェック画面を開く
+                                </a>
+                            </div>
+                        </details>
                     </div>
                 </div>
             </div>

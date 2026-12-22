@@ -4,6 +4,7 @@ import ToolIcon from "../components/ToolIcon";
 import { usePageI18n } from "../i18n/index";
 import { playPageEntrance } from "../utils/animations";
 import { downloadBlobAsFile } from "../utils/snsShare";
+import { attachImagePasteListener } from "../utils/pasteImage";
 import {
     ASPECT_RATIO_PRESETS,
     PADDING_COLOR_PRESETS,
@@ -78,7 +79,11 @@ export default function ImagePadding() {
         if (containerRef) {
             playPageEntrance(containerRef, ".ba-card");
         }
+        const detachPaste = attachImagePasteListener((files) => {
+            if (files[0]) loadImageFile(files[0]);
+        });
         return () => {
+            detachPaste();
             if (activeObjectUrl.startsWith("blob:")) {
                 URL.revokeObjectURL(activeObjectUrl);
                 activeObjectUrl = "";

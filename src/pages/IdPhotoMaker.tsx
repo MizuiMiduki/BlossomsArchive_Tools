@@ -4,6 +4,7 @@ import ToolIcon from "../components/ToolIcon";
 import { animatePop, playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
 import { buildSnsShareLinks, downloadBlobAsFile } from "../utils/snsShare";
+import { attachImagePasteListener } from "../utils/pasteImage";
 import {
     ID_PHOTO_PRESETS,
     ID_PHOTO_BG_COLORS,
@@ -66,7 +67,12 @@ export default function IdPhotoMaker() {
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef, ".ba-card");
-        return () => {};
+        const detachPaste = attachImagePasteListener((files) => {
+            if (files[0]) void handleFileSelected(files[0]);
+        });
+        return () => {
+            detachPaste();
+        };
     });
 
     const renderPreview = (params: {

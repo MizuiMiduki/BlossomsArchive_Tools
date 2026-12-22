@@ -4,6 +4,7 @@ import ToolIcon from "../components/ToolIcon";
 import { usePageI18n } from "../i18n/index";
 import { playPageEntrance } from "../utils/animations";
 import { downloadBlobAsFile } from "../utils/snsShare";
+import { attachImagePasteListener } from "../utils/pasteImage";
 import {
     MOCKUP_ASPECT_RATIOS,
     MOCKUP_BG_PRESETS,
@@ -71,7 +72,11 @@ export default function ScreenshotMockup() {
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef, ".ba-card");
+        const detachPaste = attachImagePasteListener((files) => {
+            if (files[0]) loadImage(files[0]);
+        });
         return () => {
+            detachPaste();
             if (activeUrl.startsWith("blob:")) URL.revokeObjectURL(activeUrl);
         };
     });

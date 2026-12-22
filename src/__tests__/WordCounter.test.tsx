@@ -36,4 +36,12 @@ describe("WordCounter Component", () => {
 
         expect(textarea.value).toBe("");
     });
+
+    it("統合された文章校正・表記ゆれチェックがリアルタイムに検出されること", () => {
+        render(() => <WordCounter />);
+        const textarea = screen.getByLabelText("文字数カウント対象テキスト");
+        fireEvent.input(textarea, { target: { value: "これは見れるテストです。あれはテストだ。" } });
+        expect(screen.getByText(/文章校正・表記ゆれチェック/)).toBeInTheDocument();
+        expect(screen.getByText(/です\/ます調:/)).toBeInTheDocument();
+    });
 });

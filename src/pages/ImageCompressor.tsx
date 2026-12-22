@@ -4,6 +4,7 @@ import ToolIcon from "../components/ToolIcon";
 import { animatePop, playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
 import { buildSnsShareLinks, downloadBlobAsFile } from "../utils/snsShare";
+import { attachImagePasteListener } from "../utils/pasteImage";
 import {
     TARGET_SIZE_PRESETS,
     parseTargetBytes,
@@ -122,7 +123,11 @@ export default function ImageCompressor() {
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef, ".ba-card");
+        const detachPaste = attachImagePasteListener((files) => {
+            handleFilesSelected(files);
+        });
         return () => {
+            detachPaste();
             revokeResultUrls(results());
         };
     });
