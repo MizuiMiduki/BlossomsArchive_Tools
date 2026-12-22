@@ -10,9 +10,16 @@ import {
     parseGifFrames,
 } from "../utils/gifMaker";
 import type { GifFrameInput } from "../utils/gifEncoder";
+import {
+    IMAGE_EFFECT_PRESETS,
+    generateAnimatedEffectGif,
+    type EffectIntensity,
+    type EffectSpeed,
+    type ImageEffectId,
+} from "../utils/imageAnimationEffects";
 import { downloadBlobAsFile } from "../utils/snsShare";
 
-type GifToolTab = "create" | "split";
+type GifToolTab = "create" | "effect" | "split";
 
 interface SplitFrameItem {
     index: number;
@@ -30,6 +37,7 @@ export default function GifMaker() {
 
     let containerRef: HTMLDivElement | undefined;
     let imageFilesInputRef: HTMLInputElement | undefined;
+    let effectImageInputRef: HTMLInputElement | undefined;
     let gifFileInputRef: HTMLInputElement | undefined;
     let activeUrls: string[] = [];
 
@@ -47,6 +55,10 @@ export default function GifMaker() {
 
     const [activeTab, setActiveTab] = createSignal<GifToolTab>("create");
     const [sourceImages, setSourceImages] = createSignal<File[]>([]);
+    const [effectImage, setEffectImage] = createSignal<File | null>(null);
+    const [effectId, setEffectId] = createSignal<ImageEffectId>("sparkle");
+    const [effectIntensity, setEffectIntensity] = createSignal<EffectIntensity>("normal");
+    const [effectSpeed, setEffectSpeed] = createSignal<EffectSpeed>("normal");
     const [maxSize, setMaxSize] = createSignal(480);
     const [delayMs, setDelayMs] = createSignal(180);
     const [loopInfinite, setLoopInfinite] = createSignal(true);
@@ -128,6 +140,43 @@ export default function GifMaker() {
         }
     };
 
+    const handleCreateEffectGif = async () => {
+        const file = effectImage();
+        if (!file || isProcessing()) return;
+        setErrorMessage("");
+        setIsProcessing(true);
+        setStatusMessage("静止画にエフェクトアニメーションを合成しています...");
+
+        try {
+            const img = await loadImageElement(file);
+            const blob = generateAnimatedEffectGif(
+                img,
+                img.naturalWidth || 320,
+                img.naturalHeight || 320,
+                {
+                    effect: effectId(),
+                    maxSize: maxSize(),
+                    intensity: effectIntensity(),
+                    speed: effectSpeed(),
+                    frameCount: 14,
+                },
+            );
+            const url = registerUrl(URL.createObjectURL(blob));
+            setGeneratedGifBlob(blob);
+            setGeneratedGifUrl(url);
+            setStatusMessage(
+                `エフェクトGIFを作成しました（${(blob.size / 1024).toFixed(1)} KB）`,
+            );
+        } catch (err) {
+            setErrorMessage(
+                err instanceof Error ? err.message : "エフェクトGIF作成中にエラーが発生しました。",
+            );
+            setStatusMessage("");
+        } finally {
+            setIsProcessing(false);
+        }
+    };
+
     const handleSplitGifFile = async (file: File) => {
         if (isProcessing()) return;
         setErrorMessage("");
@@ -184,7 +233,7 @@ export default function GifMaker() {
                 <section class="ba-card" aria-label="プレビューと保存">
                     <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "0.9rem" }}>
                         <h2 class="ba-text-base ba-font-semibold">
-                            {activeTab() === "create" ? "作成されたGIF" : "抽出されたフレーム"}
+                            {activeTab() === "split" ? "抽出されたフレーム" : "作成されたGIF"}
                         </h2>
 
                         <Show when={errorMessage()}>
@@ -194,7 +243,7 @@ export default function GifMaker() {
                             <div role="status" class="ba-alert ba-alert--info">{statusMessage()}</div>
                         </Show>
 
-                        <Show when={activeTab() === "create"}>
+                        <Show when={activeTab() !== "split"}>
                             <Show
                                 when={generatedGifUrl()}
                                 fallback={
@@ -317,6 +366,13 @@ export default function GifMaker() {
                             </button>
                             <button
                                 type="button"
+                                class={`ba-tab flex-1 ${activeTab() === "effect" ? "is-active" : ""}`}
+                                onClick={() => setActiveTab("effect")}
+                            >
+                                静止画エフェクト
+                            </button>
+                            <button
+                                type="button"
                                 class={`ba-tab flex-1 ${activeTab() === "split" ? "is-active" : ""}`}
                                 onClick={() => setActiveTab("split")}
                             >
@@ -396,6 +452,94 @@ export default function GifMaker() {
                                 onClick={() => void handleCreateGif()}
                             >
                                 {isProcessing() ? "GIF作成中..." : "GIFアニメを作成"}
+                            </button>
+                        </Show>
+
+                        <Show when={activeTab() === "effect"}>
+                            <input
+                                ref={effectImageInputRef}
+                                type="file"
+                                accept="image/*"
+                                aria-label="エフェクトを付ける静止画を選択"
+                                style={{ display: "none" }}
+                                onChange={(e) => {
+                                    const f = e.currentTarget.files?.[0];
+                                    if (f) setEffectImage(f);
+                                    e.currentTarget.value = "";
+                                }}
+                            />
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn--outline ba-w-full"
+                                onClick={() => effectImageInputRef?.click()}
+                            >
+                                {effectImage()
+                                    ? `${effectImage()!.name} を選択中（変更）`
+                                    : "静止画を1枚選択（PNG / JPG / WebP）"}
+                            </button>
+
+                            <div class="space-y-2">
+                                <div class="text-xs font-bold">アニメーションエフェクト</div>
+                                <div class="ba-flex ba-flex-wrap ba-gap-1.5" role="group" aria-label="アニメーションエフェクト">
+                                    <For each={IMAGE_EFFECT_PRESETS}>
+                                        {(eff) => (
+                                            <button
+                                                type="button"
+                                                class={`ba-btn ba-btn--sm ${effectId() === eff.id ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                                onClick={() => setEffectId(eff.id)}
+                                            >
+                                                {eff.label}
+                                            </button>
+                                        )}
+                                    </For>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <div class="text-xs font-bold">演出の強さ・量</div>
+                                <div class="ba-flex ba-gap-1.5" role="group" aria-label="演出の強さ">
+                                    {([
+                                        { id: "subtle", label: "控えめ" },
+                                        { id: "normal", label: "標準" },
+                                        { id: "rich", label: "華やか" },
+                                    ] as const).map((lv) => (
+                                        <button
+                                            type="button"
+                                            class={`ba-btn ba-btn--xs ${effectIntensity() === lv.id ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                            onClick={() => setEffectIntensity(lv.id)}
+                                        >
+                                            {lv.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <div class="text-xs font-bold">アニメーション速度</div>
+                                <div class="ba-flex ba-gap-1.5" role="group" aria-label="アニメーション速度">
+                                    {([
+                                        { id: "slow", label: "ゆっくり" },
+                                        { id: "normal", label: "標準速度" },
+                                        { id: "fast", label: "速め" },
+                                    ] as const).map((sp) => (
+                                        <button
+                                            type="button"
+                                            class={`ba-btn ba-btn--xs ${effectSpeed() === sp.id ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                            onClick={() => setEffectSpeed(sp.id)}
+                                        >
+                                            {sp.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn--primary ba-btn--lg ba-w-full"
+                                disabled={!effectImage() || isProcessing()}
+                                onClick={() => void handleCreateEffectGif()}
+                            >
+                                {isProcessing() ? "GIF作成中..." : "エフェクトGIFを作成"}
                             </button>
                         </Show>
 

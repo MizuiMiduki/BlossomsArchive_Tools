@@ -1,4 +1,3 @@
-import { PDFDocument } from "pdf-lib";
 import { loadPdfJs } from "./pdfStudio";
 
 export type PdfCompressionPresetId = "light" | "balanced" | "high";
@@ -77,6 +76,7 @@ export async function packJpegPagesIntoPdf(
         heightPt: number;
     }>,
 ): Promise<Uint8Array> {
+    const { PDFDocument } = await import("pdf-lib");
     const outDoc = await PDFDocument.create();
     for (const pageData of pages) {
         const image = await outDoc.embedJpg(pageData.jpegBytes);

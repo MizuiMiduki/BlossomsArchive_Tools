@@ -17,4 +17,21 @@ describe("GifMaker Page", () => {
         expect(splitTab).toHaveClass("is-active");
         expect(screen.getByRole("button", { name: "GIFファイルを選択してコマ抜き" })).toBeInTheDocument();
     });
+
+    it("静止画エフェクトタブに切り替えてエフェクト・強さ・速度を選択できること", () => {
+        render(() => <GifMaker />);
+        const effectTab = screen.getByRole("button", { name: "静止画エフェクト" });
+        fireEvent.click(effectTab);
+        expect(effectTab).toHaveClass("is-active");
+
+        const sakuraBtn = screen.getByRole("button", { name: "桜吹雪" });
+        fireEvent.click(sakuraBtn);
+        expect(sakuraBtn).toHaveClass("ba-btn--primary");
+
+        const richBtn = screen.getByRole("button", { name: "華やか" });
+        fireEvent.click(richBtn);
+        expect(richBtn).toHaveClass("ba-btn--primary");
+
+        expect(screen.getByRole("button", { name: "エフェクトGIFを作成" })).toBeInTheDocument();
+    });
 });

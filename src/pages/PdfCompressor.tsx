@@ -10,7 +10,6 @@ import {
     clampPdfDpi,
     clampPdfQuality,
     buildCompressedPdfFileName,
-    compressPdfBytes,
     type PdfCompressionPresetId,
 } from "../utils/pdfCompressor";
 
@@ -78,6 +77,7 @@ export default function PdfCompressor() {
         setStatusMessage("PDFを解析して圧縮しています...");
 
         try {
+            const { compressPdfBytes } = await import("../utils/pdfCompressor");
             const buf = new Uint8Array(await file.arrayBuffer());
             const result = await compressPdfBytes(buf, {
                 dpi: clampPdfDpi(dpi()),
