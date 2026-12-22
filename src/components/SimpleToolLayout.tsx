@@ -1,13 +1,16 @@
-import { For, Show } from "solid-js";
+import { For, Show, createMemo } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import AdSense from "./AdSense";
 import BudouX from "./BudouX";
+import { getRelatedTools } from "../utils/relatedTools";
 import type { SnsShareLink } from "../utils/snsShare";
 
 export interface SimpleToolLayoutProps {
     containerRef?: (el: HTMLDivElement) => void;
     title: string;
     description: string;
+    /** Optional explicit route path for related-tool matching */
+    toolPath?: string;
     /** Left / top column: preview, primary action, status, share */
     preview: JSX.Element;
     /** Right / bottom column: simple one-tap controls & collapsible advanced details */
@@ -20,6 +23,12 @@ export interface SimpleToolLayoutProps {
  * 共通のシンプル2カラムツールレイアウト（PC: 左プレビュー＆保存 / 右かんたん操作、SP: 縦積み）
  */
 export function SimpleToolLayout(props: SimpleToolLayoutProps) {
+    const relatedTools = createMemo(() => {
+        const path =
+            props.toolPath ||
+            (typeof window !== "undefined" ? window.location.pathname : "/");
+        return getRelatedTools(path, 4);
+    });
     return (
         <div ref={props.containerRef} class="ba-page-container">
             <header class="ba-page-header">
@@ -54,6 +63,97 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
             <div class="mt-8">
                 <AdSense />
             </div>
+
+            <Show when={relatedTools().length > 0}>
+                <section
+                    aria-label="関連ツール"
+                    style={{ "margin-top": "2rem", display: "flex", "flex-direction": "column", gap: "0.75rem" }}
+                >
+                    <h2 class="ba-text-base ba-font-semibold">あわせて使える関連ツール</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <For each={relatedTools()}>
+                            {(tool) => (
+                                <a
+                                    href={tool.path}
+                                    class="ba-card"
+                                    style={{
+                                        padding: "0.85rem 1rem",
+                                        display: "flex",
+                                        "flex-direction": "column",
+                                        gap: "0.35rem",
+                                        "text-decoration": "none",
+                                    }}
+                                >
+                                    <span class="text-sm font-bold">{tool.title}</span>
+                                    <span
+                                        class="text-xs"
+                                        style={{
+                                            color: "var(--ba-text-muted)",
+                                            display: "-webkit-box",
+                                            "-webkit-line-clamp": "2",
+                                            "-webkit-box-orient": "vertical",
+                                            overflow: "hidden",
+                                        }}
+                                    >
+                                        {tool.description}
+                                    </span>
+                                </a>
+                            )}
+                        </For>
+                    </div>
+                </section>
+            </Show>
+
+            <section
+                class="ba-card"
+                aria-label="よくある質問"
+                style={{ "margin-top": "1.5rem" }}
+            >
+                <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "0.75rem" }}>
+                    <h2 class="ba-text-base ba-font-semibold">よくある質問（FAQ）</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div
+                            style={{
+                                padding: "0.75rem",
+                                "border-radius": "var(--ba-radius-sm)",
+                                "background-color": "var(--ba-surface-2)",
+                                border: "1px solid var(--ba-border)",
+                            }}
+                        >
+                            <div class="text-xs font-bold mb-1">データは外部に送信されますか？</div>
+                            <p class="text-xs" style={{ color: "var(--ba-text-muted)" }}>
+                                いいえ。画像・音声・テキスト処理はすべてブラウザ内で完結し、サーバーへ送信・保存されません。
+                            </p>
+                        </div>
+                        <div
+                            style={{
+                                padding: "0.75rem",
+                                "border-radius": "var(--ba-radius-sm)",
+                                "background-color": "var(--ba-surface-2)",
+                                border: "1px solid var(--ba-border)",
+                            }}
+                        >
+                            <div class="text-xs font-bold mb-1">無料で登録なしで使えますか？</div>
+                            <p class="text-xs" style={{ color: "var(--ba-text-muted)" }}>
+                                はい。アカウント登録やログイン不要で、個人・商用を問わず完全無料でご利用いただけます。
+                            </p>
+                        </div>
+                        <div
+                            style={{
+                                padding: "0.75rem",
+                                "border-radius": "var(--ba-radius-sm)",
+                                "background-color": "var(--ba-surface-2)",
+                                border: "1px solid var(--ba-border)",
+                            }}
+                        >
+                            <div class="text-xs font-bold mb-1">スマホやタブレットでも使えますか？</div>
+                            <p class="text-xs" style={{ color: "var(--ba-text-muted)" }}>
+                                はい。PC・iPhone・Android など各種モダンブラウザの画面サイズに自動対応しています。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </div>
     );
 }

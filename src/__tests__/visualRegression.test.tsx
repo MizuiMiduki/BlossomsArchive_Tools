@@ -63,6 +63,9 @@ import SignaturePad from "../pages/SignaturePad";
 import AudioDeviceTest from "../pages/AudioDeviceTest";
 import RegexTester from "../pages/RegexTester";
 import FontPreview from "../pages/FontPreview";
+import ContrastChecker from "../pages/ContrastChecker";
+import WritingChecker from "../pages/WritingChecker";
+import ScreenTest from "../pages/ScreenTest";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -327,6 +330,21 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/font-preview",
         name: "FontPreview",
         component: FontPreview,
+    },
+    {
+        path: "/contrast-checker",
+        name: "ContrastChecker",
+        component: ContrastChecker,
+    },
+    {
+        path: "/writing-checker",
+        name: "WritingChecker",
+        component: WritingChecker,
+    },
+    {
+        path: "/screen-test",
+        name: "ScreenTest",
+        component: ScreenTest,
     },
     { path: "/privacy", name: "PrivacyPolicy", component: PrivacyPolicy },
     { path: "/credits", name: "Credits", component: Credits },

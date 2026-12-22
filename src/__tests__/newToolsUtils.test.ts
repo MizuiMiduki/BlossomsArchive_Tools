@@ -33,6 +33,14 @@ import { computeSignatureBounds } from "../utils/signaturePad";
 import { computeRmsAndPeak, clampTestFreq } from "../utils/audioDeviceTest";
 import { evaluateRegexSafe } from "../utils/regexTester";
 import { clampFontNumber } from "../utils/fontPreview";
+import { getRelatedTools } from "../utils/relatedTools";
+import {
+    autoAdjustForegroundForContrast,
+    evaluateWcagContrast,
+    getContrastRatio,
+} from "../utils/contrastChecker";
+import { analyzeJapaneseWriting } from "../utils/writingChecker";
+import { getNextScreenPatternIndex } from "../utils/screenTest";
 import {
     parseIsoDateUTC,
     formatIsoDateUTC,
@@ -220,6 +228,32 @@ describe("A1-A5 new tool utils", () => {
     it("fontPreview: フォント数値クランプが動作すること", () => {
         expect(clampFontNumber(NaN, 12, 56, 24)).toBe(24);
         expect(clampFontNumber(100, 12, 56, 24)).toBe(56);
+    });
+
+    it("relatedTools: 自ページを除外した関連ツールが返ること", () => {
+        const list = getRelatedTools("/contrast-checker", 4);
+        expect(list).toHaveLength(4);
+        expect(list.some((t) => t.path === "/contrast-checker")).toBe(false);
+    });
+
+    it("contrastChecker: WCAGコントラスト比とAA自動補正が動作すること", () => {
+        expect(getContrastRatio("#000000", "#ffffff")).toBeCloseTo(21, 1);
+        const low = evaluateWcagContrast("#94a3b8", "#ffffff");
+        expect(low.aaNormal).toBe(false);
+        const fixed = autoAdjustForegroundForContrast("#94a3b8", "#ffffff", 4.5);
+        expect(getContrastRatio(fixed, "#ffffff")).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it("writingChecker: 文体混在・全半角混在・ら抜き言葉が検出されること", () => {
+        const res = analyzeJapaneseWriting("これはテストです。だが2026年と２０２７年を見れるのだ。");
+        expect(res.issues.some((i) => i.id === "style-mix")).toBe(true);
+        expect(res.issues.some((i) => i.id === "digit-width-mix")).toBe(true);
+        expect(res.issues.some((i) => i.id === "ranuki")).toBe(true);
+    });
+
+    it("screenTest: パターンインデックスが循環すること", () => {
+        expect(getNextScreenPatternIndex(0, -1)).toBe(7);
+        expect(getNextScreenPatternIndex(7, 1)).toBe(0);
     });
 });
 

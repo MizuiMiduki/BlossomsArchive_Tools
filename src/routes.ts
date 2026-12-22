@@ -687,6 +687,30 @@ export const routes: Route[] = [
         keywords: ["フォント比較", "Webフォント", "日本語フォント", "書体確認"],
     },
     {
+        path: "/contrast-checker",
+        title: "コントラスト比・配色アクセシビリティ検証",
+        description:
+            "文字色と背景色のWCAG 2.1コントラスト比（AA/AAA基準）を即座に判定し、基準を満たす色へ1タップで自動補正できる無料Web制作・デザインツールです。",
+        applicationCategory: "DeveloperApplication",
+        keywords: ["コントラスト比", "WCAG", "アクセシビリティ", "配色チェック"],
+    },
+    {
+        path: "/writing-checker",
+        title: "文章チェック・表記ゆれ検証ツール",
+        description:
+            "です/ます調とだ/である調の混在、全角・半角数字の表記ゆれ、ら抜き言葉、文字数・読了時間をブラウザ内で自動チェックできる無料日本語校正ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["文章校正", "表記ゆれ", "ですますチェック", "ら抜き言葉", "文字数"],
+    },
+    {
+        path: "/screen-test",
+        title: "画面ドット抜け・焼き付き確認",
+        description:
+            "モニターやスマホ画面のドット抜け・輝点・黒点・有機ELの焼き付き・色ムラを全画面の単色（赤/緑/青/白/黒/グレー）や階調グラデで確認できる無料ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["ドット抜け", "液晶テスト", "焼き付き確認", "モニターチェック"],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

@@ -2374,6 +2374,120 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["сравнение шрифтов", "превью шрифта", "типографика"],
         },
     },
+    "/contrast-checker": {
+        ja: {
+            title: "コントラスト比・配色アクセシビリティ検証",
+            description:
+                "文字色と背景色のWCAG 2.1コントラスト比（AA/AAA基準）を即座に判定し、基準を満たす色へ1タップで自動補正できる無料Web制作・デザインツールです。",
+            keywords: ["コントラスト比", "WCAG", "アクセシビリティ"],
+        },
+        en: {
+            title: "WCAG Contrast Ratio Checker",
+            description:
+                "Check WCAG 2.1 AA and AAA color contrast ratios between foreground and background colors and auto-adjust colors in one click.",
+            keywords: ["contrast checker", "wcag", "accessibility colors"],
+        },
+        ko: {
+            title: "명암비·색상 접근성 검사기",
+            description:
+                "글자색과 배경색의 WCAG 2.1 명암비(AA/AAA)를 즉시 판정하고 기준을 충족하는 색상으로 원클릭 자동 보정할 수 있습니다.",
+            keywords: ["명암비 검사", "WCAG", "웹 접근성"],
+        },
+        "zh-hans": {
+            title: "WCAG 色彩对比度与无障碍检测",
+            description:
+                "即时检测文字色与背景色的 WCAG 2.1 对比度（AA/AAA标准），并支持一键自动微调为符合无障碍规范的清晰配色方案。",
+            keywords: ["对比度检测", "WCAG", "无障碍配色"],
+        },
+        "zh-hant": {
+            title: "WCAG 色彩對比度與無障礙檢測",
+            description:
+                "即時檢測文字色與背景色的 WCAG 2.1 對比度（AA/AAA標準），並支援一鍵自動微調為符合無障礙規範的清晰配色方案。",
+            keywords: ["對比度檢測", "WCAG", "無障礙配色"],
+        },
+        ru: {
+            title: "Проверка контрастности WCAG",
+            description:
+                "Проверьте коэффициент контрастности цветов текста и фона по стандарту WCAG 2.1 AA/AAA и автоматически подберите доступный оттенок.",
+            keywords: ["контрастность", "wcag", "доступность"],
+        },
+    },
+    "/writing-checker": {
+        ja: {
+            title: "文章チェック・表記ゆれ検証ツール",
+            description:
+                "です/ます調とだ/である調の混在、全角・半角数字の表記ゆれ、ら抜き言葉、文字数・読了時間をブラウザ内で自動チェックできる無料日本語校正ツールです。",
+            keywords: ["文章校正", "表記ゆれ", "文字数チェック"],
+        },
+        en: {
+            title: "Japanese Writing & Style Checker",
+            description:
+                "Check mixed polite/plain Japanese styles, full/half-width number inconsistencies, character count, and estimated reading time locally.",
+            keywords: ["japanese writing checker", "style check", "character count"],
+        },
+        ko: {
+            title: "일본어 문체·표기 흔들림 검사기",
+            description:
+                "일본어 문장의 경체/평체 혼용, 전각·반각 숫자 표기 흔들림, 글자 수와 읽기 예상 시간을 브라우저에서 안전하게 검사합니다.",
+            keywords: ["일본어 교정", "문체 검사", "글자 수"],
+        },
+        "zh-hans": {
+            title: "日语文章校对与文体混用检测",
+            description:
+                "在浏览器本地自动检查日语文本中的敬体与简体混用、全角半角数字不统一、字符数及预计阅读时间，保护草稿隐私不上传。",
+            keywords: ["日语校对", "文体检测", "字数统计"],
+        },
+        "zh-hant": {
+            title: "日語文章校對與文體混用檢測",
+            description:
+                "在瀏覽器本地自動檢查日語文本中的敬體與簡體混用、全形半形數字不統一、字元數及預計閱讀時間，保護草稿隱私不上傳。",
+            keywords: ["日語校對", "文體檢測", "字數統計"],
+        },
+        ru: {
+            title: "Проверка стиля японского текста",
+            description:
+                "Проверяйте смешение вежливого и простого стилей японского языка, разнобой цифр, число символов и время чтения прямо в браузере.",
+            keywords: ["проверка текста", "японский язык", "счетчик символов"],
+        },
+    },
+    "/screen-test": {
+        ja: {
+            title: "画面ドット抜け・焼き付き確認",
+            description:
+                "モニターやスマホ画面のドット抜け・輝点・黒点・有機ELの焼き付き・色ムラを全画面の単色（赤/緑/青/白/黒/グレー）や階調グラデで確認できる無料ツールです。",
+            keywords: ["ドット抜け", "液晶テスト", "焼き付き確認"],
+        },
+        en: {
+            title: "Dead Pixel & Screen Burn-in Test",
+            description:
+                "Inspect monitors and smartphone displays for dead pixels, stuck subpixels, OLED burn-in, and color uniformity with fullscreen patterns.",
+            keywords: ["dead pixel test", "screen test", "oled burn-in check"],
+        },
+        ko: {
+            title: "모니터 불량화소·번인 테스트",
+            description:
+                "모니터와 스마트폰 화면의 불량화소(휘점·암점), OLED 번인, 색상 균일도를 전체 화면 단색 및 그라데이션 패턴으로 확인하세요.",
+            keywords: ["불량화소 테스트", "번인 확인", "모니터 체크"],
+        },
+        "zh-hans": {
+            title: "屏幕坏点与烧屏纯色检测工具",
+            description:
+                "通过全屏纯色（红/绿/蓝/白/黑/灰）与渐变网格画面，一键检测显示器或手机屏幕的坏点、亮点、漏光、偏色与OLED烧屏问题。",
+            keywords: ["屏幕坏点检测", "烧屏测试", "显示器测试"],
+        },
+        "zh-hant": {
+            title: "螢幕壞點與烙印純色檢測工具",
+            description:
+                "透過全螢幕純色（紅/綠/藍/白/黑/灰）與漸層網格畫面，一鍵檢測顯示器或手機螢幕的壞點、亮點、漏光、偏色與OLED烙印問題。",
+            keywords: ["螢幕壞點檢測", "烙印測試", "顯示器測試"],
+        },
+        ru: {
+            title: "Тест экрана на битые пиксели",
+            description:
+                "Проверьте монитор или экран смартфона на битые пиксели, выгорание OLED и равномерность цвета с помощью полноэкранных заливок.",
+            keywords: ["битые пиксели", "тест монитора", "проверка экрана"],
+        },
+    },
 };
 
 export function getLocalizedRouteMeta(

@@ -44,6 +44,9 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/audio-device-test": { category: "audio", icon: "headphones" },
     "/regex-tester": { category: "developer", icon: "code" },
     "/font-preview": { category: "developer", icon: "type" },
+    "/contrast-checker": { category: "developer", icon: "sliders" },
+    "/writing-checker": { category: "utility", icon: "text" },
+    "/screen-test": { category: "utility", icon: "monitor" },
 
     // 写真・カメラ・メディア
     "/ar-camera": { category: "camera", icon: "camera" },

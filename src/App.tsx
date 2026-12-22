@@ -65,6 +65,9 @@ const SignaturePad = lazy(() => import("./pages/SignaturePad"));
 const AudioDeviceTest = lazy(() => import("./pages/AudioDeviceTest"));
 const RegexTester = lazy(() => import("./pages/RegexTester"));
 const FontPreview = lazy(() => import("./pages/FontPreview"));
+const ContrastChecker = lazy(() => import("./pages/ContrastChecker"));
+const WritingChecker = lazy(() => import("./pages/WritingChecker"));
+const ScreenTest = lazy(() => import("./pages/ScreenTest"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -129,6 +132,9 @@ const baseRoutes = [
     { path: "/audio-device-test", component: AudioDeviceTest },
     { path: "/regex-tester", component: RegexTester },
     { path: "/font-preview", component: FontPreview },
+    { path: "/contrast-checker", component: ContrastChecker },
+    { path: "/writing-checker", component: WritingChecker },
+    { path: "/screen-test", component: ScreenTest },
 ];
 
 const allRoutes = [...baseRoutes];

@@ -1366,6 +1366,42 @@
       "version": "1.0.0",
       "updatedAt": "2026-12-22T00:00:00Z",
       "representativeQueries": ["游ゴシックやヒラギノや明朝体でテキストの見え方を比較したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:contrast-checker",
+      "displayName": "コントラスト比・配色アクセシビリティ検証 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/contrast-checker",
+      "description": "文字色と背景色のWCAG 2.1コントラスト比（AA/AAA基準）を即座に判定し、基準を満たす色へ1タップで自動補正できる無料Web制作・デザインツールです。",
+      "capabilities": ["WcagContrastCheck", "ColorAutoAdjustment"],
+      "tags": ["コントラスト比", "WCAG", "アクセシビリティ"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-22T00:00:00Z",
+      "representativeQueries": ["文字色と背景色のWCAGコントラスト比が4.5:1以上か確認したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:writing-checker",
+      "displayName": "文章チェック・表記ゆれ検証ツール | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/writing-checker",
+      "description": "です/ます調とだ/である調の混在、全角・半角数字の表記ゆれ、ら抜き言葉、文字数・読了時間をブラウザ内で自動チェックできる無料日本語校正ツールです。",
+      "capabilities": ["JapaneseStyleCheck", "ConsistencyLinting"],
+      "tags": ["文章校正", "表記ゆれ", "文字数"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-22T00:00:00Z",
+      "representativeQueries": ["日本語の文章でですます調とだである調の混在や表記ゆれをチェックしたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:screen-test",
+      "displayName": "画面ドット抜け・焼き付き確認 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/screen-test",
+      "description": "モニターやスマホ画面のドット抜け・輝点・黒点・有機ELの焼き付き・色ムラを全画面の単色（赤/緑/青/白/黒/グレー）や階調グラデで確認できる無料ツールです。",
+      "capabilities": ["DeadPixelTest", "FullscreenColorPattern"],
+      "tags": ["ドット抜け", "液晶テスト", "焼き付き確認"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-22T00:00:00Z",
+      "representativeQueries": ["モニターやスマホのドット抜けや焼き付きを全画面単色でチェックしたい"]
     }
   ]
 }
