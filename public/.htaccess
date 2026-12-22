@@ -66,6 +66,12 @@
     # 旧URLをpagesのない正規URLへ恒久リダイレクト
     RewriteRule ^pages/(.*)$ /$1 [R=301,L]
 
+    # 統合・廃止ツールの旧URLを統合先へ恒久リダイレクト (301)
+    RewriteRule ^((?:en|ko|zh-hans|zh-hant|ru)/)?json-ld-viewer/?$ /$1seo-checker/ [R=301,L]
+    RewriteRule ^((?:en|ko|zh-hans|zh-hant|ru)/)?writing-checker/?$ /$1word-counter/ [R=301,L]
+    RewriteRule ^((?:en|ko|zh-hans|zh-hant|ru)/)?image_conversion/?$ /$1image-compressor/ [R=301,L]
+    RewriteRule ^((?:en|ko|zh-hans|zh-hant|ru)/)?clock/?$ /$1timer/ [R=301,L]
+
     # ARD (Agentic Resource Discovery) マニフェストの確実な配信
     RewriteRule ^\.well-known/ard\.json$ ard.json [L]
 

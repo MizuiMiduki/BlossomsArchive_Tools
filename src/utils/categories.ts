@@ -26,7 +26,6 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/lottery": { category: "utility", icon: "shuffle" },
     "/word-counter": { category: "utility", icon: "text" },
     "/tier-maker": { category: "utility", icon: "trophy" },
-    "/clock": { category: "utility", icon: "clock" },
     "/timer": { category: "utility", icon: "timer" },
     "/sns-profile-maker": { category: "utility", icon: "layout" },
     "/sns-announcement-maker": { category: "utility", icon: "frame" },
@@ -45,7 +44,6 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/regex-tester": { category: "developer", icon: "code" },
     "/font-preview": { category: "developer", icon: "type" },
     "/contrast-checker": { category: "developer", icon: "sliders" },
-    "/writing-checker": { category: "utility", icon: "text" },
     "/screen-test": { category: "utility", icon: "monitor" },
     "/pdf-compressor": { category: "utility", icon: "file-text" },
     "/encoder-decoder": { category: "developer", icon: "code" },
@@ -57,7 +55,6 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/exposure-calculator": { category: "camera", icon: "camera" },
     "/timelapse-calculator": { category: "camera", icon: "hourglass" },
     "/hyperfocal": { category: "camera", icon: "ruler" },
-    "/image_conversion": { category: "camera", icon: "image" },
     "/image-compressor": { category: "camera", icon: "image" },
     "/id-photo-maker": { category: "camera", icon: "camera" },
     "/image-editor": { category: "camera", icon: "image" },
@@ -73,7 +70,6 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
 
     // 開発者・Web制作
     "/json-formatter": { category: "developer", icon: "code" },
-    "/json-ld-viewer": { category: "developer", icon: "braces" },
     "/sitemap-visualizer": { category: "developer", icon: "sitemap" },
     "/charset-converter": { category: "developer", icon: "type" },
     "/text-converter": { category: "developer", icon: "file-text" },

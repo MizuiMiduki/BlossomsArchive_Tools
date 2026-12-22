@@ -24,7 +24,7 @@ const CLOCK_TICKS = Array.from({ length: 60 }, (_, i) => ({
     angle: i * 6,
 }));
 
-export default function Clock() {
+export default function Clock(props: { embedded?: boolean } = {}) {
     const { title, description } = usePageI18n("/clock", {
         defaultTitle: "リアルタイム時計",
         defaultDescription: "高精度なデジタル表示と滑らかなアナログ時計でリアルタイムに時刻を確認できます。",
@@ -162,14 +162,20 @@ export default function Clock() {
     };
 
     return (
-        <div ref={containerRef} class="ba-page ba-items-center" style={{ "max-width": "28rem", "min-height": "350px" }}>
-            <h1 class="ba-sr-only">{title()}</h1>
-            <div class="ba-card ba-w-full ba-text-center ba-stack-2">
-                <h2 class="ba-section-title ba-text-xl ba-font-black">現在時刻</h2>
-                <p class="ba-text-sm ba-text-muted" style={{ margin: 0, "line-height": 1.6 }}>
-                    {description()}
-                </p>
-            </div>
+        <div
+            ref={containerRef}
+            class={props.embedded ? "ba-w-full ba-items-center ba-stack-4" : "ba-page ba-items-center"}
+            style={{ "max-width": "28rem", "min-height": props.embedded ? undefined : "350px" }}
+        >
+            <Show when={!props.embedded}>
+                <h1 class="ba-sr-only">{title()}</h1>
+                <div class="ba-card ba-w-full ba-text-center ba-stack-2">
+                    <h2 class="ba-section-title ba-text-xl ba-font-black">現在時刻</h2>
+                    <p class="ba-text-sm ba-text-muted" style={{ margin: 0, "line-height": 1.6 }}>
+                        {description()}
+                    </p>
+                </div>
+            </Show>
             {/* 切り替えボタン */}
             <div class="ba-tabs">
                 <button
@@ -356,9 +362,9 @@ export default function Clock() {
                     day: "numeric",
                 })}
             </div>
-            <AdSense />
-
-            <AdSense />
+            <Show when={!props.embedded}>
+                <AdSense />
+            </Show>
         </div>
     );
 }

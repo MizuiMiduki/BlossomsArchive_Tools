@@ -1,6 +1,14 @@
 // src/App.tsx
-import { lazy } from "solid-js";
-import { createRouter } from "@solidjs/router";
+import { lazy, onSettled } from "solid-js";
+import { createRouter, useNavigate } from "@solidjs/router";
+
+function RedirectTo(props: { to: string }) {
+    const navigate = useNavigate();
+    onSettled(() => {
+        navigate(props.to, { replace: true });
+    });
+    return null;
+}
 import Layout from "./components/Layout";
 import { ALL_LOCALES, DEFAULT_LOCALE, SUPPORTED_LOCALES } from "./i18n/index";
 
@@ -9,7 +17,6 @@ const Calculator = lazy(() => import("./pages/Calculator"));
 const QrGenerator = lazy(() => import("./pages/QrGenerator"));
 const PasswordGenerator = lazy(() => import("./pages/PasswordGenerator"));
 const Lottery = lazy(() => import("./pages/Lottery"));
-const ImageConverter = lazy(() => import("./pages/ImageConverter"));
 const ImageEditor = lazy(() => import("./pages/ImageEditor"));
 const VideoCompressor = lazy(() => import("./pages/VideoCompressor"));
 const CharsetConverter = lazy(() => import("./pages/CharsetConverter"));
@@ -17,7 +24,6 @@ const AccessInfo = lazy(() => import("./pages/AccessInfo"));
 const OgpChecker = lazy(() => import("./pages/OgpChecker"));
 const SeoChecker = lazy(() => import("./pages/SeoChecker"));
 const ExifFrameGenerator = lazy(() => import("./pages/ExifFrameGenerator"));
-const Clock = lazy(() => import("./pages/Clock"));
 const TimerStopwatch = lazy(() => import("./pages/TimerStopwatch"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const Credits = lazy(() => import("./pages/Credits"));
@@ -30,7 +36,6 @@ const BpmCalculator = lazy(() => import("./pages/BpmCalculator"));
 const JsonFormatter = lazy(() => import("./pages/JsonFormatter"));
 const WordCounter = lazy(() => import("./pages/WordCounter"));
 const TierMaker = lazy(() => import("./pages/TierMaker"));
-const JsonLdViewer = lazy(() => import("./pages/JsonLdViewer"));
 const SitemapVisualizer = lazy(() => import("./pages/SitemapVisualizer"));
 const MosaicArt = lazy(() => import("./pages/MosaicArt"));
 const ArCameraOverlay = lazy(() => import("./pages/ArCameraOverlay"));
@@ -66,7 +71,6 @@ const AudioDeviceTest = lazy(() => import("./pages/AudioDeviceTest"));
 const RegexTester = lazy(() => import("./pages/RegexTester"));
 const FontPreview = lazy(() => import("./pages/FontPreview"));
 const ContrastChecker = lazy(() => import("./pages/ContrastChecker"));
-const WritingChecker = lazy(() => import("./pages/WritingChecker"));
 const ScreenTest = lazy(() => import("./pages/ScreenTest"));
 const ImageCompressor = lazy(() => import("./pages/ImageCompressor"));
 const IdPhotoMaker = lazy(() => import("./pages/IdPhotoMaker"));
@@ -80,7 +84,7 @@ const baseRoutes = [
     { path: "/qr_code", component: QrGenerator },
     { path: "/password-generator", component: PasswordGenerator },
     { path: "/lottery", component: Lottery },
-    { path: "/image_conversion", component: ImageConverter },
+    { path: "/image_conversion", component: () => <RedirectTo to="/image-compressor/" /> },
     { path: "/image-editor", component: ImageEditor },
     { path: "/video-compressor", component: VideoCompressor },
     { path: "/charset-converter", component: CharsetConverter },
@@ -88,7 +92,7 @@ const baseRoutes = [
     { path: "/ogp-checker", component: OgpChecker },
     { path: "/seo-checker", component: SeoChecker },
     { path: "/exif-frame", component: ExifFrameGenerator },
-    { path: "/clock", component: Clock },
+    { path: "/clock", component: () => <RedirectTo to="/timer/" /> },
     { path: "/timer", component: TimerStopwatch },
     { path: "/privacy", component: PrivacyPolicy },
     { path: "/credits", component: Credits },
@@ -101,7 +105,7 @@ const baseRoutes = [
     { path: "/json-formatter", component: JsonFormatter },
     { path: "/word-counter", component: WordCounter },
     { path: "/tier-maker", component: TierMaker },
-    { path: "/json-ld-viewer", component: JsonLdViewer },
+    { path: "/json-ld-viewer", component: () => <RedirectTo to="/seo-checker/" /> },
     { path: "/sitemap-visualizer", component: SitemapVisualizer },
     { path: "/mosaic-art", component: MosaicArt },
     { path: "/ar-camera", component: ArCameraOverlay },
@@ -137,7 +141,7 @@ const baseRoutes = [
     { path: "/regex-tester", component: RegexTester },
     { path: "/font-preview", component: FontPreview },
     { path: "/contrast-checker", component: ContrastChecker },
-    { path: "/writing-checker", component: WritingChecker },
+    { path: "/writing-checker", component: () => <RedirectTo to="/word-counter/" /> },
     { path: "/screen-test", component: ScreenTest },
     { path: "/image-compressor", component: ImageCompressor },
     { path: "/id-photo-maker", component: IdPhotoMaker },

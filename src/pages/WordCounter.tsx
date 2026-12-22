@@ -301,9 +301,6 @@ export default function WordCounter() {
                                         )}
                                     </For>
                                 </Show>
-                                <a href="/writing-checker/" class="ba-btn ba-btn--xs ba-btn--outline">
-                                    詳細な文章チェック画面を開く
-                                </a>
                             </div>
                         </details>
                     </div>

@@ -82,14 +82,6 @@ export const routes: Route[] = [
         keywords: ["抽選ツール", "ランダム抽選", "くじ引き", "ルーレット", "公正抽選"],
     },
     {
-        path: "/image_conversion",
-        title: "画像形式変換",
-        description:
-            "PNG・JPEG・WebPなどの画像フォーマットをサーバーへアップロードせずブラウザ内のCanvas APIで安全かつ高速に相互変換できる無料ツールです。透過画像の白背景補完にも対応します。",
-        applicationCategory: "DesignApplication",
-        keywords: ["画像変換", "WebP変換", "PNG変換", "JPEG変換", "フォーマット変換"],
-    },
-    {
         path: "/image-editor",
         title: "画像エディタ",
         description:
@@ -146,16 +138,8 @@ export const routes: Route[] = [
         keywords: ["EXIFフレーム", "カメラ情報", "写真フレーム", "撮影データ", "フィルム風枠"],
     },
     {
-        path: "/clock",
-        title: "時計",
-        description:
-            "現在時刻を高精度なデジタル表示と滑らかなSVGアナログ時計でリアルタイムに確認できる無料Web時計ツールです。PCやスマホの見やすい画面表示とダークモード切り替えにも対応しています。",
-        applicationCategory: "UtilityApplication",
-        keywords: ["時計", "デジタル時計", "アナログ時計", "現在時刻", "全画面時計"],
-    },
-    {
         path: "/timer",
-        title: "タイマー・ストップウォッチ",
+        title: "時計・タイマー・ストップウォッチ",
         description:
             "カウントダウンタイマー、1/100秒単位のラップタイム計測対応ストップウォッチ、25分集中＋5分休憩のポモドーロタイマーをひとつにまとめたシンプルで使いやすい無料Webツールです。",
         applicationCategory: "UtilityApplication",
@@ -243,22 +227,6 @@ export const routes: Route[] = [
             "画像や文字を自由に並べてオリジナルのティア表を作成できる無料Webツールです。ランク数の増減や配色変更、アイテムごとのA+やA-などの上下微調整、高画質画像エクスポートに対応。ブラウザ完結で安全に動作します。",
         applicationCategory: "DesignApplication",
         keywords: ["ティア表", "Tier表", "TierMaker", "ランキング作成", "ティアリスト"],
-    },
-    {
-        path: "/json-ld-viewer",
-        title: "JSON-LD構造可視化・検証",
-        description:
-            "Schema.orgやJSON-LD構造化データのツリー構造・プロパティ・ネストを視覚的に表示・検証できる無料Webツールです。HTMLからの抽出、構文エラー診断、Googleリッチリザルト連携、整形・コピーに完全ローカルで対応します。",
-        hidden: true,
-        applicationCategory: "DeveloperApplication",
-        keywords: [
-            "JSON-LD",
-            "構造化データ",
-            "Schema.org",
-            "リッチリザルト",
-            "JSON-LD検証",
-            "ツリー表示",
-        ],
     },
     {
         path: "/sitemap-visualizer",
@@ -694,14 +662,6 @@ export const routes: Route[] = [
             "文字色と背景色のWCAG 2.1コントラスト比（AA/AAA基準）を即座に判定し、基準を満たす色へ1タップで自動補正できる無料Web制作・デザインツールです。",
         applicationCategory: "DeveloperApplication",
         keywords: ["コントラスト比", "WCAG", "アクセシビリティ", "配色チェック"],
-    },
-    {
-        path: "/writing-checker",
-        title: "文章チェック・表記ゆれ検証ツール",
-        description:
-            "です/ます調とだ/である調の混在、全角・半角数字の表記ゆれ、ら抜き言葉、文字数・読了時間をブラウザ内で自動チェックできる無料日本語校正ツールです。",
-        applicationCategory: "UtilityApplication",
-        keywords: ["文章校正", "表記ゆれ", "ですますチェック", "ら抜き言葉", "文字数"],
     },
     {
         path: "/screen-test",

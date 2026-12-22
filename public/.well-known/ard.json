@@ -127,31 +127,6 @@
       ]
     },
     {
-      "identifier": "urn:air:tools.blossomsarchive.com:webtools:image_conversion",
-      "displayName": "画像形式変換 | BlossomsArchive Tools",
-      "type": "application/agent-skills+md",
-      "url": "https://tools.blossomsarchive.com/image_conversion",
-      "description": "PNG、JPEG、WebPなどの画像フォーマットをブラウザ内のCanvas APIで安全かつ高速に相互変換できる無料ツール。",
-      "capabilities": [
-        "ImageFormatConversion",
-        "WebpEncoding",
-        "ClientSideCanvasProcessing"
-      ],
-      "tags": [
-        "画像変換",
-        "WebP変換",
-        "PNG変換",
-        "JPEG変換"
-      ],
-      "version": "1.0.0",
-      "updatedAt": "2026-11-18T00:00:00Z",
-      "representativeQueries": [
-        "PNGやJPEG画像をアップロードなしでWebPに変換したい",
-        "ブラウザ内だけで完結する安全な画像形式変換ツール",
-        "WebP画像をPNGやJPGに一発で変換できる無料ツール"
-      ]
-    },
-    {
       "identifier": "urn:air:tools.blossomsarchive.com:webtools:video-compressor",
       "displayName": "動画圧縮 | BlossomsArchive Tools",
       "type": "application/agent-skills+md",
@@ -299,31 +274,6 @@
         "写真にカメラ名・レンズ・F値・ISO入りの白枠フレームを付けたい",
         "EXIF情報を自動読み取りしてSNS投稿用の額縁画像を作りたい",
         "ポラロイド風やフィルム風のEXIF付きフレーム画像を生成したい"
-      ]
-    },
-    {
-      "identifier": "urn:air:tools.blossomsarchive.com:webtools:clock",
-      "displayName": "時計 | BlossomsArchive Tools",
-      "type": "application/agent-skills+md",
-      "url": "https://tools.blossomsarchive.com/clock",
-      "description": "現在時刻を高精度にデジタル表示とSVGアナログ時計で確認できる、シンプルで視認性に優れたフルスクリーン対応の無料Web時計ツールです。",
-      "capabilities": [
-        "DigitalClock",
-        "AnalogSvgClock",
-        "RealtimeTimeDisplay"
-      ],
-      "tags": [
-        "時計",
-        "デジタル時計",
-        "アナログ時計",
-        "現在時刻"
-      ],
-      "version": "1.0.0",
-      "updatedAt": "2026-11-18T00:00:00Z",
-      "representativeQueries": [
-        "ブラウザで秒単位の現在時刻を大きく表示するデジタル時計",
-        "デジタル表示とアナログ時計を切り替えられるWeb時計を使いたい",
-        "ダークモード対応の見やすいリアルタイムWeb時計"
       ]
     },
     {
@@ -589,34 +539,6 @@
         "ブラウザ上で画像や文字を並べてTier表を作りたい",
         "同じランクの中でA+やA-のように微調整できるティア表作成ツールを探している",
         "作成したティア表を高画質画像としてダウンロード保存したい"
-      ]
-    },
-    {
-      "identifier": "urn:air:tools.blossomsarchive.com:webtools:json-ld-viewer",
-      "displayName": "JSON-LD構造可視化・検証 | BlossomsArchive Tools",
-      "type": "application/agent-skills+md",
-      "url": "https://tools.blossomsarchive.com/json-ld-viewer",
-      "description": "Schema.orgやJSON-LD構造化データのツリー構造・プロパティ・ネストを視覚的に表示・検証できる無料Webツール。HTMLからの抽出、構文エラー診断、Googleリッチリザルト連携、整形・コピーに完全ローカルで対応。",
-      "capabilities": [
-        "JsonLdParser",
-        "SchemaOrgValidation",
-        "TreeStructureVisualization",
-        "RichResultsHelper"
-      ],
-      "tags": [
-        "JSON-LD",
-        "構造化データ",
-        "Schema.org",
-        "リッチリザルト",
-        "JSON-LD検証",
-        "ツリー表示"
-      ],
-      "version": "1.0.0",
-      "updatedAt": "2026-11-24T00:00:00Z",
-      "representativeQueries": [
-        "JSON-LDの構造化データをツリー形式で分かりやすく可視化したい",
-        "WebページのHTMLソースから構造化データを抽出して検証したい",
-        "Schema.orgの必須プロパティや構文エラーをブラウザ上で診断したい"
       ]
     },
     {
@@ -1253,11 +1175,20 @@
       "type": "application/agent-skills+md",
       "url": "https://tools.blossomsarchive.com/screenshot-mockup",
       "description": "スクリーンショットや画像にウィンドウ枠・ブラウザ枠・スマホ枠・グラデーション背景・立体シャドウを1タップで合成し、PNG/WebP画像として保存できる無料ツールです。",
-      "capabilities": ["ImageMockup", "DeviceFrameMockup"],
-      "tags": ["モックアップ生成", "ウィンドウ枠", "デバイス枠"],
+      "capabilities": [
+        "ImageMockup",
+        "DeviceFrameMockup"
+      ],
+      "tags": [
+        "モックアップ生成",
+        "ウィンドウ枠",
+        "デバイス枠"
+      ],
       "version": "1.0.0",
       "updatedAt": "2026-12-22T00:00:00Z",
-      "representativeQueries": ["スクリーンショットにウィンドウ枠とグラデーション背景を付けてモックアップ画像を作りたい"]
+      "representativeQueries": [
+        "スクリーンショットにウィンドウ枠とグラデーション背景を付けてモックアップ画像を作りたい"
+      ]
     },
     {
       "identifier": "urn:air:tools.blossomsarchive.com:webtools:unit-converter",
@@ -1265,11 +1196,20 @@
       "type": "application/agent-skills+md",
       "url": "https://tools.blossomsarchive.com/unit-converter",
       "description": "長さ・重さ・データ容量(KB/MB/GB/KiB/MiB)・温度・面積(坪/畳)・A4/B5/L判など紙サイズ一覧をワンタップで一括換算できる無料Webツールです。",
-      "capabilities": ["UnitConversion", "PaperSizeReference"],
-      "tags": ["単位変換", "紙サイズ", "データ容量変換"],
+      "capabilities": [
+        "UnitConversion",
+        "PaperSizeReference"
+      ],
+      "tags": [
+        "単位変換",
+        "紙サイズ",
+        "データ容量変換"
+      ],
       "version": "1.0.0",
       "updatedAt": "2026-12-22T00:00:00Z",
-      "representativeQueries": ["GBとGiBの違いやA4サイズの300dpiピクセル数を確認したい"]
+      "representativeQueries": [
+        "GBとGiBの違いやA4サイズの300dpiピクセル数を確認したい"
+      ]
     },
     {
       "identifier": "urn:air:tools.blossomsarchive.com:webtools:favicon-generator",
@@ -1277,11 +1217,20 @@
       "type": "application/agent-skills+md",
       "url": "https://tools.blossomsarchive.com/favicon-generator",
       "description": "1枚の画像からfavicon.ico(16/32/48pxマルチサイズ)・Apple Touch Icon(180px)・PWA用アイコン(192/512px)とHTML/manifestコードをブラウザ完結で生成できる無料ツールです。",
-      "capabilities": ["FaviconIcoGeneration", "PwaIconGeneration"],
-      "tags": ["ファビコン生成", "favicon.ico", "PWAアイコン"],
+      "capabilities": [
+        "FaviconIcoGeneration",
+        "PwaIconGeneration"
+      ],
+      "tags": [
+        "ファビコン生成",
+        "favicon.ico",
+        "PWAアイコン"
+      ],
       "version": "1.0.0",
       "updatedAt": "2026-12-22T00:00:00Z",
-      "representativeQueries": ["画像1枚からfavicon.icoとapple-touch-icon.pngを作りたい"]
+      "representativeQueries": [
+        "画像1枚からfavicon.icoとapple-touch-icon.pngを作りたい"
+      ]
     },
     {
       "identifier": "urn:air:tools.blossomsarchive.com:webtools:video-to-audio",
@@ -1289,11 +1238,25 @@
       "type": "application/agent-skills+md",
       "url": "https://tools.blossomsarchive.com/video-to-audio",
       "description": "MP4・WebM・MOVなどの動画ファイルから音声トラックを完全ブラウザ処理で抽出し、MP3・WAV・M4A・AIFFとしてダウンロードできる無料ツールです。",
-      "capabilities": ["VideoAudioExtraction", "Mp3Encoding", "WavEncoding", "M4aEncoding", "AiffEncoding"],
-      "tags": ["動画音声抽出", "MP3変換", "WAV変換", "M4A変換", "ローカル処理"],
+      "capabilities": [
+        "VideoAudioExtraction",
+        "Mp3Encoding",
+        "WavEncoding",
+        "M4aEncoding",
+        "AiffEncoding"
+      ],
+      "tags": [
+        "動画音声抽出",
+        "MP3変換",
+        "WAV変換",
+        "M4A変換",
+        "ローカル処理"
+      ],
       "version": "1.0.0",
       "updatedAt": "2026-12-22T00:00:00Z",
-      "representativeQueries": ["MP4動画から音声だけをブラウザ内でWAVとして抜き出したい"]
+      "representativeQueries": [
+        "MP4動画から音声だけをブラウザ内でWAVとして抜き出したい"
+      ]
     },
     {
       "identifier": "urn:air:tools.blossomsarchive.com:webtools:date-timezone-calculator",
@@ -1301,11 +1264,20 @@
       "type": "application/agent-skills+md",
       "url": "https://tools.blossomsarchive.com/date-timezone-calculator",
       "description": "2つの日付の日数差・〇日後/前の加減算・世界地図や任意都市でのタイムゾーン時差変換を行える無料ツールです。",
-      "capabilities": ["DateDifferenceCalculation", "TimezoneConversion"],
-      "tags": ["日数計算", "日付計算", "タイムゾーン変換"],
+      "capabilities": [
+        "DateDifferenceCalculation",
+        "TimezoneConversion"
+      ],
+      "tags": [
+        "日数計算",
+        "日付計算",
+        "タイムゾーン変換"
+      ],
       "version": "1.0.0",
       "updatedAt": "2026-12-22T00:00:00Z",
-      "representativeQueries": ["2つの日付の間の日数や世界のタイムゾーン時差を確認したい"]
+      "representativeQueries": [
+        "2つの日付の間の日数や世界のタイムゾーン時差を確認したい"
+      ]
     },
     {
       "identifier": "urn:air:tools.blossomsarchive.com:webtools:gif-maker",
@@ -1313,11 +1285,20 @@
       "type": "application/agent-skills+md",
       "url": "https://tools.blossomsarchive.com/gif-maker",
       "description": "複数の画像や動画からアニメーションGIFを作成したり、GIFアニメから全フレームをPNG画像としてコマ抜き・分解保存できる無料ツールです。",
-      "capabilities": ["GifCreation", "GifFrameExtraction"],
-      "tags": ["GIF作成", "GIFコマ抜き", "GIF分解"],
+      "capabilities": [
+        "GifCreation",
+        "GifFrameExtraction"
+      ],
+      "tags": [
+        "GIF作成",
+        "GIFコマ抜き",
+        "GIF分解"
+      ],
       "version": "1.0.0",
       "updatedAt": "2026-12-22T00:00:00Z",
-      "representativeQueries": ["複数画像からGIFアニメを作ったりGIFをコマ抜きしたい"]
+      "representativeQueries": [
+        "複数画像からGIFアニメを作ったりGIFをコマ抜きしたい"
+      ]
     },
     {
       "identifier": "urn:air:tools.blossomsarchive.com:webtools:signature-pad",
@@ -1325,11 +1306,20 @@
       "type": "application/agent-skills+md",
       "url": "https://tools.blossomsarchive.com/signature-pad",
       "description": "マウスや指で書いた手書きサインを背景透過PNGとしてブラウザ完結で作成・保存できる無料ツールです。",
-      "capabilities": ["SignatureDrawing", "TransparentPngExport"],
-      "tags": ["電子署名", "手書きサイン", "透過PNG"],
+      "capabilities": [
+        "SignatureDrawing",
+        "TransparentPngExport"
+      ],
+      "tags": [
+        "電子署名",
+        "手書きサイン",
+        "透過PNG"
+      ],
       "version": "1.0.0",
       "updatedAt": "2026-12-22T00:00:00Z",
-      "representativeQueries": ["手書きの電子署名やサインを透過PNGとして保存したい"]
+      "representativeQueries": [
+        "手書きの電子署名やサインを透過PNGとして保存したい"
+      ]
     },
     {
       "identifier": "urn:air:tools.blossomsarchive.com:webtools:audio-device-test",
@@ -1337,11 +1327,20 @@
       "type": "application/agent-skills+md",
       "url": "https://tools.blossomsarchive.com/audio-device-test",
       "description": "イヤホン・ヘッドホン・スピーカーの左右(L/R)定位や低音〜高音チェック、マイクの入力レベル確認・テスト録音をブラウザ完結で行える無料ツールです。",
-      "capabilities": ["StereoChannelTest", "MicrophoneLevelCheck"],
-      "tags": ["スピーカーテスト", "イヤホン左右", "マイクテスト"],
+      "capabilities": [
+        "StereoChannelTest",
+        "MicrophoneLevelCheck"
+      ],
+      "tags": [
+        "スピーカーテスト",
+        "イヤホン左右",
+        "マイクテスト"
+      ],
       "version": "1.0.0",
       "updatedAt": "2026-12-22T00:00:00Z",
-      "representativeQueries": ["イヤホンの左右チャンネルやマイクの入力テストをしたい"]
+      "representativeQueries": [
+        "イヤホンの左右チャンネルやマイクの入力テストをしたい"
+      ]
     },
     {
       "identifier": "urn:air:tools.blossomsarchive.com:webtools:regex-tester",
@@ -1349,11 +1348,20 @@
       "type": "application/agent-skills+md",
       "url": "https://tools.blossomsarchive.com/regex-tester",
       "description": "郵便番号・電話番号・メールアドレス・URLなど日本語向けプリセット付きで、正規表現の一致箇所をリアルタイムにハイライト確認できる無料開発者ツールです。",
-      "capabilities": ["RegexTesting", "SyntaxCheatsheet"],
-      "tags": ["正規表現", "RegExp", "チートシート"],
+      "capabilities": [
+        "RegexTesting",
+        "SyntaxCheatsheet"
+      ],
+      "tags": [
+        "正規表現",
+        "RegExp",
+        "チートシート"
+      ],
       "version": "1.0.0",
       "updatedAt": "2026-12-22T00:00:00Z",
-      "representativeQueries": ["郵便番号やメールアドレスなどの正規表現をリアルタイムでテストしたい"]
+      "representativeQueries": [
+        "郵便番号やメールアドレスなどの正規表現をリアルタイムでテストしたい"
+      ]
     },
     {
       "identifier": "urn:air:tools.blossomsarchive.com:webtools:font-preview",
@@ -1361,11 +1369,20 @@
       "type": "application/agent-skills+md",
       "url": "https://tools.blossomsarchive.com/font-preview",
       "description": "游ゴシック・ヒラギノ・メイリオ・明朝・等幅など主要フォントに任意の文章を入力し、太さ・文字サイズ・行間を並べて見比べられる無料ツールです。",
-      "capabilities": ["FontComparison", "TypographyPreview"],
-      "tags": ["フォント比較", "文字サイズ", "書体見比べ"],
+      "capabilities": [
+        "FontComparison",
+        "TypographyPreview"
+      ],
+      "tags": [
+        "フォント比較",
+        "文字サイズ",
+        "書体見比べ"
+      ],
       "version": "1.0.0",
       "updatedAt": "2026-12-22T00:00:00Z",
-      "representativeQueries": ["游ゴシックやヒラギノや明朝体でテキストの見え方を比較したい"]
+      "representativeQueries": [
+        "游ゴシックやヒラギノや明朝体でテキストの見え方を比較したい"
+      ]
     },
     {
       "identifier": "urn:air:tools.blossomsarchive.com:webtools:contrast-checker",
@@ -1373,23 +1390,20 @@
       "type": "application/agent-skills+md",
       "url": "https://tools.blossomsarchive.com/contrast-checker",
       "description": "文字色と背景色のWCAG 2.1コントラスト比（AA/AAA基準）を即座に判定し、基準を満たす色へ1タップで自動補正できる無料Web制作・デザインツールです。",
-      "capabilities": ["WcagContrastCheck", "ColorAutoAdjustment"],
-      "tags": ["コントラスト比", "WCAG", "アクセシビリティ"],
+      "capabilities": [
+        "WcagContrastCheck",
+        "ColorAutoAdjustment"
+      ],
+      "tags": [
+        "コントラスト比",
+        "WCAG",
+        "アクセシビリティ"
+      ],
       "version": "1.0.0",
       "updatedAt": "2026-12-22T00:00:00Z",
-      "representativeQueries": ["文字色と背景色のWCAGコントラスト比が4.5:1以上か確認したい"]
-    },
-    {
-      "identifier": "urn:air:tools.blossomsarchive.com:webtools:writing-checker",
-      "displayName": "文章チェック・表記ゆれ検証ツール | BlossomsArchive Tools",
-      "type": "application/agent-skills+md",
-      "url": "https://tools.blossomsarchive.com/writing-checker",
-      "description": "です/ます調とだ/である調の混在、全角・半角数字の表記ゆれ、ら抜き言葉、文字数・読了時間をブラウザ内で自動チェックできる無料日本語校正ツールです。",
-      "capabilities": ["JapaneseStyleCheck", "ConsistencyLinting"],
-      "tags": ["文章校正", "表記ゆれ", "文字数"],
-      "version": "1.0.0",
-      "updatedAt": "2026-12-22T00:00:00Z",
-      "representativeQueries": ["日本語の文章でですます調とだである調の混在や表記ゆれをチェックしたい"]
+      "representativeQueries": [
+        "文字色と背景色のWCAGコントラスト比が4.5:1以上か確認したい"
+      ]
     },
     {
       "identifier": "urn:air:tools.blossomsarchive.com:webtools:screen-test",
@@ -1397,11 +1411,20 @@
       "type": "application/agent-skills+md",
       "url": "https://tools.blossomsarchive.com/screen-test",
       "description": "モニターやスマホ画面のドット抜け・輝点・黒点・有機ELの焼き付き・色ムラを全画面の単色（赤/緑/青/白/黒/グレー）や階調グラデで確認できる無料ツールです。",
-      "capabilities": ["DeadPixelTest", "FullscreenColorPattern"],
-      "tags": ["ドット抜け", "液晶テスト", "焼き付き確認"],
+      "capabilities": [
+        "DeadPixelTest",
+        "FullscreenColorPattern"
+      ],
+      "tags": [
+        "ドット抜け",
+        "液晶テスト",
+        "焼き付き確認"
+      ],
       "version": "1.0.0",
       "updatedAt": "2026-12-22T00:00:00Z",
-      "representativeQueries": ["モニターやスマホのドット抜けや焼き付きを全画面単色でチェックしたい"]
+      "representativeQueries": [
+        "モニターやスマホのドット抜けや焼き付きを全画面単色でチェックしたい"
+      ]
     },
     {
       "identifier": "urn:air:tools.blossomsarchive.com:webtools:image-compressor",
@@ -1409,11 +1432,21 @@
       "type": "application/agent-skills+md",
       "url": "https://tools.blossomsarchive.com/image-compressor/",
       "description": "画像を指定したファイルサイズ（KB・MB以下）に自動で圧縮・軽量化できる無料ツールです。WebP・JPEG・PNG対応、複数画像の一括処理やサイズ縮小もブラウザ完結で安全に行えます。",
-      "capabilities": ["TargetSizeImageCompression", "BatchZipExport"],
-      "tags": ["画像圧縮", "容量指定", "KB指定", "WebP圧縮"],
+      "capabilities": [
+        "TargetSizeImageCompression",
+        "BatchZipExport"
+      ],
+      "tags": [
+        "画像圧縮",
+        "容量指定",
+        "KB指定",
+        "WebP圧縮"
+      ],
       "version": "1.0.0",
       "updatedAt": "2026-12-22T00:00:00Z",
-      "representativeQueries": ["画像を100KB以下や2MB以下に容量指定して圧縮したい"]
+      "representativeQueries": [
+        "画像を100KB以下や2MB以下に容量指定して圧縮したい"
+      ]
     },
     {
       "identifier": "urn:air:tools.blossomsarchive.com:webtools:id-photo-maker",
@@ -1421,11 +1454,20 @@
       "type": "application/agent-skills+md",
       "url": "https://tools.blossomsarchive.com/id-photo-maker/",
       "description": "スマホやPCの写真から履歴書(30×40mm)・マイナンバー/パスポート(35×45mm)・免許証サイズを自動作成し、コンビニL判プリント用の4枚/6枚レイアウト画像もブラウザ完結で出力できる無料ツールです。",
-      "capabilities": ["IdPhotoCropping", "LPrintSheetLayout"],
-      "tags": ["証明写真", "履歴書写真", "L判プリント"],
+      "capabilities": [
+        "IdPhotoCropping",
+        "LPrintSheetLayout"
+      ],
+      "tags": [
+        "証明写真",
+        "履歴書写真",
+        "L判プリント"
+      ],
       "version": "1.0.0",
       "updatedAt": "2026-12-23T00:00:00Z",
-      "representativeQueries": ["履歴書やマイナンバー用の証明写真をL判プリント用に作成したい"]
+      "representativeQueries": [
+        "履歴書やマイナンバー用の証明写真をL判プリント用に作成したい"
+      ]
     },
     {
       "identifier": "urn:air:tools.blossomsarchive.com:webtools:pdf-compressor",
@@ -1433,11 +1475,20 @@
       "type": "application/agent-skills+md",
       "url": "https://tools.blossomsarchive.com/pdf-compressor/",
       "description": "PDFファイルの容量をブラウザ内で安全に圧縮・軽量化できる無料ツールです。解像度(DPI)や画質プリセット、モノクロ化に対応し、サーバー送信なしでWeb提出・メール添付用にサイズを削減できます。",
-      "capabilities": ["PdfCompression", "PdfGrayscale"],
-      "tags": ["PDF圧縮", "PDF軽量化", "PDFサイズ削減"],
+      "capabilities": [
+        "PdfCompression",
+        "PdfGrayscale"
+      ],
+      "tags": [
+        "PDF圧縮",
+        "PDF軽量化",
+        "PDFサイズ削減"
+      ],
       "version": "1.0.0",
       "updatedAt": "2026-12-23T00:00:00Z",
-      "representativeQueries": ["PDFファイルのファイルサイズをブラウザ上で安全に圧縮・軽量化したい"]
+      "representativeQueries": [
+        "PDFファイルのファイルサイズをブラウザ上で安全に圧縮・軽量化したい"
+      ]
     },
     {
       "identifier": "urn:air:tools.blossomsarchive.com:webtools:encoder-decoder",
@@ -1445,11 +1496,21 @@
       "type": "application/agent-skills+md",
       "url": "https://tools.blossomsarchive.com/encoder-decoder/",
       "description": "URLエンコード・デコード、Base64（UTF-8/URL-Safe）、HTMLエスケープ、Hex、SHA-1/SHA-256/SHA-384/SHA-512ハッシュ値をブラウザ完結で一括変換・コピーできる無料開発者ツールです。",
-      "capabilities": ["UrlEncodeDecode", "Base64EncodeDecode", "WebCryptoHashing"],
-      "tags": ["URLエンコード", "Base64変換", "SHA256"],
+      "capabilities": [
+        "UrlEncodeDecode",
+        "Base64EncodeDecode",
+        "WebCryptoHashing"
+      ],
+      "tags": [
+        "URLエンコード",
+        "Base64変換",
+        "SHA256"
+      ],
       "version": "1.0.0",
       "updatedAt": "2026-12-23T00:00:00Z",
-      "representativeQueries": ["文字列のURLエンコード・Base64・SHA256ハッシュを一括で確認したい"]
+      "representativeQueries": [
+        "文字列のURLエンコード・Base64・SHA256ハッシュを一括で確認したい"
+      ]
     }
   ]
 }

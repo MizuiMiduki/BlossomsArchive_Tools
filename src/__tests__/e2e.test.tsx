@@ -209,7 +209,7 @@ describe("E2E User Journey Tests (End-to-End Application Workflows)", () => {
         fireEvent.input(homeSearch, { target: { value: "たいまー" } });
 
         // タイマーカードが表示され、電卓カードの見出しは非表示になる
-        expect(screen.getAllByText("タイマー・ストップウォッチ").length).toBeGreaterThan(0);
+        expect(screen.getAllByText("時計・タイマー・ストップウォッチ").length).toBeGreaterThan(0);
         expect(screen.queryByRole("heading", { name: "電卓ツール" })).toBeNull();
 
         // タイマーカードをクリックして遷移
@@ -222,19 +222,9 @@ describe("E2E User Journey Tests (End-to-End Application Workflows)", () => {
         // タイマー画面の要素確認（「スタート」ボタン等）
         expect(await screen.findByRole("button", { name: "スタート" })).toBeInTheDocument();
 
-        // 2. サイドバーの検索バーで "あなろぐ" (ひらがな) を検索してアナログ時計へ遷移
-        const sidebarSearch = screen.getByPlaceholderText("メニューを検索...") as HTMLInputElement;
-        fireEvent.input(sidebarSearch, { target: { value: "あなろぐ" } });
-
-        const clockLink = screen
-            .getAllByRole("link")
-            .find((a) => a.getAttribute("href") === "/clock");
-        expect(clockLink).toBeDefined();
-        if (clockLink) fireEvent.click(clockLink);
-
-        // 時計画面へ遷移したことを確認
-        expect(await screen.findByText("リアルタイム時計")).toBeInTheDocument();
-        const analogBtn = screen.getByRole("button", { name: "アナログ" });
+        // 2. 統合された「時計」タブへ切り替え
+        fireEvent.click(screen.getByRole("button", { name: "時計" }));
+        const analogBtn = await screen.findByRole("button", { name: "アナログ" });
         expect(analogBtn).toBeInTheDocument();
 
         // アナログ時計モードに切り替え
@@ -244,8 +234,5 @@ describe("E2E User Journey Tests (End-to-End Application Workflows)", () => {
         const hourTexts = document.querySelectorAll("svg text");
         expect(hourTexts.length).toBe(12);
         expect(Array.from(hourTexts).map((t) => t.textContent)).toContain("12");
-
-        // ページ遷移によりサイドバー検索入力が自動リセットされていること
-        expect(sidebarSearch.value).toBe("");
     });
 });

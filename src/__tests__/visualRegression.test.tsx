@@ -8,7 +8,6 @@ import Calculator from "../pages/Calculator";
 import QrGenerator from "../pages/QrGenerator";
 import PasswordGenerator from "../pages/PasswordGenerator";
 import Lottery from "../pages/Lottery";
-import ImageConverter from "../pages/ImageConverter";
 import ImageEditor from "../pages/ImageEditor";
 import VideoCompressor from "../pages/VideoCompressor";
 import CharsetConverter from "../pages/CharsetConverter";
@@ -27,7 +26,6 @@ import BpmCalculator from "../pages/BpmCalculator";
 import JsonFormatter from "../pages/JsonFormatter";
 import WordCounter from "../pages/WordCounter";
 import TierMaker from "../pages/TierMaker";
-import JsonLdViewer from "../pages/JsonLdViewer";
 import SitemapVisualizer from "../pages/SitemapVisualizer";
 import MosaicArt from "../pages/MosaicArt";
 import ArCameraOverlay from "../pages/ArCameraOverlay";
@@ -64,7 +62,6 @@ import AudioDeviceTest from "../pages/AudioDeviceTest";
 import RegexTester from "../pages/RegexTester";
 import FontPreview from "../pages/FontPreview";
 import ContrastChecker from "../pages/ContrastChecker";
-import WritingChecker from "../pages/WritingChecker";
 import ScreenTest from "../pages/ScreenTest";
 import ImageCompressor from "../pages/ImageCompressor";
 import IdPhotoMaker from "../pages/IdPhotoMaker";
@@ -84,11 +81,6 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         component: PasswordGenerator,
     },
     { path: "/lottery", name: "Lottery", component: Lottery },
-    {
-        path: "/image_conversion",
-        name: "ImageConverter",
-        component: ImageConverter,
-    },
     {
         path: "/image-editor",
         name: "ImageEditor",
@@ -112,7 +104,6 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         name: "ExifFrameGenerator",
         component: ExifFrameGenerator,
     },
-    { path: "/clock", name: "Clock", component: Clock },
     { path: "/timer", name: "TimerStopwatch", component: TimerStopwatch },
     {
         path: "/hyperfocal",
@@ -154,11 +145,6 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/tier-maker",
         name: "TierMaker",
         component: TierMaker,
-    },
-    {
-        path: "/json-ld-viewer",
-        name: "JsonLdViewer",
-        component: JsonLdViewer,
     },
     {
         path: "/sitemap-visualizer",
@@ -339,11 +325,6 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/contrast-checker",
         name: "ContrastChecker",
         component: ContrastChecker,
-    },
-    {
-        path: "/writing-checker",
-        name: "WritingChecker",
-        component: WritingChecker,
     },
     {
         path: "/screen-test",

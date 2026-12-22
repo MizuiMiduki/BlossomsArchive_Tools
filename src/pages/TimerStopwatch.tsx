@@ -2,11 +2,12 @@ import { createSignal, Switch, Match, For, Show, createEffect, onSettled } from 
 import { animatePop, playPageEntrance } from "../utils/animations";
 import { initAudio, closeAudio, playNotificationSound } from "../utils/sound";
 import { usePageI18n } from "../i18n/index";
+import Clock from "./Clock";
 
 export default function TimerStopwatch() {
-    const { title } = usePageI18n("/timer", { defaultTitle: "タイマー・ストップウォッチ" });
+    const { title } = usePageI18n("/timer", { defaultTitle: "時計・タイマー・ストップウォッチ" });
     // 状態管理
-    const [mode, setMode] = createSignal<"stopwatch" | "timer" | "pomodoro">(
+    const [mode, setMode] = createSignal<"stopwatch" | "timer" | "pomodoro" | "clock">(
         "stopwatch",
     );
     const [time, setTime] = createSignal(0);
@@ -137,7 +138,7 @@ export default function TimerStopwatch() {
         timerId = window.setInterval(tick, intervalMs);
     };
 
-    const changeMode = (newMode: "stopwatch" | "timer" | "pomodoro") => {
+    const changeMode = (newMode: "stopwatch" | "timer" | "pomodoro" | "clock") => {
         stop();
         setMode(newMode);
         setIsBreak(false);
@@ -187,7 +188,7 @@ export default function TimerStopwatch() {
             {/* タブ切り替え */}
             <div
                 class="ba-tabs ba-w-full"
-                style={{ display: "grid", "grid-template-columns": "repeat(3, minmax(0, 1fr))" }}
+                style={{ display: "grid", "grid-template-columns": "repeat(4, minmax(0, 1fr))" }}
             >
                 <button
                     type="button"
@@ -210,8 +211,20 @@ export default function TimerStopwatch() {
                 >
                     ポモドーロ
                 </button>
+                <button
+                    type="button"
+                    class={`ba-tab ba-truncate ${mode() === "clock" ? "is-active" : ""}`}
+                    onClick={() => changeMode("clock")}
+                >
+                    時計
+                </button>
             </div>
 
+            <Show when={mode() === "clock"}>
+                <Clock embedded />
+            </Show>
+
+            <Show when={mode() !== "clock"}>
             {/* 表示部分 */}
             <div ref={timeDisplayRef} class="ba-text-center ba-w-full ba-min-w-0 ba-stack-2 ba-items-center">
                 <Show when={mode() === "pomodoro"}>
@@ -488,6 +501,7 @@ export default function TimerStopwatch() {
                         </div>
                     </Show>
                 </div>
+            </Show>
             </Show>
         </div>
     );
