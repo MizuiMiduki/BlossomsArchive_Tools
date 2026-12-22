@@ -711,6 +711,14 @@ export const routes: Route[] = [
         keywords: ["ドット抜け", "液晶テスト", "焼き付き確認", "モニターチェック"],
     },
     {
+        path: "/image-compressor",
+        title: "画像圧縮（容量指定・軽量化）",
+        description:
+            "画像を指定したファイルサイズ（KB・MB以下）に自動で圧縮・軽量化できる無料ツールです。WebP・JPEG・PNG対応、複数画像の一括処理やサイズ縮小もブラウザ完結で安全に行えます。",
+        applicationCategory: "DesignApplication",
+        keywords: ["画像圧縮", "容量指定", "KB指定", "画像軽量化", "WebP圧縮"],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

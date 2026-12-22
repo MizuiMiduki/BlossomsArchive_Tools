@@ -66,6 +66,7 @@ import FontPreview from "../pages/FontPreview";
 import ContrastChecker from "../pages/ContrastChecker";
 import WritingChecker from "../pages/WritingChecker";
 import ScreenTest from "../pages/ScreenTest";
+import ImageCompressor from "../pages/ImageCompressor";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -345,6 +346,11 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/screen-test",
         name: "ScreenTest",
         component: ScreenTest,
+    },
+    {
+        path: "/image-compressor",
+        name: "ImageCompressor",
+        component: ImageCompressor,
     },
     { path: "/privacy", name: "PrivacyPolicy", component: PrivacyPolicy },
     { path: "/credits", name: "Credits", component: Credits },

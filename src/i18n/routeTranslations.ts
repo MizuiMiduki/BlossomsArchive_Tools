@@ -2488,6 +2488,44 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["битые пиксели", "тест монитора", "проверка экрана"],
         },
     },
+    "/image-compressor": {
+        ja: {
+            title: "画像圧縮（容量指定・軽量化）",
+            description:
+                "画像を指定したファイルサイズ（KB・MB以下）に自動で圧縮・軽量化できる無料ツールです。WebP・JPEG・PNG対応、複数画像の一括処理やサイズ縮小もブラウザ完結で安全に行えます。",
+            keywords: ["画像圧縮", "容量指定", "KB指定", "画像軽量化"],
+        },
+        en: {
+            title: "Image Compressor (Target KB/MB)",
+            description:
+                "Compress images to an exact target file size (KB or MB) locally in your browser. Supports WebP, JPEG, PNG, batch compression, and ZIP download.",
+            keywords: ["image compressor", "compress image to kb", "reduce image size"],
+        },
+        ko: {
+            title: "용량 지정 이미지 압축 (KB/MB)",
+            description:
+                "이미지를 지정한 파일 크기(KB/MB 이하)로 자동 압축·경량화하는 무료 브라우저 도구입니다. WebP, JPEG, PNG 및 일괄 압축을 지원합니다.",
+            keywords: ["이미지 압축", "용량 지정", "이미지 용량 줄이기"],
+        },
+        "zh-hans": {
+            title: "指定大小图片压缩工具 (KB/MB)",
+            description:
+                "在浏览器本地将图片自动压缩至指定文件大小（KB/MB以下）。支持WebP、JPEG、PNG、批量处理及ZIP打包下载，隐私安全无上传。",
+            keywords: ["图片压缩", "指定大小压缩", "图片轻量化"],
+        },
+        "zh-hant": {
+            title: "指定大小圖片壓縮工具 (KB/MB)",
+            description:
+                "在瀏覽器本地將圖片自動壓縮至指定檔案大小（KB/MB以下）。支援WebP、JPEG、PNG、批次處理及ZIP打包下載，隱私安全免上傳。",
+            keywords: ["圖片壓縮", "指定大小壓縮", "圖片輕量化"],
+        },
+        ru: {
+            title: "Сжатие фото до заданного КБ/МБ",
+            description:
+                "Бесплатное сжатие изображений до заданного размера (КБ/МБ) прямо в браузере. Поддержка WebP, JPEG, PNG и пакетной обработки.",
+            keywords: ["сжатие изображений", "уменьшить размер фото", "сжать до кб"],
+        },
+    },
 };
 
 export function getLocalizedRouteMeta(

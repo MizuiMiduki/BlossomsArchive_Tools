@@ -68,6 +68,7 @@ const FontPreview = lazy(() => import("./pages/FontPreview"));
 const ContrastChecker = lazy(() => import("./pages/ContrastChecker"));
 const WritingChecker = lazy(() => import("./pages/WritingChecker"));
 const ScreenTest = lazy(() => import("./pages/ScreenTest"));
+const ImageCompressor = lazy(() => import("./pages/ImageCompressor"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -135,6 +136,7 @@ const baseRoutes = [
     { path: "/contrast-checker", component: ContrastChecker },
     { path: "/writing-checker", component: WritingChecker },
     { path: "/screen-test", component: ScreenTest },
+    { path: "/image-compressor", component: ImageCompressor },
 ];
 
 const allRoutes = [...baseRoutes];

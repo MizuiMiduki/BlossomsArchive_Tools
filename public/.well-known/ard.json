@@ -1402,6 +1402,18 @@
       "version": "1.0.0",
       "updatedAt": "2026-12-22T00:00:00Z",
       "representativeQueries": ["モニターやスマホのドット抜けや焼き付きを全画面単色でチェックしたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:image-compressor",
+      "displayName": "画像圧縮（容量指定・軽量化） | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/image-compressor/",
+      "description": "画像を指定したファイルサイズ（KB・MB以下）に自動で圧縮・軽量化できる無料ツールです。WebP・JPEG・PNG対応、複数画像の一括処理やサイズ縮小もブラウザ完結で安全に行えます。",
+      "capabilities": ["TargetSizeImageCompression", "BatchZipExport"],
+      "tags": ["画像圧縮", "容量指定", "KB指定", "WebP圧縮"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-22T00:00:00Z",
+      "representativeQueries": ["画像を100KB以下や2MB以下に容量指定して圧縮したい"]
     }
   ]
 }

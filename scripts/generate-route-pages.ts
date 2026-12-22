@@ -222,6 +222,7 @@ const ROUTE_CHUNK_PREFIX: Record<string, string> = {
     "/contrast-checker": "ContrastChecker",
     "/writing-checker": "WritingChecker",
     "/screen-test": "ScreenTest",
+    "/image-compressor": "ImageCompressor",
 };
 
 function findRouteChunk(routePath: string): string | undefined {
