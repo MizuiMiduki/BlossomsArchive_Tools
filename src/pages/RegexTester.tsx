@@ -70,7 +70,7 @@ export default function RegexTester() {
                                         <mark
                                             style={{
                                                 "background-color": "var(--ba-primary)",
-                                                color: "#ffffff",
+                                                color: "var(--ba-primary-fg)",
                                                 padding: "0.05rem 0.2rem",
                                                 "border-radius": "3px",
                                             }}

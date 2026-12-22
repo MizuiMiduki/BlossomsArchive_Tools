@@ -8,6 +8,9 @@ describe("RegexTester Page", () => {
         expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
         expect(screen.getByText(/2 件一致/)).toBeInTheDocument();
         expect(screen.getByRole("group", { name: "正規表現プリセット" })).toBeInTheDocument();
+        const marks = document.querySelectorAll("mark");
+        expect(marks.length).toBe(2);
+        expect((marks[0] as HTMLElement).style.color).toBe("var(--ba-primary-fg)");
     });
 
     it("プリセット切り替えや不正パターン入力時のエラー表示が動作すること", () => {
