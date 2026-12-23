@@ -292,9 +292,11 @@ export default function SnsProfileMaker() {
             if (previewRafId !== null) cancelAnimationFrame(previewRafId);
             previewRafId = requestAnimationFrame(() => {
                 previewRafId = null;
-                if (previewCanvasRef) {
-                    renderProfileCardToCanvas(previewCanvasRef, { ...opts, scale: 0.4 });
-                }
+                window.setTimeout(() => {
+                    if (previewCanvasRef) {
+                        renderProfileCardToCanvas(previewCanvasRef, { ...opts, scale: 0.4 });
+                    }
+                }, 0);
             });
         },
     );
