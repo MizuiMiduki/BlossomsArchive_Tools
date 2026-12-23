@@ -1532,6 +1532,27 @@
       "representativeQueries": [
         "毎月3万円を年利5%で20年複利運用した場合の金額を計算したい"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:screen-recorder",
+      "displayName": "ブラウザ画面録画（透かしなし） | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/screen-recorder/",
+      "description": "ソフトのインストール不要でPC画面・ブラウザタブ・ウィンドウを録画し、透かしなしでMP4/WebM動画として保存できる無料ツールです。マイク音声の同時録音にも対応し、サーバー送信なしで完結します。",
+      "capabilities": [
+        "BrowserScreenRecording",
+        "MicrophoneAndSystemAudioCapture"
+      ],
+      "tags": [
+        "画面録画",
+        "スクリーンレコーダー",
+        "ブラウザ画面録画"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-23T00:00:00Z",
+      "representativeQueries": [
+        "インストール不要・透かしなしでPC画面をブラウザ上から録画して保存したい"
+      ]
     }
   ]
 }

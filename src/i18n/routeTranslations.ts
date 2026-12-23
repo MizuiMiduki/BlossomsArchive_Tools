@@ -2678,8 +2678,45 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["сложные проценты", "калькулятор вкладов", "кредитный калькулятор"],
         },
     },
+    "/screen-recorder": {
+        ja: {
+            title: "ブラウザ画面録画（透かしなし）",
+            description:
+                "ソフトのインストール不要でPC画面・ブラウザタブ・ウィンドウを録画し、透かしなしでMP4/WebM動画として保存できる無料ツールです。マイク音声の同時録音にも対応し、サーバー送信なしで完結します。",
+            keywords: ["画面録画", "スクリーンレコーダー", "ブラウザ画面録画"],
+        },
+        en: {
+            title: "Browser Screen Recorder",
+            description:
+                "Record your PC screen, window, or browser tab with optional system and mic audio directly in your browser. Zero watermarks and zero server uploads.",
+            keywords: ["screen recorder", "online screen recorder", "browser recording"],
+        },
+        ko: {
+            title: "브라우저 화면 녹화기",
+            description:
+                "프로그램 설치 없이 PC 화면, 창, 브라우저 탭을 워터마크 없이 MP4/WebM으로 무료 녹화하세요. 시스템 오디오 및 마이크 동시 녹음을 지원합니다.",
+            keywords: ["화면 녹화", "온라인 화면 녹화", "스크린 레코더"],
+        },
+        "zh-hans": {
+            title: "浏览器免费录屏工具",
+            description:
+                "无需安装任何软件，直接在浏览器中录制电脑屏幕、窗口或标签页并导出无水印 MP4/WebM 视频，支持同步录制系统声音与麦克风。",
+            keywords: ["在线录屏", "浏览器录屏", "无水印录屏"],
+        },
+        "zh-hant": {
+            title: "瀏覽器免費錄影工具",
+            description:
+                "無需安裝任何軟體，直接在瀏覽器中錄製電腦螢幕、視窗或分頁並匯出無浮水印 MP4/WebM 影片，支援同步錄製系統聲音與麥克風。",
+            keywords: ["線上錄影", "瀏覽器錄影", "無浮水印錄影"],
+        },
+        ru: {
+            title: "Запись экрана в браузере",
+            description:
+                "Бесплатная запись экрана, окна или вкладки браузера без водяных знаков и установки программ. Поддержка записи звука системы и микрофона.",
+            keywords: ["запись экрана", "онлайн запись экрана", "без водяных знаков"],
+        },
+    },
 };
-
 export function getLocalizedRouteMeta(
     path: string,
     locale: SupportedLocale = "ja",

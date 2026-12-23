@@ -77,6 +77,7 @@ const IdPhotoMaker = lazy(() => import("./pages/IdPhotoMaker"));
 const PdfCompressor = lazy(() => import("./pages/PdfCompressor"));
 const EncoderDecoder = lazy(() => import("./pages/EncoderDecoder"));
 const CompoundCalculator = lazy(() => import("./pages/CompoundCalculator"));
+const ScreenRecorder = lazy(() => import("./pages/ScreenRecorder"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -149,6 +150,7 @@ const baseRoutes = [
     { path: "/pdf-compressor", component: PdfCompressor },
     { path: "/encoder-decoder", component: EncoderDecoder },
     { path: "/compound-calculator", component: CompoundCalculator },
+    { path: "/screen-recorder", component: ScreenRecorder },
 ];
 
 const allRoutes = [...baseRoutes];

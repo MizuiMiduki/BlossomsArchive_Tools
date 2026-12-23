@@ -6,6 +6,8 @@ import { buildSnsShareLinks } from "../utils/snsShare";
 import {
     convertAllEncodings,
     computeHashes,
+    decodeJwtToken,
+    convertTimestampInput,
     type HashResult,
 } from "../utils/encoderDecoder";
 
@@ -76,7 +78,9 @@ export default function EncoderDecoder() {
     const outputRows = createMemo(() => {
         const res = encoded();
         const h = hashes();
-        return [
+        const jwt = decodeJwtToken(inputText());
+        const ts = convertTimestampInput(inputText());
+        const rows: Array<{ label: string; value: string; error: string | null }> = [
             { label: "URL エンコード", value: res.urlEncoded, error: null },
             { label: "URL デコード", value: res.urlDecoded, error: res.urlDecodeError },
             { label: "Base64 エンコード", value: res.base64Encoded, error: null },
@@ -89,6 +93,19 @@ export default function EncoderDecoder() {
             { label: "SHA-512", value: h.sha512, error: null },
             { label: "SHA-1", value: h.sha1, error: null },
         ];
+        if (ts.isoUtc) {
+            rows.unshift(
+                { label: "Unix秒 / ミリ秒", value: `${ts.unixSeconds} / ${ts.unixMillis}`, error: null },
+                { label: "日時 (JST / UTC)", value: `${ts.jstString} | ${ts.isoUtc}`, error: null },
+            );
+        }
+        if (jwt.isJwt) {
+            rows.unshift(
+                { label: "JWT Payload", value: jwt.payloadJson, error: jwt.error },
+                { label: "JWT Header", value: jwt.headerJson, error: jwt.error },
+            );
+        }
+        return rows;
     });
 
     return (

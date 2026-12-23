@@ -29,9 +29,11 @@ export default function QrGenerator() {
     const [qrData, setQrData] = createSignal("");
     const [isLarge, setIsLarge] = createSignal(false);
     const [fileFormat, setFileFormat] = createSignal("png");
+    const [logoDataUrl, setLogoDataUrl] = createSignal("");
 
     let containerRef: HTMLDivElement | undefined;
     let generateButtonRef: HTMLButtonElement | undefined;
+    let logoInputRef: HTMLInputElement | undefined;
 
     const escapeWifiStr = (str: string) => {
         return str.replace(/([\\;,":])/g, "\\$1");
@@ -70,16 +72,52 @@ export default function QrGenerator() {
         }
     };
 
+    const renderQrDataUrl = async (payload: string, mime: string): Promise<string> => {
+        const { default: QRCode } = await import("qrcode");
+        const hasLogo = Boolean(logoDataUrl());
+        const baseUrl = await QRCode.toDataURL(payload, {
+            width: 600,
+            type: mime as "image/png" | "image/jpeg" | "image/webp",
+            errorCorrectionLevel: hasLogo ? "H" : "M",
+        });
+        if (!hasLogo) return baseUrl;
+
+        return new Promise((resolve) => {
+            const qrImg = new Image();
+            qrImg.onload = () => {
+                const canvas = document.createElement("canvas");
+                canvas.width = 600;
+                canvas.height = 600;
+                const ctx = canvas.getContext("2d");
+                if (!ctx) {
+                    resolve(baseUrl);
+                    return;
+                }
+                ctx.drawImage(qrImg, 0, 0, 600, 600);
+                const logoImg = new Image();
+                logoImg.onload = () => {
+                    const boxSize = 120;
+                    const boxX = (600 - boxSize) / 2;
+                    const boxY = (600 - boxSize) / 2;
+                    ctx.fillStyle = "#ffffff";
+                    ctx.fillRect(boxX - 8, boxY - 8, boxSize + 16, boxSize + 16);
+                    ctx.drawImage(logoImg, boxX, boxY, boxSize, boxSize);
+                    resolve(canvas.toDataURL(mime));
+                };
+                logoImg.onerror = () => resolve(baseUrl);
+                logoImg.src = logoDataUrl();
+            };
+            qrImg.onerror = () => resolve(baseUrl);
+            qrImg.src = baseUrl;
+        });
+    };
+
     const generate = async () => {
         const payload = getPayload();
         if (!payload) return;
         if (generateButtonRef) animatePop(generateButtonRef);
         try {
-            const { default: QRCode } = await import("qrcode");
-            const data = await QRCode.toDataURL(payload, {
-                width: 600,
-                type: getMimeType(fileFormat()),
-            });
+            const data = await renderQrDataUrl(payload, getMimeType(fileFormat()));
             setQrData(data);
         } catch (err) {
             console.error(err);
@@ -129,12 +167,7 @@ export default function QrGenerator() {
             }
         } else {
             try {
-                const { default: QRCode } = await import("qrcode");
-                const data = await QRCode.toDataURL(payload, {
-                    width: 600,
-                    type: getMimeType(fileFormat()),
-                });
-                link.href = data;
+                link.href = await renderQrDataUrl(payload, getMimeType(fileFormat()));
             } catch (err) {
                 console.error(err);
                 return;
@@ -344,6 +377,44 @@ export default function QrGenerator() {
                                         )}
                                     </For>
                                 </div>
+                            </div>
+
+                            <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2" style={{ "margin-top": "0.75rem" }}>
+                                <input
+                                    ref={logoInputRef}
+                                    type="file"
+                                    accept="image/*"
+                                    aria-label="QRコード中央に埋め込むロゴ画像を選択"
+                                    style={{ display: "none" }}
+                                    onChange={(e) => {
+                                        const file = e.currentTarget.files?.[0];
+                                        if (!file) return;
+                                        const reader = new FileReader();
+                                        reader.onload = () => {
+                                            if (typeof reader.result === "string") {
+                                                setLogoDataUrl(reader.result);
+                                            }
+                                        };
+                                        reader.readAsDataURL(file);
+                                        e.currentTarget.value = "";
+                                    }}
+                                />
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn--xs ba-btn--outline"
+                                    onClick={() => logoInputRef?.click()}
+                                >
+                                    {logoDataUrl() ? "中央ロゴ画像を変更" : "中央ロゴ画像を埋め込む (任意)"}
+                                </button>
+                                <Show when={logoDataUrl()}>
+                                    <button
+                                        type="button"
+                                        class="ba-btn ba-btn--xs ba-btn--ghost"
+                                        onClick={() => setLogoDataUrl("")}
+                                    >
+                                        ロゴ解除
+                                    </button>
+                                </Show>
                             </div>
                         </div>
 

@@ -56,6 +56,7 @@ export default function IdPhotoMaker() {
     const [contrast, setContrast] = createSignal<number>(100);
     const [printCopies, setPrintCopies] = createSignal<4 | 6>(savedPref.printCopies);
     const [previewMode, setPreviewMode] = createSignal<"single" | "sheet">("single");
+    const [showGuide, setShowGuide] = createSignal<boolean>(true);
     const [previewDataUrl, setPreviewDataUrl] = createSignal<string>("");
     const [statusMessage, setStatusMessage] = createSignal<string>(
         "顔写真を選択すると、指定サイズ・L判プリント用レイアウトをリアルタイムで生成します。",
@@ -268,10 +269,20 @@ export default function IdPhotoMaker() {
                                     >
                                         L判プリント ({printCopies()}枚配置)
                                     </button>
+                                    <Show when={previewMode() === "single"}>
+                                        <button
+                                            type="button"
+                                            class={`ba-btn ba-btn--xs ${showGuide() ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                            onClick={() => setShowGuide((v) => !v)}
+                                        >
+                                            ガイド線: {showGuide() ? "ON" : "OFF"}
+                                        </button>
+                                    </Show>
                                 </div>
 
                                 <div
                                     style={{
+                                        position: "relative",
                                         display: "flex",
                                         "justify-content": "center",
                                         "align-items": "center",
@@ -281,15 +292,36 @@ export default function IdPhotoMaker() {
                                         padding: "0.75rem",
                                     }}
                                 >
-                                    <img
-                                        src={previewDataUrl()}
-                                        alt="証明写真プレビュー"
-                                        style={{
-                                            "max-width": "100%",
-                                            "max-height": "280px",
-                                            "object-fit": "contain",
-                                        }}
-                                    />
+                                    <div style={{ position: "relative", display: "inline-block" }}>
+                                        <img
+                                            src={previewDataUrl()}
+                                            alt="証明写真プレビュー"
+                                            style={{
+                                                "max-width": "100%",
+                                                "max-height": "280px",
+                                                "object-fit": "contain",
+                                                display: "block",
+                                            }}
+                                        />
+                                        <Show when={previewMode() === "single" && showGuide()}>
+                                            <svg
+                                                viewBox="0 0 100 133"
+                                                aria-hidden="true"
+                                                style={{
+                                                    position: "absolute",
+                                                    inset: 0,
+                                                    width: "100%",
+                                                    height: "100%",
+                                                    "pointer-events": "none",
+                                                }}
+                                            >
+                                                <line x1="0" y1="14" x2="100" y2="14" stroke="#ef4444" stroke-width="0.8" stroke-dasharray="3 2" />
+                                                <line x1="50" y1="0" x2="50" y2="133" stroke="#3b82f6" stroke-width="0.6" stroke-dasharray="3 3" opacity="0.65" />
+                                                <ellipse cx="50" cy="52" rx="22" ry="29" fill="none" stroke="#2563eb" stroke-width="0.9" stroke-dasharray="3 2" opacity="0.8" />
+                                                <line x1="0" y1="88" x2="100" y2="88" stroke="#ef4444" stroke-width="0.8" stroke-dasharray="3 2" />
+                                            </svg>
+                                        </Show>
+                                    </div>
                                 </div>
 
                                 <div style={{ display: "flex", "flex-wrap": "wrap", gap: "0.5rem" }}>

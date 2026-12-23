@@ -8,6 +8,8 @@ import {
     decodeHexUtf8,
     convertAllEncodings,
     computeHashes,
+    decodeJwtToken,
+    convertTimestampInput,
 } from "../utils/encoderDecoder";
 
 describe("encoderDecoder utility", () => {
@@ -59,5 +61,19 @@ describe("encoderDecoder utility", () => {
 
         const upper = await computeHashes("abc", true);
         expect(upper.sha256).toBe(lower.sha256.toUpperCase());
+    });
+
+    it("decodeJwtToken と convertTimestampInput がJWTおよびUnixタイムスタンプを正確に解析すること", () => {
+        const header = encodeBase64Utf8(JSON.stringify({ alg: "HS256", typ: "JWT" }), true);
+        const payload = encodeBase64Utf8(JSON.stringify({ sub: "1234567890", name: "Blossoms" }), true);
+        const jwtRes = decodeJwtToken(`${header}.${payload}.sig`);
+        expect(jwtRes.isJwt).toBe(true);
+        expect(jwtRes.error).toBeNull();
+        expect(jwtRes.payloadJson).toContain('"name": "Blossoms"');
+
+        const tsRes = convertTimestampInput("1700000000");
+        expect(tsRes.isNumericTimestamp).toBe(true);
+        expect(tsRes.unixSeconds).toBe(1700000000);
+        expect(tsRes.isoUtc).toBe("2023-11-14T22:13:20.000Z");
     });
 });

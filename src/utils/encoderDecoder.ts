@@ -12,6 +12,102 @@ export interface EncoderResult {
     hexDecodeError: string | null;
 }
 
+export interface JwtDecodeResult {
+    isJwt: boolean;
+    headerJson: string;
+    payloadJson: string;
+    error: string | null;
+}
+
+export interface TimestampConvertResult {
+    isNumericTimestamp: boolean;
+    isoUtc: string;
+    jstString: string;
+    unixSeconds: number | null;
+    unixMillis: number | null;
+}
+
+export function decodeJwtToken(input: string): JwtDecodeResult {
+    const trimmed = input.trim();
+    const parts = trimmed.split(".");
+    if (parts.length !== 3 || !parts[0] || !parts[1]) {
+        return { isJwt: false, headerJson: "", payloadJson: "", error: null };
+    }
+    const h = decodeBase64Utf8(parts[0]);
+    const p = decodeBase64Utf8(parts[1]);
+    if (h.error || p.error) {
+        return {
+            isJwt: true,
+            headerJson: "",
+            payloadJson: "",
+            error: "JWT の Base64Url デコードに失敗しました。",
+        };
+    }
+    try {
+        const headerObj = JSON.parse(h.value);
+        const payloadObj = JSON.parse(p.value);
+        return {
+            isJwt: true,
+            headerJson: JSON.stringify(headerObj, null, 2),
+            payloadJson: JSON.stringify(payloadObj, null, 2),
+            error: null,
+        };
+    } catch {
+        return {
+            isJwt: true,
+            headerJson: "",
+            payloadJson: "",
+            error: "JWT の Header / Payload が有効な JSON ではありません。",
+        };
+    }
+}
+
+export function convertTimestampInput(input: string): TimestampConvertResult {
+    const trimmed = input.trim();
+    if (!trimmed) {
+        return {
+            isNumericTimestamp: false,
+            isoUtc: "",
+            jstString: "",
+            unixSeconds: null,
+            unixMillis: null,
+        };
+    }
+    if (/^-?\d{1,16}$/.test(trimmed)) {
+        const num = Number(trimmed);
+        if (!Number.isFinite(num)) {
+            return { isNumericTimestamp: false, isoUtc: "", jstString: "", unixSeconds: null, unixMillis: null };
+        }
+        // 13桁以上はミリ秒、12桁以下は秒として解釈
+        const ms = Math.abs(num) >= 1e12 ? num : num * 1000;
+        const d = new Date(ms);
+        if (Number.isNaN(d.getTime())) {
+            return { isNumericTimestamp: false, isoUtc: "", jstString: "", unixSeconds: null, unixMillis: null };
+        }
+        return {
+            isNumericTimestamp: true,
+            isoUtc: d.toISOString(),
+            jstString: d.toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" }),
+            unixSeconds: Math.floor(ms / 1000),
+            unixMillis: Math.round(ms),
+        };
+    }
+
+    const parsedMs = Date.parse(trimmed);
+    if (Number.isFinite(parsedMs)) {
+        const d = new Date(parsedMs);
+        return {
+            isNumericTimestamp: false,
+            isoUtc: d.toISOString(),
+            jstString: d.toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" }),
+            unixSeconds: Math.floor(parsedMs / 1000),
+            unixMillis: Math.round(parsedMs),
+        };
+    }
+
+    return { isNumericTimestamp: false, isoUtc: "", jstString: "", unixSeconds: null, unixMillis: null };
+}
+
 export interface HashResult {
     sha1: string;
     sha256: string;

@@ -96,6 +96,7 @@ export default function ImageCompressor() {
     const [results, setResults] = createSignal<CompressedItem[]>([]);
     const [activeIndex, setActiveIndex] = createSignal<number>(0);
     const [isProcessing, setIsProcessing] = createSignal<boolean>(false);
+    const [exifStrippedInfo, setExifStrippedInfo] = createSignal<string>("");
     const [statusMessage, setStatusMessage] = createSignal<string>(
         "画像を選択すると、指定した容量以下になるよう自動で圧縮します。",
     );
@@ -167,12 +168,26 @@ export default function ImageCompressor() {
         setStatusMessage("画像を圧縮しています...");
 
         const nextItems: CompressedItem[] = [];
+        let foundExif = false;
+        let foundGps = false;
         for (let i = 0; i < files.length; i++) {
             if (currentRun !== runSerial) {
                 revokeResultUrls(nextItems);
                 return;
             }
             const file = files[i];
+            try {
+                const exifr = await import("exifr");
+                const exifData = await exifr.parse(file, { gps: true });
+                if (exifData && typeof exifData === "object" && Object.keys(exifData).length > 0) {
+                    foundExif = true;
+                    if ("latitude" in exifData || "longitude" in exifData || "GPSLatitude" in exifData) {
+                        foundGps = true;
+                    }
+                }
+            } catch {
+                // EXIF非対応形式時は無視
+            }
             const img = await loadImageElement(file);
             if (!img || currentRun !== runSerial) {
                 if (currentRun !== runSerial) {
@@ -221,6 +236,13 @@ export default function ImageCompressor() {
         setResults(nextItems);
         setActiveIndex(0);
         setIsProcessing(false);
+        setExifStrippedInfo(
+            foundGps
+                ? "GPS位置情報・EXIFメタデータを検出し、圧縮時に自動削除しました（プライバシー保護済み）。"
+                : foundExif
+                  ? "EXIF撮影情報を検出し、圧縮時に自動削除しました。"
+                  : "EXIF・GPS位置情報なしで出力しました。",
+        );
 
         if (nextItems.length === 0) {
             setStatusMessage("画像の読み込みに失敗しました。別の画像でお試しください。");
@@ -506,6 +528,11 @@ export default function ImageCompressor() {
                         >
                             {statusMessage()}
                         </div>
+                        <Show when={exifStrippedInfo()}>
+                            <div class="ba-text-xs ba-font-semibold" style={{ color: "var(--ba-primary)" }}>
+                                {exifStrippedInfo()}
+                            </div>
+                        </Show>
 
                         <div style={{ display: "flex", "justify-content": "flex-end" }}>
                             <SnsShareIconBar links={shareLinks()} />

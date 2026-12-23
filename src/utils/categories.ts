@@ -60,6 +60,7 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/id-photo-maker": { category: "camera", icon: "camera" },
     "/image-editor": { category: "camera", icon: "image" },
     "/video-compressor": { category: "camera", icon: "video" },
+    "/screen-recorder": { category: "camera", icon: "video" },
     "/mosaic-art": { category: "camera", icon: "grid" },
     "/sns-avatar-checker": { category: "camera", icon: "image" },
     "/best-shots-collage": { category: "camera", icon: "grid" },

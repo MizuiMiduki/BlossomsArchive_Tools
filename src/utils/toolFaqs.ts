@@ -192,6 +192,23 @@ export const TOOL_FAQS: Record<string, ReadonlyArray<ToolFaqItem>> = {
                 "いいえ。税制や金融機関ごとの手数料に依存しない純粋な複利・元利均等数式に基づく概算シミュレーションです。",
         },
     ],
+    "/screen-recorder": [
+        {
+            question: "録画時間の上限や透かし（ウォーターマーク）はありますか？",
+            answer:
+                "いいえ。時間無制限・透かし（ウォーターマーク）なしで、お使いのPCのメモリが許す限り自由に録画・保存できます。",
+        },
+        {
+            question: "録画した動画はサーバーに送信されませんか？",
+            answer:
+                "はい。ブラウザ標準のMediaRecorder APIを用いてお使いのPC内部のみで録画データを生成するため、外部サーバーへは一切送信されません。",
+        },
+        {
+            question: "音声やマイクも一緒に録音できますか？",
+            answer:
+                "はい。「タブ・システム音声を録音する」および「マイク音声を同時に録音する」チェックボックスで柔軟に選択できます。",
+        },
+    ],
 };
 
 export function getToolFaqs(path: string): ReadonlyArray<ToolFaqItem> {

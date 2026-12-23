@@ -713,6 +713,14 @@ export const routes: Route[] = [
         keywords: ["複利計算", "積立シミュレーション", "ローン返済計算", "利回り計算"],
     },
     {
+        path: "/screen-recorder",
+        title: "ブラウザ画面録画（透かしなし）",
+        description:
+            "ソフトのインストール不要でPC画面・ブラウザタブ・ウィンドウを録画し、透かしなしでMP4/WebM動画として保存できる無料ツールです。マイク音声の同時録音にも対応し、サーバー送信なしで完結します。",
+        applicationCategory: "MultimediaApplication",
+        keywords: ["画面録画", "スクリーンレコーダー", "ブラウザ画面録画", "無料画面録画"],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

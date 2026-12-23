@@ -223,6 +223,7 @@ const ROUTE_CHUNK_PREFIX: Record<string, string> = {
     "/pdf-compressor": "PdfCompressor",
     "/encoder-decoder": "EncoderDecoder",
     "/compound-calculator": "CompoundCalculator",
+    "/screen-recorder": "ScreenRecorder",
 };
 
 function findRouteChunk(routePath: string): string | undefined {
