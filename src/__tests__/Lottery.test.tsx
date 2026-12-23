@@ -191,6 +191,7 @@ describe("Lottery", () => {
         fireEvent.click(screen.getByRole("button", { name: "ルーレット" }));
         expect(screen.getByLabelText("ルーレット盤面")).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "ルーレットを回す" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "中央ボタンでルーレットを回す" })).toBeInTheDocument();
 
         // あみだくじモード
         fireEvent.click(screen.getByRole("button", { name: "あみだくじ" }));

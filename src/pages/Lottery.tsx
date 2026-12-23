@@ -314,14 +314,37 @@ export default function Lottery() {
         const items = parsedItems();
         if (items.length === 0 || isSpinningWheel()) return;
         const { winner, nextRotationDeg } = pickRouletteWinner(items, wheelRotation());
+        const volRatio = soundVolume() / 100;
+        if (volRatio > 0) {
+            initAudio();
+            const tickOffsets = [90, 200, 330, 480, 660, 870, 1120, 1420, 1780, 2200, 2680];
+            for (const ms of tickOffsets) {
+                const tickTimer = window.setTimeout(() => {
+                    playClockTickSound(ms > 2000, 0.45 * volRatio);
+                }, ms);
+                animationTimers.push(tickTimer);
+            }
+        }
         setIsSpinningWheel(true);
         setWheelWinner("");
         setWheelRotation(nextRotationDeg);
         const t = window.setTimeout(() => {
             setIsSpinningWheel(false);
             setWheelWinner(winner);
+            if (volRatio > 0) {
+                playNotificationSound({ volume: 0.65 * volRatio });
+            }
         }, 3100);
         animationTimers.push(t);
+    };
+
+    const removeWinnerFromList = (target: string) => {
+        const next = parsedItems().filter((item, idx, arr) => {
+            const firstIdx = arr.indexOf(target);
+            return idx !== firstIdx;
+        });
+        setInputText(next.join("\n"));
+        setWheelWinner("");
     };
 
     const buildAmidakujiBoard = () => {
@@ -771,67 +794,133 @@ export default function Lottery() {
                             }
                         >
                             <div class="ba-flex-col ba-items-center ba-gap-4">
-                                <div style={{ position: "relative", width: "320px", height: "320px" }}>
+                                <div
+                                    style={{
+                                        position: "relative",
+                                        width: "min(360px, 100%)",
+                                        "aspect-ratio": "1 / 1",
+                                        display: "flex",
+                                        "align-items": "center",
+                                        "justify-content": "center",
+                                    }}
+                                >
+                                    {/* 上部ピン */}
                                     <div
                                         aria-hidden="true"
                                         style={{
                                             position: "absolute",
-                                            top: "-4px",
+                                            top: "-6px",
                                             left: "50%",
                                             transform: "translateX(-50%)",
-                                            "z-index": "5",
+                                            "z-index": "6",
                                             width: "0",
                                             height: "0",
-                                            "border-left": "12px solid transparent",
-                                            "border-right": "12px solid transparent",
-                                            "border-top": "22px solid var(--ba-primary)",
+                                            "border-left": "14px solid transparent",
+                                            "border-right": "14px solid transparent",
+                                            "border-top": "26px solid #ef4444",
+                                            filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.35))",
                                         }}
                                     />
-                                    <svg
-                                        viewBox="0 0 320 320"
-                                        width="320"
-                                        height="320"
+                                    {/* 外枠リム */}
+                                    <div
                                         style={{
-                                            transform: `rotate(${wheelRotation()}deg)`,
-                                            transition: isSpinningWheel()
-                                                ? "transform 3s cubic-bezier(0.12, 0.85, 0.18, 1)"
-                                                : "none",
+                                            width: "100%",
+                                            height: "100%",
+                                            "border-radius": "9999px",
+                                            padding: "10px",
+                                            background: "linear-gradient(145deg, #1e293b, #0f172a)",
+                                            "box-shadow": "0 12px 30px rgba(0,0,0,0.28), inset 0 0 0 3px #f59e0b",
                                         }}
-                                        aria-label="ルーレット盤面"
                                     >
-                                        <For each={wheelSegments()}>
-                                            {(seg) => (
-                                                <g>
-                                                    <path
-                                                        d={seg.pathData}
-                                                        fill={seg.color}
-                                                        stroke="#ffffff"
-                                                        stroke-width="2"
-                                                    />
-                                                    <text
-                                                        x={seg.labelX}
-                                                        y={seg.labelY}
-                                                        fill="#ffffff"
-                                                        font-size="12"
-                                                        font-weight="700"
-                                                        text-anchor="middle"
-                                                        dominant-baseline="middle"
-                                                        transform={`rotate(${seg.labelAngle}, ${seg.labelX}, ${seg.labelY})`}
-                                                    >
-                                                        {seg.label.slice(0, 10)}
-                                                    </text>
-                                                </g>
-                                            )}
-                                        </For>
-                                    </svg>
+                                        <svg
+                                            viewBox="0 0 320 320"
+                                            style={{
+                                                width: "100%",
+                                                height: "100%",
+                                                "border-radius": "9999px",
+                                                transform: `rotate(${wheelRotation()}deg)`,
+                                                transition: isSpinningWheel()
+                                                    ? "transform 3s cubic-bezier(0.12, 0.85, 0.18, 1)"
+                                                    : "none",
+                                            }}
+                                            aria-label="ルーレット盤面"
+                                        >
+                                            <For each={wheelSegments()}>
+                                                {(seg) => (
+                                                    <g>
+                                                        <path
+                                                            d={seg.pathData}
+                                                            fill={seg.color}
+                                                            stroke="#ffffff"
+                                                            stroke-width="2"
+                                                        />
+                                                        <text
+                                                            x={seg.labelX}
+                                                            y={seg.labelY}
+                                                            fill="#ffffff"
+                                                            font-size="12"
+                                                            font-weight="700"
+                                                            text-anchor="middle"
+                                                            dominant-baseline="middle"
+                                                            transform={`rotate(${seg.labelAngle}, ${seg.labelX}, ${seg.labelY})`}
+                                                        >
+                                                            {seg.label.slice(0, 10)}
+                                                        </text>
+                                                    </g>
+                                                )}
+                                            </For>
+                                        </svg>
+                                    </div>
+                                    {/* 中央SPINボタン */}
+                                    <button
+                                        type="button"
+                                        onClick={spinVisualWheel}
+                                        disabled={parsedItems().length === 0 || isSpinningWheel()}
+                                        aria-label="中央ボタンでルーレットを回す"
+                                        style={{
+                                            position: "absolute",
+                                            width: "68px",
+                                            height: "68px",
+                                            "border-radius": "9999px",
+                                            border: "4px solid #ffffff",
+                                            background: isSpinningWheel() ? "#475569" : "#ef4444",
+                                            color: "#ffffff",
+                                            "font-weight": "900",
+                                            "font-size": "0.875rem",
+                                            "letter-spacing": "0.08em",
+                                            cursor: isSpinningWheel() ? "wait" : "pointer",
+                                            "box-shadow": "0 4px 14px rgba(0,0,0,0.35)",
+                                            "z-index": "5",
+                                        }}
+                                    >
+                                        {isSpinningWheel() ? "..." : "SPIN"}
+                                    </button>
                                 </div>
 
                                 <Show when={wheelWinner()}>
                                     <div
-                                        class="ba-badge ba-badge--success"
-                                        style={{ padding: "0.6rem 1.25rem", "font-size": "1rem" }}
+                                        class="ba-card ba-text-center"
+                                        style={{
+                                            width: "100%",
+                                            "max-width": "360px",
+                                            padding: "1rem",
+                                            border: "2px solid var(--ba-primary)",
+                                        }}
+                                        role="status"
                                     >
-                                        結果: {wheelWinner()}
+                                        <div class="ba-text-xs ba-font-bold ba-text-primary">
+                                            当選結果
+                                        </div>
+                                        <div style={{ "font-size": "1.5rem", "font-weight": "900", margin: "0.25rem 0 0.75rem" }}>
+                                            {wheelWinner()}
+                                        </div>
+                                        <button
+                                            type="button"
+                                            class="ba-btn ba-btn--outline ba-btn--xs"
+                                            onClick={() => removeWinnerFromList(wheelWinner())}
+                                        >
+                                            この項目をリストから除外
+                                        </button>
                                     </div>
                                 </Show>
                             </div>
