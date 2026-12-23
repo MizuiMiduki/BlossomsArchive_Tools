@@ -393,7 +393,7 @@ export default function Home() {
                                     const localizedHref = () => getPathWithLocale(route.path, currentLocale());
 
                                     return (
-                                        <div class="ba-card ba-tool-card">
+                                        <div class="ba-card ba-tool-card" style={{ position: "relative" }}>
                                             <div>
                                                 <div class="ba-flex ba-items-start ba-justify-between ba-gap-2" style={{ "margin-bottom": "0.75rem" }}>
                                                     <div class="ba-flex ba-items-center ba-gap-3 ba-min-w-0">
@@ -415,7 +415,7 @@ export default function Home() {
                                                     <button
                                                         type="button"
                                                         class="ba-btn ba-btn--ghost ba-btn--xs ba-btn--square ba-shrink-0"
-                                                        style={{ color: isFav() ? "#f59e0b" : "var(--ba-text-subtle)" }}
+                                                        style={{ color: isFav() ? "#f59e0b" : "var(--ba-text-subtle)", position: "relative", "z-index": 2 }}
                                                         onClick={() => toggleFavorite(route.path)}
                                                         aria-label={
                                                             isFav()
@@ -440,7 +440,18 @@ export default function Home() {
                                                         </svg>
                                                     </button>
                                                 </div>
-                                                <p class="ba-text-sm ba-text-muted" style={{ "margin-top": 0, "margin-bottom": "1rem", "line-height": "1.6" }}>
+                                                <p
+                                                    class="ba-text-sm ba-text-muted"
+                                                    style={{
+                                                        "margin-top": 0,
+                                                        "margin-bottom": "0.75rem",
+                                                        "line-height": "1.5",
+                                                        display: "-webkit-box",
+                                                        "-webkit-line-clamp": "2",
+                                                        "-webkit-box-orient": "vertical",
+                                                        overflow: "hidden",
+                                                    }}
+                                                >
                                                     {meta().description || "Free online tool"}
                                                 </p>
                                             </div>
@@ -448,7 +459,7 @@ export default function Home() {
                                             <div class="ba-flex ba-justify-end">
                                                 <a
                                                     href={localizedHref()}
-                                                    class="ba-btn ba-btn--primary ba-btn--sm"
+                                                    class="ba-btn ba-btn--primary ba-btn--sm ba-card-stretched"
                                                     aria-label={`${meta().title} - ${ui().tryTool}`}
                                                 >
                                                     {ui().tryTool}

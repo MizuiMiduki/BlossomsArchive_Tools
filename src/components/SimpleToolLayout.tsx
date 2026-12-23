@@ -57,7 +57,7 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
                     "align-items": "flex-start",
                 }}
             >
-                <div style={{ flex: "1 1 320px", "min-width": "0" }}>
+                <div class="lg:sticky lg:top-4" style={{ flex: "1 1 320px", "min-width": "0" }}>
                     {props.preview}
                 </div>
                 <div style={{ flex: "1.4 1 380px", "min-width": "0" }}>
