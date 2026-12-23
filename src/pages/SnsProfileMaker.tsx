@@ -79,6 +79,8 @@ export default function SnsProfileMaker() {
     let objectUrlToRevoke: string | null = null;
     let statusTimer: number | null = null;
     let previewRafId: number | null = null;
+    let previewDelayTimer: number | null = null;
+    let isInitialPreview = true;
 
     const showStatus = (msg: string) => {
         if (statusTimer !== null) clearTimeout(statusTimer);
@@ -290,19 +292,32 @@ export default function SnsProfileMaker() {
         (opts) => {
             if (!previewCanvasRef) return;
             if (previewRafId !== null) cancelAnimationFrame(previewRafId);
-            previewRafId = requestAnimationFrame(() => {
-                previewRafId = null;
-                window.setTimeout(() => {
+            if (previewDelayTimer !== null) clearTimeout(previewDelayTimer);
+
+            const draw = () => {
+                previewRafId = requestAnimationFrame(() => {
+                    previewRafId = null;
                     if (previewCanvasRef) {
                         renderProfileCardToCanvas(previewCanvasRef, { ...opts, scale: 0.4 });
                     }
-                }, 0);
-            });
+                });
+            };
+
+            if (isInitialPreview) {
+                isInitialPreview = false;
+                previewDelayTimer = window.setTimeout(() => {
+                    previewDelayTimer = null;
+                    draw();
+                }, 120);
+            } else {
+                draw();
+            }
         },
     );
 
     onSettled(() => {
         return () => {
+            if (previewDelayTimer !== null) clearTimeout(previewDelayTimer);
             if (previewRafId !== null) cancelAnimationFrame(previewRafId);
             if (objectUrlToRevoke) URL.revokeObjectURL(objectUrlToRevoke);
             if (statusTimer !== null) clearTimeout(statusTimer);
