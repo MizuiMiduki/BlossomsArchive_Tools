@@ -115,3 +115,44 @@ export function getRoutesByCategory(routesList: Route[], categoryId: ToolCategor
     if (categoryId === "all") return routesList;
     return routesList.filter((r) => TOOL_CATEGORIES_CONFIG[r.path]?.category === categoryId);
 }
+
+const POPULAR_TOOL_ORDER: ReadonlyArray<string> = [
+    "/image-compressor",
+    "/pdf-compressor",
+    "/id-photo-maker",
+    "/resume-builder",
+    "/calculator",
+    "/qr_code",
+    "/psd-converter",
+    "/password-generator",
+    "/screen-recorder",
+    "/video-compressor",
+    "/image-editor",
+    "/video-editor",
+    "/exif-frame",
+    "/pdf-studio",
+    "/sns-profile-maker",
+    "/word-counter",
+    "/encoder-decoder",
+    "/lottery",
+    "/timer",
+    "/compound-calculator",
+    "/emoji-generator",
+    "/screenshot-mockup",
+    "/split-bill",
+    "/json-formatter",
+    "/color-palette",
+];
+
+const POPULAR_RANK = new Map<string, number>(POPULAR_TOOL_ORDER.map((p, i) => [p, i]));
+
+/**
+ * Sorts tool routes so high-demand everyday tools appear first, preserving original order for the rest.
+ */
+export function sortRoutesByPopularity(routesList: Route[]): Route[] {
+    return [...routesList].sort((a, b) => {
+        const ra = POPULAR_RANK.get(a.path) ?? Number.MAX_SAFE_INTEGER;
+        const rb = POPULAR_RANK.get(b.path) ?? Number.MAX_SAFE_INTEGER;
+        return ra - rb;
+    });
+}

@@ -1,7 +1,7 @@
 import { createSignal, createMemo, createEffect, onSettled, For, Show } from "solid-js";
 import { SimpleToolLayout, SnsShareIconBar } from "../components/SimpleToolLayout";
 import ToolIcon from "../components/ToolIcon";
-import { animatePop, playPageEntrance } from "../utils/animations";
+import { animatePop } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
 import { buildSnsShareLinks, downloadBlobAsFile } from "../utils/snsShare";
 import {
@@ -39,7 +39,6 @@ export default function ResumeBuilder() {
     const age = createMemo(() => calculateAge(data().birthDate));
 
     onSettled(() => {
-        if (containerRef) playPageEntrance(containerRef, ".ba-card");
         try {
             const saved = localStorage.getItem(RESUME_STORAGE_KEY);
             if (saved) {

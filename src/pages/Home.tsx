@@ -13,6 +13,7 @@ import {
     getToolIcon,
     getToolCategory,
     getRoutesByCategory,
+    sortRoutesByPopularity,
 } from "../utils/categories";
 import {
     getLocaleFromPath,
@@ -61,7 +62,7 @@ export default function Home() {
     });
 
     const availableRoutes = createMemo(() =>
-        routes.filter((r) => r.path !== "/" && !r.hidden)
+        sortRoutesByPopularity(routes.filter((r) => r.path !== "/" && !r.hidden))
     );
 
     const categoryCounts = createMemo(() => {

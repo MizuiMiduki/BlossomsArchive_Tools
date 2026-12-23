@@ -5,6 +5,7 @@ import {
     getToolIcon,
     getToolCategory,
     getRoutesByCategory,
+    sortRoutesByPopularity,
 } from "../utils/categories";
 import { routes } from "../routes";
 
@@ -49,5 +50,13 @@ describe("categories utility", () => {
         const developer = getRoutesByCategory(nonHiddenRoutes, "developer");
         expect(developer.length).toBeGreaterThanOrEqual(6);
         expect(developer.some((r) => r.path === "/json-formatter")).toBe(true);
+    });
+
+    it("sortRoutesByPopularity で主要ツールが上位に並ぶこと", () => {
+        const nonHiddenRoutes = routes.filter((r) => r.path !== "/" && !r.hidden);
+        const sorted = sortRoutesByPopularity(nonHiddenRoutes);
+        expect(sorted.length).toBe(nonHiddenRoutes.length);
+        expect(sorted[0].path).toBe("/image-compressor");
+        expect(sorted.slice(0, 6).some((r) => r.path === "/resume-builder")).toBe(true);
     });
 });
