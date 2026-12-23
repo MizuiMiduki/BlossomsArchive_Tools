@@ -5,6 +5,7 @@ import { animatePop, playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
 import { buildSnsShareLinks, downloadBlobAsFile } from "../utils/snsShare";
 import { attachImagePasteListener } from "../utils/pasteImage";
+import { loadToolPref, saveToolPref } from "../utils/toolPrefs";
 import {
     TARGET_SIZE_PRESETS,
     parseTargetBytes,
@@ -75,12 +76,20 @@ export default function ImageCompressor() {
     let containerRef: HTMLDivElement | undefined;
     let fileInputRef: HTMLInputElement | undefined;
 
+    const savedPref = loadToolPref("image_compressor", {
+        targetValue: 100,
+        targetUnit: "KB" as "KB" | "MB",
+        format: "image/webp" as CompressionFormat,
+        maxDimension: 0,
+        allowAutoResize: true,
+    });
+
     const [selectedFiles, setSelectedFiles] = createSignal<File[]>([]);
-    const [targetValue, setTargetValue] = createSignal<number>(100);
-    const [targetUnit, setTargetUnit] = createSignal<"KB" | "MB">("KB");
-    const [format, setFormat] = createSignal<CompressionFormat>("image/webp");
-    const [maxDimension, setMaxDimension] = createSignal<number>(0);
-    const [allowAutoResize, setAllowAutoResize] = createSignal<boolean>(true);
+    const [targetValue, setTargetValue] = createSignal<number>(savedPref.targetValue);
+    const [targetUnit, setTargetUnit] = createSignal<"KB" | "MB">(savedPref.targetUnit);
+    const [format, setFormat] = createSignal<CompressionFormat>(savedPref.format);
+    const [maxDimension, setMaxDimension] = createSignal<number>(savedPref.maxDimension);
+    const [allowAutoResize, setAllowAutoResize] = createSignal<boolean>(savedPref.allowAutoResize);
     const [mode, setMode] = createSignal<"target" | "quality">("target");
     const [manualQualityPct, setManualQualityPct] = createSignal<number>(80);
 
@@ -237,6 +246,13 @@ export default function ImageCompressor() {
             q: manualQualityPct(),
         }),
         (deps) => {
+            saveToolPref("image_compressor", {
+                targetValue: targetValue(),
+                targetUnit: targetUnit(),
+                format: deps.fmt,
+                maxDimension: deps.maxDim,
+                allowAutoResize: deps.autoResize,
+            });
             if (deps.files.length > 0) {
                 void runCompression(deps);
             }
@@ -292,6 +308,10 @@ export default function ImageCompressor() {
             title={title()}
             description={description()}
             toolPath="/image-compressor"
+            nextActions={[
+                { label: "余白・比率を調整する", href: "/image-padding/" },
+                { label: "アニメーションGIFにする", href: "/gif-maker/" },
+            ]}
             preview={
                 <div class="ba-card">
                     <div class="ba-card-body ba-stack-4">

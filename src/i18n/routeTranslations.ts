@@ -2640,6 +2640,44 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["url кодирование", "base64 конвертер", "sha256 хеш"],
         },
     },
+    "/compound-calculator": {
+        ja: {
+            title: "複利・積立・ローン返済計算機",
+            description:
+                "初期元本・毎月積立額・想定年利・運用年数から複利運用の最終金額と年次推移を計算したり、借入額・金利・返済期間から毎月のローン返済額（元利均等）と総利息を即座にシミュレーションできる無料ツールです。",
+            keywords: ["複利計算", "積立シミュレーション", "ローン返済計算"],
+        },
+        en: {
+            title: "Compound Interest & Loan Calc",
+            description:
+                "Simulate monthly compound savings growth over time or calculate fixed-rate loan monthly payments and total interest locally in your browser.",
+            keywords: ["compound interest calculator", "loan calculator", "savings growth"],
+        },
+        ko: {
+            title: "복리·적립·대출 상환 계산기",
+            description:
+                "초기 원금·매월 적립액·연이율·기간으로 복리 수익을 시뮬레이션하거나 대출 원리금 균등 월 상환액과 총 이자를 즉시 계산하세요.",
+            keywords: ["복리 계산기", "적금 계산기", "대출 상환 계산기"],
+        },
+        "zh-hans": {
+            title: "复利定投及贷款还款计算器",
+            description:
+                "根据初始本金、每月定投额、年利率与年限模拟复利增长，或快速计算等额本息贷款的每月还款额与总利息，纯浏览器本地运行隐私安全。",
+            keywords: ["复利计算器", "定投计算", "贷款计算器"],
+        },
+        "zh-hant": {
+            title: "複利定投及貸款還款計算器",
+            description:
+                "根據初始本金、每月定投額、年利率與年限模擬複利增長，或快速計算等額本息貸款的每月還款額與總利息，純瀏覽器本地運行隱私安全。",
+            keywords: ["複利計算機", "定投計算", "貸款計算機"],
+        },
+        ru: {
+            title: "Калькулятор сложных процентов",
+            description:
+                "Рассчитайте рост накоплений со сложными процентами и ежемесячными пополнениями или ежемесячный платёж по аннуитетному кредиту онлайн.",
+            keywords: ["сложные проценты", "калькулятор вкладов", "кредитный калькулятор"],
+        },
+    },
 };
 
 export function getLocalizedRouteMeta(

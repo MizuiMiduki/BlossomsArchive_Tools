@@ -705,6 +705,14 @@ export const routes: Route[] = [
         keywords: ["URLエンコード", "Base64変換", "SHA256", "ハッシュ生成", "HTMLエスケープ"],
     },
     {
+        path: "/compound-calculator",
+        title: "複利・積立・ローン返済計算機",
+        description:
+            "初期元本・毎月積立額・想定年利・運用年数から複利運用の最終金額と年次推移を計算したり、借入額・金利・返済期間から毎月のローン返済額（元利均等）と総利息を即座にシミュレーションできる無料ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["複利計算", "積立シミュレーション", "ローン返済計算", "利回り計算"],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

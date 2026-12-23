@@ -4,6 +4,7 @@ import ToolIcon from "../components/ToolIcon";
 import { animatePop, playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
 import { buildSnsShareLinks, downloadBlobAsFile } from "../utils/snsShare";
+import { loadToolPref, saveToolPref } from "../utils/toolPrefs";
 import { formatByteSize, computeReductionPercent } from "../utils/imageCompressor";
 import {
     PDF_COMPRESSION_PRESETS,
@@ -24,11 +25,18 @@ export default function PdfCompressor() {
     let containerRef: HTMLDivElement | undefined;
     let fileInputRef: HTMLInputElement | undefined;
 
+    const savedPref = loadToolPref("pdf_compressor", {
+        presetId: "balanced" as PdfCompressionPresetId,
+        dpi: 120,
+        qualityPct: 72,
+        grayscale: false,
+    });
+
     const [selectedFile, setSelectedFile] = createSignal<File | null>(null);
-    const [presetId, setPresetId] = createSignal<PdfCompressionPresetId>("balanced");
-    const [dpi, setDpi] = createSignal<number>(120);
-    const [qualityPct, setQualityPct] = createSignal<number>(72);
-    const [grayscale, setGrayscale] = createSignal<boolean>(false);
+    const [presetId, setPresetId] = createSignal<PdfCompressionPresetId>(savedPref.presetId);
+    const [dpi, setDpi] = createSignal<number>(savedPref.dpi);
+    const [qualityPct, setQualityPct] = createSignal<number>(savedPref.qualityPct);
+    const [grayscale, setGrayscale] = createSignal<boolean>(savedPref.grayscale);
 
     const [isCompressing, setIsCompressing] = createSignal<boolean>(false);
     const [compressedBlob, setCompressedBlob] = createSignal<Blob | null>(null);
@@ -54,6 +62,12 @@ export default function PdfCompressor() {
         setPresetId(id);
         setDpi(preset.dpi);
         setQualityPct(Math.round(preset.jpegQuality * 100));
+        saveToolPref("pdf_compressor", {
+            presetId: id,
+            dpi: preset.dpi,
+            qualityPct: Math.round(preset.jpegQuality * 100),
+            grayscale: grayscale(),
+        });
     };
 
     const handleFileSelected = (file: File | undefined) => {
@@ -128,6 +142,9 @@ export default function PdfCompressor() {
             title={title()}
             description={description()}
             toolPath="/pdf-compressor"
+            nextActions={[
+                { label: "PDF結合・分割・画像化する", href: "/pdf-studio/" },
+            ]}
             preview={
                 <div class="ba-card">
                     <div class="ba-card-body ba-stack-4">

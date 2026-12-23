@@ -5,6 +5,7 @@ import { animatePop, playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
 import { buildSnsShareLinks, downloadBlobAsFile } from "../utils/snsShare";
 import { attachImagePasteListener } from "../utils/pasteImage";
+import { loadToolPref, saveToolPref } from "../utils/toolPrefs";
 import {
     ID_PHOTO_PRESETS,
     ID_PHOTO_BG_COLORS,
@@ -39,15 +40,21 @@ export default function IdPhotoMaker() {
     let containerRef: HTMLDivElement | undefined;
     let fileInputRef: HTMLInputElement | undefined;
 
+    const savedPref = loadToolPref("id_photo_maker", {
+        presetId: "resume",
+        bgColorId: "none",
+        printCopies: 4 as 4 | 6,
+    });
+
     const [sourceImg, setSourceImg] = createSignal<HTMLImageElement | null>(null);
-    const [presetId, setPresetId] = createSignal<string>("resume");
-    const [bgColorId, setBgColorId] = createSignal<string>("none");
+    const [presetId, setPresetId] = createSignal<string>(savedPref.presetId);
+    const [bgColorId, setBgColorId] = createSignal<string>(savedPref.bgColorId);
     const [zoom, setZoom] = createSignal<number>(1);
     const [offsetX, setOffsetX] = createSignal<number>(0);
     const [offsetY, setOffsetY] = createSignal<number>(0);
     const [brightness, setBrightness] = createSignal<number>(100);
     const [contrast, setContrast] = createSignal<number>(100);
-    const [printCopies, setPrintCopies] = createSignal<4 | 6>(4);
+    const [printCopies, setPrintCopies] = createSignal<4 | 6>(savedPref.printCopies);
     const [previewMode, setPreviewMode] = createSignal<"single" | "sheet">("single");
     const [previewDataUrl, setPreviewDataUrl] = createSignal<string>("");
     const [statusMessage, setStatusMessage] = createSignal<string>(
@@ -123,6 +130,11 @@ export default function IdPhotoMaker() {
             mode: previewMode(),
         }),
         (deps) => {
+            saveToolPref("id_photo_maker", {
+                presetId: deps.preset.id,
+                bgColorId: bgColorId(),
+                printCopies: deps.copies,
+            });
             renderPreview(deps);
         },
     );
@@ -192,6 +204,10 @@ export default function IdPhotoMaker() {
             title={title()}
             description={description()}
             toolPath="/id-photo-maker"
+            nextActions={[
+                { label: "提出用に100KB以下へ圧縮する", href: "/image-compressor/" },
+                { label: "余白を追加する", href: "/image-padding/" },
+            ]}
             preview={
                 <div class="ba-card">
                     <div class="ba-card-body ba-stack-4">

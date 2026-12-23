@@ -222,6 +222,7 @@ const ROUTE_CHUNK_PREFIX: Record<string, string> = {
     "/id-photo-maker": "IdPhotoMaker",
     "/pdf-compressor": "PdfCompressor",
     "/encoder-decoder": "EncoderDecoder",
+    "/compound-calculator": "CompoundCalculator",
 };
 
 function findRouteChunk(routePath: string): string | undefined {
@@ -326,6 +327,7 @@ for (const route of routes) {
                 : "",
             `<link rel="icon" href="${escapeAttribute(SITE_FAVICON)}" />`,
             `<link rel="apple-touch-icon" href="${escapeAttribute(SITE_LOGO)}" />`,
+            '<link rel="manifest" href="/manifest.webmanifest" />',
             '<meta property="og:type" content="website" />',
             `<meta property="og:site_name" content="${escapeAttribute(SITE_TITLE)}" />`,
             `<meta property="og:locale" content="${escapeAttribute(metadata.ogLocale)}" />`,

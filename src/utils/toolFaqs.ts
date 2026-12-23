@@ -175,6 +175,23 @@ export const TOOL_FAQS: Record<string, ReadonlyArray<ToolFaqItem>> = {
                 "一切ありません。パスワードの生成処理は完全にブラウザ内で完結し、通信は行われません。",
         },
     ],
+    "/compound-calculator": [
+        {
+            question: "複利計算では毎月積立と年利を自由に設定できますか？",
+            answer:
+                "はい。初期元本・毎月積立額・想定年利・運用期間（最大60年）を自由に設定し、年ごとの元本・利息・合計残高を一覧で確認できます。",
+        },
+        {
+            question: "住宅ローンや分割払いの毎月返済額も計算できますか？",
+            answer:
+                "はい。「ローン返済計算」タブで借入金額・年利・返済年数を入力すると、元利均等返済の毎月返済額・総返済額・総利息を即座に計算します。",
+        },
+        {
+            question: "計算結果に税金や手数料は含まれますか？",
+            answer:
+                "いいえ。税制や金融機関ごとの手数料に依存しない純粋な複利・元利均等数式に基づく概算シミュレーションです。",
+        },
+    ],
 };
 
 export function getToolFaqs(path: string): ReadonlyArray<ToolFaqItem> {

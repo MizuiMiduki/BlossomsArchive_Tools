@@ -67,6 +67,7 @@ import ImageCompressor from "../pages/ImageCompressor";
 import IdPhotoMaker from "../pages/IdPhotoMaker";
 import PdfCompressor from "../pages/PdfCompressor";
 import EncoderDecoder from "../pages/EncoderDecoder";
+import CompoundCalculator from "../pages/CompoundCalculator";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -350,6 +351,11 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/encoder-decoder",
         name: "EncoderDecoder",
         component: EncoderDecoder,
+    },
+    {
+        path: "/compound-calculator",
+        name: "CompoundCalculator",
+        component: CompoundCalculator,
     },
     { path: "/privacy", name: "PrivacyPolicy", component: PrivacyPolicy },
     { path: "/credits", name: "Credits", component: Credits },

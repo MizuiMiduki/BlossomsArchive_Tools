@@ -73,6 +73,8 @@
 - [PDF圧縮・軽量化ツール](https://tools.blossomsarchive.com/pdf-compressor/): PDFファイルの容量をブラウザ内で安全に圧縮・軽量化できる無料ツールです。解像度(DPI)や画質プリセット、モノクロ化に対応し、サーバー送信なしでWeb提出・メール添付用にサイズを削減できます。
 - [URLエンコード・Base64・ハッシュ変換](https://tools.blossomsarchive.com/encoder-decoder/): URLエンコード・デコード、Base64（UTF-8/URL-Safe）、HTMLエスケープ、Hex、SHA-1/SHA-256/SHA-384/SHA-512ハッシュ値をブラウザ完結で一括変換・コピーできる無料開発者ツールです。
 
+- [複利・積立・ローン返済計算機](https://tools.blossomsarchive.com/compound-calculator/): 初期元本・毎月積立額・想定年利・運用年数から複利運用の最終金額と年次推移を計算したり、借入額・金利・返済期間から毎月のローン返済額（元利均等）と総利息を即座にシミュレーションできる無料ツールです。
+
 ## 開発・運営情報
 - 運営元: BlossomsArchive (https://blossomsarchive.com)
 - サイトURL: https://tools.blossomsarchive.com

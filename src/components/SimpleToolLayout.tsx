@@ -18,6 +18,8 @@ export interface SimpleToolLayoutProps {
     controls: JSX.Element;
     /** Optional extra sections below the 2-column workspace */
     extra?: JSX.Element;
+    /** Optional contextual next-step tool links */
+    nextActions?: ReadonlyArray<{ label: string; href: string }>;
 }
 
 /**
@@ -62,6 +64,25 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
                     {props.controls}
                 </div>
             </div>
+
+            <Show when={props.nextActions && props.nextActions.length > 0}>
+                <div
+                    class="ba-flex ba-flex-wrap ba-items-center ba-gap-2"
+                    style={{ "margin-top": "1rem" }}
+                    aria-label="次のアクション"
+                >
+                    <span class="ba-text-xs ba-font-semibold" style={{ color: "var(--ba-text-muted)" }}>
+                        続けて加工・変換:
+                    </span>
+                    <For each={props.nextActions}>
+                        {(act) => (
+                            <a href={act.href} class="ba-btn ba-btn--xs ba-btn--outline">
+                                {act.label} →
+                            </a>
+                        )}
+                    </For>
+                </div>
+            </Show>
 
             <Show when={props.extra}>
                 <div style={{ "margin-top": "1.5rem" }}>{props.extra}</div>

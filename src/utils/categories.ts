@@ -46,6 +46,7 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/contrast-checker": { category: "developer", icon: "sliders" },
     "/screen-test": { category: "utility", icon: "monitor" },
     "/pdf-compressor": { category: "utility", icon: "file-text" },
+    "/compound-calculator": { category: "utility", icon: "calculator" },
     "/encoder-decoder": { category: "developer", icon: "code" },
 
     // 写真・カメラ・メディア

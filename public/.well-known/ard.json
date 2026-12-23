@@ -1511,6 +1511,27 @@
       "representativeQueries": [
         "文字列のURLエンコード・Base64・SHA256ハッシュを一括で確認したい"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:compound-calculator",
+      "displayName": "複利・積立・ローン返済計算機 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/compound-calculator/",
+      "description": "初期元本・毎月積立額・想定年利・運用年数から複利運用の最終金額と年次推移を計算したり、借入額・金利・返済期間から毎月のローン返済額（元利均等）と総利息を即座にシミュレーションできる無料ツールです。",
+      "capabilities": [
+        "CompoundSavingsSimulation",
+        "LoanRepaymentCalculation"
+      ],
+      "tags": [
+        "複利計算",
+        "積立シミュレーション",
+        "ローン返済計算"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-23T00:00:00Z",
+      "representativeQueries": [
+        "毎月3万円を年利5%で20年複利運用した場合の金額を計算したい"
+      ]
     }
   ]
 }
