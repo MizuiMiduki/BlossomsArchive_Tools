@@ -2,7 +2,6 @@ import { For, Show, createEffect, createMemo, createSignal, onSettled } from "so
 import { SimpleToolLayout, SnsShareIconBar } from "../components/SimpleToolLayout";
 import ToolIcon from "../components/ToolIcon";
 import { usePageI18n } from "../i18n/index";
-import { playPageEntrance } from "../utils/animations";
 import { buildSnsShareLinks, downloadBlobAsFile } from "../utils/snsShare";
 import {
     EMOJI_ANIMATIONS,
@@ -209,9 +208,6 @@ export default function EmojiGenerator() {
     };
 
     onSettled(() => {
-        if (containerRef) {
-            playPageEntrance(containerRef, ".ba-card");
-        }
         return () => {
             if (rafId) {
                 window.cancelAnimationFrame(rafId);
