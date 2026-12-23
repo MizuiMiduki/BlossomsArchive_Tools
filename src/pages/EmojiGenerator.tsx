@@ -229,7 +229,10 @@ export default function EmojiGenerator() {
             }
             const img = ver > 0 ? loadedImageEl : null;
             if (cfg.animation === "none") {
-                renderAllPreviewCanvases(cfg, img, 0);
+                rafId = window.requestAnimationFrame(() => {
+                    rafId = 0;
+                    renderAllPreviewCanvases(cfg, img, 0);
+                });
                 return;
             }
             const start = performance.now();

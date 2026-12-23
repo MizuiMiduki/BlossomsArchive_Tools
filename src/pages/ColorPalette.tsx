@@ -2,7 +2,6 @@ import { For, Show, createEffect, createMemo, createSignal, onSettled } from "so
 import AdSense from "../components/AdSense";
 import BudouX from "../components/BudouX";
 import { usePageI18n } from "../i18n/index";
-import { playPageEntrance } from "../utils/animations";
 import {
     clampFinite,
     formatCssVariables,
@@ -52,10 +51,7 @@ export default function ColorPalette() {
     const [errorMessage, setErrorMessage] = createSignal("");
 
     onSettled(() => {
-        if (containerRef) {
-            playPageEntrance(containerRef, ".ba-card");
-        }
-        drawColorWheel();
+        const wheelTimer = window.setTimeout(() => drawColorWheel(), 0);
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.key === "Escape" && isExpandedViewport()) {
                 setIsExpandedViewport(false);
@@ -63,6 +59,7 @@ export default function ColorPalette() {
         };
         window.addEventListener("keydown", handleKeyDown);
         return () => {
+            window.clearTimeout(wheelTimer);
             window.removeEventListener("keydown", handleKeyDown);
         };
     });
