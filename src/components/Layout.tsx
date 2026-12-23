@@ -952,6 +952,35 @@ export default function Layout(props: LayoutProps) {
                 </main>
             </div>
 
+            {/* スマホアプリ風ボトム操作バー (モバイルのみ表示) */}
+            <Show when={!isMizunaEmbed() && !isObsMode()}>
+                <div class="ba-app-bottom-nav" role="toolbar" aria-label="アプリ操作バー">
+                    <a
+                        href={getLocalizedRouteHref("/") === "/" ? "/" : `${getLocalizedRouteHref("/")}/`}
+                        class="ba-app-bottom-item"
+                    >
+                        <ToolIcon name="grid" class="ba-icon-sm" />
+                        <span>{currentUi().home}</span>
+                    </a>
+                    <button
+                        type="button"
+                        class="ba-app-bottom-item"
+                        onClick={() => setIsPaletteOpen(true)}
+                    >
+                        <ToolIcon name="search" class="ba-icon-sm" />
+                        <span>探す</span>
+                    </button>
+                    <button
+                        type="button"
+                        class="ba-app-bottom-item"
+                        onClick={() => setIsMenuOpen(true)}
+                    >
+                        <ToolIcon name="layers" class="ba-icon-sm" />
+                        <span>一覧</span>
+                    </button>
+                </div>
+            </Show>
+
             {/* クイック検索コマンドパレット（開くまでチャンクを遅延ロードして初回JSを軽量化） */}
             <Show when={!isMizunaEmbed() && isPaletteOpen()}>
                 <CommandPalette isOpen={isPaletteOpen()} onClose={() => setIsPaletteOpen(false)} />

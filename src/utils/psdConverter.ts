@@ -1,4 +1,4 @@
-import { readPsd, type Layer, type Psd } from "ag-psd";
+import type { Layer, Psd } from "ag-psd";
 
 export interface PsdLayerNode {
     id: string;
@@ -20,9 +20,10 @@ export interface PsdVariationPreset {
 export type PsdExportFormat = "image/png" | "image/webp" | "image/jpeg";
 
 /**
- * Parses a PSD ArrayBuffer client-side using ag-psd.
+ * Parses a PSD ArrayBuffer client-side using ag-psd (dynamically loaded on demand).
  */
-export function parsePsdBuffer(buffer: ArrayBuffer): Psd {
+export async function parsePsdBuffer(buffer: ArrayBuffer): Promise<Psd> {
+    const { readPsd } = await import("ag-psd");
     return readPsd(buffer, { skipThumbnail: true });
 }
 

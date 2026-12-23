@@ -31,7 +31,6 @@ import {
     fetchCorsImageAsElement,
 } from "../utils/snsImportApi";
 import { buildSnsShareLinks, downloadBlobAsFile, shareOrCopyPngBlob } from "../utils/snsShare";
-import QRCode from "qrcode";
 
 export default function SnsProfileMaker() {
     const { title: pageTitle, description } = usePageI18n("/sns-profile-maker", {
@@ -268,7 +267,8 @@ export default function SnsProfileMaker() {
                 return;
             }
             const canvas = document.createElement("canvas");
-            QRCode.toCanvas(canvas, trimmed, { width: 220, margin: 1 })
+            import("qrcode")
+                .then((mod) => mod.default.toCanvas(canvas, trimmed, { width: 220, margin: 1 }))
                 .then(() => setQrCanvas(canvas))
                 .catch(() => setQrCanvas(null));
         },

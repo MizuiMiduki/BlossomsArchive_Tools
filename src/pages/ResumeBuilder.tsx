@@ -227,6 +227,7 @@ export default function ResumeBuilder() {
                         </p>
 
                         {/* 印刷・プレビュー用 JIS規格風シート */}
+                        <style>{`@media print{body *{visibility:hidden!important}#ba-resume-print-sheet,#ba-resume-print-sheet *{visibility:visible!important}#ba-resume-print-sheet{position:absolute!important;left:0!important;top:0!important;width:100%!important;max-width:none!important;margin:0!important;padding:8mm!important;border:none!important;box-shadow:none!important;background:#fff!important;color:#111827!important}}`}</style>
                         <div
                             id="ba-resume-print-sheet"
                             style={{

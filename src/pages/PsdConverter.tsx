@@ -80,7 +80,7 @@ export default function PsdConverter() {
         setStatusMessage("PSDファイルを解析中...");
         try {
             const buffer = await file.arrayBuffer();
-            const psd = parsePsdBuffer(buffer);
+            const psd = await parsePsdBuffer(buffer);
             const tree = extractLayerTree(psd);
             setFileName(file.name.replace(/\.psd$/i, "") || "psd-export");
             setPsdWidth(psd.width);
