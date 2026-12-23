@@ -2,7 +2,6 @@ import { createSignal, createMemo, createEffect, onSettled, For, Show } from "so
 import AdSense from "../components/AdSense";
 import BudouX from "../components/BudouX";
 import ToolIcon from "../components/ToolIcon";
-import { playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
 import {
     type AspectRatioId,
@@ -292,7 +291,6 @@ export default function SnsAnnouncementMaker() {
     );
 
     onSettled(() => {
-        if (containerRef) playPageEntrance(containerRef, ".ba-card");
         return () => {
             if (previewDelayTimer !== null) clearTimeout(previewDelayTimer);
             if (previewRafId !== null) cancelAnimationFrame(previewRafId);

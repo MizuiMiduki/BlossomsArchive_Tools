@@ -1,7 +1,7 @@
 import { createSignal, createMemo, createEffect, onSettled, Show, For } from "solid-js";
 import { SimpleToolLayout, SnsShareIconBar } from "../components/SimpleToolLayout";
 import ToolIcon from "../components/ToolIcon";
-import { animatePop, playPageEntrance } from "../utils/animations";
+import { animatePop } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
 import { buildSnsShareLinks, downloadBlobAsFile } from "../utils/snsShare";
 import { attachImagePasteListener } from "../utils/pasteImage";
@@ -74,7 +74,6 @@ export default function IdPhotoMaker() {
     );
 
     onSettled(() => {
-        if (containerRef) playPageEntrance(containerRef, ".ba-card");
         const detachPaste = attachImagePasteListener((files) => {
             if (files[0]) void handleFileSelected(files[0]);
         });
