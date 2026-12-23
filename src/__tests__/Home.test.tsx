@@ -87,6 +87,7 @@ describe("Home page", () => {
         expect(screen.getByRole("tab", { name: /PDF・書類/ })).toBeInTheDocument();
         const favSwitch = screen.getByRole("switch", { name: /お気に入り/ });
         expect(favSwitch).toHaveAttribute("aria-checked", "false");
+        expect(favSwitch.closest('[role="tablist"]')).toBeNull();
         fireEvent.click(favSwitch);
         expect(favSwitch).toHaveAttribute("aria-checked", "true");
     });

@@ -255,7 +255,7 @@ export default function Home() {
             </Show>
 
             {/* カテゴリ切り替えフィルター */}
-            <div class="ba-flex ba-items-center ba-gap-2 ba-scroll-x" role="tablist" aria-label="ツールカテゴリ">
+            <div class="ba-flex ba-items-center ba-gap-2 ba-scroll-x">
                 <button
                     type="button"
                     role="switch"
@@ -268,7 +268,8 @@ export default function Home() {
                     <span>★ {ui().favorites}</span>
                     <span class="ba-text-xs ba-opacity-75">({getFavorites().length})</span>
                 </button>
-                <For each={CATEGORIES}>
+                <div class="ba-flex ba-items-center ba-gap-2" role="tablist" aria-label="ツールカテゴリ">
+                    <For each={CATEGORIES}>
                     {(cat) => {
                         const isSelected = () => selectedCategory() === cat.id;
                         return (
@@ -296,6 +297,7 @@ export default function Home() {
                         );
                     }}
                 </For>
+                </div>
             </div>
 
             {/* 検索結果・絞り込み件数表示 */}
