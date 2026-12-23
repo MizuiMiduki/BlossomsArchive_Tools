@@ -12,7 +12,7 @@ import {
     drawWatermark,
 } from "./snsCardCanvas";
 
-export type ProfilePurposeId = "oshikatsu" | "camera" | "creator" | "gamer";
+export type ProfilePurposeId = "oshikatsu" | "camera" | "creator" | "gamer" | "business";
 
 export type ProfileDesignId = "classic-card" | "editorial-poster" | "pop-badge";
 
@@ -149,6 +149,26 @@ export const PROFILE_PURPOSES: ProfilePurposeDefinition[] = [
             tags: ["FPS", "協力プレイ", "夜型", "エンジョイ勢"],
         },
     },
+    {
+        id: "business",
+        name: "ビジネス・名刺",
+        description: "肩書き・スキル・連絡先・QRコードをすっきりまとめるデジタル名刺向け",
+        defaultPaletteId: "navy",
+        defaultData: {
+            headerTitle: "DIGITAL BUSINESS CARD",
+            name: "山田 太郎",
+            handle: "@taro_dev",
+            badge: "Webエンジニア / フリーランス",
+            bio: "フロントエンド設計とUI改善を中心に活動しています。ご相談はDMまたはメールからお気軽にどうぞ。",
+            items: [
+                { id: "biz-1", label: "専門領域", value: "TypeScript / Solid.js / Next.js" },
+                { id: "biz-2", label: "拠点", value: "東京都（リモート対応可）" },
+                { id: "biz-3", label: "Web / Portfolio", value: "https://example.com" },
+                { id: "biz-4", label: "稼働時間", value: "平日 10:00 - 19:00" },
+            ],
+            tags: ["Web制作", "UI設計", "業務委託可", "登壇依頼歓迎"],
+        },
+    },
 ];
 
 export interface ProfileRenderOptions {
@@ -161,6 +181,7 @@ export interface ProfileRenderOptions {
     avatarZoom: number;
     avatarOffsetX: number;
     avatarOffsetY: number;
+    qrImage?: HTMLImageElement | HTMLCanvasElement | null;
     showWatermark: boolean;
     scale?: number;
 }
@@ -821,6 +842,25 @@ export function renderProfileCardToCanvas(
         drawPopBadgeDesign(ctx, dim.width, dim.height, options);
     } else {
         drawClassicCardDesign(ctx, dim.width, dim.height, options);
+    }
+
+    if (options.qrImage) {
+        const qrSize = Math.round(Math.min(dim.width, dim.height) * 0.13);
+        const qrPad = 8;
+        const qrX = dim.width - qrSize - qrPad * 2 - 28;
+        const qrY = dim.height - qrSize - qrPad * 2 - 42;
+        fillRoundedRect(ctx, qrX, qrY, qrSize + qrPad * 2, qrSize + qrPad * 2, 10, "#ffffff");
+        strokeRoundedRect(
+            ctx,
+            qrX,
+            qrY,
+            qrSize + qrPad * 2,
+            qrSize + qrPad * 2,
+            10,
+            rgba(options.palette.accent, 0.35),
+            2,
+        );
+        ctx.drawImage(options.qrImage, qrX + qrPad, qrY + qrPad, qrSize, qrSize);
     }
 
     drawWatermark(ctx, dim.width, dim.height, options.palette.muted, options.showWatermark);

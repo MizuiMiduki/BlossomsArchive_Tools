@@ -69,6 +69,8 @@ import PdfCompressor from "../pages/PdfCompressor";
 import EncoderDecoder from "../pages/EncoderDecoder";
 import CompoundCalculator from "../pages/CompoundCalculator";
 import ScreenRecorder from "../pages/ScreenRecorder";
+import ResumeBuilder from "../pages/ResumeBuilder";
+import PsdConverter from "../pages/PsdConverter";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -362,6 +364,16 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/screen-recorder",
         name: "ScreenRecorder",
         component: ScreenRecorder,
+    },
+    {
+        path: "/resume-builder",
+        name: "ResumeBuilder",
+        component: ResumeBuilder,
+    },
+    {
+        path: "/psd-converter",
+        name: "PsdConverter",
+        component: PsdConverter,
     },
     { path: "/privacy", name: "PrivacyPolicy", component: PrivacyPolicy },
     { path: "/credits", name: "Credits", component: Credits },

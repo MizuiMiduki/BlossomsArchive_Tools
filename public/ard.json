@@ -1553,6 +1553,50 @@
       "representativeQueries": [
         "インストール不要・透かしなしでPC画面をブラウザ上から録画して保存したい"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:resume-builder",
+      "displayName": "履歴書作成ツール（JIS規格・PDF） | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/resume-builder/",
+      "description": "JIS規格準拠の履歴書をブラウザだけで作成し、そのまま印刷・PDF保存できる無料ツールです。入力内容はサーバーに送信されず、証明写真の貼り付けやJSONバックアップにも対応しています。",
+      "capabilities": [
+        "JisResumeFormatting",
+        "ClientSideDraftPersistence",
+        "PdfPrintExport"
+      ],
+      "tags": [
+        "履歴書作成",
+        "履歴書 PDF",
+        "JIS規格 履歴書"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-23T00:00:00Z",
+      "representativeQueries": [
+        "個人情報をサーバーに送信せずブラウザ上でJIS規格の履歴書を作成してPDF保存したい"
+      ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:psd-converter",
+      "displayName": "PSD画像変換・表情差分書き出し | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/psd-converter/",
+      "description": "Photoshop形式（.psd）をブラウザだけでPNG・WebP・JPEGに変換できる無料ツールです。レイヤー表示切替や排他選択による表情差分の作成・ZIP一括書き出しに対応しています。",
+      "capabilities": [
+        "ClientSidePsdParsing",
+        "LayerVisibilityAndExclusiveSwitching",
+        "BatchVariationZipExport"
+      ],
+      "tags": [
+        "PSD 画像変換",
+        "PSD 表情差分",
+        "立ち絵 差分 書き出し"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-23T00:00:00Z",
+      "representativeQueries": [
+        "PSDファイルのレイヤーや表情差分を切り替えてPNGやZIPで一括書き出ししたい"
+      ]
     }
   ]
 }

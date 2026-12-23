@@ -31,6 +31,7 @@ import {
     fetchCorsImageAsElement,
 } from "../utils/snsImportApi";
 import { buildSnsShareLinks, downloadBlobAsFile, shareOrCopyPngBlob } from "../utils/snsShare";
+import QRCode from "qrcode";
 
 export default function SnsProfileMaker() {
     const { title: pageTitle, description } = usePageI18n("/sns-profile-maker", {
@@ -68,6 +69,8 @@ export default function SnsProfileMaker() {
     const [avatarOffsetX, setAvatarOffsetX] = createSignal<number>(0);
     const [avatarOffsetY, setAvatarOffsetY] = createSignal<number>(0);
     const [showWatermark, setShowWatermark] = createSignal<boolean>(true);
+    const [qrUrl, setQrUrl] = createSignal<string>("");
+    const [qrCanvas, setQrCanvas] = createSignal<HTMLCanvasElement | null>(null);
     const [statusMessage, setStatusMessage] = createSignal<string>("");
     const [isExporting, setIsExporting] = createSignal<boolean>(false);
     const [snsPlatform, setSnsPlatform] = createSignal<SnsPlatformId>("auto");
@@ -257,6 +260,21 @@ export default function SnsProfileMaker() {
     };
 
     createEffect(
+        () => qrUrl(),
+        (rawUrl) => {
+            const trimmed = rawUrl.trim();
+            if (!trimmed) {
+                setQrCanvas(null);
+                return;
+            }
+            const canvas = document.createElement("canvas");
+            QRCode.toCanvas(canvas, trimmed, { width: 220, margin: 1 })
+                .then(() => setQrCanvas(canvas))
+                .catch(() => setQrCanvas(null));
+        },
+    );
+
+    createEffect(
         () => ({
             purpose: purpose(),
             design: design(),
@@ -267,6 +285,7 @@ export default function SnsProfileMaker() {
             avatarZoom: avatarZoom(),
             avatarOffsetX: avatarOffsetX(),
             avatarOffsetY: avatarOffsetY(),
+            qrImage: qrCanvas(),
             showWatermark: showWatermark(),
         }),
         (opts) => {
@@ -305,6 +324,7 @@ export default function SnsProfileMaker() {
                 avatarZoom: avatarZoom(),
                 avatarOffsetX: avatarOffsetX(),
                 avatarOffsetY: avatarOffsetY(),
+                qrImage: qrCanvas(),
                 showWatermark: showWatermark(),
                 scale: 1,
             });
@@ -339,6 +359,7 @@ export default function SnsProfileMaker() {
                 avatarZoom: avatarZoom(),
                 avatarOffsetX: avatarOffsetX(),
                 avatarOffsetY: avatarOffsetY(),
+                qrImage: qrCanvas(),
                 showWatermark: showWatermark(),
                 scale: 1,
             });
@@ -804,6 +825,18 @@ export default function SnsProfileMaker() {
                                 value={tagsInput()}
                                 onInput={(e) => handleTagsChange(e.currentTarget.value)}
                                 aria-label="タグ"
+                            />
+                        </label>
+
+                        <label class="ba-field">
+                            <span class="ba-label">QRコード埋め込み URL（任意・カード右下に配置）</span>
+                            <input
+                                type="url"
+                                class="ba-input ba-input--sm"
+                                placeholder="https://example.com"
+                                value={qrUrl()}
+                                onInput={(e) => setQrUrl(e.currentTarget.value)}
+                                aria-label="QRコード埋め込みURL"
                             />
                         </label>
 

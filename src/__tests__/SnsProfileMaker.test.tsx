@@ -14,6 +14,8 @@ describe("SnsProfileMaker Page", () => {
         );
         expect(screen.getByRole("button", { name: "推し活プロフィール" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "カメラ機材紹介" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "ビジネス・名刺" })).toBeInTheDocument();
+        expect(screen.getByLabelText("QRコード埋め込みURL")).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "マガジン・ポスター" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "PNG画像をダウンロード" })).toBeInTheDocument();
         expect(screen.getByRole("link", { name: "Blueskyでシェア" })).toBeInTheDocument();

@@ -47,6 +47,7 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/screen-test": { category: "utility", icon: "monitor" },
     "/pdf-compressor": { category: "utility", icon: "file-text" },
     "/compound-calculator": { category: "utility", icon: "calculator" },
+    "/resume-builder": { category: "utility", icon: "file-text" },
     "/encoder-decoder": { category: "developer", icon: "code" },
 
     // 写真・カメラ・メディア
@@ -57,6 +58,7 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/timelapse-calculator": { category: "camera", icon: "hourglass" },
     "/hyperfocal": { category: "camera", icon: "ruler" },
     "/image-compressor": { category: "camera", icon: "image" },
+    "/psd-converter": { category: "camera", icon: "image" },
     "/id-photo-maker": { category: "camera", icon: "camera" },
     "/image-editor": { category: "camera", icon: "image" },
     "/video-compressor": { category: "camera", icon: "video" },

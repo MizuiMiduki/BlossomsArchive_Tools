@@ -2716,6 +2716,82 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["запись экрана", "онлайн запись экрана", "без водяных знаков"],
         },
     },
+    "/resume-builder": {
+        ja: {
+            title: "履歴書作成ツール（JIS規格・PDF）",
+            description:
+                "JIS規格準拠の履歴書をブラウザだけで作成し、そのまま印刷・PDF保存できる無料ツールです。入力内容はサーバーに送信されず、証明写真の貼り付けやJSONバックアップにも対応しています。",
+            keywords: ["履歴書作成", "履歴書 PDF", "JIS規格 履歴書"],
+        },
+        en: {
+            title: "Japanese Resume Builder (JIS / PDF)",
+            description:
+                "Create a JIS-standard Japanese resume directly in your browser and save it as PDF. Zero server uploads with photo attachment and JSON backup.",
+            keywords: ["japanese resume builder", "rirekisho pdf", "jis resume"],
+        },
+        ko: {
+            title: "일본어 이력서 작성기 (JIS / PDF)",
+            description:
+                "브라우저에서 JIS 규격 일본어 이력서를 작성하고 PDF로 저장하세요. 서버 전송 없이 증명사진 첨부 및 JSON 백업을 지원합니다.",
+            keywords: ["일본어 이력서", "이력서 PDF", "무료 이력서 작성"],
+        },
+        "zh-hans": {
+            title: "日本JIS规格简历制作工具",
+            description:
+                "直接在浏览器中填写日本JIS规格简历并导出保存为PDF。数据不上传服务器，支持证件照粘贴与JSON备份。",
+            keywords: ["日本简历", "JIS简历", "在线简历PDF"],
+        },
+        "zh-hant": {
+            title: "日本JIS規格履歷表製作工具",
+            description:
+                "直接在瀏覽器中填寫日本JIS規格履歷表並匯出儲存為PDF。資料不上傳伺服器，支援證件照貼上與JSON備份。",
+            keywords: ["日本履歷表", "JIS履歷", "線上履歷PDF"],
+        },
+        ru: {
+            title: "Конструктор резюме JIS (PDF)",
+            description:
+                "Создайте японское резюме стандарта JIS прямо в браузере и сохраните его в PDF без отправки данных на сервер.",
+            keywords: ["японское резюме", "JIS резюме", "конструктор резюме PDF"],
+        },
+    },
+    "/psd-converter": {
+        ja: {
+            title: "PSD画像変換・表情差分書き出し",
+            description:
+                "Photoshop形式（.psd）をブラウザだけでPNG・WebP・JPEGに変換できる無料ツールです。レイヤー表示切替や排他選択による表情差分の作成・ZIP一括書き出しに対応しています。",
+            keywords: ["PSD 画像変換", "PSD 表情差分", "立ち絵 差分 書き出し"],
+        },
+        en: {
+            title: "PSD to Image & Layer Diff Exporter",
+            description:
+                "Convert Photoshop (.psd) files to PNG, WebP, or JPEG directly in your browser. Toggle layers, create character expression variations, and batch export as ZIP.",
+            keywords: ["psd to png", "psd viewer", "psd layer exporter"],
+        },
+        ko: {
+            title: "PSD 이미지 변환 및 표정 차분 일괄 내보내기",
+            description:
+                "브라우저에서 PSD 파일을 PNG/WebP/JPEG로 변환하고 레이어 표시 전환 및 표정 차분을 ZIP으로 일괄 내보내기 할 수 있습니다.",
+            keywords: ["PSD PNG 변환", "PSD 뷰어", "표정 차분 내보내기"],
+        },
+        "zh-hans": {
+            title: "PSD转图片与表情差分批量导出",
+            description:
+                "直接在浏览器中将PSD文件转换为PNG/WebP/JPEG，支持图层开关与立绘表情差分ZIP批量导出，无需上传服务器。",
+            keywords: ["PSD转PNG", "PSD在线查看", "表情差分批量导出"],
+        },
+        "zh-hant": {
+            title: "PSD轉圖片與表情差分批次匯出",
+            description:
+                "直接在瀏覽器中將PSD檔案轉換為PNG/WebP/JPEG，支援圖層開關與立繪表情差分ZIP批次匯出，無需上傳伺服器。",
+            keywords: ["PSD轉PNG", "PSD線上檢視", "表情差分批次匯出"],
+        },
+        ru: {
+            title: "Конвертер PSD и экспорт слоёв",
+            description:
+                "Конвертируйте файлы Photoshop (.psd) в PNG, WebP и JPEG прямо в браузере с переключением слоёв и пакетным экспортом в ZIP.",
+            keywords: ["конвертер PSD", "PSD в PNG", "экспорт слоев PSD"],
+        },
+    },
 };
 export function getLocalizedRouteMeta(
     path: string,

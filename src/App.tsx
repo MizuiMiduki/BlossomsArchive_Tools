@@ -78,6 +78,8 @@ const PdfCompressor = lazy(() => import("./pages/PdfCompressor"));
 const EncoderDecoder = lazy(() => import("./pages/EncoderDecoder"));
 const CompoundCalculator = lazy(() => import("./pages/CompoundCalculator"));
 const ScreenRecorder = lazy(() => import("./pages/ScreenRecorder"));
+const ResumeBuilder = lazy(() => import("./pages/ResumeBuilder"));
+const PsdConverter = lazy(() => import("./pages/PsdConverter"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -151,6 +153,8 @@ const baseRoutes = [
     { path: "/encoder-decoder", component: EncoderDecoder },
     { path: "/compound-calculator", component: CompoundCalculator },
     { path: "/screen-recorder", component: ScreenRecorder },
+    { path: "/resume-builder", component: ResumeBuilder },
+    { path: "/psd-converter", component: PsdConverter },
 ];
 
 const allRoutes = [...baseRoutes];

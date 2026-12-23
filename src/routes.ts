@@ -296,6 +296,9 @@ export const routes: Route[] = [
         applicationCategory: "DesignApplication",
         keywords: [
             "SNSプロフィール画像",
+            "SNSプロフカード",
+            "自己紹介カード",
+            "ビジネス名刺カード",
             "推し活プロフィール",
             "カメラ機材紹介",
             "Misskey連携",
@@ -719,6 +722,22 @@ export const routes: Route[] = [
             "ソフトのインストール不要でPC画面・ブラウザタブ・ウィンドウを録画し、透かしなしでMP4/WebM動画として保存できる無料ツールです。マイク音声の同時録音にも対応し、サーバー送信なしで完結します。",
         applicationCategory: "MultimediaApplication",
         keywords: ["画面録画", "スクリーンレコーダー", "ブラウザ画面録画", "無料画面録画"],
+    },
+    {
+        path: "/resume-builder",
+        title: "履歴書作成ツール（JIS規格・PDF）",
+        description:
+            "JIS規格準拠の履歴書をブラウザだけで作成し、そのまま印刷・PDF保存できる無料ツールです。入力内容はサーバーに送信されず、証明写真の貼り付けやJSONバックアップにも対応しています。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["履歴書作成", "履歴書 PDF", "JIS規格 履歴書", "履歴書 ブラウザ", "無料履歴書"],
+    },
+    {
+        path: "/psd-converter",
+        title: "PSD画像変換・表情差分書き出し",
+        description:
+            "Photoshop形式（.psd）をブラウザだけでPNG・WebP・JPEGに変換できる無料ツールです。レイヤー表示切替や排他選択による表情差分の作成・ZIP一括書き出しに対応しています。",
+        applicationCategory: "DesignApplication",
+        keywords: ["PSD 画像変換", "PSD PNG 変換", "PSD 表情差分", "立ち絵 差分 書き出し", "PSDビューアー"],
     },
     {
         path: "/privacy",

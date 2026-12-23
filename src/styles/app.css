@@ -1010,3 +1010,27 @@ html[data-theme="dark"] .ba-lang-menu {
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
 }
 
+/* 履歴書・印刷用 (@media print) */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #ba-resume-print-sheet,
+  #ba-resume-print-sheet * {
+    visibility: visible !important;
+  }
+  #ba-resume-print-sheet {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 8mm !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+}
+

@@ -76,6 +76,8 @@
 - [複利・積立・ローン返済計算機](https://tools.blossomsarchive.com/compound-calculator/): 初期元本・毎月積立額・想定年利・運用年数から複利運用の最終金額と年次推移を計算したり、借入額・金利・返済期間から毎月のローン返済額（元利均等）と総利息を即座にシミュレーションできる無料ツールです。
 
 - [ブラウザ画面録画（透かしなし）](https://tools.blossomsarchive.com/screen-recorder/): ソフトのインストール不要でPC画面・ブラウザタブ・ウィンドウを録画し、透かしなしでMP4/WebM動画として保存できる無料ツールです。
+- [履歴書作成ツール（JIS規格・PDF）](https://tools.blossomsarchive.com/resume-builder/): JIS規格準拠の履歴書をブラウザだけで作成し、そのまま印刷・PDF保存できる無料ツールです。入力内容はサーバーに送信されません。
+- [PSD画像変換・表情差分書き出し](https://tools.blossomsarchive.com/psd-converter/): Photoshop形式（.psd）をブラウザだけでPNG・WebP・JPEGに変換し、レイヤー切替や表情差分のZIP一括書き出しができる無料ツールです。
 
 ## 開発・運営情報
 - 運営元: BlossomsArchive (https://blossomsarchive.com)
