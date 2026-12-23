@@ -400,6 +400,8 @@ input[type="search"]::-webkit-search-decoration {
 .ba-badge--outline { background-color: transparent; color: var(--ba-text); border: 1px solid var(--ba-border-strong); }
 
 .ba-badge--camera { background-color: #1d4ed8; color: #ffffff; }
+.ba-badge--sns { background-color: #be185d; color: #ffffff; }
+.ba-badge--document { background-color: #0369a1; color: #ffffff; }
 .ba-badge--utility { background-color: #047857; color: #ffffff; }
 .ba-badge--developer { background-color: #6d28d9; color: #ffffff; }
 .ba-badge--audio { background-color: #b45309; color: #ffffff; }

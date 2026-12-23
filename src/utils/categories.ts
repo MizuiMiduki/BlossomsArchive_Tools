@@ -1,7 +1,14 @@
 import { routes, type Route } from "../routes";
 import type { ToolIconName } from "../components/ToolIcon";
 
-export type ToolCategoryId = "all" | "camera" | "utility" | "developer" | "audio";
+export type ToolCategoryId =
+    | "all"
+    | "camera"
+    | "sns"
+    | "document"
+    | "utility"
+    | "developer"
+    | "audio";
 
 export interface CategoryDefinition {
     id: ToolCategoryId;
@@ -13,6 +20,8 @@ export interface CategoryDefinition {
 export const CATEGORIES: CategoryDefinition[] = [
     { id: "all", name: "すべて", icon: "grid", badgeClass: "ba-badge ba-badge--neutral" },
     { id: "camera", name: "写真・カメラ", icon: "camera", badgeClass: "ba-badge ba-badge--camera" },
+    { id: "sns", name: "SNS・配信", icon: "frame", badgeClass: "ba-badge ba-badge--sns" },
+    { id: "document", name: "PDF・書類", icon: "file-text", badgeClass: "ba-badge ba-badge--document" },
     { id: "utility", name: "日常・便利", icon: "wrench", badgeClass: "ba-badge ba-badge--utility" },
     { id: "developer", name: "開発者・Web", icon: "code", badgeClass: "ba-badge ba-badge--developer" },
     { id: "audio", name: "音響・オーディオ", icon: "music", badgeClass: "ba-badge ba-badge--audio" },
@@ -24,30 +33,30 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/qr_code": { category: "utility", icon: "qr" },
     "/password-generator": { category: "utility", icon: "key" },
     "/lottery": { category: "utility", icon: "shuffle" },
-    "/word-counter": { category: "utility", icon: "text" },
+    "/word-counter": { category: "document", icon: "text" },
     "/tier-maker": { category: "utility", icon: "trophy" },
     "/timer": { category: "utility", icon: "timer" },
-    "/sns-profile-maker": { category: "utility", icon: "layout" },
-    "/sns-announcement-maker": { category: "utility", icon: "frame" },
-    "/pdf-studio": { category: "utility", icon: "file-text" },
+    "/sns-profile-maker": { category: "sns", icon: "layout" },
+    "/sns-announcement-maker": { category: "sns", icon: "frame" },
+    "/pdf-studio": { category: "document", icon: "file-text" },
     "/split-bill": { category: "utility", icon: "calculator" },
     "/price-compare": { category: "utility", icon: "calculator" },
-    "/age-era-table": { category: "utility", icon: "clock" },
-    "/obs-overlay": { category: "utility", icon: "monitor" },
-    "/sns-style-analyzer": { category: "utility", icon: "text" },
-    "/sns-wrapped": { category: "utility", icon: "frame" },
+    "/age-era-table": { category: "document", icon: "clock" },
+    "/obs-overlay": { category: "sns", icon: "monitor" },
+    "/sns-style-analyzer": { category: "sns", icon: "text" },
+    "/sns-wrapped": { category: "sns", icon: "frame" },
     "/unit-converter": { category: "utility", icon: "ruler" },
     "/date-timezone-calculator": { category: "utility", icon: "clock" },
     "/gif-maker": { category: "camera", icon: "image" },
-    "/signature-pad": { category: "utility", icon: "file-text" },
+    "/signature-pad": { category: "document", icon: "file-text" },
     "/audio-device-test": { category: "audio", icon: "headphones" },
     "/regex-tester": { category: "developer", icon: "code" },
     "/font-preview": { category: "developer", icon: "type" },
     "/contrast-checker": { category: "developer", icon: "sliders" },
     "/screen-test": { category: "utility", icon: "monitor" },
-    "/pdf-compressor": { category: "utility", icon: "file-text" },
+    "/pdf-compressor": { category: "document", icon: "file-text" },
     "/compound-calculator": { category: "utility", icon: "calculator" },
-    "/resume-builder": { category: "utility", icon: "file-text" },
+    "/resume-builder": { category: "document", icon: "file-text" },
     "/encoder-decoder": { category: "developer", icon: "code" },
 
     // 写真・カメラ・メディア
@@ -64,13 +73,13 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/video-compressor": { category: "camera", icon: "video" },
     "/screen-recorder": { category: "camera", icon: "video" },
     "/mosaic-art": { category: "camera", icon: "grid" },
-    "/sns-avatar-checker": { category: "camera", icon: "image" },
+    "/sns-avatar-checker": { category: "sns", icon: "image" },
     "/best-shots-collage": { category: "camera", icon: "grid" },
-    "/youtube-thumbnail": { category: "camera", icon: "video" },
+    "/youtube-thumbnail": { category: "sns", icon: "video" },
     "/video-editor": { category: "camera", icon: "video" },
     "/image-padding": { category: "camera", icon: "frame" },
-    "/emoji-generator": { category: "camera", icon: "image" },
-    "/screenshot-mockup": { category: "camera", icon: "monitor" },
+    "/emoji-generator": { category: "sns", icon: "image" },
+    "/screenshot-mockup": { category: "sns", icon: "monitor" },
 
     // 開発者・Web制作
     "/json-formatter": { category: "developer", icon: "code" },

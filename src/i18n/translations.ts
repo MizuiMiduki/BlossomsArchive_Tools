@@ -46,6 +46,8 @@ export interface UiTranslations {
     showAllCategories: string;
     categoryAll: string;
     categoryCamera: string;
+    categorySns: string;
+    categoryDocument: string;
     categoryUtility: string;
     categoryDeveloper: string;
     categoryAudio: string;
@@ -102,6 +104,8 @@ export const UI_TRANSLATIONS: Record<SupportedLocale, UiTranslations> = {
         showAllCategories: "すべてのカテゴリを表示",
         categoryAll: "すべて",
         categoryCamera: "写真・カメラ",
+        categorySns: "SNS・配信",
+        categoryDocument: "PDF・書類",
         categoryUtility: "日常・便利",
         categoryDeveloper: "開発者・Web",
         categoryAudio: "音響・オーディオ",
@@ -156,6 +160,8 @@ export const UI_TRANSLATIONS: Record<SupportedLocale, UiTranslations> = {
         showAllCategories: "Show all categories",
         categoryAll: "All",
         categoryCamera: "Photo & Camera",
+        categorySns: "SNS & Streaming",
+        categoryDocument: "PDF & Docs",
         categoryUtility: "Daily & Utilities",
         categoryDeveloper: "Developer & Web",
         categoryAudio: "Audio & Music",
@@ -210,6 +216,8 @@ export const UI_TRANSLATIONS: Record<SupportedLocale, UiTranslations> = {
         showAllCategories: "모든 카테고리 표시",
         categoryAll: "전체",
         categoryCamera: "사진·카메라",
+        categorySns: "SNS·방송",
+        categoryDocument: "PDF·문서",
         categoryUtility: "일상·편의",
         categoryDeveloper: "개발·웹",
         categoryAudio: "오디오·음악",
@@ -264,6 +272,8 @@ export const UI_TRANSLATIONS: Record<SupportedLocale, UiTranslations> = {
         showAllCategories: "显示全部类别",
         categoryAll: "全部",
         categoryCamera: "摄影·相机",
+        categorySns: "社交·直播",
+        categoryDocument: "PDF·文档",
         categoryUtility: "日常·实用",
         categoryDeveloper: "开发·Web",
         categoryAudio: "音频·音乐",
@@ -318,6 +328,8 @@ export const UI_TRANSLATIONS: Record<SupportedLocale, UiTranslations> = {
         showAllCategories: "顯示全部類別",
         categoryAll: "全部",
         categoryCamera: "攝影·相機",
+        categorySns: "社群·直播",
+        categoryDocument: "PDF·文件",
         categoryUtility: "日常·實用",
         categoryDeveloper: "開發·Web",
         categoryAudio: "音訊·音樂",
@@ -372,6 +384,8 @@ export const UI_TRANSLATIONS: Record<SupportedLocale, UiTranslations> = {
         showAllCategories: "Все категории",
         categoryAll: "Все",
         categoryCamera: "Фото и камера",
+        categorySns: "Соцсети и стримы",
+        categoryDocument: "PDF и документы",
         categoryUtility: "Утилиты",
         categoryDeveloper: "Разработка и Web",
         categoryAudio: "Аудио и музыка",

@@ -81,6 +81,14 @@ describe("Home page", () => {
         const allTab = screen.getByRole("tab", { name: /すべて/ });
         fireEvent.click(allTab);
         expect(screen.getByText("電卓ツール")).toBeInTheDocument();
+
+        // SNS・配信 / PDF・書類 カテゴリとお気に入りスイッチが表示されること
+        expect(screen.getByRole("tab", { name: /SNS・配信/ })).toBeInTheDocument();
+        expect(screen.getByRole("tab", { name: /PDF・書類/ })).toBeInTheDocument();
+        const favSwitch = screen.getByRole("switch", { name: /お気に入り/ });
+        expect(favSwitch).toHaveAttribute("aria-checked", "false");
+        fireEvent.click(favSwitch);
+        expect(favSwitch).toHaveAttribute("aria-checked", "true");
     });
 
     it("各ツールカードにアイコンとカテゴリバッジが表示されていること", () => {

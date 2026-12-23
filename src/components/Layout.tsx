@@ -69,6 +69,10 @@ export default function Layout(props: LayoutProps) {
         switch (cat.id) {
             case "camera":
                 return currentUi().categoryCamera;
+            case "sns":
+                return currentUi().categorySns;
+            case "document":
+                return currentUi().categoryDocument;
             case "utility":
                 return currentUi().categoryUtility;
             case "developer":

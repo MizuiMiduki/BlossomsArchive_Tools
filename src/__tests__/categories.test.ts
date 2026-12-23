@@ -10,10 +10,12 @@ import { routes } from "../routes";
 
 describe("categories utility", () => {
     it("定義されたカテゴリが正しく取得できること", () => {
-        expect(CATEGORIES.length).toBe(5);
+        expect(CATEGORIES.length).toBe(7);
         expect(CATEGORIES.map((c) => c.id)).toEqual([
             "all",
             "camera",
+            "sns",
+            "document",
             "utility",
             "developer",
             "audio",
@@ -28,6 +30,8 @@ describe("categories utility", () => {
 
         expect(getToolCategory("/calculator").id).toBe("utility");
         expect(getToolCategory("/exposure-calculator").id).toBe("camera");
+        expect(getToolCategory("/sns-profile-maker").id).toBe("sns");
+        expect(getToolCategory("/resume-builder").id).toBe("document");
         expect(getToolCategory("/json-formatter").id).toBe("developer");
         expect(getToolCategory("/bpm-calculator").id).toBe("audio");
     });

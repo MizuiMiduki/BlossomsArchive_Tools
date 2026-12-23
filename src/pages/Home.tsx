@@ -44,6 +44,7 @@ export default function Home() {
             : "";
     const [searchQuery, setSearchQuery] = createSignal(initialQuery);
     const [selectedCategory, setSelectedCategory] = createSignal<ToolCategoryId>("all");
+    const [onlyFavorites, setOnlyFavorites] = createSignal(false);
     const [recentPaths, setRecentPaths] = createSignal<string[]>([]);
 
     const recentRoutes = createMemo(() => {
@@ -67,6 +68,8 @@ export default function Home() {
         const counts: Record<ToolCategoryId, number> = {
             all: availableRoutes().length,
             camera: 0,
+            sns: 0,
+            document: 0,
             utility: 0,
             developer: 0,
             audio: 0,
@@ -86,7 +89,12 @@ export default function Home() {
 
     const filteredRoutes = createMemo(() => {
         const q = searchQuery().trim().toLowerCase();
-        const base = categoryRoutes();
+        const favOnly = onlyFavorites();
+        const favSet = favOnly ? new Set(getFavorites()) : null;
+        let base = categoryRoutes();
+        if (favSet) {
+            base = base.filter((r) => favSet.has(r.path));
+        }
         if (!q) return base;
         const loc = currentLocale();
 
@@ -126,7 +134,7 @@ export default function Home() {
 
     const visibleGridItems = createMemo<HomeGridItem[]>(() => {
         const all = gridItems();
-        if (searchQuery().trim() || selectedCategory() !== "all") {
+        if (searchQuery().trim() || selectedCategory() !== "all" || onlyFavorites()) {
             return all;
         }
         const limit = mobileVisibleCount();
@@ -163,6 +171,10 @@ export default function Home() {
                 return t.categoryAll;
             case "camera":
                 return t.categoryCamera;
+            case "sns":
+                return t.categorySns;
+            case "document":
+                return t.categoryDocument;
             case "utility":
                 return t.categoryUtility;
             case "developer":
@@ -244,6 +256,18 @@ export default function Home() {
 
             {/* カテゴリ切り替えフィルター */}
             <div class="ba-flex ba-items-center ba-gap-2 ba-scroll-x" role="tablist" aria-label="ツールカテゴリ">
+                <button
+                    type="button"
+                    role="switch"
+                    aria-checked={onlyFavorites() ? "true" : "false"}
+                    class={`ba-btn ba-btn--sm ba-btn--pill ba-shrink-0 ${
+                        onlyFavorites() ? "ba-btn--primary" : "ba-btn--outline"
+                    }`}
+                    onClick={() => setOnlyFavorites((prev) => !prev)}
+                >
+                    <span>★ {ui().favorites}</span>
+                    <span class="ba-text-xs ba-opacity-75">({getFavorites().length})</span>
+                </button>
                 <For each={CATEGORIES}>
                     {(cat) => {
                         const isSelected = () => selectedCategory() === cat.id;

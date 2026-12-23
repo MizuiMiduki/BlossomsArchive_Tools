@@ -76,11 +76,7 @@ export default function PsdConverter() {
         },
     );
 
-    const handleFileChange = async (e: Event) => {
-        const input = e.currentTarget as HTMLInputElement;
-        const file = input.files?.[0];
-        if (!file) return;
-
+    const loadPsdFile = async (file: File) => {
         setStatusMessage("PSDファイルを解析中...");
         try {
             const buffer = await file.arrayBuffer();
@@ -100,9 +96,22 @@ export default function PsdConverter() {
             setStatusMessage(
                 "PSDの解析に失敗しました。互換モードで保存されたPSDかをご確認ください。",
             );
-        } finally {
-            input.value = "";
         }
+    };
+
+    const handleFileChange = async (e: Event) => {
+        const input = e.currentTarget as HTMLInputElement;
+        const file = input.files?.[0];
+        if (!file) return;
+        await loadPsdFile(file);
+        input.value = "";
+    };
+
+    const handleFileDrop = async (e: DragEvent) => {
+        e.preventDefault();
+        const file = e.dataTransfer?.files?.[0];
+        if (!file) return;
+        await loadPsdFile(file);
     };
 
     const handleToggleLayer = (id: string) => {
@@ -354,9 +363,18 @@ export default function PsdConverter() {
                     onSubmit={(e) => e.preventDefault()}
                 >
                     <div class="ba-card-body ba-stack-4">
-                        <div class="ba-field">
+                        <div
+                            class="ba-field"
+                            style={{
+                                border: "1px dashed var(--ba-border-strong)",
+                                "border-radius": "var(--ba-radius-sm)",
+                                padding: "0.75rem",
+                            }}
+                            onDragOver={(e) => e.preventDefault()}
+                            onDrop={handleFileDrop}
+                        >
                             <label class="ba-label" for="psd-file-input">
-                                PSDファイルを選択（.psd）
+                                PSDファイルを選択またはドラッグ＆ドロップ（.psd）
                             </label>
                             <input
                                 ref={fileInputRef}
