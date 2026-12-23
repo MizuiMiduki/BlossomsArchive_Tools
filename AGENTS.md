@@ -125,5 +125,7 @@ UX の再現性と一貫性を担保するため、専用ワークスペース�
    - SNS 共有ボタンを配置する場合は `SnsShareIconBar` を使用し、`ba-btn--square ba-btn--sm` + `aria-label` + `rel="noopener noreferrer"` によるアイコンのみ表示に統一する。
 5. **`.ba-*` デザインシステム準拠**:
    - 未定義の外部フレームワーククラス（DaisyUI 等）に依存せず、`src/styles/app.css` の `.ba-*` クラスおよび CSS 変数（`--ba-surface`, `--ba-border-strong`, `--ba-primary` 等）を使用してライト／ダーク両テーマのコントラスト比 4.5:1 以上を保証する。
+6. **詳細な UI/UX 設計原則**:
+   - アプリ型UIの設計思想・ワンタップ原則・遅延ロード・チェックリストの詳細は [docs/UI_DESIGN_PHILOSOPHY.md](docs/UI_DESIGN_PHILOSOPHY.md) を必ず参照し、全ツールで再現性を維持すること。
 
 
