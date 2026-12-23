@@ -440,23 +440,9 @@ export default function Home() {
                                                         </svg>
                                                     </button>
                                                 </div>
-                                                <p
-                                                    class="ba-text-sm ba-text-muted"
-                                                    style={{
-                                                        "margin-top": 0,
-                                                        "margin-bottom": "0.75rem",
-                                                        "line-height": "1.5",
-                                                        display: "-webkit-box",
-                                                        "-webkit-line-clamp": "2",
-                                                        "-webkit-box-orient": "vertical",
-                                                        overflow: "hidden",
-                                                    }}
-                                                >
-                                                    {meta().description || "Free online tool"}
-                                                </p>
                                             </div>
 
-                                            <div class="ba-flex ba-justify-end">
+                                            <div class="ba-flex ba-justify-end" style={{ "margin-top": "0.25rem" }}>
                                                 <a
                                                     href={localizedHref()}
                                                     class="ba-btn ba-btn--primary ba-btn--sm ba-card-stretched"
