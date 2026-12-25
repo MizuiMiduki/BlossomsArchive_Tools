@@ -36,7 +36,11 @@ export function isPdfPasswordException(err: unknown): { isPasswordError: boolean
         };
     }
     if (typeof e.message === "string" && e.message.toLowerCase().includes("password")) {
-        return { isPasswordError: true, incorrect: e.code === 2 };
+        const lower = e.message.toLowerCase();
+        return {
+            isPasswordError: true,
+            incorrect: e.code === 2 || lower.includes("incorrect") || lower.includes("wrong"),
+        };
     }
     return { isPasswordError: false, incorrect: false };
 }
@@ -148,7 +152,7 @@ export async function getPdfPageCount(bytes: Uint8Array, password?: string): Pro
     const pdfjsLib = await loadPdfJs();
     const loadingTask = pdfjsLib.getDocument({
         data: bytes.slice(),
-        ...(password ? { password } : {}),
+        ...(password !== undefined ? { password } : {}),
     });
     try {
         const pdf = await loadingTask.promise;
@@ -160,6 +164,9 @@ export async function getPdfPageCount(bytes: Uint8Array, password?: string): Pro
         }
         const { PDFDocument } = await import("pdf-lib");
         const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
+        if (doc.isEncrypted && password === undefined) {
+            throw new PdfPasswordRequiredError(false);
+        }
         return doc.getPageCount();
     } finally {
         if (typeof loadingTask.destroy === "function") {
@@ -266,7 +273,7 @@ export async function renderPdfPageThumbnails(
     const pdfjsLib = await loadPdfJs();
     const loadingTask = pdfjsLib.getDocument({
         data: bytes.slice(),
-        ...(password ? { password } : {}),
+        ...(password !== undefined ? { password } : {}),
     });
     let pdf;
     try {
@@ -346,7 +353,7 @@ export async function convertPdfPagesToImages(
                 }
                 const loadingTask = pdfjsLib.getDocument({
                     data: srcFile.bytes.slice(),
-                    ...(srcFile.password ? { password: srcFile.password } : {}),
+                    ...(srcFile.password !== undefined ? { password: srcFile.password } : {}),
                 });
                 try {
                     const pdf = await loadingTask.promise;

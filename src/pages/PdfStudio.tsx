@@ -169,6 +169,9 @@ export default function PdfStudio() {
                 }
             }
 
+            if (addedPages.length > 0) {
+                setPages((prev) => [...prev, ...addedPages]);
+            }
             if (newlyLocked.length > 0) {
                 setLockedSources((prev) => [...prev, ...newlyLocked]);
             }
@@ -182,7 +185,6 @@ export default function PdfStudio() {
                         : "パスワードで保護されたPDFを検出しました。下の入力欄からロックを解除してください。",
                 );
             } else {
-                setPages((prev) => [...prev, ...addedPages]);
                 setStatusMessage(`${addedPages.length}ページを追加しました。`);
             }
         } catch (err) {
@@ -506,6 +508,12 @@ export default function PdfStudio() {
                                                 ...prev,
                                                 [locked.sourceId]: val,
                                             }));
+                                        }}
+                                        onKeyDown={(e) => {
+                                            if (e.key === "Enter") {
+                                                e.preventDefault();
+                                                void unlockLockedSource(locked.sourceId);
+                                            }
                                         }}
                                     />
                                     <button

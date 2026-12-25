@@ -165,6 +165,10 @@ describe("pdfStudio utilities", () => {
             isPasswordError: true,
             incorrect: true,
         });
+        expect(isPdfPasswordException({ message: "Incorrect Password" })).toEqual({
+            isPasswordError: true,
+            incorrect: true,
+        });
 
         const sources = new Map([
             [
