@@ -40,7 +40,7 @@ export default function RegexTester() {
             preview={
                 <section class="ba-card" aria-label="マッチ結果プレビュー">
                     <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "0.9rem" }}>
-                        <div class="flex items-center justify-between gap-2">
+                        <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
                             <h2 class="ba-text-base ba-font-semibold">一致ハイライト</h2>
                             <span class="ba-badge ba-badge--neutral font-mono">
                                 {evalResult().matches.length} 件一致
@@ -86,11 +86,11 @@ export default function RegexTester() {
 
                         <Show when={evalResult().matches.length > 0}>
                             <div style={{ display: "flex", "flex-direction": "column", gap: "0.35rem" }}>
-                                <div class="text-xs font-bold">抽出リスト</div>
+                                <div class="ba-text-xs ba-font-bold">抽出リスト</div>
                                 <For each={evalResult().matches.slice(0, 20)}>
                                     {(m, idx) => (
                                         <div
-                                            class="font-mono text-xs"
+                                            class="font-mono ba-text-xs"
                                             style={{
                                                 padding: "0.35rem 0.6rem",
                                                 "border-radius": "var(--ba-radius-sm)",
@@ -110,8 +110,8 @@ export default function RegexTester() {
             controls={
                 <section class="ba-card" aria-label="正規表現設定">
                     <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "1rem" }}>
-                        <div class="space-y-2">
-                            <div class="text-xs font-bold">よく使うプリセット</div>
+                        <div class="ba-stack-2">
+                            <div class="ba-text-xs ba-font-bold">よく使うプリセット</div>
                             <div class="ba-flex ba-flex-wrap ba-gap-1.5" role="group" aria-label="正規表現プリセット">
                                 <For each={REGEX_PRESETS}>
                                     {(preset) => (
@@ -175,14 +175,14 @@ export default function RegexTester() {
                         </div>
 
                         <details class="ba-details">
-                            <summary class="ba-details-summary text-xs font-bold cursor-pointer">
+                            <summary class="ba-details-summary ba-text-xs ba-font-bold ba-cursor-pointer">
                                 正規表現チートシート
                             </summary>
                             <div class="pt-2 space-y-1">
                                 <For each={REGEX_CHEATSHEET}>
                                     {(item) => (
-                                        <div class="flex justify-between gap-2 text-xs">
-                                            <code class="font-mono font-bold">{item.token}</code>
+                                        <div class="ba-flex ba-justify-between ba-gap-2 ba-text-xs">
+                                            <code class="font-mono ba-font-bold">{item.token}</code>
                                             <span style={{ color: "var(--ba-text-muted)" }}>{item.desc}</span>
                                         </div>
                                     )}

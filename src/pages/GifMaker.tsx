@@ -324,7 +324,7 @@ export default function GifMaker() {
                                     </div>
                                 }
                             >
-                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                <div class="ba-grid-cols-2 sm:grid-cols-3 ba-gap-2">
                                     <For each={splitFrames()}>
                                         {(frame) => (
                                             <div
@@ -415,8 +415,8 @@ export default function GifMaker() {
                                     : "連番・複数画像を選択（PNG / JPG / WebP）"}
                             </button>
 
-                            <div class="space-y-2">
-                                <div class="text-xs font-bold">最大サイズ</div>
+                            <div class="ba-stack-2">
+                                <div class="ba-text-xs ba-font-bold">最大サイズ</div>
                                 <div class="ba-flex ba-flex-wrap ba-gap-1.5" role="group" aria-label="最大サイズ">
                                     {[240, 360, 480, 640].map((sz) => (
                                         <button
@@ -431,7 +431,7 @@ export default function GifMaker() {
                             </div>
 
                             <label class="ba-flex ba-flex-col ba-gap-1 ba-text-xs">
-                                <span class="font-bold">フレーム間隔 ({delayMs()} ms)</span>
+                                <span class="ba-font-bold">フレーム間隔 ({delayMs()} ms)</span>
                                 <input
                                     type="range"
                                     aria-label="フレーム間隔ミリ秒"
@@ -489,8 +489,8 @@ export default function GifMaker() {
                                     : "静止画を1枚選択（PNG / JPG / WebP）"}
                             </button>
 
-                            <div class="space-y-2">
-                                <div class="text-xs font-bold">アニメーションエフェクト</div>
+                            <div class="ba-stack-2">
+                                <div class="ba-text-xs ba-font-bold">アニメーションエフェクト</div>
                                 <div class="ba-flex ba-flex-wrap ba-gap-1.5" role="group" aria-label="アニメーションエフェクト">
                                     <For each={IMAGE_EFFECT_PRESETS}>
                                         {(eff) => (
@@ -506,8 +506,8 @@ export default function GifMaker() {
                                 </div>
                             </div>
 
-                            <div class="space-y-2">
-                                <div class="text-xs font-bold">演出の強さ・量</div>
+                            <div class="ba-stack-2">
+                                <div class="ba-text-xs ba-font-bold">演出の強さ・量</div>
                                 <div class="ba-flex ba-gap-1.5" role="group" aria-label="演出の強さ">
                                     {([
                                         { id: "subtle", label: "控えめ" },
@@ -525,8 +525,8 @@ export default function GifMaker() {
                                 </div>
                             </div>
 
-                            <div class="space-y-2">
-                                <div class="text-xs font-bold">アニメーション速度</div>
+                            <div class="ba-stack-2">
+                                <div class="ba-text-xs ba-font-bold">アニメーション速度</div>
                                 <div class="ba-flex ba-gap-1.5" role="group" aria-label="アニメーション速度">
                                     {([
                                         { id: "slow", label: "ゆっくり" },

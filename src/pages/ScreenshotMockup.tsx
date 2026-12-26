@@ -241,13 +241,13 @@ export default function ScreenshotMockup() {
                                 cursor: "pointer",
                             }}
                         >
-                            <span class="ba-text-sm font-semibold">
+                            <span class="ba-text-sm ba-font-semibold">
                                 {fileName() ? `選択中: ${fileName()}` : "タップまたはドロップで画像を選択"}
                             </span>
                         </div>
 
-                        <div class="space-y-2">
-                            <div class="text-xs font-bold">背景スタイル</div>
+                        <div class="ba-stack-2">
+                            <div class="ba-text-xs ba-font-bold">背景スタイル</div>
                             <div class="ba-flex ba-flex-wrap ba-gap-1.5" role="group" aria-label="背景スタイル">
                                 <For each={MOCKUP_BG_PRESETS}>
                                     {(preset) => (
@@ -277,9 +277,9 @@ export default function ScreenshotMockup() {
                             </div>
                         </div>
 
-                        <div class="space-y-2">
-                            <div class="text-xs font-bold">デバイス枠</div>
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" role="group" aria-label="デバイス枠">
+                        <div class="ba-stack-2">
+                            <div class="ba-text-xs ba-font-bold">デバイス枠</div>
+                            <div class="ba-grid-cols-2 sm:grid-cols-4 gap-1.5" role="group" aria-label="デバイス枠">
                                 <For each={MOCKUP_FRAME_STYLES}>
                                     {(f) => (
                                         <button
@@ -296,8 +296,8 @@ export default function ScreenshotMockup() {
                             </div>
                         </div>
 
-                        <div class="space-y-2">
-                            <div class="text-xs font-bold">アスペクト比</div>
+                        <div class="ba-stack-2">
+                            <div class="ba-text-xs ba-font-bold">アスペクト比</div>
                             <div class="ba-flex ba-flex-wrap ba-gap-1.5" role="group" aria-label="アスペクト比">
                                 <For each={MOCKUP_ASPECT_RATIOS}>
                                     {(ratio) => (
@@ -316,7 +316,7 @@ export default function ScreenshotMockup() {
                         </div>
 
                         <details class="ba-details">
-                            <summary class="ba-details-summary text-xs font-bold cursor-pointer">
+                            <summary class="ba-details-summary ba-text-xs ba-font-bold ba-cursor-pointer">
                                 詳細設定（余白・角丸・影・URLバー・保存形式）
                             </summary>
                             <div class="pt-3" style={{ display: "flex", "flex-direction": "column", gap: "0.85rem" }}>

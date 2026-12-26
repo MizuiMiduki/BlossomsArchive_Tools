@@ -290,7 +290,7 @@ export default function DateTimezoneCalculator() {
                                         <div class="text-3xl font-black font-mono">
                                             {res().totalDays} 日
                                         </div>
-                                        <div class="text-sm">
+                                        <div class="ba-text-sm">
                                             {res().weeks} 週間 ＋ {res().remainingDays} 日（{res().hours.toLocaleString()} 時間）
                                         </div>
                                     </div>
@@ -348,7 +348,7 @@ export default function DateTimezoneCalculator() {
                                             "padding-inline": "0.25rem",
                                         }}
                                     >
-                                        <span class="text-xs" style={{ color: "var(--ba-text-muted)" }}>
+                                        <span class="ba-text-xs" style={{ color: "var(--ba-text-muted)" }}>
                                             地図タップで拡大 / ピン選択で時刻表示
                                         </span>
                                         <button
@@ -394,7 +394,7 @@ export default function DateTimezoneCalculator() {
                                                 gap: "0.5rem",
                                             }}
                                         >
-                                            <span class="text-sm font-bold">世界タイムゾーン地図</span>
+                                            <span class="ba-text-sm ba-font-bold">世界タイムゾーン地図</span>
                                             <div class="ba-flex ba-items-center ba-gap-1.5" role="group" aria-label="地図拡大倍率">
                                                 {[100, 150, 200].map((pct) => (
                                                     <button
@@ -438,8 +438,8 @@ export default function DateTimezoneCalculator() {
                                                         gap: "0.5rem",
                                                     }}
                                                 >
-                                                    <span class="text-xs font-bold">{sel().label} ({sel().offsetLabel})</span>
-                                                    <span class="font-mono text-xs font-black">{sel().formatted}</span>
+                                                    <span class="ba-text-xs ba-font-bold">{sel().label} ({sel().offsetLabel})</span>
+                                                    <span class="font-mono ba-text-xs font-black">{sel().formatted}</span>
                                                 </div>
                                             )}
                                         </Show>
@@ -461,12 +461,12 @@ export default function DateTimezoneCalculator() {
                                             }}
                                         >
                                             <div>
-                                                <div class="text-xs font-bold">{sel().label}</div>
-                                                <div class="text-xs" style={{ color: "var(--ba-text-muted)" }}>
+                                                <div class="ba-text-xs ba-font-bold">{sel().label}</div>
+                                                <div class="ba-text-xs" style={{ color: "var(--ba-text-muted)" }}>
                                                     {sel().id} ({sel().offsetLabel})
                                                 </div>
                                             </div>
-                                            <div class="font-mono text-sm font-black">{sel().formatted}</div>
+                                            <div class="font-mono ba-text-sm font-black">{sel().formatted}</div>
                                         </div>
                                     )}
                                 </Show>
@@ -501,9 +501,9 @@ export default function DateTimezoneCalculator() {
                                                     }}
                                                     onClick={() => setSelectedTzId(tz.id)}
                                                 >
-                                                    <span class="text-xs font-semibold">{tz.label}</span>
+                                                    <span class="ba-text-xs ba-font-semibold">{tz.label}</span>
                                                 </button>
-                                                <span class="font-mono text-xs font-bold">{tz.formatted}</span>
+                                                <span class="font-mono ba-text-xs ba-font-bold">{tz.formatted}</span>
                                                 <Show when={timezoneList().length > 1}>
                                                     <button
                                                         type="button"

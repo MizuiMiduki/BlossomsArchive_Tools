@@ -106,7 +106,7 @@ export default function UnitConverter() {
                                             <For each={PAPER_SIZES}>
                                                 {(p) => (
                                                     <tr>
-                                                        <td class="font-bold">{p.name}</td>
+                                                        <td class="ba-font-bold">{p.name}</td>
                                                         <td class="font-mono">{p.widthMm} × {p.heightMm}</td>
                                                         <td class="font-mono">{p.px300Dpi}</td>
                                                         <td>{p.note}</td>
@@ -134,9 +134,9 @@ export default function UnitConverter() {
                                                 border: "1px solid var(--ba-border)",
                                             }}
                                         >
-                                            <span class="text-xs font-semibold">{item.label}</span>
+                                            <span class="ba-text-xs ba-font-semibold">{item.label}</span>
                                             <div class="ba-flex ba-items-center ba-gap-2">
-                                                <span class="font-mono font-bold text-sm">
+                                                <span class="font-mono ba-font-bold ba-text-sm">
                                                     {item.result} {item.symbol}
                                                 </span>
                                                 <button
@@ -158,8 +158,8 @@ export default function UnitConverter() {
             controls={
                 <section class="ba-card" aria-label="変換設定">
                     <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "1.1rem" }}>
-                        <div class="space-y-2">
-                            <div class="text-xs font-bold">カテゴリ</div>
+                        <div class="ba-stack-2">
+                            <div class="ba-text-xs ba-font-bold">カテゴリ</div>
                             <div class="ba-flex ba-flex-wrap ba-gap-1.5" role="group" aria-label="単位カテゴリ">
                                 <For each={UNIT_CATEGORIES}>
                                     {(cat) => (
@@ -186,14 +186,14 @@ export default function UnitConverter() {
                                     id="unit-input-value"
                                     type="number"
                                     step="any"
-                                    class="ba-input font-mono text-lg"
+                                    class="ba-input font-mono ba-text-lg"
                                     value={inputValue()}
                                     onInput={(e) => setInputValue(e.currentTarget.value)}
                                 />
                             </div>
 
-                            <div class="space-y-2">
-                                <div class="text-xs font-bold">元の単位</div>
+                            <div class="ba-stack-2">
+                                <div class="ba-text-xs ba-font-bold">元の単位</div>
                                 <div class="ba-flex ba-flex-wrap ba-gap-1.5" role="group" aria-label="元の単位">
                                     <For each={activeCategory().units}>
                                         {(u) => (

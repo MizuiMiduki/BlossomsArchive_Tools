@@ -50,8 +50,8 @@ export default function FontPreview() {
                                         gap: "0.35rem",
                                     }}
                                 >
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="text-xs font-bold">{preset.label}</span>
+                                    <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
+                                        <span class="ba-text-xs ba-font-bold">{preset.label}</span>
                                         <span class="ba-badge ba-badge--neutral">{preset.category}</span>
                                     </div>
                                     <div
@@ -102,7 +102,7 @@ export default function FontPreview() {
                         </div>
 
                         <label class="ba-flex ba-flex-col ba-gap-1 ba-text-xs">
-                            <span class="font-bold">文字サイズ ({fontSizePx()} px)</span>
+                            <span class="ba-font-bold">文字サイズ ({fontSizePx()} px)</span>
                             <input
                                 type="range"
                                 aria-label="文字サイズ"
@@ -117,8 +117,8 @@ export default function FontPreview() {
                             />
                         </label>
 
-                        <div class="space-y-2">
-                            <div class="text-xs font-bold">太さ (Weight)</div>
+                        <div class="ba-stack-2">
+                            <div class="ba-text-xs ba-font-bold">太さ (Weight)</div>
                             <div class="ba-flex ba-flex-wrap ba-gap-1.5" role="group" aria-label="文字の太さ">
                                 {[400, 500, 700, 900].map((w) => (
                                     <button
@@ -133,7 +133,7 @@ export default function FontPreview() {
                         </div>
 
                         <label class="ba-flex ba-flex-col ba-gap-1 ba-text-xs">
-                            <span class="font-bold">字間 ({letterSpacingEm().toFixed(2)} em)</span>
+                            <span class="ba-font-bold">字間 ({letterSpacingEm().toFixed(2)} em)</span>
                             <input
                                 type="range"
                                 aria-label="字間"

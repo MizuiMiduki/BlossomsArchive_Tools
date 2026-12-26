@@ -363,7 +363,7 @@ export default function ImagePadding() {
                         >
                             <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-center ba-gap-2">
                                 <ToolIcon name="frame" />
-                                <span class="ba-text-sm font-semibold">
+                                <span class="ba-text-sm ba-font-semibold">
                                     {sourceFile()
                                         ? `選択中: ${sourceFile()!.name} (${sourceSize()?.width ?? 0} × ${sourceSize()?.height ?? 0}px)`
                                         : "タップまたはドロップで画像を選択"}
@@ -502,7 +502,7 @@ export default function ImagePadding() {
                             </div>
 
                             <details class="ba-details">
-                                <summary class="ba-details-summary text-xs font-bold cursor-pointer">
+                                <summary class="ba-details-summary ba-text-xs ba-font-bold ba-cursor-pointer">
                                     詳細設定（カラー指定・配置・追加余白・保存形式）
                                 </summary>
                                 <div class="pt-3" style={{ display: "flex", "flex-direction": "column", gap: "1rem" }}>
@@ -532,7 +532,7 @@ export default function ImagePadding() {
                                     </div>
 
                                     <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-1.5">
-                                        <span class="ba-text-xs font-semibold">画像位置:</span>
+                                        <span class="ba-text-xs ba-font-semibold">画像位置:</span>
                                         <button
                                             type="button"
                                             aria-pressed={alignment() === "start" ? "true" : "false"}

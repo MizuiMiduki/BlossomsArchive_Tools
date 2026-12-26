@@ -207,7 +207,7 @@ export default function VideoToAudio() {
                                     gap: "0.75rem",
                                 }}
                             >
-                                <div class="text-xs font-mono">
+                                <div class="ba-text-xs font-mono">
                                     切り出し: {formatAudioDuration(effectiveDurationSec())} / 全体: {formatAudioDuration(durationSec())} / 推定: 約 {estimatedSizeMb()} MB
                                 </div>
                                 <Show when={previewAudioUrl()}>
@@ -279,16 +279,16 @@ export default function VideoToAudio() {
                                 cursor: "pointer",
                             }}
                         >
-                            <span class="ba-text-sm font-semibold">
+                            <span class="ba-text-sm ba-font-semibold">
                                 {sourceFile()
                                     ? `選択中: ${sourceFile()!.name}`
                                     : "タップまたはドロップで動画を選択（外部送信なし）"}
                             </span>
                         </div>
 
-                        <div class="space-y-2">
-                            <div class="text-xs font-bold">出力ファイル形式</div>
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" role="group" aria-label="出力ファイル形式">
+                        <div class="ba-stack-2">
+                            <div class="ba-text-xs ba-font-bold">出力ファイル形式</div>
+                            <div class="ba-grid-cols-2 sm:grid-cols-4 gap-1.5" role="group" aria-label="出力ファイル形式">
                                 <For each={AUDIO_FORMAT_OPTIONS}>
                                     {(fmt) => (
                                         <button
@@ -311,8 +311,8 @@ export default function VideoToAudio() {
                             </p>
                         </div>
 
-                        <div class="space-y-2">
-                            <div class="text-xs font-bold">チャンネル・音量</div>
+                        <div class="ba-stack-2">
+                            <div class="ba-text-xs ba-font-bold">チャンネル・音量</div>
                             <div class="ba-flex ba-flex-wrap ba-gap-2">
                                 <button
                                     type="button"
@@ -338,9 +338,9 @@ export default function VideoToAudio() {
                             </div>
                         </div>
 
-                        <div class="space-y-2">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-bold">切り出し範囲（開始〜終了秒）</span>
+                        <div class="ba-stack-2">
+                            <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
+                                <span class="ba-text-xs ba-font-bold">切り出し範囲（開始〜終了秒）</span>
                                 <button
                                     type="button"
                                     class="ba-btn ba-btn--xs ba-btn--outline"
@@ -352,7 +352,7 @@ export default function VideoToAudio() {
                                     全範囲に戻す
                                 </button>
                             </div>
-                            <div class="grid grid-cols-2 gap-2">
+                            <div class="ba-grid-cols-2 ba-gap-2">
                                 <label class="ba-field">
                                     <span class="ba-text-xs">開始 (秒)</span>
                                     <input
@@ -387,7 +387,7 @@ export default function VideoToAudio() {
                         </div>
 
                         <details class="ba-details">
-                            <summary class="ba-details-summary text-xs font-bold cursor-pointer">
+                            <summary class="ba-details-summary ba-text-xs ba-font-bold ba-cursor-pointer">
                                 詳細設定（フェードイン・フェードアウト）
                             </summary>
                             <div class="pt-3" style={{ display: "flex", "flex-direction": "column", gap: "0.85rem" }}>

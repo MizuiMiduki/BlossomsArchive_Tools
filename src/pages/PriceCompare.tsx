@@ -164,7 +164,7 @@ export default function PriceCompare() {
                                             : "1px solid var(--ba-border)",
                                     }}
                                 >
-                                    <div class="ba-flex ba-items-center ba-justify-between gap-2">
+                                    <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
                                         <div class="ba-flex ba-items-center ba-gap-2">
                                             <input
                                                 type="text"

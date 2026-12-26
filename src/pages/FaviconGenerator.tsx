@@ -270,7 +270,7 @@ export default function FaviconGenerator() {
                             </button>
 
                             <div class="space-y-1.5">
-                                <div class="text-xs font-bold">個別 PNG / Manifest 保存</div>
+                                <div class="ba-text-xs ba-font-bold">個別 PNG / Manifest 保存</div>
                                 <div class="ba-flex ba-flex-wrap ba-gap-1.5">
                                     <For each={FAVICON_SIZES}>
                                         {(sz) => (
@@ -339,14 +339,14 @@ export default function FaviconGenerator() {
                                 cursor: "pointer",
                             }}
                         >
-                            <span class="ba-text-sm font-semibold">
+                            <span class="ba-text-sm ba-font-semibold">
                                 {fileName() ? `選択中: ${fileName()}` : "タップまたはドロップで正方形ロゴ・画像を選択"}
                             </span>
                         </div>
 
-                        <div class="space-y-2">
-                            <div class="text-xs font-bold">角丸プリセット</div>
-                            <div class="grid grid-cols-3 gap-2" role="group" aria-label="角丸プリセット">
+                        <div class="ba-stack-2">
+                            <div class="ba-text-xs ba-font-bold">角丸プリセット</div>
+                            <div class="ba-grid-3 ba-gap-2" role="group" aria-label="角丸プリセット">
                                 {[
                                     { label: "四角", val: 0 },
                                     { label: "角丸", val: 18 },
@@ -365,8 +365,8 @@ export default function FaviconGenerator() {
                             </div>
                         </div>
 
-                        <div class="space-y-2">
-                            <div class="text-xs font-bold">背景</div>
+                        <div class="ba-stack-2">
+                            <div class="ba-text-xs ba-font-bold">背景</div>
                             <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
                                 <button
                                     type="button"
@@ -394,7 +394,7 @@ export default function FaviconGenerator() {
                         </div>
 
                         <details class="ba-details">
-                            <summary class="ba-details-summary text-xs font-bold cursor-pointer">
+                            <summary class="ba-details-summary ba-text-xs ba-font-bold ba-cursor-pointer">
                                 詳細設定（余白・アプリ名・HTMLタグ）
                             </summary>
                             <div class="pt-3" style={{ display: "flex", "flex-direction": "column", gap: "0.85rem" }}>
@@ -438,7 +438,7 @@ export default function FaviconGenerator() {
                                         aria-label="HTML headスニペット"
                                         rows={4}
                                         readonly
-                                        class="ba-textarea font-mono text-xs"
+                                        class="ba-textarea font-mono ba-text-xs"
                                         value={htmlSnippet()}
                                     />
                                 </div>

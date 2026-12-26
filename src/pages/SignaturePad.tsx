@@ -142,7 +142,7 @@ export default function SignaturePad() {
             preview={
                 <section class="ba-card" aria-label="サイン手書きパッド">
                     <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "0.9rem" }}>
-                        <div class="flex items-center justify-between gap-2">
+                        <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
                             <h2 class="ba-text-base ba-font-semibold">サイン記入エリア</h2>
                             <div class="ba-flex ba-gap-1.5">
                                 <button
@@ -210,8 +210,8 @@ export default function SignaturePad() {
             controls={
                 <section class="ba-card" aria-label="ペン・書き出し設定">
                     <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "1.1rem" }}>
-                        <div class="space-y-2">
-                            <div class="text-xs font-bold">インク色</div>
+                        <div class="ba-stack-2">
+                            <div class="ba-text-xs ba-font-bold">インク色</div>
                             <div class="ba-flex ba-flex-wrap ba-gap-1.5" role="group" aria-label="インク色">
                                 <For each={SIGNATURE_INK_COLORS}>
                                     {(ink) => (
@@ -230,7 +230,7 @@ export default function SignaturePad() {
                         </div>
 
                         <label class="ba-flex ba-flex-col ba-gap-1 ba-text-xs">
-                            <span class="font-bold">ペンの太さ ({lineWidth()} px)</span>
+                            <span class="ba-font-bold">ペンの太さ ({lineWidth()} px)</span>
                             <input
                                 type="range"
                                 aria-label="ペンの太さ"
@@ -245,8 +245,8 @@ export default function SignaturePad() {
                             />
                         </label>
 
-                        <div class="space-y-2">
-                            <div class="text-xs font-bold">書き出しオプション</div>
+                        <div class="ba-stack-2">
+                            <div class="ba-text-xs ba-font-bold">書き出しオプション</div>
                             <div class="ba-flex ba-flex-wrap ba-gap-2">
                                 <button
                                     type="button"

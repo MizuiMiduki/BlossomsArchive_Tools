@@ -40,7 +40,7 @@ export default function ContrastChecker() {
             preview={
                 <section class="ba-card" aria-label="コントラスト比とプレビュー">
                     <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "0.9rem" }}>
-                        <div class="flex items-center justify-between gap-2">
+                        <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
                             <h2 class="ba-text-base ba-font-semibold">コントラスト判定結果</h2>
                             <span class="text-2xl font-black font-mono">
                                 {evalResult().ratio.toFixed(2)} : 1
@@ -67,7 +67,7 @@ export default function ContrastChecker() {
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-2">
+                        <div class="ba-grid-cols-2 ba-gap-2">
                             <div
                                 style={{
                                     padding: "0.65rem",
@@ -76,8 +76,8 @@ export default function ContrastChecker() {
                                     border: "1px solid var(--ba-border)",
                                 }}
                             >
-                                <div class="text-xs">通常文字 AA (4.5:1)</div>
-                                <div class="text-sm font-bold">{badge(evalResult().aaNormal)}</div>
+                                <div class="ba-text-xs">通常文字 AA (4.5:1)</div>
+                                <div class="ba-text-sm ba-font-bold">{badge(evalResult().aaNormal)}</div>
                             </div>
                             <div
                                 style={{
@@ -87,8 +87,8 @@ export default function ContrastChecker() {
                                     border: "1px solid var(--ba-border)",
                                 }}
                             >
-                                <div class="text-xs">通常文字 AAA (7.0:1)</div>
-                                <div class="text-sm font-bold">{badge(evalResult().aaaNormal)}</div>
+                                <div class="ba-text-xs">通常文字 AAA (7.0:1)</div>
+                                <div class="ba-text-sm ba-font-bold">{badge(evalResult().aaaNormal)}</div>
                             </div>
                             <div
                                 style={{
@@ -98,8 +98,8 @@ export default function ContrastChecker() {
                                     border: "1px solid var(--ba-border)",
                                 }}
                             >
-                                <div class="text-xs">大文字 AA (3.0:1)</div>
-                                <div class="text-sm font-bold">{badge(evalResult().aaLarge)}</div>
+                                <div class="ba-text-xs">大文字 AA (3.0:1)</div>
+                                <div class="ba-text-sm ba-font-bold">{badge(evalResult().aaLarge)}</div>
                             </div>
                             <div
                                 style={{
@@ -109,8 +109,8 @@ export default function ContrastChecker() {
                                     border: "1px solid var(--ba-border)",
                                 }}
                             >
-                                <div class="text-xs">大文字 AAA (4.5:1)</div>
-                                <div class="text-sm font-bold">{badge(evalResult().aaaLarge)}</div>
+                                <div class="ba-text-xs">大文字 AAA (4.5:1)</div>
+                                <div class="ba-text-sm ba-font-bold">{badge(evalResult().aaaLarge)}</div>
                             </div>
                         </div>
 
@@ -140,8 +140,8 @@ export default function ContrastChecker() {
             controls={
                 <section class="ba-card" aria-label="配色設定">
                     <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "1rem" }}>
-                        <div class="space-y-2">
-                            <div class="text-xs font-bold">配色プリセット</div>
+                        <div class="ba-stack-2">
+                            <div class="ba-text-xs ba-font-bold">配色プリセット</div>
                             <div class="ba-flex ba-flex-wrap ba-gap-1.5" role="group" aria-label="配色プリセット">
                                 <For each={CONTRAST_PRESETS}>
                                     {(preset) => (
@@ -160,7 +160,7 @@ export default function ContrastChecker() {
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-3">
+                        <div class="ba-grid-cols-2 ba-gap-3">
                             <div class="ba-field">
                                 <label class="ba-label" for="contrast-fg-hex">
                                     <span>文字色 (HEX)</span>

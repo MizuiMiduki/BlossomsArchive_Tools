@@ -1989,7 +1989,7 @@ export default function SeoChecker() {
                         {/* 4. 構造化データ（JSON-LD）プレビュー＆ツリー可視化 */}
                         <Show when={(seoData()?.jsonLdList.length ?? 0) > 0}>
                             <div class="ba-stack-4">
-                                <div class="ba-flex ba-flex-wrap ba-items-center justify-between ba-gap-2" style={{ "justify-content": "space-between" }}>
+                                <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2" style={{ "justify-content": "space-between" }}>
                                     <h2 class="ba-section-title">
                                         検出された構造化データ (JSON-LD: {seoData()?.jsonLdList.length}件)
                                     </h2>

@@ -60,7 +60,7 @@ export default function ScreenTest() {
             preview={
                 <section class="ba-card" aria-label="画面テストプレビュー">
                     <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "0.9rem" }}>
-                        <div class="flex items-center justify-between gap-2">
+                        <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
                             <h2 class="ba-text-base ba-font-semibold">{activePattern().label}</h2>
                             <button
                                 type="button"
@@ -86,7 +86,7 @@ export default function ScreenTest() {
                             }}
                         />
 
-                        <div class="flex items-center justify-between gap-2 text-xs">
+                        <div class="ba-flex ba-items-center ba-justify-between ba-gap-2 ba-text-xs">
                             <span style={{ color: "var(--ba-text-muted)" }}>
                                 {activePattern().note}（パネルをタップまたは左右キーで切替）
                             </span>
@@ -104,9 +104,9 @@ export default function ScreenTest() {
             controls={
                 <section class="ba-card" aria-label="テストパターン選択">
                     <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "1rem" }}>
-                        <div class="space-y-2">
-                            <div class="text-xs font-bold">テストパターン</div>
-                            <div class="grid grid-cols-2 gap-2" role="group" aria-label="表示パターン">
+                        <div class="ba-stack-2">
+                            <div class="ba-text-xs ba-font-bold">テストパターン</div>
+                            <div class="ba-grid-cols-2 ba-gap-2" role="group" aria-label="表示パターン">
                                 <For each={SCREEN_TEST_PATTERNS}>
                                     {(p, idx) => (
                                         <button

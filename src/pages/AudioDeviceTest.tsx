@@ -201,9 +201,9 @@ export default function AudioDeviceTest() {
                                 gap: "0.5rem",
                             }}
                         >
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-bold">スピーカー / イヤホン出力</span>
-                                <span class="font-mono text-xs">
+                            <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
+                                <span class="ba-text-xs ba-font-bold">スピーカー / イヤホン出力</span>
+                                <span class="font-mono ba-text-xs">
                                     {isPlayingTone()
                                         ? `${testFreq()} Hz / ${testPan() < 0 ? "Lのみ" : testPan() > 0 ? "Rのみ" : "L+R"}`
                                         : "停止中"}
@@ -231,9 +231,9 @@ export default function AudioDeviceTest() {
                                 gap: "0.6rem",
                             }}
                         >
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-bold">マイク入力レベル</span>
-                                <span class="font-mono text-xs">{micRmsDb()} dBFS</span>
+                            <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
+                                <span class="ba-text-xs ba-font-bold">マイク入力レベル</span>
+                                <span class="font-mono ba-text-xs">{micRmsDb()} dBFS</span>
                             </div>
                             <div
                                 style={{
@@ -263,9 +263,9 @@ export default function AudioDeviceTest() {
             controls={
                 <section class="ba-card" aria-label="音質チェック操作">
                     <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "1.1rem" }}>
-                        <div class="space-y-2">
-                            <div class="text-xs font-bold">ワンタップ左右・帯域テスト</div>
-                            <div class="grid grid-cols-2 gap-1.5" role="group" aria-label="スピーカーテストプリセット">
+                        <div class="ba-stack-2">
+                            <div class="ba-text-xs ba-font-bold">ワンタップ左右・帯域テスト</div>
+                            <div class="ba-grid-cols-2 gap-1.5" role="group" aria-label="スピーカーテストプリセット">
                                 <For each={SPEAKER_TEST_PRESETS}>
                                     {(preset) => (
                                         <button
@@ -283,7 +283,7 @@ export default function AudioDeviceTest() {
                         </div>
 
                         <label class="ba-flex ba-flex-col ba-gap-1 ba-text-xs">
-                            <span class="font-bold">出力音量 ({Math.round(volume() * 100)}%)</span>
+                            <span class="ba-font-bold">出力音量 ({Math.round(volume() * 100)}%)</span>
                             <input
                                 type="range"
                                 aria-label="出力音量"
@@ -296,8 +296,8 @@ export default function AudioDeviceTest() {
                             />
                         </label>
 
-                        <div class="space-y-2">
-                            <div class="text-xs font-bold">マイク確認・録音テスト</div>
+                        <div class="ba-stack-2">
+                            <div class="ba-text-xs ba-font-bold">マイク確認・録音テスト</div>
                             <div class="ba-flex ba-flex-wrap ba-gap-2">
                                 <button
                                     type="button"
