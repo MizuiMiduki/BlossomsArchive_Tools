@@ -1,10 +1,10 @@
-import { For, Show, createMemo } from "solid-js";
+import { For, Show, createMemo, createSignal } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import AdSense from "./AdSense";
 import BudouX from "./BudouX";
 import { getRelatedTools } from "../utils/relatedTools";
 import { getToolFaqs } from "../utils/toolFaqs";
-import { getToolGuide } from "../utils/toolGuides";
+import type { ToolGuideSection } from "../utils/toolGuides";
 import { trackEvent } from "../utils/analytics";
 import type { SnsShareLink } from "../utils/snsShare";
 
@@ -42,12 +42,22 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
             (typeof window !== "undefined" ? window.location.pathname : "/");
         return getToolFaqs(path);
     });
-    const guide = createMemo(() => {
+    const [guide, setGuide] = createSignal<ToolGuideSection | null>(null);
+    let guideLoaded = false;
+    const ensureGuideLoaded = () => {
+        if (guideLoaded) return;
+        guideLoaded = true;
         const path =
             props.toolPath ||
             (typeof window !== "undefined" ? window.location.pathname : "/");
-        return getToolGuide(path);
-    });
+        void import("../utils/toolGuides")
+            .then((mod) => {
+                setGuide(mod.getToolGuide(path));
+            })
+            .catch(() => {
+                // ignore load errors
+            });
+    };
     return (
         <div ref={props.containerRef} class="ba-page-container">
             <header class="ba-page-header" style={{ "margin-bottom": "0.75rem" }}>
@@ -148,8 +158,13 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
                 aria-label="よくある質問"
                 style={{ "margin-top": "1.25rem" }}
             >
-                <details class="ba-details">
-                    <summary>{guide() ? "使い方・よくある質問（FAQ）" : "よくある質問（FAQ）"}</summary>
+                <details
+                    class="ba-details"
+                    onToggle={(e) => {
+                        if (e.currentTarget.open) ensureGuideLoaded();
+                    }}
+                >
+                    <summary>使い方・よくある質問（FAQ）</summary>
                     <Show when={guide()}>
                         {(g) => (
                             <div class="ba-grid-2" style={{ "margin-top": "0.75rem", "margin-bottom": "0.75rem" }}>
