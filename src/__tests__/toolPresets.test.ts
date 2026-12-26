@@ -4,7 +4,7 @@ import {
     resolvePdfPresetFromSearch,
     resolveImageSizePresetFromSearch,
 } from "../utils/toolPresets";
-import { getToolGuide } from "../utils/toolFaqs";
+import { getToolGuide } from "../utils/toolGuides";
 import { buildSnsShareLinks } from "../utils/snsShare";
 
 describe("toolPresets & growth helpers", () => {

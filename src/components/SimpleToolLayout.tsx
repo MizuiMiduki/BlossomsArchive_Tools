@@ -3,7 +3,8 @@ import type { JSX } from "@solidjs/web";
 import AdSense from "./AdSense";
 import BudouX from "./BudouX";
 import { getRelatedTools } from "../utils/relatedTools";
-import { getToolFaqs, getToolGuide } from "../utils/toolFaqs";
+import { getToolFaqs } from "../utils/toolFaqs";
+import { getToolGuide } from "../utils/toolGuides";
 import { trackEvent } from "../utils/analytics";
 import type { SnsShareLink } from "../utils/snsShare";
 

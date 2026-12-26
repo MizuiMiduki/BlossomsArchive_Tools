@@ -1,12 +1,11 @@
 import { describe, it, expect } from "vitest";
 import {
     TOOL_FAQS,
-    TOOL_GUIDES,
     DEFAULT_TOOL_FAQS,
     getToolFaqs,
-    getToolGuide,
     buildFaqPageJsonLd,
 } from "../utils/toolFaqs";
+import { TOOL_GUIDES, getToolGuide } from "../utils/toolGuides";
 import { routes } from "../routes";
 
 describe("toolFaqs utility", () => {
