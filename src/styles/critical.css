@@ -147,6 +147,27 @@ html[data-theme="dark"] .ba-section-title { color: #ffffff; }
 .ba-pill-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
 .ba-action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .ba-font-semibold { font-weight: 600; }
+.ba-font-medium { font-weight: 500; }
+.ba-cursor-pointer { cursor: pointer; }
+.ba-justify-start { justify-content: flex-start; }
+.ba-mb-2 { margin-bottom: 0.5rem; }
+.ba-mb-4 { margin-bottom: 1rem; }
+.ba-h3, .ba-title-h2 { font-size: 1rem; font-weight: 700; line-height: 1.4; margin: 0; color: var(--ba-text); }
+.ba-grid-cols-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.ba-card--subtle { background-color: var(--ba-surface-2); border: 1px solid var(--ba-border); box-shadow: none; }
+.ba-alert--danger { background-color: var(--ba-danger-soft); color: var(--ba-danger-soft-fg); border: 1px solid var(--ba-danger); }
+.ba-btn-primary { background-color: var(--ba-primary); border-color: var(--ba-primary); color: var(--ba-primary-fg); }
+.ba-btn-primary:hover:not(:disabled) { background-color: var(--ba-primary-hover); border-color: var(--ba-primary-hover); }
+.ba-btn-secondary { background-color: var(--ba-surface-2); border-color: var(--ba-border); color: var(--ba-text); }
+.ba-btn-secondary:hover:not(:disabled) { background-color: var(--ba-surface-3); }
+.ba-btn-ghost { background-color: transparent; border-color: transparent; }
+.ba-btn-ghost:hover:not(:disabled) { background-color: var(--ba-surface-2); }
+.ba-btn-sm { min-height: 2rem; padding: 0.35rem 0.75rem; font-size: 0.8125rem; }
+.ba-details { border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); background-color: var(--ba-surface-2); padding: 0.6rem 0.85rem; }
+.ba-details > summary, .ba-details-summary { cursor: pointer; font-size: 0.8125rem; font-weight: 700; color: var(--ba-text); list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; user-select: none; }
+.ba-details > summary::-webkit-details-marker { display: none; }
+.ba-details > summary::after { content: "▾"; font-size: 0.75rem; color: var(--ba-text-muted); transition: transform 0.15s ease; }
+.ba-details[open] > summary::after { transform: rotate(180deg); }
 @media (min-width: 1024px) { .ba-sticky-desktop { position: sticky; top: 1rem; } }
 .ba-card { background-color: var(--ba-surface); border: 1px solid var(--ba-border); border-radius: var(--ba-radius-lg); box-shadow: var(--ba-shadow-xs); padding: 1rem; min-width: 0; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
 @media (min-width: 640px) { .ba-card { padding: 1.25rem; } }
