@@ -107,8 +107,8 @@ export default function UnitConverter() {
                                                 {(p) => (
                                                     <tr>
                                                         <td class="ba-font-bold">{p.name}</td>
-                                                        <td class="font-mono">{p.widthMm} × {p.heightMm}</td>
-                                                        <td class="font-mono">{p.px300Dpi}</td>
+                                                        <td class="ba-mono">{p.widthMm} × {p.heightMm}</td>
+                                                        <td class="ba-mono">{p.px300Dpi}</td>
                                                         <td>{p.note}</td>
                                                     </tr>
                                                 )}
@@ -136,7 +136,7 @@ export default function UnitConverter() {
                                         >
                                             <span class="ba-text-xs ba-font-semibold">{item.label}</span>
                                             <div class="ba-flex ba-items-center ba-gap-2">
-                                                <span class="font-mono ba-font-bold ba-text-sm">
+                                                <span class="ba-mono ba-font-bold ba-text-sm">
                                                     {item.result} {item.symbol}
                                                 </span>
                                                 <button
@@ -186,7 +186,7 @@ export default function UnitConverter() {
                                     id="unit-input-value"
                                     type="number"
                                     step="any"
-                                    class="ba-input font-mono ba-text-lg"
+                                    class="ba-input ba-mono ba-text-lg"
                                     value={inputValue()}
                                     onInput={(e) => setInputValue(e.currentTarget.value)}
                                 />

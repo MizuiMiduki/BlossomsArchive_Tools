@@ -319,7 +319,7 @@ export default function ScreenshotMockup() {
                             <summary class="ba-details-summary ba-text-xs ba-font-bold ba-cursor-pointer">
                                 詳細設定（余白・角丸・影・URLバー・保存形式）
                             </summary>
-                            <div class="pt-3" style={{ display: "flex", "flex-direction": "column", gap: "0.85rem" }}>
+                            <div class="ba-pt-3" style={{ display: "flex", "flex-direction": "column", gap: "0.85rem" }}>
                                 <Show when={config().frameStyle === "browser"}>
                                     <div class="ba-field">
                                         <label class="ba-label" for="mockup-browser-url">
@@ -328,7 +328,7 @@ export default function ScreenshotMockup() {
                                         <input
                                             id="mockup-browser-url"
                                             type="text"
-                                            class="ba-input font-mono"
+                                            class="ba-input ba-mono"
                                             value={config().browserUrl}
                                             onInput={(e) => updateConfig("browserUrl", e.currentTarget.value)}
                                         />

@@ -207,7 +207,7 @@ export default function VideoToAudio() {
                                     gap: "0.75rem",
                                 }}
                             >
-                                <div class="ba-text-xs font-mono">
+                                <div class="ba-text-xs ba-mono">
                                     切り出し: {formatAudioDuration(effectiveDurationSec())} / 全体: {formatAudioDuration(durationSec())} / 推定: 約 {estimatedSizeMb()} MB
                                 </div>
                                 <Show when={previewAudioUrl()}>
@@ -390,7 +390,7 @@ export default function VideoToAudio() {
                             <summary class="ba-details-summary ba-text-xs ba-font-bold ba-cursor-pointer">
                                 詳細設定（フェードイン・フェードアウト）
                             </summary>
-                            <div class="pt-3" style={{ display: "flex", "flex-direction": "column", gap: "0.85rem" }}>
+                            <div class="ba-pt-3" style={{ display: "flex", "flex-direction": "column", gap: "0.85rem" }}>
                                 <label class="ba-flex ba-flex-col ba-gap-1 ba-text-xs">
                                     <span>フェードイン ({fadeInSec().toFixed(1)}秒)</span>
                                     <input

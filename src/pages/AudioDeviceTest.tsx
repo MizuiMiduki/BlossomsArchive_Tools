@@ -203,7 +203,7 @@ export default function AudioDeviceTest() {
                         >
                             <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
                                 <span class="ba-text-xs ba-font-bold">スピーカー / イヤホン出力</span>
-                                <span class="font-mono ba-text-xs">
+                                <span class="ba-mono ba-text-xs">
                                     {isPlayingTone()
                                         ? `${testFreq()} Hz / ${testPan() < 0 ? "Lのみ" : testPan() > 0 ? "Rのみ" : "L+R"}`
                                         : "停止中"}
@@ -233,7 +233,7 @@ export default function AudioDeviceTest() {
                         >
                             <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
                                 <span class="ba-text-xs ba-font-bold">マイク入力レベル</span>
-                                <span class="font-mono ba-text-xs">{micRmsDb()} dBFS</span>
+                                <span class="ba-mono ba-text-xs">{micRmsDb()} dBFS</span>
                             </div>
                             <div
                                 style={{

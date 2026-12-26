@@ -505,7 +505,7 @@ export default function ImagePadding() {
                                 <summary class="ba-details-summary ba-text-xs ba-font-bold ba-cursor-pointer">
                                     詳細設定（カラー指定・配置・追加余白・保存形式）
                                 </summary>
-                                <div class="pt-3" style={{ display: "flex", "flex-direction": "column", gap: "1rem" }}>
+                                <div class="ba-pt-3" style={{ display: "flex", "flex-direction": "column", gap: "1rem" }}>
                                     <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
                                         <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
                                             カラー選択

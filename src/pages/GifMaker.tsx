@@ -367,7 +367,7 @@ export default function GifMaker() {
             controls={
                 <section class="ba-card" aria-label="GIF設定">
                     <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "1.1rem" }}>
-                        <div class="ba-tabs w-full" role="group" aria-label="GIF機能モード">
+                        <div class="ba-tabs ba-w-full" role="group" aria-label="GIF機能モード">
                             <button
                                 type="button"
                                 class={`ba-tab flex-1 ${activeTab() === "create" ? "is-active" : ""}`}

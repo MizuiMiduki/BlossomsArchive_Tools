@@ -395,7 +395,7 @@ export default function Lottery() {
                         style={{ "margin-top": "0.5rem", "margin-bottom": 0, "font-weight": 600, "line-height": 1.6 }}
                         text={description()}
                     />
-                    <div class="ba-flex ba-flex-wrap ba-gap-2" style={{ "margin-top": "1rem" }}>
+                    <div class="ba-mode-tabs" style={{ "margin-top": "1rem" }}>
                         <For
                             each={[
                                 { id: "lottery", label: "公平抽選" },
@@ -425,13 +425,14 @@ export default function Lottery() {
                     {/* 左側：入力とコントロール */}
                     <div class="ba-panel ba-stack-4 ba-min-w-0" style={{ flex: "5 1 18rem", padding: "1.25rem" }}>
                         <div class="ba-field">
-                            <label class="ba-label">
+                            <label for="lottery-items-input" class="ba-label">
                                 <span>抽選対象のリスト入力</span>
                             </label>
                             <p class="ba-text-muted" style={{ "font-size": "0.6875rem", "font-weight": 600, margin: 0 }}>
                                 ※1行につき1つの項目（名前、番号など）を入力してください。
                             </p>
                             <textarea
+                                id="lottery-items-input"
                                 value={inputText()}
                                 aria-label="抽選対象のリスト入力"
                                 onInput={(e) => setInputText(e.currentTarget.value)}
@@ -445,10 +446,11 @@ export default function Lottery() {
                         <Show when={toolMode() === "lottery"}>
                         <div class="ba-grid-2" style={{ "padding-top": "1rem", "border-top": "1px solid var(--ba-border)" }}>
                             <div class="ba-field">
-                                <label class="ba-label ba-text-muted">
+                                <label for="lottery-draw-count" class="ba-label ba-text-muted">
                                     <span>同時選定数</span>
                                 </label>
                                 <select
+                                    id="lottery-draw-count"
                                     value={drawCount()}
                                     aria-label="同時選定数"
                                     onChange={(e) => {
@@ -468,10 +470,11 @@ export default function Lottery() {
                             </div>
 
                             <div class="ba-field">
-                                <label class="ba-label ba-text-muted">
+                                <label for="lottery-animation-mode" class="ba-label ba-text-muted">
                                     <span>抽選演出</span>
                                 </label>
                                 <select
+                                    id="lottery-animation-mode"
                                     value={animationMode()}
                                     aria-label="抽選演出"
                                     onChange={(e) =>

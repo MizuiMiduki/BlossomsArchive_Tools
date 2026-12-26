@@ -269,7 +269,7 @@ export default function FaviconGenerator() {
                                 favicon.ico をダウンロード
                             </button>
 
-                            <div class="space-y-1.5">
+                            <div class="ba-stack-1.5">
                                 <div class="ba-text-xs ba-font-bold">個別 PNG / Manifest 保存</div>
                                 <div class="ba-flex ba-flex-wrap ba-gap-1.5">
                                     <For each={FAVICON_SIZES}>
@@ -397,7 +397,7 @@ export default function FaviconGenerator() {
                             <summary class="ba-details-summary ba-text-xs ba-font-bold ba-cursor-pointer">
                                 詳細設定（余白・アプリ名・HTMLタグ）
                             </summary>
-                            <div class="pt-3" style={{ display: "flex", "flex-direction": "column", gap: "0.85rem" }}>
+                            <div class="ba-pt-3" style={{ display: "flex", "flex-direction": "column", gap: "0.85rem" }}>
                                 <label class="ba-flex ba-flex-col ba-gap-1 ba-text-xs">
                                     <span>内側余白 ({paddingPercent()}%)</span>
                                     <input
@@ -438,7 +438,7 @@ export default function FaviconGenerator() {
                                         aria-label="HTML headスニペット"
                                         rows={4}
                                         readonly
-                                        class="ba-textarea font-mono ba-text-xs"
+                                        class="ba-textarea ba-mono ba-text-xs"
                                         value={htmlSnippet()}
                                     />
                                 </div>

@@ -14,6 +14,10 @@ describe("lotteryModes utilities", () => {
         const segs = buildWheelSegments(items);
         expect(segs).toHaveLength(4);
         expect(segs[0].label).toBe("A");
+        for (const seg of segs) {
+            const norm = ((seg.labelAngle % 360) + 360) % 360;
+            expect(norm <= 90 || norm >= 270).toBe(true);
+        }
 
         const pick = pickRouletteWinner(items, 0);
         expect(items).toContain(pick.winner);

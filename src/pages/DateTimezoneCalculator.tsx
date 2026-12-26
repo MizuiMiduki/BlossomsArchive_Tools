@@ -287,7 +287,7 @@ export default function DateTimezoneCalculator() {
                                             gap: "0.5rem",
                                         }}
                                     >
-                                        <div class="text-3xl font-black font-mono">
+                                        <div class="text-3xl font-black ba-mono">
                                             {res().totalDays} 日
                                         </div>
                                         <div class="ba-text-sm">
@@ -312,7 +312,7 @@ export default function DateTimezoneCalculator() {
                                             border: "1px solid var(--ba-border)",
                                         }}
                                     >
-                                        <div class="text-2xl font-black font-mono">
+                                        <div class="ba-text-2xl font-black ba-mono">
                                             {res().iso} ({res().weekday})
                                         </div>
                                     </div>
@@ -439,7 +439,7 @@ export default function DateTimezoneCalculator() {
                                                     }}
                                                 >
                                                     <span class="ba-text-xs ba-font-bold">{sel().label} ({sel().offsetLabel})</span>
-                                                    <span class="font-mono ba-text-xs font-black">{sel().formatted}</span>
+                                                    <span class="ba-mono ba-text-xs font-black">{sel().formatted}</span>
                                                 </div>
                                             )}
                                         </Show>
@@ -466,7 +466,7 @@ export default function DateTimezoneCalculator() {
                                                     {sel().id} ({sel().offsetLabel})
                                                 </div>
                                             </div>
-                                            <div class="font-mono ba-text-sm font-black">{sel().formatted}</div>
+                                            <div class="ba-mono ba-text-sm font-black">{sel().formatted}</div>
                                         </div>
                                     )}
                                 </Show>
@@ -491,7 +491,7 @@ export default function DateTimezoneCalculator() {
                                             >
                                                 <button
                                                     type="button"
-                                                    class="text-left flex-1 min-w-0"
+                                                    class="ba-text-left flex-1 ba-min-w-0"
                                                     style={{
                                                         background: "transparent",
                                                         border: "none",
@@ -503,7 +503,7 @@ export default function DateTimezoneCalculator() {
                                                 >
                                                     <span class="ba-text-xs ba-font-semibold">{tz.label}</span>
                                                 </button>
-                                                <span class="font-mono ba-text-xs ba-font-bold">{tz.formatted}</span>
+                                                <span class="ba-mono ba-text-xs ba-font-bold">{tz.formatted}</span>
                                                 <Show when={timezoneList().length > 1}>
                                                     <button
                                                         type="button"
@@ -526,7 +526,7 @@ export default function DateTimezoneCalculator() {
             controls={
                 <section class="ba-card" aria-label="入力設定">
                     <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "1.1rem" }}>
-                        <div class="ba-tabs w-full" role="group" aria-label="計算モード">
+                        <div class="ba-tabs ba-w-full" role="group" aria-label="計算モード">
                             <button
                                 type="button"
                                 class={`ba-tab flex-1 ${mode() === "diff" ? "is-active" : ""}`}
@@ -597,7 +597,7 @@ export default function DateTimezoneCalculator() {
                                 <input
                                     id="date-offset-amount"
                                     type="number"
-                                    class="ba-input font-mono"
+                                    class="ba-input ba-mono"
                                     value={offsetAmount()}
                                     onInput={(e) => {
                                         const v = Number(e.currentTarget.value);
@@ -654,7 +654,7 @@ export default function DateTimezoneCalculator() {
                                 <select
                                     id="tz-city-select"
                                     aria-label="追加する都市を選択"
-                                    class="ba-select mt-2"
+                                    class="ba-select ba-mt-2"
                                     value=""
                                     onChange={(e) => {
                                         const val = e.currentTarget.value;

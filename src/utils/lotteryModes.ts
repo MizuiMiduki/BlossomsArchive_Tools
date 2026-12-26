@@ -91,7 +91,9 @@ export function buildWheelSegments(items: string[], radius = 140, cx = 160, cy =
         const textR = radius * 0.62;
         const labelX = cx + textR * Math.cos(mid);
         const labelY = cy + textR * Math.sin(mid);
-        const labelAngle = (mid * 180) / Math.PI;
+        const rawAngle = (mid * 180) / Math.PI;
+        const normAngle = ((rawAngle % 360) + 360) % 360;
+        const labelAngle = normAngle > 90 && normAngle < 270 ? rawAngle + 180 : rawAngle;
 
         return {
             index: idx,

@@ -42,7 +42,7 @@ export default function ContrastChecker() {
                     <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "0.9rem" }}>
                         <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
                             <h2 class="ba-text-base ba-font-semibold">コントラスト判定結果</h2>
-                            <span class="text-2xl font-black font-mono">
+                            <span class="ba-text-2xl font-black ba-mono">
                                 {evalResult().ratio.toFixed(2)} : 1
                             </span>
                         </div>
@@ -176,7 +176,7 @@ export default function ContrastChecker() {
                                     <input
                                         id="contrast-fg-hex"
                                         type="text"
-                                        class="ba-input font-mono"
+                                        class="ba-input ba-mono"
                                         value={fgColor()}
                                         onInput={(e) => setFgColor(e.currentTarget.value)}
                                     />
@@ -197,7 +197,7 @@ export default function ContrastChecker() {
                                     <input
                                         id="contrast-bg-hex"
                                         type="text"
-                                        class="ba-input font-mono"
+                                        class="ba-input ba-mono"
                                         value={bgColor()}
                                         onInput={(e) => setBgColor(e.currentTarget.value)}
                                     />

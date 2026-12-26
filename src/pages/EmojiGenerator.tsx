@@ -527,7 +527,7 @@ export default function EmojiGenerator() {
                     <section class="ba-card">
                         <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "1.15rem" }}>
                             {/* Mode Switcher */}
-                            <div class="ba-tabs w-full" role="group" aria-label="作成モード">
+                            <div class="ba-tabs ba-w-full" role="group" aria-label="作成モード">
                                 <button
                                     type="button"
                                     class={`ba-tab flex-1 ${config().mode === "text" ? "is-active" : ""}`}
@@ -592,7 +592,7 @@ export default function EmojiGenerator() {
                                                     ? `選択中: ${imageFileName()}`
                                                     : "タップまたはドロップで画像を選択"}
                                             </p>
-                                            <p class="ba-text-xs ba-text-muted mt-1">
+                                            <p class="ba-text-xs ba-text-muted ba-mt-1">
                                                 PNG / JPEG / WebP / GIF / SVG 対応
                                             </p>
                                         </div>
@@ -687,7 +687,7 @@ export default function EmojiGenerator() {
                                         </div>
 
                                         {/* Position Nudge */}
-                                        <div class="space-y-1.5">
+                                        <div class="ba-stack-1.5">
                                             <div class="ba-text-xs ba-font-bold">位置調整</div>
                                             <div class="ba-flex ba-flex-wrap ba-items-center gap-1.5" role="group" aria-label="画像の位置調整">
                                                 <button
@@ -769,7 +769,7 @@ export default function EmojiGenerator() {
                                     <div class="ba-stack-2">
                                         <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
                                             <span class="ba-text-xs ba-font-bold">文字の色</span>
-                                            <span class="inline-flex ba-items-center gap-1.5 ba-text-xs font-mono">
+                                            <span class="ba-inline-flex ba-items-center gap-1.5 ba-text-xs ba-mono">
                                                 <span
                                                     aria-hidden="true"
                                                     style={{
@@ -1047,7 +1047,7 @@ export default function EmojiGenerator() {
                                             <div class="ba-flex ba-flex-wrap gap-1.5" role="group" aria-label="保存済み絵文字設定">
                                                 <For each={historyItems()}>
                                                     {(item) => (
-                                                        <div class="inline-flex ba-items-center ba-gap-1">
+                                                        <div class="ba-inline-flex ba-items-center ba-gap-1">
                                                             <button
                                                                 type="button"
                                                                 class="ba-btn ba-btn--xs ba-btn--outline"
@@ -1134,7 +1134,7 @@ export default function EmojiGenerator() {
                                 </div>
 
                                 <Show when={config().animation !== "none"}>
-                                    <div class="ba-flex ba-items-center ba-gap-2 pt-1" role="group" aria-label="アニメーション速度">
+                                    <div class="ba-flex ba-items-center ba-gap-2 ba-pt-1" role="group" aria-label="アニメーション速度">
                                         <span class="ba-text-xs ba-font-bold">速さ:</span>
                                         {(
                                             [
@@ -1188,7 +1188,7 @@ export default function EmojiGenerator() {
                                 <summary class="ba-details-summary ba-text-xs ba-font-bold ba-cursor-pointer">
                                     詳細設定（サイズ・ファイル名・速度）
                                 </summary>
-                                <div class="pt-3 ba-stack-3">
+                                <div class="ba-pt-3 ba-stack-3">
                                     <div class="ba-grid grid-cols-1 sm:grid-cols-2 ba-gap-3">
                                         <div class="ba-field">
                                             <label class="ba-label" for="emoji-shortcode-input">
@@ -1197,7 +1197,7 @@ export default function EmojiGenerator() {
                                             <input
                                                 id="emoji-shortcode-input"
                                                 type="text"
-                                                class="ba-input font-mono"
+                                                class="ba-input ba-mono"
                                                 value={config().shortcode}
                                                 onInput={(e) =>
                                                     updateConfig("shortcode", e.currentTarget.value)

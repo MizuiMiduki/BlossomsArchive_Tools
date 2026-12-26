@@ -42,7 +42,7 @@ export default function RegexTester() {
                     <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "0.9rem" }}>
                         <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
                             <h2 class="ba-text-base ba-font-semibold">一致ハイライト</h2>
-                            <span class="ba-badge ba-badge--neutral font-mono">
+                            <span class="ba-badge ba-badge--neutral ba-mono">
                                 {evalResult().matches.length} 件一致
                             </span>
                         </div>
@@ -90,7 +90,7 @@ export default function RegexTester() {
                                 <For each={evalResult().matches.slice(0, 20)}>
                                     {(m, idx) => (
                                         <div
-                                            class="font-mono ba-text-xs"
+                                            class="ba-mono ba-text-xs"
                                             style={{
                                                 padding: "0.35rem 0.6rem",
                                                 "border-radius": "var(--ba-radius-sm)",
@@ -140,7 +140,7 @@ export default function RegexTester() {
                             <input
                                 id="regex-pattern-input"
                                 type="text"
-                                class="ba-input font-mono"
+                                class="ba-input ba-mono"
                                 value={pattern()}
                                 onInput={(e) => setPattern(e.currentTarget.value)}
                             />
@@ -168,7 +168,7 @@ export default function RegexTester() {
                             </label>
                             <textarea
                                 id="regex-text-input"
-                                class="ba-textarea font-mono"
+                                class="ba-textarea ba-mono"
                                 value={testText()}
                                 onInput={(e) => setTestText(e.currentTarget.value)}
                             />
@@ -178,11 +178,11 @@ export default function RegexTester() {
                             <summary class="ba-details-summary ba-text-xs ba-font-bold ba-cursor-pointer">
                                 正規表現チートシート
                             </summary>
-                            <div class="pt-2 space-y-1">
+                            <div class="ba-pt-2 ba-stack-1">
                                 <For each={REGEX_CHEATSHEET}>
                                     {(item) => (
                                         <div class="ba-flex ba-justify-between ba-gap-2 ba-text-xs">
-                                            <code class="font-mono ba-font-bold">{item.token}</code>
+                                            <code class="ba-mono ba-font-bold">{item.token}</code>
                                             <span style={{ color: "var(--ba-text-muted)" }}>{item.desc}</span>
                                         </div>
                                     )}
