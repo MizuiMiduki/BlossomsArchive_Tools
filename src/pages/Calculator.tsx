@@ -108,6 +108,44 @@ export default function Calculator() {
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef);
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.metaKey || e.ctrlKey || e.altKey) return;
+            const target = e.target as HTMLElement | null;
+            const tag = target?.tagName;
+            if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target?.isContentEditable) {
+                return;
+            }
+            const k = e.key;
+            if (/^[0-9.()]$/.test(k)) {
+                e.preventDefault();
+                append(k);
+            } else if (k === "+" || k === "-") {
+                e.preventDefault();
+                append(k);
+            } else if (k === "*") {
+                e.preventDefault();
+                append("×");
+            } else if (k === "/") {
+                e.preventDefault();
+                append("÷");
+            } else if (k === "Enter" || k === "=") {
+                e.preventDefault();
+                calculate();
+            } else if (k === "Backspace") {
+                e.preventDefault();
+                backspace();
+            } else if (k === "Escape") {
+                e.preventDefault();
+                clear();
+            } else if (k === "%") {
+                e.preventDefault();
+                if (displayInputRef) handleScientificOp("%", displayInputRef);
+            }
+        };
+        window.addEventListener("keydown", onKeyDown);
+        return () => {
+            window.removeEventListener("keydown", onKeyDown);
+        };
     });
 
     const standardButtons = [

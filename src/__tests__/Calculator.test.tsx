@@ -76,6 +76,23 @@ describe("Calculator", () => {
         expect(display.value).toBe("0.2");
     });
 
+    it("キーボード操作（数字・演算子・Enter・Backspace・Escape）で計算できること", () => {
+        render(() => <Calculator />);
+        const display = screen.getByRole("textbox") as HTMLInputElement;
+
+        fireEvent.keyDown(window, { key: "7" });
+        fireEvent.keyDown(window, { key: "+" });
+        fireEvent.keyDown(window, { key: "5" });
+        fireEvent.keyDown(window, { key: "Enter" });
+        expect(display.value).toBe("12");
+
+        fireEvent.keyDown(window, { key: "Backspace" });
+        expect(display.value).toBe("1");
+
+        fireEvent.keyDown(window, { key: "Escape" });
+        expect(display.value).toBe("0");
+    });
+
     it("計算結果が履歴に追加され、履歴クリックで値を再読込できること", () => {
         render(() => <Calculator />);
         const display = screen.getByRole("textbox") as HTMLInputElement;

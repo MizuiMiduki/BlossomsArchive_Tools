@@ -418,6 +418,25 @@ export default function Home() {
                             </button>
                         </Show>
                     </div>
+                    <div class="ba-flex ba-flex-wrap ba-justify-center ba-gap-2" style={{ "margin-top": "1rem" }}>
+                        <For
+                            each={[
+                                { path: "/image-compressor", label: "画像圧縮" },
+                                { path: "/pdf-compressor", label: "PDF圧縮" },
+                                { path: "/id-photo-maker", label: "証明写真" },
+                                { path: "/word-counter", label: "文字数カウント" },
+                            ]}
+                        >
+                            {(chip) => (
+                                <a
+                                    href={`${getPathWithLocale(chip.path, currentLocale())}/`}
+                                    class="ba-btn ba-btn--xs ba-btn--secondary ba-btn--pill"
+                                >
+                                    {chip.label}
+                                </a>
+                            )}
+                        </For>
+                    </div>
                 </div>
             </Show>
 
