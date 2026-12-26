@@ -238,9 +238,9 @@ export default function QrGenerator() {
                                 when={mode() === "wifi"}
                                 fallback={
                                     <div class="ba-field">
-                                        <label class="ba-label">
+                                        <div class="ba-label">
                                             <span>QRコードに埋め込む文字列・URL</span>
-                                        </label>
+                                        </div>
                                         <textarea
                                             value={text()}
                                             aria-label="QRコードに埋め込む文字列・URL"
@@ -254,9 +254,9 @@ export default function QrGenerator() {
                             >
                                 <div class="ba-panel ba-stack-3">
                                     <div class="ba-field">
-                                        <label class="ba-label">
+                                        <div class="ba-label">
                                             <span>ネットワーク名 (SSID) *</span>
-                                        </label>
+                                        </div>
                                         <input
                                             type="text"
                                             value={wifiSsid()}
@@ -269,9 +269,9 @@ export default function QrGenerator() {
 
                                     <div class="ba-grid-2">
                                         <div class="ba-field">
-                                            <label class="ba-label">
+                                            <div class="ba-label">
                                                 <span>セキュリティ方式</span>
-                                            </label>
+                                            </div>
                                             <select
                                                 value={wifiAuth()}
                                                 onChange={(e) => setWifiAuth(e.currentTarget.value as "WPA" | "WEP" | "nopass")}
@@ -286,9 +286,9 @@ export default function QrGenerator() {
 
                                         <Show when={wifiAuth() !== "nopass"}>
                                             <div class="ba-field">
-                                                <label class="ba-label">
+                                                <div class="ba-label">
                                                     <span>パスワード</span>
-                                                </label>
+                                                </div>
                                                 <div style={{ position: "relative" }}>
                                                     <input
                                                         type={showPassword() ? "text" : "password"}
@@ -342,9 +342,9 @@ export default function QrGenerator() {
 
                             {/* 2. 保存フォーマットの選択 */}
                             <div class="ba-field">
-                                <label class="ba-label">
+                                <div class="ba-label">
                                     <span>保存形式の選択</span>
-                                </label>
+                                </div>
                                 <div class="ba-grid-4">
                                     <For each={formatOptions}>
                                         {(opt) => (

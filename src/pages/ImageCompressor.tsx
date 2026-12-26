@@ -633,7 +633,7 @@ export default function ImageCompressor() {
                             <h2 class="ba-text-sm ba-font-semibold">
                                 2. 出力フォーマット
                             </h2>
-                            <div style={{ display: "flex", "flex-wrap": "wrap", gap: "0.4rem" }}>
+                            <div class="ba-grid-pills-3">
                                 <For each={FORMAT_OPTIONS}>
                                     {(opt) => (
                                         <button
@@ -641,7 +641,7 @@ export default function ImageCompressor() {
                                             class={`ba-btn ba-btn--sm ${format() === opt.value ? "ba-btn--primary" : "ba-btn--outline"}`}
                                             onClick={() => setFormat(opt.value)}
                                         >
-                                            {opt.label}（{opt.hint}）
+                                            {opt.label}
                                         </button>
                                     )}
                                 </For>

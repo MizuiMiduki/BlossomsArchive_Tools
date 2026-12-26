@@ -434,7 +434,7 @@ export default function SnsProfileMaker() {
                         <div class="ba-flex ba-flex-wrap ba-gap-2">
                             <select id="spm-field-1" name="spm-field-1"
                                 class="ba-select ba-select--sm"
-                                style={{ "max-width": "135px" }}
+                                style={{ width: "125px", "flex-shrink": "0" }}
                                 value={snsPlatform()}
                                 onChange={(e) =>
                                     setSnsPlatform(e.currentTarget.value as SnsPlatformId)
@@ -450,15 +450,15 @@ export default function SnsProfileMaker() {
                             <input id="spm-field-2" name="spm-field-2"
                                 type="text"
                                 class="ba-input ba-input--sm"
-                                style={{ flex: "1 1 200px" }}
-                                placeholder="例: @user@misskey.io / @user@mastodon.social / user.bsky.social"
+                                style={{ flex: "1 1 150px" }}
+                                placeholder="例: @user@misskey.io / user.bsky.social"
                                 value={snsImportInput()}
                                 onInput={(e) => setSnsImportInput(e.currentTarget.value)}
                                 aria-label="SNSアカウントまたはURL"
                             />
                             <button
                                 type="button"
-                                class="ba-btn ba-btn--sm ba-btn--secondary"
+                                class="ba-btn ba-btn--sm ba-btn--secondary ba-shrink-0"
                                 onClick={handleImportSns}
                                 disabled={isFetchingSns()}
                             >

@@ -207,7 +207,7 @@ export default function HyperfocalCalculator() {
                     >
                         {/* 1. センサーサイズ */}
                         <div class="ba-field">
-                            <label class="ba-label" style={{ "flex-direction": "column", "align-items": "flex-start", gap: "0.15rem" }}>
+                            <div class="ba-label" style={{ "flex-direction": "column", "align-items": "flex-start", gap: "0.15rem" }}>
                                 <span class="ba-font-black ba-text-sm">
                                     1. カメラのセンサーサイズを選ぶ
                                 </span>
@@ -217,7 +217,7 @@ export default function HyperfocalCalculator() {
                                 >
                                     お使いのカメラの種類を選んでください。ピントの合う範囲に影響します。
                                 </span>
-                            </label>
+                            </div>
                             <select
                                 value={sensorType()}
                                 onChange={(e) =>
@@ -246,11 +246,11 @@ export default function HyperfocalCalculator() {
                                     border: "1px solid var(--ba-border)",
                                 }}
                             >
-                                <label class="ba-label">
+                                <div class="ba-label">
                                     <span class="ba-font-black ba-text-xs ba-text-primary">
                                         許容錯乱円の直径 (CoC)
                                     </span>
-                                </label>
+                                </div>
                                 <div class="ba-flex ba-items-center ba-gap-2">
                                     <input
                                         type="number"

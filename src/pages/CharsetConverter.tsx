@@ -518,9 +518,9 @@ export default function CharsetConverter() {
                     <div class="ba-card ba-stack-4">
                         <div class="ba-grid-3 ba-items-end">
                             <div class="ba-field">
-                                <label class="ba-label">
+                                <div class="ba-label">
                                     <span>変換元文字コード</span>
-                                </label>
+                                </div>
                                 <select
                                     class="ba-select"
                                     aria-label="変換元文字コード"
@@ -549,9 +549,9 @@ export default function CharsetConverter() {
                             </div>
 
                             <div class="ba-field">
-                                <label class="ba-label">
+                                <div class="ba-label">
                                     <span>変換先文字コード</span>
-                                </label>
+                                </div>
                                 <select
                                     class="ba-select"
                                     style={{ "border-color": "var(--ba-primary)" }}
@@ -801,9 +801,9 @@ export default function CharsetConverter() {
                         </div>
 
                         <div class="ba-field">
-                            <label class="ba-label">
+                            <div class="ba-label">
                                 <span>入力テキスト</span>
-                            </label>
+                            </div>
                             <textarea
                                 class="ba-textarea ba-mono ba-text-sm"
                                 style={{ "min-height": "5.5rem" }}
@@ -1292,9 +1292,9 @@ export default function CharsetConverter() {
                             </div>
 
                             <div class="ba-stack-1">
-                                <label class="ba-text-xs ba-font-bold ba-text-muted">
+                                <div class="ba-text-xs ba-font-bold ba-text-muted">
                                     ファイル内容プレビュー（先頭抜粋）:
-                                </label>
+                                </div>
                                 <pre
                                     class="ba-code"
                                     style={{ "max-height": "12rem", "background-color": "var(--ba-surface)" }}
@@ -1320,9 +1320,9 @@ export default function CharsetConverter() {
                     </div>
 
                     <div class="ba-field">
-                        <label class="ba-label">
+                        <div class="ba-label">
                             <span>入力テキスト</span>
-                        </label>
+                        </div>
                         <textarea
                             class="ba-textarea ba-mono ba-text-sm"
                             style={{ "min-height": "5.5rem" }}
@@ -1493,9 +1493,9 @@ export default function CharsetConverter() {
                     </div>
 
                     <div class="ba-field">
-                        <label class="ba-label">
+                        <div class="ba-label">
                             <span>文字化けしたテキスト</span>
-                        </label>
+                        </div>
                         <textarea
                             class="ba-textarea ba-mono ba-text-sm"
                             style={{ "min-height": "7.5rem" }}

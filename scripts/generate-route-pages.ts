@@ -236,6 +236,63 @@ function findRouteChunk(routePath: string): string | undefined {
     );
 }
 
+/**
+ * 静的 ESM import (`from"./..."`, `from "./..."`, `import"./..."`, `import "./..."`) を
+ * 正規表現を使わず文字走査で再帰収集し、3段ウォーターフォール (Network dependency tree) を1往復へ平坦化する。
+ * 動的 import(`import("./...")`) は括弧を持つため対象外となり、遅延ロード資産は先読みしない。
+ */
+const directStaticImportsCache = new Map<string, string[]>();
+
+function scanDirectStaticChunkImports(chunkFile: string): string[] {
+    const cached = directStaticImportsCache.get(chunkFile);
+    if (cached) return cached;
+    const fullPath = path.join(assetsDirectory, chunkFile);
+    if (!fs.existsSync(fullPath)) {
+        directStaticImportsCache.set(chunkFile, []);
+        return [];
+    }
+    const source = fs.readFileSync(fullPath, "utf8");
+    const found: string[] = [];
+    const markers = ['from"./', 'from "./', 'import"./', 'import "./'];
+    for (const marker of markers) {
+        let pos = 0;
+        while (true) {
+            const idx = source.indexOf(marker, pos);
+            if (idx === -1) break;
+            const start = idx + marker.length;
+            const end = source.indexOf('"', start);
+            if (end === -1) break;
+            const dep = source.slice(start, end);
+            if (dep.endsWith(".js") && !dep.includes("/") && !found.includes(dep)) {
+                found.push(dep);
+            }
+            pos = end + 1;
+        }
+    }
+    directStaticImportsCache.set(chunkFile, found);
+    return found;
+}
+
+function collectStaticChunkPreloads(entryChunks: Array<string | undefined>): string[] {
+    const visited: string[] = [];
+    const queue: string[] = [];
+    for (const entry of entryChunks) {
+        if (entry && !queue.includes(entry)) queue.push(entry);
+    }
+    while (queue.length > 0) {
+        const current = queue.shift()!;
+        if (visited.includes(current)) continue;
+        if (!fs.existsSync(path.join(assetsDirectory, current))) continue;
+        visited.push(current);
+        for (const dep of scanDirectStaticChunkImports(current)) {
+            if (!visited.includes(dep) && !queue.includes(dep)) {
+                queue.push(dep);
+            }
+        }
+    }
+    return visited;
+}
+
 function escapeAttribute(value: string): string {
     return value.replace(/[&<>"']/g, (character) => {
         const entities: Record<string, string> = {
@@ -376,18 +433,15 @@ for (const route of routes) {
             initialShell,
         );
 
-        // FCP/LCP最優先化: メインバンドル・ランタイム・該当ページ専用チャンクを並列先読みしウォーターフォールを解消
-        const modulePreloadList = [
-            runtimeJsFile
-                ? `<link rel="modulepreload" crossorigin href="/assets/${escapeAttribute(runtimeJsFile)}" />`
-                : "",
-            mainJsFile
-                ? `<link rel="modulepreload" crossorigin href="/assets/${escapeAttribute(mainJsFile)}" />`
-                : "",
-            routeChunk
-                ? `<link rel="modulepreload" crossorigin href="/assets/${escapeAttribute(routeChunk)}" />`
-                : "",
-        ].filter(Boolean);
+        // FCP/LCP最優先化: メインバンドル・ランタイム・該当ページ専用チャンク＋静的ESM依存サブチャンクを並列先読みしウォーターフォールを解消
+        const preloadChunks = collectStaticChunkPreloads([
+            runtimeJsFile,
+            mainJsFile,
+            routeChunk,
+        ]);
+        const modulePreloadList = preloadChunks.map(
+            (chunk) => `<link rel="modulepreload" crossorigin href="/assets/${escapeAttribute(chunk)}" />`,
+        );
 
         const jsonLdTag = `<script type="application/ld+json" id="ba-tools-global-jsonld">${JSON.stringify(jsonLd)}</script>`;
 

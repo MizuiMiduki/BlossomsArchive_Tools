@@ -8,7 +8,7 @@ describe("PsdConverter page", () => {
         expect(getByRole("heading", { level: 1 })).toHaveTextContent("PSD画像変換");
         expect(getByLabelText("PSDファイルを選択またはドラッグ＆ドロップ（.psd）")).toBeInTheDocument();
 
-        const webpBtn = getByRole("button", { name: "WebP（軽量）" });
+        const webpBtn = getByRole("button", { name: "WebP" });
         fireEvent.click(webpBtn);
         expect(webpBtn.className).toContain("ba-btn--primary");
 

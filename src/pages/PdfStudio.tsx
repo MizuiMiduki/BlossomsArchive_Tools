@@ -418,7 +418,7 @@ export default function PdfStudio() {
     return (
         <div ref={containerRef} class="ba-container ba-stack-6">
             <header class="ba-card ba-stack-2">
-                <div class="ba-flex ba-items-center ba-gap-3">
+                <div class="ba-flex ba-items-start ba-gap-3">
                     <div class="ba-icon-box ba-icon-box--primary">
                         <ToolIcon name="file-text" class="ba-icon-md" />
                     </div>
@@ -439,10 +439,7 @@ export default function PdfStudio() {
             >
                 <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-3">
                     <div>
-                        <h2 class="ba-title-md">1. PDFファイルを追加（複数可・完全ローカル処理）</h2>
-                        <p class="ba-text-xs ba-text-muted">
-                            ファイルは外部サーバーへ送信されず、ブラウザ内のみで安全に結合・分割・画像変換されます。
-                        </p>
+                        <h2 class="ba-title-md">1. PDFファイルを追加（複数可）</h2>
                     </div>
                     <Show when={pages().length > 0}>
                         <button

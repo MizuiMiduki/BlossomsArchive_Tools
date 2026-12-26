@@ -674,9 +674,9 @@ export default function VideoCompressor() {
                                 >
                                     {/* フレームレート */}
                                     <div class="ba-field">
-                                        <label class="ba-label">
+                                        <div class="ba-label">
                                             <span>フレームレート (FPS)</span>
-                                        </label>
+                                        </div>
                                         <select
                                             class="ba-select ba-select--sm"
                                             value={fps()}
@@ -696,9 +696,9 @@ export default function VideoCompressor() {
 
                                     {/* 音声トラック */}
                                     <div class="ba-field">
-                                        <label class="ba-label">
+                                        <div class="ba-label">
                                             <span>音声設定</span>
-                                        </label>
+                                        </div>
                                         <select
                                             class="ba-select ba-select--sm"
                                             value={includeAudio() ? "include" : "mute"}
@@ -716,9 +716,9 @@ export default function VideoCompressor() {
 
                                     {/* 出力形式（コーデック） */}
                                     <div class="ba-field">
-                                        <label class="ba-label">
+                                        <div class="ba-label">
                                             <span>出力フォーマット</span>
-                                        </label>
+                                        </div>
                                         <select
                                             class="ba-select ba-select--sm"
                                             value={selectedMimeType()}

@@ -10,8 +10,8 @@ describe("ImageCompressor page", () => {
         expect(getByRole("button", { name: "50 KB" })).toBeInTheDocument();
         expect(getByRole("button", { name: "100 KB" })).toBeInTheDocument();
         expect(getByRole("button", { name: "2 MB" })).toBeInTheDocument();
-        expect(getByRole("button", { name: "WebP（高圧縮）" })).toBeInTheDocument();
-        expect(getByRole("button", { name: "JPEG（汎用）" })).toBeInTheDocument();
+        expect(getByRole("button", { name: "WebP" })).toBeInTheDocument();
+        expect(getByRole("button", { name: "JPEG" })).toBeInTheDocument();
         expect(getByText("画像を選択（複数可）")).toBeInTheDocument();
     });
 
@@ -30,7 +30,7 @@ describe("ImageCompressor page", () => {
         await fireEvent.click(kbBtn);
         expect(kbBtn.className).toContain("ba-btn--primary");
 
-        const jpegBtn = getByRole("button", { name: "JPEG（汎用）" });
+        const jpegBtn = getByRole("button", { name: "JPEG" });
         await fireEvent.click(jpegBtn);
         expect(jpegBtn.className).toContain("ba-btn--primary");
     });

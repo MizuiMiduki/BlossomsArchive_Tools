@@ -847,9 +847,9 @@ export default function TierMaker() {
 
                     {/* 画像アイテム追加 */}
                     <div class="ba-stack-2">
-                        <label class="ba-label ba-text-muted">
+                        <div class="ba-label ba-text-muted">
                             画像ファイルを追加（複数可）:
-                        </label>
+                        </div>
                         <input
                             ref={fileInputRef}
                             type="file"

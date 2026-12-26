@@ -230,7 +230,7 @@ export default function JsonFormatter() {
                             value={rawJson()}
                             onInput={(e) => setRawJson(e.currentTarget.value)}
                             class="ba-textarea ba-mono ba-text-xs"
-                            style={{ height: "22rem", "line-height": 1.6 }}
+                            style={{ height: "14rem", "line-height": 1.6 }}
                             placeholder='{"example": "ここにJSONを貼り付けてください"}'
                             aria-label="JSON入力欄"
                         />
@@ -274,7 +274,7 @@ export default function JsonFormatter() {
                                     value={formattedJson() || rawJson()}
                                     class="ba-textarea ba-mono ba-text-xs"
                                     style={{
-                                        height: "22rem",
+                                        height: "14rem",
                                         "line-height": 1.6,
                                         "background-color": "var(--ba-surface-2)",
                                     }}
@@ -287,7 +287,7 @@ export default function JsonFormatter() {
                                 class="ba-flex-col ba-justify-between"
                                 style={{
                                     width: "100%",
-                                    height: "22rem",
+                                    height: "14rem",
                                     "background-color": "var(--ba-danger-soft)",
                                     border: "2px solid var(--ba-danger)",
                                     "border-radius": "var(--ba-radius)",

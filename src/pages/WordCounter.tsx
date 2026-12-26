@@ -142,24 +142,24 @@ export default function WordCounter() {
                             value={text()}
                             onInput={(e) => setText(e.currentTarget.value)}
                             class="ba-textarea"
-                            style={{ height: "22rem", "line-height": 1.65 }}
+                            style={{ height: "14rem", "line-height": 1.65 }}
                             placeholder="文字数をカウントしたい文章を入力または貼り付けてください..."
                             aria-label="文字数カウント対象テキスト"
                         />
 
                         {/* 読書スピード設定 */}
-                        <div class="ba-panel ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2 ba-text-xs" style={{ padding: "0.75rem" }}>
+                        <div class="ba-panel ba-stack-2 ba-text-xs" style={{ padding: "0.75rem" }}>
                             <span class="ba-font-bold ba-text-muted">
-                                読書速度の基準:
+                                読書速度の基準
                             </span>
-                            <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-1 ba-mono">
+                            <div class="ba-grid-pills-3 ba-mono">
                                 {[300, 500, 800].map((speed) => (
                                     <button
                                         type="button"
                                         class={`ba-btn ba-btn--xs ${readingSpeed() === speed ? "ba-btn--primary" : "ba-btn--outline"}`}
                                         onClick={() => setReadingSpeed(speed)}
                                     >
-                                        {speed}字/分 {speed === 300 ? "(音読)" : speed === 500 ? "(標準)" : "(速読)"}
+                                        {speed}字/分
                                     </button>
                                 ))}
                             </div>

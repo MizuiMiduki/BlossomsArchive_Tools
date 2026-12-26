@@ -261,27 +261,27 @@ export default function PsdConverter() {
                     <div class="ba-card-body ba-stack-4">
                         <div class="ba-field">
                             <span class="ba-label">書き出し形式</span>
-                            <div class="ba-pill-group">
+                            <div class="ba-grid-pills-3">
                                 <button
                                     type="button"
                                     class={`ba-btn ba-btn--sm ${exportFormat() === "image/png" ? "ba-btn--primary" : "ba-btn--outline"}`}
                                     onClick={() => setExportFormat("image/png")}
                                 >
-                                    PNG（透過）
+                                    PNG
                                 </button>
                                 <button
                                     type="button"
                                     class={`ba-btn ba-btn--sm ${exportFormat() === "image/webp" ? "ba-btn--primary" : "ba-btn--outline"}`}
                                     onClick={() => setExportFormat("image/webp")}
                                 >
-                                    WebP（軽量）
+                                    WebP
                                 </button>
                                 <button
                                     type="button"
                                     class={`ba-btn ba-btn--sm ${exportFormat() === "image/jpeg" ? "ba-btn--primary" : "ba-btn--outline"}`}
                                     onClick={() => setExportFormat("image/jpeg")}
                                 >
-                                    JPEG（白背景）
+                                    JPEG
                                 </button>
                             </div>
                         </div>

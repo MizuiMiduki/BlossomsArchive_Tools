@@ -88,6 +88,13 @@ describe("Static Build Output & Sitemap Integrity Tests", () => {
             expect(html).toContain(".ba-stack-4");
         }
 
+        // Network dependency tree 平坦化検証: /pdf-compressor の静的サブチャンク (SimpleToolLayout) も並列 modulepreload されていること
+        const pdfCompHtmlPath = path.join(DIST_DIR, "pdf-compressor", "index.html");
+        if (fs.existsSync(pdfCompHtmlPath)) {
+            const pdfCompHtml = fs.readFileSync(pdfCompHtmlPath, "utf8");
+            expect(pdfCompHtml).toContain("SimpleToolLayout-");
+        }
+
         // CSS二重配信防止 & 超軽量予算: 外部CSSが 20KB 未満であること
         const assetsDir = path.join(DIST_DIR, "assets");
         if (fs.existsSync(assetsDir)) {

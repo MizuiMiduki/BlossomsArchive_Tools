@@ -121,9 +121,9 @@ export default function BpmCalculator() {
                     <div class="ba-stack-4 ba-min-w-0" style={{ flex: "5 1 18rem" }}>
                         <div class="ba-panel ba-stack-4" style={{ padding: "1.25rem" }}>
                             <div class="ba-field">
-                                <label class="ba-label">
+                                <div class="ba-label">
                                     <span>テンポ (BPM)</span>
-                                </label>
+                                </div>
                                 <div class="ba-flex ba-items-center ba-gap-3">
                                     <input
                                         type="number"

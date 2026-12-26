@@ -202,12 +202,12 @@ export default function TimelapseCalculator() {
                             {/* モード別入力 */}
                             {calcMode() === "fromClip" ? (
                                 <div class="ba-panel ba-field">
-                                    <label class="ba-label">
+                                    <div class="ba-label">
                                         <span>作りたい動画の長さ（秒）</span>
                                         <span class="ba-mono ba-text-primary">
                                             {clipDurationSec()} 秒
                                         </span>
-                                    </label>
+                                    </div>
                                     <input
                                         type="range"
                                         min="1"
@@ -231,15 +231,15 @@ export default function TimelapseCalculator() {
                                 </div>
                             ) : (
                                 <div class="ba-panel ba-field">
-                                    <label class="ba-label">
+                                    <div class="ba-label">
                                         <span>実際の撮影時間（待機時間）</span>
-                                    </label>
+                                    </div>
                                     <div
                                         class="ba-grid"
                                         style={{ "grid-template-columns": "repeat(2, minmax(0, 1fr))", gap: "0.75rem", "margin-top": "0.25rem" }}
                                     >
                                         <div class="ba-field">
-                                            <label class="ba-text-xs ba-text-muted">時間</label>
+                                            <div class="ba-text-xs ba-text-muted">時間</div>
                                             <input
                                                 type="number"
                                                 min="0"
@@ -251,7 +251,7 @@ export default function TimelapseCalculator() {
                                             />
                                         </div>
                                         <div class="ba-field">
-                                            <label class="ba-text-xs ba-text-muted">分</label>
+                                            <div class="ba-text-xs ba-text-muted">分</div>
                                             <input
                                                 type="number"
                                                 min="0"
@@ -268,12 +268,12 @@ export default function TimelapseCalculator() {
 
                             {/* 撮影間隔（インターバル） */}
                             <div class="ba-panel ba-field">
-                                <label class="ba-label">
+                                <div class="ba-label">
                                     <span>シャッター間隔（インターバル）</span>
                                     <span class="ba-mono ba-text-primary">
                                         {intervalSec()} 秒ごと
                                     </span>
-                                </label>
+                                </div>
                                 <input
                                     type="number"
                                     min="0.5"
@@ -337,12 +337,12 @@ export default function TimelapseCalculator() {
 
                             {/* フレームレート設定 */}
                             <div class="ba-panel ba-field">
-                                <label class="ba-label">
+                                <div class="ba-label">
                                     <span>完成動画のフレームレート (FPS)</span>
                                     <span class="ba-mono ba-text-primary">
                                         {fps()} fps
                                     </span>
-                                </label>
+                                </div>
                                 <div
                                     class="ba-grid"
                                     style={{ "grid-template-columns": "repeat(3, minmax(0, 1fr))", gap: "0.5rem", "margin-top": "0.25rem" }}
@@ -380,9 +380,9 @@ export default function TimelapseCalculator() {
 
                                 {/* カメラ解像度（画素数）選択 */}
                                 <div class="ba-stack-1">
-                                    <label class="ba-text-xs ba-font-bold ba-text-muted">
+                                    <div class="ba-text-xs ba-font-bold ba-text-muted">
                                         ① カメラのセンサー解像度（有効画素数）
-                                    </label>
+                                    </div>
                                     <div
                                         class="ba-grid"
                                         style={{ "grid-template-columns": "repeat(auto-fill, minmax(130px, 1fr))", gap: "0.375rem", "margin-top": "0.25rem" }}
@@ -430,9 +430,9 @@ export default function TimelapseCalculator() {
                                 {/* 記録フォーマット選択（カスタム時は非表示） */}
                                 {resolution() !== "custom" && (
                                     <div class="ba-stack-1">
-                                        <label class="ba-text-xs ba-font-bold ba-text-muted">
+                                        <div class="ba-text-xs ba-font-bold ba-text-muted">
                                             ② 記録フォーマット
-                                        </label>
+                                        </div>
                                         <div
                                             class="ba-grid"
                                             style={{ "grid-template-columns": "repeat(auto-fill, minmax(105px, 1fr))", gap: "0.375rem", "margin-top": "0.25rem" }}

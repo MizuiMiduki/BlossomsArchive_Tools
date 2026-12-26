@@ -358,9 +358,9 @@ export default function TimerStopwatch() {
                     >
                         <div style={{ display: "grid", "grid-template-columns": "repeat(2, minmax(0, 1fr))", gap: "1rem" }}>
                             <div class="ba-field">
-                                <label class="ba-label ba-text-muted">
+                                <div class="ba-label ba-text-muted">
                                     集中(分)
-                                </label>
+                                </div>
                                 <input
                                     type="number"
                                     min="1"
@@ -378,9 +378,9 @@ export default function TimerStopwatch() {
                                 />
                             </div>
                             <div class="ba-field">
-                                <label class="ba-label ba-text-muted">
+                                <div class="ba-label ba-text-muted">
                                     休憩(分)
-                                </label>
+                                </div>
                                 <input
                                     type="number"
                                     min="1"

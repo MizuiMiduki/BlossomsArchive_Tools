@@ -418,9 +418,9 @@ export default function TextConverter() {
 
                 {/* モード選択ボタン群 */}
                 <div class="ba-stack-2">
-                    <label class="ba-label ba-text-muted">
+                    <div class="ba-label ba-text-muted">
                         変換モードを選択
-                    </label>
+                    </div>
                     <div
                         style={{
                             display: "grid",
@@ -544,7 +544,7 @@ export default function TextConverter() {
                         <textarea
                             class="ba-textarea ba-mono ba-text-xs"
                             style={{
-                                height: "22rem",
+                                height: "14rem",
                                 "line-height": 1.6,
                                 "background-color": "var(--ba-surface-2)",
                             }}
@@ -687,7 +687,7 @@ export default function TextConverter() {
                             fallback={
                                 <div
                                     class="ba-panel ba-scroll-y ba-text-sm"
-                                    style={{ height: "22rem", "line-height": 1.65 }}
+                                    style={{ height: "14rem", "line-height": 1.65 }}
                                 >
                                     <For each={previewAstNodes()}>
                                         {(node) => renderSafeHtmlNode(node)}
@@ -699,7 +699,7 @@ export default function TextConverter() {
                                 readonly
                                 class="ba-textarea ba-mono ba-text-xs"
                                 style={{
-                                    height: "22rem",
+                                    height: "14rem",
                                     "line-height": 1.6,
                                     "background-color": "var(--ba-surface-2)",
                                 }}
