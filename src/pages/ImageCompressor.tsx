@@ -6,6 +6,7 @@ import { usePageI18n } from "../i18n/index";
 import { buildSnsShareLinks, downloadBlobAsFile } from "../utils/snsShare";
 import { attachImagePasteListener } from "../utils/pasteImage";
 import { loadToolPref, saveToolPref } from "../utils/toolPrefs";
+import { trackEvent } from "../utils/analytics";
 import { resolveImageSizePresetFromSearch } from "../utils/toolPresets";
 import {
     TARGET_SIZE_PRESETS,
@@ -313,6 +314,7 @@ export default function ImageCompressor() {
         const item = activeResult();
         if (!item) return;
         animatePop(e.currentTarget as HTMLElement);
+        trackEvent("tool_download", { tool: "image-compressor", format: format() });
         downloadBlobAsFile(item.blob, item.fileName);
     };
 

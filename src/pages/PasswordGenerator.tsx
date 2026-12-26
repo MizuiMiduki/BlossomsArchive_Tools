@@ -3,6 +3,7 @@ import AdSense from "../components/AdSense";
 import BudouX from "../components/BudouX";
 import ToolIcon from "../components/ToolIcon";
 import { delayedCall, playPageEntrance } from "../utils/animations";
+import { computePasswordStrength } from "../utils/passwordStrength";
 import { usePageI18n } from "../i18n/index";
 
 export default function PasswordGenerator() {
@@ -272,6 +273,40 @@ export default function PasswordGenerator() {
                                 </select>
                             </div>
                         </div>
+
+                        {/* 推定強度メーター */}
+                        {(() => {
+                            const poolSize = () =>
+                                (useLowercase() ? 26 : 0) +
+                                (useUppercase() ? 26 : 0) +
+                                (useNumbers() ? 10 : 0) +
+                                (useSymbols() ? 26 : 0);
+                            const strength = () => computePasswordStrength(length(), poolSize());
+                            return (
+                                <div class="ba-stack-1" aria-live="polite">
+                                    <div class="ba-flex ba-items-center ba-justify-between ba-text-xs">
+                                        <span class="ba-font-bold ba-text-muted">推定強度</span>
+                                        <span class="ba-font-bold" style={{ color: strength().color }}>
+                                            {strength().label}
+                                            {strength().bits > 0 ? ` (${strength().bits} bit)` : ""}
+                                        </span>
+                                    </div>
+                                    <div
+                                        class="ba-rounded-full ba-overflow-hidden"
+                                        style={{ height: "6px", "background-color": "var(--ba-surface-3)" }}
+                                    >
+                                        <div
+                                            style={{
+                                                height: "100%",
+                                                width: `${strength().percent}%`,
+                                                "background-color": strength().color,
+                                                transition: "width 0.18s ease, background-color 0.18s ease",
+                                            }}
+                                        />
+                                    </div>
+                                </div>
+                            );
+                        })()}
 
                         {/* 生成ボタン */}
                         <div>

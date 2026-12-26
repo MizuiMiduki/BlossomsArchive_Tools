@@ -5,6 +5,7 @@ import { animatePop } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
 import { buildSnsShareLinks, downloadBlobAsFile } from "../utils/snsShare";
 import { loadToolPref, saveToolPref } from "../utils/toolPrefs";
+import { trackEvent } from "../utils/analytics";
 import { resolvePdfPresetFromSearch } from "../utils/toolPresets";
 import { formatByteSize, computeReductionPercent } from "../utils/imageCompressor";
 import {
@@ -142,6 +143,7 @@ export default function PdfCompressor() {
         const file = selectedFile();
         if (!blob || !file) return;
         animatePop(e.currentTarget as HTMLElement);
+        trackEvent("tool_download", { tool: "pdf-compressor", preset: presetId() });
         downloadBlobAsFile(blob, buildCompressedPdfFileName(file.name));
     };
 

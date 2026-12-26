@@ -2,6 +2,7 @@ import { createSignal, createMemo, createEffect, onSettled, For, Show } from "so
 import { SimpleToolLayout, SnsShareIconBar } from "../components/SimpleToolLayout";
 import ToolIcon from "../components/ToolIcon";
 import { animatePop } from "../utils/animations";
+import { trackEvent } from "../utils/analytics";
 import { usePageI18n } from "../i18n/index";
 import { buildSnsShareLinks, downloadBlobAsFile } from "../utils/snsShare";
 import {
@@ -130,6 +131,7 @@ export default function ResumeBuilder() {
 
     const handlePrintPdf = (e: MouseEvent) => {
         animatePop(e.currentTarget as HTMLElement);
+        trackEvent("tool_download", { tool: "resume-builder", paper: data().paperSize });
         setStatusMessage("印刷ダイアログから「PDFに保存」を選択してください。");
         if (typeof window !== "undefined" && typeof window.print === "function") {
             window.print();
