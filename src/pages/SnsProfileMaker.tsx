@@ -308,7 +308,7 @@ export default function SnsProfileMaker() {
                 previewDelayTimer = window.setTimeout(() => {
                     previewDelayTimer = null;
                     draw();
-                }, 350);
+                }, 600);
             } else {
                 draw();
             }

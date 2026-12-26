@@ -1,7 +1,7 @@
 import { createSignal, createMemo, onSettled, Show, For } from "solid-js";
 import { SimpleToolLayout, SnsShareIconBar } from "../components/SimpleToolLayout";
 import ToolIcon from "../components/ToolIcon";
-import { animatePop, playPageEntrance } from "../utils/animations";
+import { animatePop } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
 import { buildSnsShareLinks, downloadBlobAsFile } from "../utils/snsShare";
 import { loadToolPref, saveToolPref } from "../utils/toolPrefs";
@@ -52,7 +52,6 @@ export default function PdfCompressor() {
     );
 
     onSettled(() => {
-        if (containerRef) playPageEntrance(containerRef, ".ba-card");
         return () => {};
     });
 

@@ -920,7 +920,7 @@ export default function Layout(props: LayoutProps) {
                         >
                             <ToolIcon name="search" class="ba-icon-xs" />
                             <span class="ba-text-xs ba-hidden-mobile">{currentUi().searchPlaceholder}</span>
-                            <kbd class="ba-kbd ba-hidden-mobile">⌘K</kbd>
+                            <kbd class="ba-kbd ba-hidden-mobile" aria-hidden="true">⌘K</kbd>
                         </button>
                         <LanguageSwitcher />
                         <ThemeToggle />
