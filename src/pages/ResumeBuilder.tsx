@@ -39,6 +39,9 @@ export default function ResumeBuilder() {
 
     const age = createMemo(() => calculateAge(data().birthDate));
 
+    let saveTimer: ReturnType<typeof setTimeout> | undefined;
+    let hasLoadedInitial = false;
+
     onSettled(() => {
         try {
             const saved = localStorage.getItem(RESUME_STORAGE_KEY);
@@ -51,17 +54,27 @@ export default function ResumeBuilder() {
             }
         } catch {
             // Ignore storage errors in restricted environments
+        } finally {
+            hasLoadedInitial = true;
         }
+        return () => {
+            if (saveTimer) clearTimeout(saveTimer);
+        };
     });
 
     createEffect(
         () => data(),
         (current) => {
-            try {
-                localStorage.setItem(RESUME_STORAGE_KEY, JSON.stringify(current));
-            } catch {
-                // Ignore quota/private mode errors
-            }
+            if (!hasLoadedInitial) return;
+            if (saveTimer) clearTimeout(saveTimer);
+            saveTimer = setTimeout(() => {
+                saveTimer = undefined;
+                try {
+                    localStorage.setItem(RESUME_STORAGE_KEY, JSON.stringify(current));
+                } catch {
+                    // Ignore quota/private mode errors
+                }
+            }, 300);
         },
     );
 
