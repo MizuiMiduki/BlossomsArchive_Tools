@@ -57,4 +57,18 @@ describe("JsonFormatter Component", () => {
         fireEvent.click(screen.getByRole("button", { name: "整形 (Beautify)" }));
         expect(preview.value).toContain('"smart": "quotes"');
     });
+
+    it("有効なJSON入力時に保存ボタンが有効になり、エラー時は無効化されること", () => {
+        render(() => <JsonFormatter />);
+        const input = screen.getByLabelText("JSON入力欄");
+        const saveBtn = screen.getByRole("button", { name: "JSONファイルとして保存" }) as HTMLButtonElement;
+
+        expect(saveBtn.disabled).toBe(true);
+
+        fireEvent.input(input, { target: { value: '{"ok":true}' } });
+        expect(saveBtn.disabled).toBe(false);
+
+        fireEvent.input(input, { target: { value: '{broken' } });
+        expect(saveBtn.disabled).toBe(true);
+    });
 });

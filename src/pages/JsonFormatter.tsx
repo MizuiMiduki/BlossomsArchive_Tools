@@ -3,6 +3,8 @@ import AdSense from "../components/AdSense";
 import BudouX from "../components/BudouX";
 import { playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
+import { downloadBlobAsFile } from "../utils/snsShare";
+import { trackEvent } from "../utils/analytics";
 
 export default function JsonFormatter() {
     const { title, description } = usePageI18n("/json-formatter", {
@@ -110,6 +112,14 @@ export default function JsonFormatter() {
             savedPercent,
         };
     });
+
+    const downloadJson = () => {
+        const content = formattedJson() || rawJson();
+        if (!content.trim()) return;
+        const blob = new Blob([content], { type: "application/json;charset=utf-8" });
+        downloadBlobAsFile(blob, "formatted.json");
+        trackEvent("tool_download", { tool: "/json-formatter", format: "json" });
+    };
 
     const copyToClipboard = async (text: string, label: string) => {
         if (!text) return;
@@ -254,6 +264,15 @@ export default function JsonFormatter() {
                                         {copyMessage()}
                                     </span>
                                 </Show>
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn--ghost ba-btn--xs"
+                                    onClick={downloadJson}
+                                    disabled={!rawJson().trim() || parseResult().isValid === false}
+                                    aria-label="JSONファイルとして保存"
+                                >
+                                    保存
+                                </button>
                                 <button
                                     type="button"
                                     class="ba-btn ba-btn--ghost ba-btn--xs ba-text-primary"

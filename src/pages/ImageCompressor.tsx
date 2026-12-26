@@ -292,6 +292,8 @@ export default function ImageCompressor() {
         () => ({
             files: selectedFiles(),
             bytes: targetBytes(),
+            targetVal: targetValue(),
+            targetUnit: targetUnit(),
             fmt: format(),
             maxDim: maxDimension(),
             autoResize: allowAutoResize(),
@@ -300,8 +302,8 @@ export default function ImageCompressor() {
         }),
         (deps) => {
             saveToolPref("image_compressor", {
-                targetValue: targetValue(),
-                targetUnit: targetUnit(),
+                targetValue: deps.targetVal,
+                targetUnit: deps.targetUnit,
                 format: deps.fmt,
                 maxDimension: deps.maxDim,
                 allowAutoResize: deps.autoResize,

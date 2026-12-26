@@ -367,8 +367,8 @@ export default function SnsStyleAnalyzer() {
                         >
                             <For each={diagnosis().hourlyCounts}>
                                 {(count, hour) => {
-                                    const pct = Math.round((count / maxHourlyCount()) * 100);
-                                    const isPeak = diagnosis().peakHour === hour() && count > 0;
+                                    const pct = () => Math.round((count / maxHourlyCount()) * 100);
+                                    const isPeak = () => diagnosis().peakHour === hour() && count > 0;
                                     return (
                                         <div
                                             class="ba-flex-1 ba-flex ba-flex-col ba-items-center ba-justify-end"
@@ -378,9 +378,9 @@ export default function SnsStyleAnalyzer() {
                                             <div
                                                 style={{
                                                     width: "100%",
-                                                    height: count > 0 ? `${Math.max(12, pct)}%` : "4px",
+                                                    height: count > 0 ? `${Math.max(12, pct())}%` : "4px",
                                                     "border-radius": "4px 4px 0 0",
-                                                    "background-color": isPeak
+                                                    "background-color": isPeak()
                                                         ? "var(--ba-primary)"
                                                         : count > 0
                                                           ? "color-mix(in srgb, var(--ba-primary) 55%, transparent)"
