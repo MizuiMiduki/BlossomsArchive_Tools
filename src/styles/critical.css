@@ -240,40 +240,6 @@ html[data-theme="dark"] .ba-section-title { color: #ffffff; }
   .ba-home-cats { flex-wrap: wrap; overflow-x: visible; padding-bottom: 0; }
   .ba-home-cats-tabs { flex-wrap: wrap; flex-shrink: 1; }
 }
-.ba-select {
-  appearance: none;
-  -webkit-appearance: none;
-  padding-right: 2.25rem !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.65rem center;
-  background-size: 1rem 1rem;
-}
-html[data-theme="dark"] .ba-select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-}
-input[type="file"]::file-selector-button {
-  margin-right: 0.65rem;
-  padding: 0.35rem 0.75rem;
-  border-radius: var(--ba-radius-sm);
-  border: 1px solid var(--ba-border-strong);
-  background-color: var(--ba-surface-2);
-  color: var(--ba-text);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-input[type="file"]::file-selector-button:hover {
-  background-color: var(--ba-surface-3);
-}
-.ba-btn--primary:disabled {
-  background-color: var(--ba-surface-3);
-  border-color: var(--ba-border-strong);
-  color: var(--ba-text-muted);
-  opacity: 0.85;
-  cursor: not-allowed;
-}
 @media (min-width: 1024px) { .ba-sticky-desktop { position: sticky; top: 1rem; } }
 .ba-card { background-color: var(--ba-surface); border: 1px solid var(--ba-border); border-radius: var(--ba-radius-lg); box-shadow: var(--ba-shadow-xs); padding: 1rem; min-width: 0; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
 @media (min-width: 640px) { .ba-card { padding: 1.25rem; } }
