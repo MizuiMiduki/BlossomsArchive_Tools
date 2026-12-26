@@ -437,7 +437,7 @@ export default function Lottery() {
                                 aria-label="抽選対象のリスト入力"
                                 onInput={(e) => setInputText(e.currentTarget.value)}
                                 class="ba-textarea"
-                                style={{ height: "14rem" }}
+                                style={{ height: "9.5rem" }}
                                 placeholder="項目 A&#10;項目 B&#10;項目 C"
                             />
                         </div>

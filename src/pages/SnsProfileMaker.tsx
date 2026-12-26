@@ -799,7 +799,7 @@ export default function SnsProfileMaker() {
                                 <For each={profileData().items}>
                                     {(item, index) => (
                                         <div class="ba-flex ba-items-center ba-gap-2">
-                                            <input id="spm-field-14" name="spm-field-14"
+                                            <input id={`spm-item-label-${index()}`} name={`spm-item-label-${index()}`}
                                                 type="text"
                                                 class="ba-input ba-input--sm"
                                                 style={{ "max-width": "150px" }}
@@ -809,7 +809,7 @@ export default function SnsProfileMaker() {
                                                 }
                                                 aria-label={`項目名 ${index() + 1}`}
                                             />
-                                            <input id="spm-field-15" name="spm-field-15"
+                                            <input id={`spm-item-value-${index()}`} name={`spm-item-value-${index()}`}
                                                 type="text"
                                                 class="ba-input ba-input--sm"
                                                 value={item.value}

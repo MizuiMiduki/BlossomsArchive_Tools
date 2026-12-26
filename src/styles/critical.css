@@ -4,6 +4,7 @@
  */
 
 :root {
+  color-scheme: light;
   --ba-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", "Helvetica Neue", Arial, sans-serif;
   --ba-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
   --ba-bg: #f8fafc;
@@ -45,6 +46,7 @@
 }
 
 html[data-theme="dark"] {
+  color-scheme: dark;
   --ba-bg: #15191e;
   --ba-surface: #1d232a;
   --ba-surface-2: #242b33;
@@ -229,7 +231,7 @@ html[data-theme="dark"] .ba-section-title { color: #ffffff; }
 .ba-simple-grid { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: flex-start; }
 @media (max-width: 767.98px) {
   .ba-simple-grid--controls-first .ba-simple-controls { order: -1; }
-  .ba-calc-history-empty { display: none; }
+  .ba-card.ba-calc-history-empty, .ba-calc-history-empty { display: none !important; }
 }
 .ba-home-cats { display: flex; align-items: center; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; padding-bottom: 0.15rem; }
 .ba-home-cats::-webkit-scrollbar { display: none; }

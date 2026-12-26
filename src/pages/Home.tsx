@@ -231,7 +231,7 @@ export default function Home() {
             </header>
 
             <Show when={recentRoutes().length > 0 && !searchQuery().trim()}>
-                <section aria-label="最近使ったツール" class="ba-flex ba-items-center ba-gap-2 ba-scroll-x" style={{ "margin-bottom": "0.5rem" }}>
+                <section aria-label="最近使ったツール" class="ba-home-cats" style={{ "margin-bottom": "0.5rem" }}>
                     <span class="ba-text-xs ba-font-bold ba-text-muted ba-shrink-0">最近使ったツール:</span>
                     <For each={recentRoutes()}>
                         {(r) => {

@@ -115,7 +115,7 @@ export default function PasswordGenerator() {
                         <div class="ba-stack-6">
                             {/* 1. パスワードの長さ */}
                             <div class="ba-field">
-                                <label for="pw-length-number" class="ba-label">
+                                <label id="pw-length-label" for="pw-length-number" class="ba-label">
                                     <span>
                                         パスワードの長さ:{" "}
                                         <span class="ba-mono ba-font-black">{length()}</span>{" "}
@@ -130,7 +130,7 @@ export default function PasswordGenerator() {
                                         min="4"
                                         max="100"
                                         value={length()}
-                                        aria-label="パスワードの文字数（桁数）スライダー"
+                                        aria-labelledby="pw-length-label"
                                         onInput={(e) => {
                                             const v = Number(e.currentTarget.value);
                                             if (Number.isFinite(v)) {
