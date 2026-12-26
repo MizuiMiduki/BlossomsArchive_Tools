@@ -1,10 +1,13 @@
 import { describe, it, expect } from "vitest";
 import {
     TOOL_FAQS,
+    TOOL_GUIDES,
     DEFAULT_TOOL_FAQS,
     getToolFaqs,
+    getToolGuide,
     buildFaqPageJsonLd,
 } from "../utils/toolFaqs";
+import { routes } from "../routes";
 
 describe("toolFaqs utility", () => {
     it("主要ツールでは固有FAQが返り、未登録パスではデフォルトFAQが返ること", () => {
@@ -26,5 +29,18 @@ describe("toolFaqs utility", () => {
             expect(Array.isArray(faqSchema?.mainEntity)).toBe(true);
         }
         expect(buildFaqPageJsonLd("/unknown-tool", "https://example.com/")).toBeNull();
+    });
+
+    it("全公開ツールルートに TOOL_GUIDES の使い方・コツが定義されていること", () => {
+        const publicPaths = routes
+            .filter((r) => r.path !== "/" && !r.hidden)
+            .map((r) => r.path);
+        for (const p of publicPaths) {
+            const guide = getToolGuide(p);
+            expect(guide, `Missing TOOL_GUIDES entry for ${p}`).not.toBeNull();
+            expect(guide!.steps.length).toBeGreaterThanOrEqual(2);
+            expect(guide!.tips.length).toBeGreaterThanOrEqual(1);
+        }
+        expect(Object.keys(TOOL_GUIDES).length).toBeGreaterThanOrEqual(publicPaths.length);
     });
 });
