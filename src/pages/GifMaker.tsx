@@ -18,6 +18,7 @@ import {
     type ImageEffectId,
 } from "../utils/imageAnimationEffects";
 import { downloadBlobAsFile } from "../utils/snsShare";
+import { trackEvent } from "../utils/analytics";
 import { attachImagePasteListener } from "../utils/pasteImage";
 
 type GifToolTab = "create" | "effect" | "split";
@@ -297,7 +298,10 @@ export default function GifMaker() {
                                     class="ba-btn ba-btn--primary ba-btn--lg ba-w-full"
                                     onClick={() => {
                                         const b = generatedGifBlob();
-                                        if (b) downloadBlobAsFile(b, "animation.gif");
+                                        if (b) {
+                                            downloadBlobAsFile(b, "animation.gif");
+                                            trackEvent("tool_download", { tool: "/gif-maker", format: "gif" });
+                                        }
                                     }}
                                 >
                                     <ToolIcon name="download" class="w-4 h-4" />

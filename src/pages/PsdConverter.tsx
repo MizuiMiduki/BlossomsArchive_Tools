@@ -4,6 +4,7 @@ import ToolIcon from "../components/ToolIcon";
 import { animatePop, playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
 import { buildSnsShareLinks, downloadBlobAsFile } from "../utils/snsShare";
+import { trackEvent } from "../utils/analytics";
 import {
     type PsdExportFormat,
     type PsdLayerNode,
@@ -198,6 +199,7 @@ export default function PsdConverter() {
             }
             const base = sanitizeFileNamePart(fileName() || "psd-image");
             downloadBlobAsFile(blob, `${base}.${extFromFormat(fmt)}`);
+            trackEvent("tool_download", { tool: "/psd-converter", format: extFromFormat(fmt), mode: "single" });
             setStatusMessage("画像を保存しました。");
         } finally {
             setIsExporting(false);
@@ -236,6 +238,7 @@ export default function PsdConverter() {
             }
             const zipBlob = buildZipBlob(files);
             downloadBlobAsFile(zipBlob, `${base}_variations.zip`);
+            trackEvent("tool_download", { tool: "/psd-converter", format: "zip", count: files.length });
             setStatusMessage(`${files.length} 件の表情差分を ZIP で一括保存しました。`);
         } finally {
             setIsExporting(false);

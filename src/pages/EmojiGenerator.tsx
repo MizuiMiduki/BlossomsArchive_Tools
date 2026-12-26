@@ -3,6 +3,7 @@ import { SimpleToolLayout, SnsShareIconBar } from "../components/SimpleToolLayou
 import ToolIcon from "../components/ToolIcon";
 import { usePageI18n } from "../i18n/index";
 import { buildSnsShareLinks, downloadBlobAsFile } from "../utils/snsShare";
+import { trackEvent } from "../utils/analytics";
 import {
     EMOJI_ANIMATIONS,
     EMOJI_DECORATIONS,
@@ -282,6 +283,7 @@ export default function EmojiGenerator() {
             setLastByteSize(result.blob.size);
             const fileName = `${sanitizedShortcode()}.${result.extension}`;
             downloadBlobAsFile(result.blob, fileName);
+            trackEvent("tool_download", { tool: "/emoji-generator", format: result.extension });
             const kb = (result.blob.size / 1024).toFixed(1);
             setStatusMessage(`${fileName}（${kb} KB）を保存しました！`);
         } catch (err) {
