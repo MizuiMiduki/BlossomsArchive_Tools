@@ -4,6 +4,7 @@ import BudouX from "../components/BudouX";
 import ToolIcon from "../components/ToolIcon";
 import { animatePop, delayedCall, playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
+import { resolveQrPresetFromSearch } from "../utils/toolPresets";
 
 // ボタンオプション用の型を定義して TypeScript に型を教えます
 interface FormatOption {
@@ -18,7 +19,11 @@ export default function QrGenerator() {
         defaultDescription:
             "WebサイトのURLや任意のテキストから、高品質なQRコードをブラウザ内で瞬時に作成します。高解像度PNGに加え、拡大しても画質が荒れないベクター（SVG）出力に対応しています。",
     });
-    const [mode, setMode] = createSignal<"text" | "wifi">("text");
+    const urlQrMode =
+        typeof window !== "undefined"
+            ? resolveQrPresetFromSearch(window.location.search)
+            : null;
+    const [mode, setMode] = createSignal<"text" | "wifi">(urlQrMode ?? "text");
     const [text, setText] = createSignal("");
     const [wifiSsid, setWifiSsid] = createSignal("");
     const [wifiPassword, setWifiPassword] = createSignal("");

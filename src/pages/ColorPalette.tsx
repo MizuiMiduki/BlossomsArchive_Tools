@@ -487,7 +487,6 @@ export default function ColorPalette() {
                         <div
                             style={{
                                 background: "#ffffff",
-                                color: currentHex(),
                                 border: "1px solid #cbd5e1",
                                 "border-radius": "8px",
                                 padding: "0.75rem",
@@ -496,7 +495,16 @@ export default function ColorPalette() {
                             <div class="ba-text-xs" style={{ color: "#334155" }}>
                                 白背景との対比: <strong>{contrastOnWhite()}:1</strong>
                             </div>
-                            <div class="ba-text-sm ba-font-semibold">サンプル文字 Aa あいう</div>
+                            <svg
+                                viewBox="0 0 220 26"
+                                style={{ width: "100%", "max-width": "220px", height: "26px", display: "block" }}
+                                role="img"
+                                aria-label={`白背景に ${currentHex()} の文字サンプル`}
+                            >
+                                <text x="0" y="19" font-size="14" font-weight="600" fill={currentHex()}>
+                                    サンプル文字 Aa あいう
+                                </text>
+                            </svg>
                             <div class="ba-text-xs" style={{ color: "#475569" }}>
                                 {getWcagBadge(contrastOnWhite())}
                             </div>
@@ -504,7 +512,6 @@ export default function ColorPalette() {
                         <div
                             style={{
                                 background: "#000000",
-                                color: currentHex(),
                                 border: "1px solid #334155",
                                 "border-radius": "8px",
                                 padding: "0.75rem",
@@ -513,7 +520,16 @@ export default function ColorPalette() {
                             <div class="ba-text-xs" style={{ color: "#e2e8f0" }}>
                                 黒背景との対比: <strong>{contrastOnBlack()}:1</strong>
                             </div>
-                            <div class="ba-text-sm ba-font-semibold">サンプル文字 Aa あいう</div>
+                            <svg
+                                viewBox="0 0 220 26"
+                                style={{ width: "100%", "max-width": "220px", height: "26px", display: "block" }}
+                                role="img"
+                                aria-label={`黒背景に ${currentHex()} の文字サンプル`}
+                            >
+                                <text x="0" y="19" font-size="14" font-weight="600" fill={currentHex()}>
+                                    サンプル文字 Aa あいう
+                                </text>
+                            </svg>
                             <div class="ba-text-xs" style={{ color: "#cbd5e1" }}>
                                 {getWcagBadge(contrastOnBlack())}
                             </div>

@@ -1,5 +1,5 @@
 // src/components/Layout.tsx
-import { For, Show, createEffect, createMemo, createSignal, lazy, onSettled } from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal, lazy, onSettled, untrack } from "solid-js";
 import { recordRecentToolPath } from "../utils/recentTools";
 import type { JSX } from "@solidjs/web";
 import { useLocation, useNavigate } from "@solidjs/router";
@@ -291,7 +291,7 @@ export default function Layout(props: LayoutProps) {
     const HOME_SCROLL_STORAGE_KEY = "ba_home_scroll_v1";
     let isFirstNavigation = true;
     let lastNavigationWasPopstate = false;
-    let prevInternalPath = getPathWithoutLocale(normalizePath(location.pathname));
+    let prevInternalPath = untrack(() => getPathWithoutLocale(normalizePath(location.pathname)));
 
     const saveHomeScrollPosition = () => {
         if (typeof window === "undefined") return;

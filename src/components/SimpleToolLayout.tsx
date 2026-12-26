@@ -4,6 +4,7 @@ import AdSense from "./AdSense";
 import BudouX from "./BudouX";
 import { getRelatedTools } from "../utils/relatedTools";
 import { getToolFaqs, getToolGuide } from "../utils/toolFaqs";
+import { trackEvent } from "../utils/analytics";
 import type { SnsShareLink } from "../utils/snsShare";
 
 export interface SimpleToolLayoutProps {
@@ -237,6 +238,7 @@ export function SnsShareIconBar(props: SnsShareIconBarProps) {
                             aria-label={link.label}
                             title={link.label}
                             class="ba-btn ba-btn--outline ba-btn--square ba-btn--sm"
+                            onClick={() => trackEvent("share_click", { network: link.id })}
                         >
                             <Show when={link.id === "x"}>
                                 <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" class="ba-icon-sm" aria-hidden="true">

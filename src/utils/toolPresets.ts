@@ -47,6 +47,18 @@ export function resolvePdfPresetFromSearch(search: string): PdfCompressionPreset
     }
 }
 
+export function resolveQrPresetFromSearch(search: string): "text" | "wifi" | null {
+    if (!search) return null;
+    try {
+        const raw = new URLSearchParams(search).get("preset")?.trim().toLowerCase() ?? "";
+        if (raw === "wifi") return "wifi";
+        if (raw === "text" || raw === "url") return "text";
+        return null;
+    } catch {
+        return null;
+    }
+}
+
 export function resolveImageSizePresetFromSearch(
     search: string,
 ): { value: number; unit: "KB" | "MB" } | null {

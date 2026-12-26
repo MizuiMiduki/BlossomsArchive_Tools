@@ -6,6 +6,7 @@ import ToolIcon from "../components/ToolIcon";
 import { playPageEntrance } from "../utils/animations";
 import { getFavorites, toggleFavorite } from "../utils/favorites";
 import { getRecentToolPaths } from "../utils/recentTools";
+import { trackEvent } from "../utils/analytics";
 import {
     CATEGORIES,
     TOOL_CATEGORIES_CONFIG,
@@ -87,6 +88,7 @@ export default function Home() {
         if (!evt) return;
         try {
             await evt.prompt();
+            trackEvent("pwa_install_prompt_accepted");
         } finally {
             setInstallPromptEvent(null);
             setPwaDismissed(true);
