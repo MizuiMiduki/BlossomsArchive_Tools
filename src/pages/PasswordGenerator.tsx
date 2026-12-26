@@ -375,8 +375,8 @@ export default function PasswordGenerator() {
                         </h2>
                         <div class="ba-stack-3 ba-text-xs ba-text-muted" style={{ "line-height": 1.65 }}>
                             <p style={{ margin: 0 }}>
-                                本システムは、JavaScriptの一般的な `Math.random()` ではなく、Web Cryptography API に準拠した{" "}
-                                <strong>`window.crypto.getRandomValues`</strong> を利用しています。
+                                本システムは、JavaScriptの一般的な <code>Math.random()</code> ではなく、Web Cryptography API に準拠した{" "}
+                                <strong><code>window.crypto.getRandomValues</code></strong> を利用しています。
                             </p>
                             <p style={{ margin: 0 }}>
                                 この仕組み（CSPRNG：暗号学的擬似乱数生成器）により、予測不能かつ一様に分布したエントロピーを取得し、出力データの推測可能性を数学的に排除しています。

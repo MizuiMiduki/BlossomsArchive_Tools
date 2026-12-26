@@ -168,6 +168,30 @@ html[data-theme="dark"] .ba-section-title { color: #ffffff; }
 .ba-details > summary::-webkit-details-marker { display: none; }
 .ba-details > summary::after { content: "▾"; font-size: 0.75rem; color: var(--ba-text-muted); transition: transform 0.15s ease; }
 .ba-details[open] > summary::after { transform: rotate(180deg); }
+.ba-gap-1\.5 { gap: 0.375rem; }
+.ba-text-subtle { color: var(--ba-text-subtle); }
+.ba-link { color: var(--ba-primary); text-decoration: underline; text-underline-offset: 2px; }
+.ba-stack-5 { display: flex; flex-direction: column; gap: 1.25rem; }
+.ba-stat { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.75rem 1rem; border-radius: var(--ba-radius-sm); background-color: var(--ba-surface-2); border: 1px solid var(--ba-border); min-width: 0; }
+.ba-stat-label { font-size: 0.75rem; font-weight: 600; color: var(--ba-text-muted); }
+.ba-stat-value { font-size: 1.25rem; font-weight: 800; color: var(--ba-text); line-height: 1.25; }
+.ba-stat-desc { font-size: 0.6875rem; color: var(--ba-text-muted); }
+.ba-btn-xs { min-height: 1.75rem; padding: 0.25rem 0.55rem; font-size: 0.75rem; }
+.ba-btn-outline { background-color: transparent; border-color: var(--ba-border-strong); color: var(--ba-text); }
+.ba-btn--accent { background-color: var(--ba-primary); border-color: var(--ba-primary); color: var(--ba-primary-fg); }
+.ba-p-4 { padding: 1rem; }
+.ba-mt-1 { margin-top: 0.25rem; }
+.ba-rounded-md { border-radius: var(--ba-radius-sm); }
+.ba-rounded-lg { border-radius: var(--ba-radius-lg); }
+.ba-border-dashed { border-style: dashed; }
+.ba-bg-surface-2 { background-color: var(--ba-surface-2); }
+.ba-bg-surface-3 { background-color: var(--ba-surface-3); }
+.ba-overflow-hidden { overflow: hidden; }
+.ba-checkbox-xs { width: 1rem; height: 1rem; }
+.ba-self-center { align-self: center; }
+.ba-opacity-75 { opacity: 0.75; }
+.ba-card-title, .ba-title-lg { font-size: 1.125rem; font-weight: 700; margin: 0; color: var(--ba-text); }
+.ba-title-h1 { font-size: clamp(1.25rem, 2.5vw, 1.75rem); font-weight: 800; margin: 0; color: var(--ba-text); }
 @media (min-width: 1024px) { .ba-sticky-desktop { position: sticky; top: 1rem; } }
 .ba-card { background-color: var(--ba-surface); border: 1px solid var(--ba-border); border-radius: var(--ba-radius-lg); box-shadow: var(--ba-shadow-xs); padding: 1rem; min-width: 0; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
 @media (min-width: 640px) { .ba-card { padding: 1.25rem; } }
