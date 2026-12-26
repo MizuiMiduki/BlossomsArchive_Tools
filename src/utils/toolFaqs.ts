@@ -311,6 +311,15 @@ export const TOOL_GUIDES: Record<string, ToolGuideSection> = {
             "録画データは端末内メモリのみで処理され、外部サーバーへ送信されません。",
         ],
     },
+    "/age-era-table": {
+        steps: [
+            "生年月日（または元号・年）を入力すると、満年齢・数え年・干支・和暦西暦変換が自動計算されます。",
+            "下の早見表は令和・平成・昭和の絞り込みやキーワード検索に対応しています。",
+        ],
+        tips: [
+            "基準日を変更することで、過去の特定日や将来の年齢も確認できます。",
+        ],
+    },
 };
 
 export function getToolGuide(pathname: string): ToolGuideSection | null {
