@@ -38,7 +38,9 @@ export default function UnitConverter() {
             const defaultUnit =
                 nextId === "length"
                     ? "m"
-                    : nextId === "weight"
+                    : nextId === "css"
+                      ? "px"
+                      : nextId === "weight"
                       ? "kg"
                       : nextId === "data"
                         ? "GB"

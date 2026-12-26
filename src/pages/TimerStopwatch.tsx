@@ -12,6 +12,8 @@ export default function TimerStopwatch() {
     );
     const [time, setTime] = createSignal(0);
     const [isRunning, setIsRunning] = createSignal(false);
+    const [laps, setLaps] = createSignal<Array<{ index: number; total: number; split: number }>>([]);
+    const [lapsCopied, setLapsCopied] = createSignal(false);
 
     // ダイアログ操作用
     let modalRef: HTMLDialogElement | undefined;
@@ -273,11 +275,81 @@ export default function TimerStopwatch() {
                                 ? (isBreak() ? breakMin() : focusMin()) * 60
                                 : 0,
                         );
+                        setLaps([]);
+                        setLapsCopied(false);
                     }}
                 >
                     リセット
                 </button>
+                <Show when={mode() === "stopwatch"}>
+                    <button
+                        type="button"
+                        class="ba-btn ba-btn--secondary"
+                        style={{ width: "5.5rem" }}
+                        disabled={time() <= 0}
+                        onClick={() => {
+                            const current = time();
+                            if (current <= 0) return;
+                            const prevTotal = laps()[0]?.total ?? 0;
+                            setLaps((prev) => [
+                                { index: prev.length + 1, total: current, split: Math.max(0, current - prevTotal) },
+                                ...prev,
+                            ]);
+                            setLapsCopied(false);
+                        }}
+                    >
+                        ラップ
+                    </button>
+                </Show>
             </div>
+
+            <Show when={mode() === "stopwatch" && laps().length > 0}>
+                <div class="ba-panel ba-w-full ba-stack-2" aria-label="ラップタイム一覧">
+                    <div class="ba-flex ba-items-center ba-justify-between">
+                        <span class="ba-text-xs ba-font-bold ba-text-muted">
+                            ラップ記録（{laps().length}件）
+                        </span>
+                        <button
+                            type="button"
+                            class="ba-btn ba-btn--xs ba-btn--outline"
+                            onClick={async () => {
+                                const text = laps()
+                                    .slice()
+                                    .reverse()
+                                    .map(
+                                        (l) =>
+                                            `#${l.index}\t区間 ${formatTime(l.split, true)}\t累計 ${formatTime(l.total, true)}`,
+                                    )
+                                    .join("\n");
+                                try {
+                                    await navigator.clipboard.writeText(text);
+                                    setLapsCopied(true);
+                                    window.setTimeout(() => setLapsCopied(false), 2000);
+                                } catch {}
+                            }}
+                        >
+                            {lapsCopied() ? "コピー完了" : "ラップをコピー"}
+                        </button>
+                    </div>
+                    <div class="ba-scroll-y" style={{ "max-height": "11rem" }}>
+                        <For each={laps()}>
+                            {(lap) => (
+                                <div
+                                    class="ba-flex ba-items-center ba-justify-between ba-mono ba-text-xs"
+                                    style={{
+                                        padding: "0.35rem 0.25rem",
+                                        "border-bottom": "1px solid var(--ba-border)",
+                                    }}
+                                >
+                                    <span class="ba-font-bold">#{lap.index}</span>
+                                    <span class="ba-text-muted">+{formatTime(lap.split, true)}</span>
+                                    <span class="ba-font-semibold">{formatTime(lap.total, true)}</span>
+                                </div>
+                            )}
+                        </For>
+                    </div>
+                </div>
+            </Show>
 
             {/* 各モードの詳細設定 */}
             <Switch>

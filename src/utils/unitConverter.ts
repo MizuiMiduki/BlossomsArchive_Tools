@@ -1,4 +1,4 @@
-export type UnitCategoryId = "length" | "weight" | "data" | "temperature" | "area" | "paper";
+export type UnitCategoryId = "length" | "weight" | "data" | "temperature" | "area" | "css" | "paper";
 
 export interface UnitDefinition {
     id: string;
@@ -75,6 +75,18 @@ export const UNIT_CATEGORIES: UnitCategory[] = [
             { id: "a", label: "アール", symbol: "a", factorToBase: 100 },
             { id: "ha", label: "ヘクタール", symbol: "ha", factorToBase: 10000 },
             { id: "km2", label: "平方キロ", symbol: "km²", factorToBase: 1_000_000 },
+        ],
+    },
+    {
+        id: "css",
+        label: "CSS・Web",
+        units: [
+            { id: "px", label: "ピクセル (基準16px)", symbol: "px", factorToBase: 1 },
+            { id: "rem", label: "rem (1rem=16px)", symbol: "rem", factorToBase: 16 },
+            { id: "em", label: "em (1em=16px)", symbol: "em", factorToBase: 16 },
+            { id: "pt", label: "ポイント (印刷)", symbol: "pt", factorToBase: 96 / 72 },
+            { id: "css_mm", label: "ミリメートル (96dpi)", symbol: "mm", factorToBase: 96 / 25.4 },
+            { id: "css_in", label: "インチ (96dpi)", symbol: "in", factorToBase: 96 },
         ],
     },
     {
