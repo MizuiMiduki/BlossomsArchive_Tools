@@ -4,6 +4,7 @@ import BudouX from "../components/BudouX";
 import { playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
 import { analyzeJapaneseWriting } from "../utils/writingChecker";
+import { computeSnsCharLimits } from "../utils/snsCharLimits";
 
 export default function WordCounter() {
     const { title, description } = usePageI18n("/word-counter", {
@@ -261,6 +262,49 @@ export default function WordCounter() {
                                 </div>
                             </div>
                         </div>
+
+                        {/* SNS投稿の文字数目安 */}
+                        <details class="ba-details">
+                            <summary class="ba-text-xs ba-font-bold">
+                                SNS投稿の文字数目安
+                            </summary>
+                            <div class="ba-stack-2" style={{ "margin-top": "0.65rem" }}>
+                                <For each={computeSnsCharLimits(stats().totalChars)}>
+                                    {(s) => (
+                                        <div class="ba-stack-1">
+                                            <div class="ba-flex ba-items-center ba-justify-between ba-text-xs">
+                                                <span class="ba-font-semibold">{s.label}</span>
+                                                <span
+                                                    class="ba-mono ba-font-bold"
+                                                    style={{
+                                                        color: s.exceeded ? "var(--ba-danger)" : "var(--ba-text-muted)",
+                                                    }}
+                                                >
+                                                    {s.exceeded
+                                                        ? `${Math.abs(s.remaining)}字超過`
+                                                        : `残り ${s.remaining}字`}
+                                                </span>
+                                            </div>
+                                            <div
+                                                class="ba-rounded-full ba-overflow-hidden"
+                                                style={{ height: "5px", "background-color": "var(--ba-surface-3)" }}
+                                            >
+                                                <div
+                                                    style={{
+                                                        height: "100%",
+                                                        width: `${s.percent}%`,
+                                                        "background-color": s.exceeded
+                                                            ? "var(--ba-danger)"
+                                                            : "var(--ba-primary)",
+                                                        transition: "width 0.15s ease",
+                                                    }}
+                                                />
+                                            </div>
+                                        </div>
+                                    )}
+                                </For>
+                            </div>
+                        </details>
 
                         {/* 文章校正・表記ゆれチェック統合パネル */}
                         <details class="ba-details">
