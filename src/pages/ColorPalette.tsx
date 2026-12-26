@@ -234,7 +234,7 @@ export default function ColorPalette() {
                     position: isExpandedViewport() ? "fixed" : "relative",
                     inset: isExpandedViewport() ? "0" : "auto",
                     "z-index": isExpandedViewport() ? 60 : "auto",
-                    "min-height": isExpandedViewport() ? "100dvh" : "max(380px, calc(100dvh - 22rem))",
+                    "min-height": isExpandedViewport() ? "100dvh" : "140px",
                     background: currentHex(),
                     color: heroTextColor(),
                     "border-radius": isExpandedViewport() ? "0" : "16px",

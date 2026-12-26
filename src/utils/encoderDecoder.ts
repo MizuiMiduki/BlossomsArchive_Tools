@@ -30,7 +30,15 @@ export interface TimestampConvertResult {
 export function decodeJwtToken(input: string): JwtDecodeResult {
     const trimmed = input.trim();
     const parts = trimmed.split(".");
-    if (parts.length !== 3 || !parts[0] || !parts[1]) {
+    const base64UrlPart = /^[A-Za-z0-9_-]+$/;
+    if (
+        parts.length !== 3 ||
+        !parts[0] ||
+        !parts[1] ||
+        !base64UrlPart.test(parts[0]) ||
+        !base64UrlPart.test(parts[1]) ||
+        (parts[2] !== "" && !base64UrlPart.test(parts[2]))
+    ) {
         return { isJwt: false, headerJson: "", payloadJson: "", error: null };
     }
     const h = decodeBase64Utf8(parts[0]);

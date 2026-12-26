@@ -424,8 +424,8 @@ export default function TextConverter() {
                     <div
                         style={{
                             display: "grid",
-                            "grid-template-columns": "repeat(auto-fill, minmax(11rem, 1fr))",
-                            gap: "0.5rem",
+                            "grid-template-columns": "repeat(auto-fill, minmax(8.75rem, 1fr))",
+                            gap: "0.45rem",
                         }}
                     >
                         <For each={CONVERSION_MODES}>

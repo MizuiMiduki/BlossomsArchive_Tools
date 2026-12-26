@@ -15,7 +15,7 @@ describe("ColorPalette page", () => {
 
         const stage = screen.getByRole("region", { name: "メイン色見本ビューポート" });
         expect(stage).toBeInTheDocument();
-        expect(stage.style.minHeight).toContain("100dvh");
+        expect(stage.style.minHeight).toBe("140px");
         const controls = screen.getByRole("region", { name: "カラー指定とパレット操作" });
         expect(stage.contains(controls)).toBe(false);
 

@@ -188,32 +188,40 @@ export default function TimerStopwatch() {
             {/* タブ切り替え */}
             <div
                 class="ba-tabs ba-w-full"
-                style={{ display: "grid", "grid-template-columns": "repeat(4, minmax(0, 1fr))" }}
+                style={{
+                    display: "flex",
+                    "flex-wrap": "wrap",
+                    gap: "0.25rem",
+                }}
             >
                 <button
                     type="button"
-                    class={`ba-tab ba-truncate ${mode() === "stopwatch" ? "is-active" : ""}`}
+                    class={`ba-tab ${mode() === "stopwatch" ? "is-active" : ""}`}
+                    style={{ flex: "1 1 auto", "white-space": "nowrap", "padding-inline": "0.85rem" }}
                     onClick={() => changeMode("stopwatch")}
                 >
                     ストップウォッチ
                 </button>
                 <button
                     type="button"
-                    class={`ba-tab ba-truncate ${mode() === "timer" ? "is-active" : ""}`}
+                    class={`ba-tab ${mode() === "timer" ? "is-active" : ""}`}
+                    style={{ flex: "1 1 auto", "white-space": "nowrap", "padding-inline": "0.85rem" }}
                     onClick={() => changeMode("timer")}
                 >
                     タイマー
                 </button>
                 <button
                     type="button"
-                    class={`ba-tab ba-truncate ${mode() === "pomodoro" ? "is-active" : ""}`}
+                    class={`ba-tab ${mode() === "pomodoro" ? "is-active" : ""}`}
+                    style={{ flex: "1 1 auto", "white-space": "nowrap", "padding-inline": "0.85rem" }}
                     onClick={() => changeMode("pomodoro")}
                 >
                     ポモドーロ
                 </button>
                 <button
                     type="button"
-                    class={`ba-tab ba-truncate ${mode() === "clock" ? "is-active" : ""}`}
+                    class={`ba-tab ${mode() === "clock" ? "is-active" : ""}`}
+                    style={{ flex: "1 1 auto", "white-space": "nowrap", "padding-inline": "0.85rem" }}
                     onClick={() => changeMode("clock")}
                 >
                     時計

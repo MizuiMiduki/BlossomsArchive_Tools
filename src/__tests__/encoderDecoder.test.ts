@@ -71,6 +71,10 @@ describe("encoderDecoder utility", () => {
         expect(jwtRes.error).toBeNull();
         expect(jwtRes.payloadJson).toContain('"name": "Blossoms"');
 
+        const urlRes = decodeJwtToken("https://tools.blossomsarchive.com/calculator?name=foo");
+        expect(urlRes.isJwt).toBe(false);
+        expect(urlRes.error).toBeNull();
+
         const tsRes = convertTimestampInput("1700000000");
         expect(tsRes.isNumericTimestamp).toBe(true);
         expect(tsRes.unixSeconds).toBe(1700000000);

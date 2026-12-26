@@ -115,6 +115,7 @@ export default function EncoderDecoder() {
             }}
             title={title()}
             description={description()}
+            mobileOrder="controls-first"
             toolPath="/encoder-decoder"
             preview={
                 <div class="ba-card">

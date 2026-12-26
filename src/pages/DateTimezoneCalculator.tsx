@@ -265,6 +265,7 @@ export default function DateTimezoneCalculator() {
             }}
             title={title()}
             description={description()}
+            mobileOrder="controls-first"
             preview={
                 <section class="ba-card" aria-label="計算結果">
                     <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "0.9rem" }}>
@@ -526,24 +527,24 @@ export default function DateTimezoneCalculator() {
             controls={
                 <section class="ba-card" aria-label="入力設定">
                     <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "1.1rem" }}>
-                        <div class="ba-tabs ba-w-full" role="group" aria-label="計算モード">
+                        <div class="ba-tabs ba-w-full" role="group" aria-label="計算モード" style={{ display: "flex" }}>
                             <button
                                 type="button"
-                                class={`ba-tab flex-1 ${mode() === "diff" ? "is-active" : ""}`}
+                                class={`ba-tab ba-flex-1 ${mode() === "diff" ? "is-active" : ""}`}
                                 onClick={() => setMode("diff")}
                             >
                                 日数差
                             </button>
                             <button
                                 type="button"
-                                class={`ba-tab flex-1 ${mode() === "offset" ? "is-active" : ""}`}
+                                class={`ba-tab ba-flex-1 ${mode() === "offset" ? "is-active" : ""}`}
                                 onClick={() => setMode("offset")}
                             >
                                 〇日後/前
                             </button>
                             <button
                                 type="button"
-                                class={`ba-tab flex-1 ${mode() === "timezone" ? "is-active" : ""}`}
+                                class={`ba-tab ba-flex-1 ${mode() === "timezone" ? "is-active" : ""}`}
                                 onClick={() => setMode("timezone")}
                             >
                                 時差変換
