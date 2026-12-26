@@ -15,6 +15,10 @@ describe("toolFaqs utility", () => {
         expect(compressorFaqs[0].question).toContain("100KB以下");
 
         expect(getToolFaqs("/unknown-tool")).toEqual(DEFAULT_TOOL_FAQS);
+        expect(getToolFaqs("/word-counter").length).toBeGreaterThanOrEqual(2);
+        expect(getToolFaqs("/json-formatter").length).toBeGreaterThanOrEqual(2);
+        expect(getToolFaqs("/calculator").length).toBeGreaterThanOrEqual(2);
+        expect(getToolFaqs("/unit-converter").length).toBeGreaterThanOrEqual(2);
     });
 
     it("buildFaqPageJsonLd が Schema.org FAQPage 形式を生成すること", () => {
