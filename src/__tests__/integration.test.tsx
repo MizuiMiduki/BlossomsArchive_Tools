@@ -143,7 +143,7 @@ describe("Integration Tests (Router + Layout + Metadata + Discovery Files)", () 
             document
                 .querySelector('link[rel="canonical"]')
                 ?.getAttribute("href"),
-        ).toBe(`${SITE_URL}/calculator`);
+        ).toBe(`${SITE_URL}/calculator/`);
 
         const jsonLdEl = document.getElementById("ba-tools-global-jsonld");
         expect(jsonLdEl?.textContent).toContain("/calculator");
@@ -253,7 +253,7 @@ describe("Integration Tests (Router + Layout + Metadata + Discovery Files)", () 
         // 4. 現在のルートリンクがアクティブ表示 (is-active) になっていること
         const allLinksAfterNav = screen.getAllByRole("link");
         const activeCalcLink = allLinksAfterNav.find(
-            (a) => a.getAttribute("href") === "/calculator" && a.classList.contains("is-active"),
+            (a) => a.getAttribute("href") === "/calculator/" && a.classList.contains("is-active"),
         );
         expect(activeCalcLink).toBeDefined();
     });

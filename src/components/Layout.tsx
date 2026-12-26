@@ -88,8 +88,10 @@ export default function Layout(props: LayoutProps) {
         return ROUTE_TRANSLATIONS[path]?.[currentLocale()]?.title ?? routes.find((r) => r.path === path)?.title ?? "";
     };
 
+    const withTrailingSlash = (p: string) => (p.endsWith("/") ? p : `${p}/`);
+
     const getLocalizedRouteHref = (path: string) => {
-        return getPathWithLocale(path, currentLocale());
+        return withTrailingSlash(getPathWithLocale(path, currentLocale()));
     };
 
     const gaId = import.meta.env.VITE_GA_MEASUREMENT_ID;
@@ -268,7 +270,12 @@ export default function Layout(props: LayoutProps) {
     const getMetadata = createMemo(() => getPageMetadata(currentPath()));
     const getCurrentUrl = () => window.location.origin + currentPath();
     const getKeywordsText = createMemo(() => (getMetadata().keywords ?? []).join(", "));
-    const hreflangLinks = createMemo(() => getHreflangLinks(currentPath(), SITE_URL));
+    const hreflangLinks = createMemo(() =>
+        getHreflangLinks(currentPath(), SITE_URL).map((l) => ({
+            ...l,
+            href: withTrailingSlash(l.href),
+        })),
+    );
 
     const getShareTitle = () => {
         const baseTitle = "BlossomsArchive Tools";
@@ -478,7 +485,7 @@ export default function Layout(props: LayoutProps) {
                     canonical.setAttribute("rel", "canonical");
                     document.head.appendChild(canonical);
                 }
-                canonical.setAttribute("href", url);
+                canonical.setAttribute("href", withTrailingSlash(url));
             }
         }
     );
@@ -872,10 +879,10 @@ export default function Layout(props: LayoutProps) {
                             </div>
 
                             <footer class="ba-text-center ba-text-xs ba-text-muted ba-stack-1">
-                                <a href={getPathWithLocale("/privacy", currentLocale())} class="ba-underline">
+                                <a href={getLocalizedRouteHref("/privacy")} class="ba-underline">
                                     {currentUi().privacyPolicy}
                                 </a>
-                                <a href={getPathWithLocale("/credits", currentLocale())} class="ba-underline">
+                                <a href={getLocalizedRouteHref("/credits")} class="ba-underline">
                                     {currentUi().credits}
                                 </a>
                                 <p style={{ "margin-top": "0.35rem", "margin-bottom": 0 }}>© BlossomsArchive</p>

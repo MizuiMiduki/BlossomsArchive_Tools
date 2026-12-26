@@ -397,7 +397,10 @@ export default function Home() {
                                     const meta = () => getLocalizedRouteMeta(route.path, currentLocale());
                                     const isFav = () => getFavorites().includes(route.path);
                                     const catInfo = () => getToolCategory(route.path);
-                                    const localizedHref = () => getPathWithLocale(route.path, currentLocale());
+                                    const localizedHref = () => {
+                                        const p = getPathWithLocale(route.path, currentLocale());
+                                        return p.endsWith("/") ? p : `${p}/`;
+                                    };
 
                                     return (
                                         <div

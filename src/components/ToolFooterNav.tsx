@@ -106,7 +106,10 @@ export default function ToolFooterNav(props: ToolFooterNavProps) {
                         <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2">
                             <h2 class="ba-title-md">{copy().relatedTitle}</h2>
                             <a
-                                href={getPathWithLocale("/", props.locale)}
+                                href={(() => {
+                                    const p = getPathWithLocale("/", props.locale);
+                                    return p.endsWith("/") ? p : `${p}/`;
+                                })()}
                                 class="ba-btn ba-btn--ghost ba-btn--sm"
                             >
                                 {copy().allTools}
@@ -116,7 +119,10 @@ export default function ToolFooterNav(props: ToolFooterNavProps) {
                             <For each={relatedRoutes()}>
                                 {(route) => (
                                     <a
-                                        href={getPathWithLocale(route.path, props.locale)}
+                                        href={(() => {
+                                            const p = getPathWithLocale(route.path, props.locale);
+                                            return p.endsWith("/") ? p : `${p}/`;
+                                        })()}
                                         class="ba-related-card"
                                     >
                                         <span class="ba-icon-box ba-icon-box--primary ba-shrink-0">

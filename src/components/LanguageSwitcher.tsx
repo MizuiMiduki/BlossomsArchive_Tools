@@ -115,7 +115,10 @@ export default function LanguageSwitcher(props: LanguageSwitcherProps) {
                             const isCurrent = () => currentLocale() === loc;
                             return (
                                 <a
-                                    href={getPathWithLocale(location.pathname, loc)}
+                                    href={(() => {
+                                        const p = getPathWithLocale(location.pathname, loc);
+                                        return p.endsWith("/") ? p : `${p}/`;
+                                    })()}
                                     onClick={() => setIsOpen(false)}
                                     class={`ba-lang-item ${isCurrent() ? "is-active" : ""}`}
                                     role="menuitem"

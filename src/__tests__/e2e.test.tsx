@@ -60,7 +60,7 @@ describe("E2E User Journey Tests (End-to-End Application Workflows)", () => {
         expect(screen.getAllByText("電卓ツール").length).toBeGreaterThan(0);
         const calcLinks = screen
             .getAllByRole("link")
-            .filter((a) => a.getAttribute("href") === "/calculator");
+            .filter((a) => a.getAttribute("href") === "/calculator/");
         expect(calcLinks.length).toBeGreaterThan(0);
         fireEvent.click(calcLinks[0]);
 
@@ -84,7 +84,7 @@ describe("E2E User Journey Tests (End-to-End Application Workflows)", () => {
         // 3. サイドバーからパスワード生成ツールへ移動
         const pwLinks = screen
             .getAllByRole("link")
-            .filter((a) => a.getAttribute("href") === "/password-generator");
+            .filter((a) => a.getAttribute("href") === "/password-generator/");
         fireEvent.click(pwLinks[0]);
 
         expect(
@@ -112,7 +112,7 @@ describe("E2E User Journey Tests (End-to-End Application Workflows)", () => {
         // 1. サイドバーからテキスト・マークアップ変換へ移動
         const textConvLinks = screen
             .getAllByRole("link")
-            .filter((a) => a.getAttribute("href") === "/text-converter");
+            .filter((a) => a.getAttribute("href") === "/text-converter/");
         fireEvent.click(textConvLinks[0]);
 
         const mdToHtmlBtn = await screen.findByRole("button", {
@@ -136,7 +136,7 @@ describe("E2E User Journey Tests (End-to-End Application Workflows)", () => {
         // 2. サイドバーからメタタグ(SEO)確認へ移動
         const seoLinks = screen
             .getAllByRole("link")
-            .filter((a) => a.getAttribute("href") === "/seo-checker");
+            .filter((a) => a.getAttribute("href") === "/seo-checker/");
         fireEvent.click(seoLinks[0]);
 
         expect(
@@ -182,7 +182,7 @@ describe("E2E User Journey Tests (End-to-End Application Workflows)", () => {
         // フッターからプライバシーポリシーへ遷移
         const privacyLinks = screen
             .getAllByRole("link")
-            .filter((a) => a.getAttribute("href") === "/privacy");
+            .filter((a) => a.getAttribute("href") === "/privacy/");
         fireEvent.click(privacyLinks[0]);
         expect(
             await screen.findByText(/広告配信とアクセス解析ツールについて/),
@@ -191,7 +191,7 @@ describe("E2E User Journey Tests (End-to-End Application Workflows)", () => {
         // フッターから使用ライブラリへ遷移
         const creditsLinks = screen
             .getAllByRole("link")
-            .filter((a) => a.getAttribute("href") === "/credits");
+            .filter((a) => a.getAttribute("href") === "/credits/");
         fireEvent.click(creditsLinks[0]);
         expect(await screen.findByText("Solid.js")).toBeInTheDocument();
     });
@@ -215,7 +215,7 @@ describe("E2E User Journey Tests (End-to-End Application Workflows)", () => {
         // タイマーカードをクリックして遷移
         const timerLink = screen
             .getAllByRole("link")
-            .find((a) => a.getAttribute("href") === "/timer");
+            .find((a) => a.getAttribute("href") === "/timer/");
         expect(timerLink).toBeDefined();
         if (timerLink) fireEvent.click(timerLink);
 
