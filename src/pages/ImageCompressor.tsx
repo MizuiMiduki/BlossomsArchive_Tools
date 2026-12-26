@@ -6,6 +6,7 @@ import { usePageI18n } from "../i18n/index";
 import { buildSnsShareLinks, downloadBlobAsFile } from "../utils/snsShare";
 import { attachImagePasteListener } from "../utils/pasteImage";
 import { loadToolPref, saveToolPref } from "../utils/toolPrefs";
+import { resolveImageSizePresetFromSearch } from "../utils/toolPresets";
 import {
     TARGET_SIZE_PRESETS,
     parseTargetBytes,
@@ -84,9 +85,17 @@ export default function ImageCompressor() {
         allowAutoResize: true,
     });
 
+    const urlSizePreset =
+        typeof window !== "undefined"
+            ? resolveImageSizePresetFromSearch(window.location.search)
+            : null;
     const [selectedFiles, setSelectedFiles] = createSignal<File[]>([]);
-    const [targetValue, setTargetValue] = createSignal<number>(savedPref.targetValue);
-    const [targetUnit, setTargetUnit] = createSignal<"KB" | "MB">(savedPref.targetUnit);
+    const [targetValue, setTargetValue] = createSignal<number>(
+        urlSizePreset?.value ?? savedPref.targetValue,
+    );
+    const [targetUnit, setTargetUnit] = createSignal<"KB" | "MB">(
+        urlSizePreset?.unit ?? savedPref.targetUnit,
+    );
     const [format, setFormat] = createSignal<CompressionFormat>(savedPref.format);
     const [maxDimension, setMaxDimension] = createSignal<number>(savedPref.maxDimension);
     const [allowAutoResize, setAllowAutoResize] = createSignal<boolean>(savedPref.allowAutoResize);

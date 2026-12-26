@@ -7,7 +7,16 @@ export interface SnsShareLink {
 }
 
 export function buildSnsShareLinks(text: string, pagePath: string): SnsShareLink[] {
-    const pageUrl = `${SITE_URL}${pagePath}`;
+    const normalizedPath = pagePath
+        ? pagePath.startsWith("/")
+            ? pagePath
+            : `/${pagePath}`
+        : "/";
+    const canonicalPath =
+        normalizedPath === "/" || normalizedPath.endsWith("/")
+            ? normalizedPath
+            : `${normalizedPath}/`;
+    const pageUrl = `${SITE_URL}${canonicalPath}`;
     const combinedText = `${text}\n${pageUrl}`;
     const encodedText = encodeURIComponent(text);
     const encodedCombined = encodeURIComponent(combinedText);

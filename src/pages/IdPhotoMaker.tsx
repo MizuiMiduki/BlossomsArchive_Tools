@@ -6,6 +6,7 @@ import { usePageI18n } from "../i18n/index";
 import { buildSnsShareLinks, downloadBlobAsFile } from "../utils/snsShare";
 import { attachImagePasteListener } from "../utils/pasteImage";
 import { loadToolPref, saveToolPref } from "../utils/toolPrefs";
+import { resolveIdPhotoPresetFromSearch } from "../utils/toolPresets";
 import {
     ID_PHOTO_PRESETS,
     ID_PHOTO_BG_COLORS,
@@ -46,8 +47,12 @@ export default function IdPhotoMaker() {
         printCopies: 4 as 4 | 6,
     });
 
+    const urlPresetId =
+        typeof window !== "undefined"
+            ? resolveIdPhotoPresetFromSearch(window.location.search)
+            : null;
     const [sourceImg, setSourceImg] = createSignal<HTMLImageElement | null>(null);
-    const [presetId, setPresetId] = createSignal<string>(savedPref.presetId);
+    const [presetId, setPresetId] = createSignal<string>(urlPresetId ?? savedPref.presetId);
     const [bgColorId, setBgColorId] = createSignal<string>(savedPref.bgColorId);
     const [zoom, setZoom] = createSignal<number>(1);
     const [offsetX, setOffsetX] = createSignal<number>(0);

@@ -3,7 +3,7 @@ import type { JSX } from "@solidjs/web";
 import AdSense from "./AdSense";
 import BudouX from "./BudouX";
 import { getRelatedTools } from "../utils/relatedTools";
-import { getToolFaqs } from "../utils/toolFaqs";
+import { getToolFaqs, getToolGuide } from "../utils/toolFaqs";
 import type { SnsShareLink } from "../utils/snsShare";
 
 export interface SimpleToolLayoutProps {
@@ -39,6 +39,12 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
             props.toolPath ||
             (typeof window !== "undefined" ? window.location.pathname : "/");
         return getToolFaqs(path);
+    });
+    const guide = createMemo(() => {
+        const path =
+            props.toolPath ||
+            (typeof window !== "undefined" ? window.location.pathname : "/");
+        return getToolGuide(path);
     });
     return (
         <div ref={props.containerRef} class="ba-page-container">
@@ -92,7 +98,7 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
                 <div style={{ "margin-top": "1.5rem" }}>{props.extra}</div>
             </Show>
 
-            <div style={{ "margin-top": "1.5rem" }}>
+            <div aria-label="広告" style={{ "margin-top": "1.5rem" }}>
                 <AdSense />
             </div>
 
@@ -141,7 +147,39 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
                 style={{ "margin-top": "1.25rem" }}
             >
                 <details class="ba-details">
-                    <summary>よくある質問（FAQ）</summary>
+                    <summary>{guide() ? "使い方・よくある質問（FAQ）" : "よくある質問（FAQ）"}</summary>
+                    <Show when={guide()}>
+                        {(g) => (
+                            <div class="ba-grid-2" style={{ "margin-top": "0.75rem", "margin-bottom": "0.75rem" }}>
+                                <div
+                                    style={{
+                                        padding: "0.75rem",
+                                        "border-radius": "var(--ba-radius-sm)",
+                                        "background-color": "var(--ba-surface-2)",
+                                        border: "1px solid var(--ba-border)",
+                                    }}
+                                >
+                                    <div class="ba-text-xs ba-font-bold" style={{ "margin-bottom": "0.35rem" }}>基本的な使い方</div>
+                                    <ol class="ba-text-xs" style={{ color: "var(--ba-text-muted)", margin: 0, "padding-left": "1.25rem", display: "flex", "flex-direction": "column", gap: "0.25rem" }}>
+                                        <For each={g().steps}>{(step) => <li>{step}</li>}</For>
+                                    </ol>
+                                </div>
+                                <div
+                                    style={{
+                                        padding: "0.75rem",
+                                        "border-radius": "var(--ba-radius-sm)",
+                                        "background-color": "var(--ba-surface-2)",
+                                        border: "1px solid var(--ba-border)",
+                                    }}
+                                >
+                                    <div class="ba-text-xs ba-font-bold" style={{ "margin-bottom": "0.35rem" }}>きれいに仕上げるコツ</div>
+                                    <ul class="ba-text-xs" style={{ color: "var(--ba-text-muted)", margin: 0, "padding-left": "1.25rem", display: "flex", "flex-direction": "column", gap: "0.25rem" }}>
+                                        <For each={g().tips}>{(tip) => <li>{tip}</li>}</For>
+                                    </ul>
+                                </div>
+                            </div>
+                        )}
+                    </Show>
                     <div class="ba-grid-3" style={{ "margin-top": "0.75rem" }}>
                         <For each={faqs()}>
                             {(faq) => (

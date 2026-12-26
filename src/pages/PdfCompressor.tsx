@@ -5,6 +5,7 @@ import { animatePop } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
 import { buildSnsShareLinks, downloadBlobAsFile } from "../utils/snsShare";
 import { loadToolPref, saveToolPref } from "../utils/toolPrefs";
+import { resolvePdfPresetFromSearch } from "../utils/toolPresets";
 import { formatByteSize, computeReductionPercent } from "../utils/imageCompressor";
 import {
     PDF_COMPRESSION_PRESETS,
@@ -32,10 +33,21 @@ export default function PdfCompressor() {
         grayscale: false,
     });
 
+    const urlPresetId =
+        typeof window !== "undefined"
+            ? resolvePdfPresetFromSearch(window.location.search)
+            : null;
+    const urlPreset = urlPresetId
+        ? PDF_COMPRESSION_PRESETS.find((p) => p.id === urlPresetId)
+        : undefined;
     const [selectedFile, setSelectedFile] = createSignal<File | null>(null);
-    const [presetId, setPresetId] = createSignal<PdfCompressionPresetId>(savedPref.presetId);
-    const [dpi, setDpi] = createSignal<number>(savedPref.dpi);
-    const [qualityPct, setQualityPct] = createSignal<number>(savedPref.qualityPct);
+    const [presetId, setPresetId] = createSignal<PdfCompressionPresetId>(
+        urlPreset?.id ?? savedPref.presetId,
+    );
+    const [dpi, setDpi] = createSignal<number>(urlPreset?.dpi ?? savedPref.dpi);
+    const [qualityPct, setQualityPct] = createSignal<number>(
+        urlPreset ? Math.round(urlPreset.jpegQuality * 100) : savedPref.qualityPct,
+    );
     const [grayscale, setGrayscale] = createSignal<boolean>(savedPref.grayscale);
 
     const [isCompressing, setIsCompressing] = createSignal<boolean>(false);

@@ -47,6 +47,10 @@ export default function Home() {
     const [selectedCategory, setSelectedCategory] = createSignal<ToolCategoryId>("all");
     const [onlyFavorites, setOnlyFavorites] = createSignal(false);
     const [recentPaths, setRecentPaths] = createSignal<string[]>([]);
+    const [installPromptEvent, setInstallPromptEvent] = createSignal<
+        (Event & { prompt: () => Promise<void>; userChoice?: Promise<{ outcome: string }> }) | null
+    >(null);
+    const [pwaDismissed, setPwaDismissed] = createSignal(false);
 
     const recentRoutes = createMemo(() => {
         const paths = recentPaths();
@@ -59,7 +63,35 @@ export default function Home() {
 
     onSettled(() => {
         setRecentPaths(getRecentToolPaths());
+        if (typeof window === "undefined") return;
+        const onBeforeInstall = (e: Event) => {
+            e.preventDefault();
+            setInstallPromptEvent(
+                e as Event & { prompt: () => Promise<void>; userChoice?: Promise<{ outcome: string }> },
+            );
+        };
+        const onInstalled = () => {
+            setInstallPromptEvent(null);
+            setPwaDismissed(true);
+        };
+        window.addEventListener("beforeinstallprompt", onBeforeInstall);
+        window.addEventListener("appinstalled", onInstalled);
+        return () => {
+            window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+            window.removeEventListener("appinstalled", onInstalled);
+        };
     });
+
+    const handlePwaInstall = async () => {
+        const evt = installPromptEvent();
+        if (!evt) return;
+        try {
+            await evt.prompt();
+        } finally {
+            setInstallPromptEvent(null);
+            setPwaDismissed(true);
+        }
+    };
 
     const availableRoutes = createMemo(() =>
         sortRoutesByPopularity(routes.filter((r) => r.path !== "/" && !r.hidden))
@@ -125,7 +157,7 @@ export default function Home() {
 
         list.forEach((route, idx) => {
             items.push({ type: "tool", route });
-            if ((idx + 1) % 12 === 0 && idx + 1 < list.length) {
+            if ((idx + 1) % 10 === 0 && idx + 1 < list.length) {
                 items.push({ type: "ad", id: `infeed-ad-${idx}` });
             }
         });
@@ -229,6 +261,36 @@ export default function Home() {
                     </div>
                 </div>
             </header>
+
+            <Show when={installPromptEvent() && !pwaDismissed()}>
+                <div
+                    class="ba-flex ba-items-center ba-justify-between ba-gap-2 ba-card"
+                    style={{ padding: "0.65rem 0.9rem" }}
+                    role="region"
+                    aria-label="アプリをインストール"
+                >
+                    <span class="ba-text-xs ba-font-semibold">
+                        ホーム画面に追加してアプリのようにすばやく開けます
+                    </span>
+                    <div class="ba-flex ba-items-center ba-gap-2 ba-shrink-0">
+                        <button
+                            type="button"
+                            class="ba-btn ba-btn--primary ba-btn--xs"
+                            onClick={() => void handlePwaInstall()}
+                        >
+                            追加する
+                        </button>
+                        <button
+                            type="button"
+                            class="ba-btn ba-btn--ghost ba-btn--xs"
+                            onClick={() => setPwaDismissed(true)}
+                            aria-label="インストール案内を閉じる"
+                        >
+                            ×
+                        </button>
+                    </div>
+                </div>
+            </Show>
 
             <Show when={recentRoutes().length > 0 && !searchQuery().trim()}>
                 <section aria-label="最近使ったツール" class="ba-home-cats" style={{ "margin-bottom": "0.5rem" }}>
