@@ -138,9 +138,14 @@ export default function PasswordGenerator() {
                                         value={length()}
                                         aria-labelledby="pw-length-label"
                                         onInput={(e) => {
-                                            const v = Number(e.currentTarget.value);
-                                            if (Number.isFinite(v)) {
-                                                setLength(Math.max(4, Math.min(100, Math.floor(v))));
+                                            const raw = e.currentTarget.value;
+                                            const v = Number(raw);
+                                            const clamped = Number.isFinite(v)
+                                                ? Math.max(4, Math.min(100, Math.floor(v)))
+                                                : 4;
+                                            setLength(clamped);
+                                            if (raw !== String(clamped)) {
+                                                e.currentTarget.value = String(clamped);
                                             }
                                         }}
                                         class="ba-range ba-flex-1"
@@ -154,9 +159,14 @@ export default function PasswordGenerator() {
                                         value={length()}
                                         aria-label="パスワードの文字数（桁数）"
                                         onInput={(e) => {
-                                            const v = Number(e.currentTarget.value);
-                                            if (Number.isFinite(v)) {
-                                                setLength(Math.max(4, Math.min(100, Math.floor(v))));
+                                            const raw = e.currentTarget.value;
+                                            const v = Number(raw);
+                                            const clamped = Number.isFinite(v)
+                                                ? Math.max(4, Math.min(100, Math.floor(v)))
+                                                : 4;
+                                            setLength(clamped);
+                                            if (raw !== String(clamped)) {
+                                                e.currentTarget.value = String(clamped);
                                             }
                                         }}
                                         class="ba-input ba-text-center ba-font-bold"
