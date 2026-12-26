@@ -7,6 +7,7 @@ import { buildSnsShareLinks, downloadBlobAsFile } from "../utils/snsShare";
 import { attachImagePasteListener } from "../utils/pasteImage";
 import { loadToolPref, saveToolPref } from "../utils/toolPrefs";
 import { resolveIdPhotoPresetFromSearch } from "../utils/toolPresets";
+import { trackEvent } from "../utils/analytics";
 import {
     ID_PHOTO_PRESETS,
     ID_PHOTO_BG_COLORS,
@@ -63,6 +64,8 @@ export default function IdPhotoMaker() {
     const [previewMode, setPreviewMode] = createSignal<"single" | "sheet">("single");
     const [showGuide, setShowGuide] = createSignal<boolean>(true);
     const [previewDataUrl, setPreviewDataUrl] = createSignal<string>("");
+    const [copiedPresetUrl, setCopiedPresetUrl] = createSignal<boolean>(false);
+    let presetCopyTimer: ReturnType<typeof setTimeout> | undefined;
     const [statusMessage, setStatusMessage] = createSignal<string>(
         "顔写真を選択すると、指定サイズ・L判プリント用レイアウトをリアルタイムで生成します。",
     );
@@ -84,8 +87,23 @@ export default function IdPhotoMaker() {
         });
         return () => {
             detachPaste();
+            if (presetCopyTimer) clearTimeout(presetCopyTimer);
         };
     });
+
+    const copyPresetUrl = async () => {
+        const url = `https://tools.blossomsarchive.com/id-photo-maker/?preset=${presetId()}`;
+        try {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(url);
+            }
+            setCopiedPresetUrl(true);
+            if (presetCopyTimer) clearTimeout(presetCopyTimer);
+            presetCopyTimer = setTimeout(() => setCopiedPresetUrl(false), 1800);
+        } catch {
+            // Clipboard API not available
+        }
+    };
 
     const renderPreview = (params: {
         img: HTMLImageElement | null;
@@ -193,6 +211,11 @@ export default function IdPhotoMaker() {
             (blob) => {
                 if (blob) {
                     downloadBlobAsFile(blob, fileName);
+                    trackEvent("tool_download", {
+                        tool: "/id-photo-maker",
+                        format: ext,
+                        variant: type,
+                    });
                     setStatusMessage(`${fileName} を保存しました。`);
                 }
             },
@@ -377,9 +400,19 @@ export default function IdPhotoMaker() {
                 >
                     <div class="ba-card-body ba-stack-4">
                         <div class="ba-stack-2">
-                            <h2 class="ba-text-sm ba-font-semibold">
-                                1. 用途・サイズを選択（300dpi準拠）
-                            </h2>
+                            <div class="ba-flex ba-items-center ba-justify-between" style={{ gap: "0.5rem" }}>
+                                <h2 class="ba-text-sm ba-font-semibold" style={{ margin: 0 }}>
+                                    1. 用途・サイズを選択（300dpi準拠）
+                                </h2>
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn--ghost ba-btn--xs"
+                                    onClick={() => void copyPresetUrl()}
+                                    aria-label="この証明写真サイズのURLをコピー"
+                                >
+                                    {copiedPresetUrl() ? "コピー済" : "URLコピー"}
+                                </button>
+                            </div>
                             <div style={{ display: "flex", "flex-wrap": "wrap", gap: "0.4rem" }}>
                                 <For each={ID_PHOTO_PRESETS}>
                                     {(preset) => (

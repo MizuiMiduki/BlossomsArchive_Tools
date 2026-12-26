@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, fireEvent } from "@solidjs/testing-library";
 import PdfCompressor from "../pages/PdfCompressor";
 
@@ -24,5 +24,18 @@ describe("PdfCompressor page", () => {
         expect(checkbox.checked).toBe(false);
         await fireEvent.click(checkbox);
         expect(checkbox.checked).toBe(true);
+    });
+
+    it("URLコピーボタンで現在の圧縮プリセットURLをコピーできること", async () => {
+        const writeText = vi.fn().mockResolvedValue(undefined);
+        Object.assign(navigator, { clipboard: { writeText } });
+
+        const { getByRole } = render(() => <PdfCompressor />);
+        await fireEvent.click(getByRole("button", { name: "最大圧縮 (72dpi)" }));
+        await fireEvent.click(getByRole("button", { name: "この圧縮プリセットのURLをコピー" }));
+
+        expect(writeText).toHaveBeenCalledWith(
+            "https://tools.blossomsarchive.com/pdf-compressor/?preset=light",
+        );
     });
 });

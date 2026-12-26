@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, fireEvent } from "@solidjs/testing-library";
 import ImageCompressor from "../pages/ImageCompressor";
 
@@ -33,5 +33,18 @@ describe("ImageCompressor page", () => {
         const jpegBtn = getByRole("button", { name: "JPEG" });
         await fireEvent.click(jpegBtn);
         expect(jpegBtn.className).toContain("ba-btn--primary");
+    });
+
+    it("URLコピーボタンで現在の容量プリセットURLをコピーできること", async () => {
+        const writeText = vi.fn().mockResolvedValue(undefined);
+        Object.assign(navigator, { clipboard: { writeText } });
+
+        const { getByRole } = render(() => <ImageCompressor />);
+        await fireEvent.click(getByRole("button", { name: "500 KB" }));
+        await fireEvent.click(getByRole("button", { name: "この容量設定のURLをコピー" }));
+
+        expect(writeText).toHaveBeenCalledWith(
+            "https://tools.blossomsarchive.com/image-compressor/?preset=500kb",
+        );
     });
 });

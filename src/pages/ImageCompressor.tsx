@@ -106,6 +106,8 @@ export default function ImageCompressor() {
     const [results, setResults] = createSignal<CompressedItem[]>([]);
     const [activeIndex, setActiveIndex] = createSignal<number>(0);
     const [isProcessing, setIsProcessing] = createSignal<boolean>(false);
+    const [copiedPresetUrl, setCopiedPresetUrl] = createSignal<boolean>(false);
+    let presetCopyTimer: ReturnType<typeof setTimeout> | undefined;
     const [exifStrippedInfo, setExifStrippedInfo] = createSignal<string>("");
     const [statusMessage, setStatusMessage] = createSignal<string>(
         "画像を選択すると、指定した容量以下になるよう自動で圧縮します。",
@@ -128,6 +130,26 @@ export default function ImageCompressor() {
     const totalCompressedBytes = createMemo(() =>
         results().reduce((sum, item) => sum + item.compressedBytes, 0),
     );
+
+    const copyPresetUrl = async () => {
+        const key = `${targetValue()}${targetUnit().toLowerCase()}`;
+        const presetMatch = TARGET_SIZE_PRESETS.some(
+            (p) => p.value === targetValue() && p.unit === targetUnit(),
+        );
+        const url = presetMatch
+            ? `https://tools.blossomsarchive.com/image-compressor/?preset=${key}`
+            : `https://tools.blossomsarchive.com/image-compressor/`;
+        try {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(url);
+            }
+            setCopiedPresetUrl(true);
+            if (presetCopyTimer) clearTimeout(presetCopyTimer);
+            presetCopyTimer = setTimeout(() => setCopiedPresetUrl(false), 1800);
+        } catch {
+            // Clipboard API not available
+        }
+    };
 
     const shareLinks = createMemo(() =>
         buildSnsShareLinks(`${title()} | BlossomsArchive Tools`, "/image-compressor/"),
@@ -565,9 +587,19 @@ export default function ImageCompressor() {
                 >
                     <div class="ba-card-body ba-stack-4">
                         <div class="ba-stack-2">
-                            <h2 class="ba-text-sm ba-font-semibold">
-                                1. 目標ファイルサイズ（ワンタップ）
-                            </h2>
+                            <div class="ba-flex ba-items-center ba-justify-between" style={{ gap: "0.5rem" }}>
+                                <h2 class="ba-text-sm ba-font-semibold" style={{ margin: 0 }}>
+                                    1. 目標ファイルサイズ（ワンタップ）
+                                </h2>
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn--ghost ba-btn--xs"
+                                    onClick={() => void copyPresetUrl()}
+                                    aria-label="この容量設定のURLをコピー"
+                                >
+                                    {copiedPresetUrl() ? "コピー済" : "URLコピー"}
+                                </button>
+                            </div>
                             <div style={{ display: "flex", "flex-wrap": "wrap", gap: "0.4rem" }}>
                                 <For each={TARGET_SIZE_PRESETS}>
                                     {(preset) => {

@@ -52,6 +52,8 @@ export default function PdfCompressor() {
     const [grayscale, setGrayscale] = createSignal<boolean>(savedPref.grayscale);
 
     const [isCompressing, setIsCompressing] = createSignal<boolean>(false);
+    const [copiedPresetUrl, setCopiedPresetUrl] = createSignal<boolean>(false);
+    let presetCopyTimer: ReturnType<typeof setTimeout> | undefined;
     const [compressedBlob, setCompressedBlob] = createSignal<Blob | null>(null);
     const [pageCount, setPageCount] = createSignal<number>(0);
     const [originalBytes, setOriginalBytes] = createSignal<number>(0);
@@ -65,8 +67,24 @@ export default function PdfCompressor() {
     );
 
     onSettled(() => {
-        return () => {};
+        return () => {
+            if (presetCopyTimer) clearTimeout(presetCopyTimer);
+        };
     });
+
+    const copyPresetUrl = async () => {
+        const url = `https://tools.blossomsarchive.com/pdf-compressor/?preset=${presetId()}`;
+        try {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(url);
+            }
+            setCopiedPresetUrl(true);
+            if (presetCopyTimer) clearTimeout(presetCopyTimer);
+            presetCopyTimer = setTimeout(() => setCopiedPresetUrl(false), 1800);
+        } catch {
+            // Clipboard API not available
+        }
+    };
 
     const applyPreset = (id: PdfCompressionPresetId) => {
         const preset = PDF_COMPRESSION_PRESETS.find((p) => p.id === id);
@@ -293,9 +311,19 @@ export default function PdfCompressor() {
                 >
                     <div class="ba-card-body ba-stack-4">
                         <div class="ba-stack-2">
-                            <h2 class="ba-text-sm ba-font-semibold">
-                                1. 圧縮プリセット（ワンタップ）
-                            </h2>
+                            <div class="ba-flex ba-items-center ba-justify-between" style={{ gap: "0.5rem" }}>
+                                <h2 class="ba-text-sm ba-font-semibold" style={{ margin: 0 }}>
+                                    1. 圧縮プリセット（ワンタップ）
+                                </h2>
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn--ghost ba-btn--xs"
+                                    onClick={() => void copyPresetUrl()}
+                                    aria-label="この圧縮プリセットのURLをコピー"
+                                >
+                                    {copiedPresetUrl() ? "コピー済" : "URLコピー"}
+                                </button>
+                            </div>
                             <div style={{ display: "flex", "flex-wrap": "wrap", gap: "0.4rem" }}>
                                 <For each={PDF_COMPRESSION_PRESETS}>
                                     {(preset) => (

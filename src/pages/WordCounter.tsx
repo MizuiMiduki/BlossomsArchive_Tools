@@ -13,12 +13,17 @@ export default function WordCounter() {
             "文字数（空白除外）、行数、段落数、原稿用紙枚数、読了時間、文字種の割合（ひらがな/漢字/英字等）をリアルタイムに集計します。",
     });
     let containerRef: HTMLDivElement | undefined;
+    let copyTimer: ReturnType<typeof setTimeout> | undefined;
     const [text, setText] = createSignal("");
     const [readingSpeed, setReadingSpeed] = createSignal<number>(500); // 1分あたりの文字数 (標準500字)
+    const [copiedSummary, setCopiedSummary] = createSignal(false);
     const writingAnalysis = createMemo(() => analyzeJapaneseWriting(text()));
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef, ".ba-card");
+        return () => {
+            if (copyTimer) clearTimeout(copyTimer);
+        };
     });
 
     const stats = createMemo(() => {
@@ -108,6 +113,32 @@ export default function WordCounter() {
         };
     });
 
+    const copySummary = async () => {
+        const s = stats();
+        const timeStr =
+            s.readingMinutes > 0
+                ? `${s.readingMinutes}分${s.readingSeconds}秒`
+                : `${s.readingSeconds}秒`;
+        const summary = [
+            `文字数（空白除外）: ${s.totalCharsNoSpace.toLocaleString()}字`,
+            `文字数（空白含む）: ${s.totalChars.toLocaleString()}字`,
+            `原稿用紙換算: 約${s.manuscriptPages}枚分`,
+            `読了目安: ${timeStr}`,
+            `行数/段落数: ${s.lines}行 / ${s.paragraphs}段落`,
+            `英単語数: ${s.words} words`,
+        ].join("\n");
+        try {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(summary);
+            }
+            setCopiedSummary(true);
+            if (copyTimer) clearTimeout(copyTimer);
+            copyTimer = setTimeout(() => setCopiedSummary(false), 1800);
+        } catch {
+            // Clipboard API not available
+        }
+    };
+
     return (
         <div ref={containerRef} class="ba-page ba-page--wide">
             <div class="ba-card ba-stack-6">
@@ -169,6 +200,17 @@ export default function WordCounter() {
 
                     {/* 集計結果ダッシュボード */}
                     <div class="ba-stack-4 ba-min-w-0" style={{ flex: "5 1 16rem" }}>
+                        <div class="ba-flex ba-items-center ba-justify-between">
+                            <span class="ba-text-xs ba-font-bold ba-text-muted">集計結果</span>
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn--outline ba-btn--xs"
+                                onClick={() => void copySummary()}
+                                aria-label="集計結果をコピー"
+                            >
+                                {copiedSummary() ? "コピーしました" : "集計をコピー"}
+                            </button>
+                        </div>
                         {/* 主要メトリクス */}
                         <div style={{ display: "grid", "grid-template-columns": "repeat(2, minmax(0, 1fr))", gap: "0.75rem" }}>
                             <div

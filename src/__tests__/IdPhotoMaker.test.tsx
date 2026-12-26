@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, fireEvent } from "@solidjs/testing-library";
 import IdPhotoMaker from "../pages/IdPhotoMaker";
 
@@ -28,5 +28,18 @@ describe("IdPhotoMaker page", () => {
         const zoomInput = getByLabelText(/拡大率:/) as HTMLInputElement;
         await fireEvent.input(zoomInput, { target: { value: "1.5" } });
         expect(zoomInput.value).toBe("1.5");
+    });
+
+    it("URLコピーボタンで現在の証明写真サイズURLをコピーできること", async () => {
+        const writeText = vi.fn().mockResolvedValue(undefined);
+        Object.assign(navigator, { clipboard: { writeText } });
+
+        const { getByRole } = render(() => <IdPhotoMaker />);
+        await fireEvent.click(getByRole("button", { name: "マイナンバー・パスポート (35×45mm)" }));
+        await fireEvent.click(getByRole("button", { name: "この証明写真サイズのURLをコピー" }));
+
+        expect(writeText).toHaveBeenCalledWith(
+            "https://tools.blossomsarchive.com/id-photo-maker/?preset=passport",
+        );
     });
 });

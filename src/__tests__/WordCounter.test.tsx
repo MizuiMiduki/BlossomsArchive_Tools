@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from "@solidjs/testing-library";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import WordCounter from "../pages/WordCounter";
 
 describe("WordCounter Component", () => {
@@ -43,5 +43,22 @@ describe("WordCounter Component", () => {
         fireEvent.input(textarea, { target: { value: "これは見れるテストです。あれはテストだ。" } });
         expect(screen.getByText(/文章校正・表記ゆれチェック/)).toBeInTheDocument();
         expect(screen.getByText(/です\/ます調:/)).toBeInTheDocument();
+    });
+
+    it("集計をコピーボタンでクリップボードに集計結果をコピーできること", async () => {
+        const writeText = vi.fn().mockResolvedValue(undefined);
+        Object.assign(navigator, { clipboard: { writeText } });
+
+        render(() => <WordCounter />);
+        const textarea = screen.getByLabelText("文字数カウント対象テキスト");
+        fireEvent.input(textarea, { target: { value: "こんにちは" } });
+
+        const copyBtn = screen.getByRole("button", { name: "集計結果をコピー" });
+        await fireEvent.click(copyBtn);
+
+        expect(writeText).toHaveBeenCalledTimes(1);
+        const copied = writeText.mock.calls[0][0] as string;
+        expect(copied).toContain("文字数（空白除外）: 5字");
+        expect(copied).toContain("原稿用紙換算: 約1枚分");
     });
 });
