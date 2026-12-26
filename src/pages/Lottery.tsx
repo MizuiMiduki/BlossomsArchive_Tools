@@ -441,7 +441,8 @@ export default function Lottery() {
                             />
                         </div>
 
-                        {/* 条件パラメータ設定 */}
+                        {/* 条件パラメータ設定（公平抽選モードのみ） */}
+                        <Show when={toolMode() === "lottery"}>
                         <div class="ba-grid-2" style={{ "padding-top": "1rem", "border-top": "1px solid var(--ba-border)" }}>
                             <div class="ba-field">
                                 <label class="ba-label ba-text-muted">
@@ -571,10 +572,12 @@ export default function Lottery() {
                                 クリア
                             </button>
                         </div>
+                        </Show>
                     </div>
 
-                    {/* 右側：抽選結果および履歴表示 */}
+                    {/* 右側：モード別メインエリア */}
                     <div class="ba-flex-col ba-gap-4 ba-justify-between ba-min-w-0" style={{ flex: "7 1 20rem" }}>
+                        <Show when={toolMode() === "lottery"}>
                         {/* 演出中画面 */}
                         <Show when={isAnimating()}>
                             <div
@@ -767,8 +770,7 @@ export default function Lottery() {
                                 </p>
                             </div>
                         </Show>
-                    </div>
-                </div>
+                        </Show>
 
                 {/* ルーレットモード */}
                 <Show when={toolMode() === "wheel"}>
@@ -1165,6 +1167,8 @@ export default function Lottery() {
                         </Show>
                     </section>
                 </Show>
+                    </div>
+                </div>
             </div>
 
             {/* 技術仕様 ＆ 学術的なQ&Aセクション */}

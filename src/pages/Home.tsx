@@ -125,7 +125,7 @@ export default function Home() {
 
         list.forEach((route, idx) => {
             items.push({ type: "tool", route });
-            if ((idx + 1) % 6 === 0 && idx + 1 < list.length) {
+            if ((idx + 1) % 12 === 0 && idx + 1 < list.length) {
                 items.push({ type: "ad", id: `infeed-ad-${idx}` });
             }
         });
