@@ -193,6 +193,7 @@ export default function FaviconGenerator() {
 
     return (
         <SimpleToolLayout
+            mobileOrder="controls-first"
             containerRef={(el) => {
                 containerRef = el;
             }}

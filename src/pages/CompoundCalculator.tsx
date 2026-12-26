@@ -70,6 +70,7 @@ export default function CompoundCalculator() {
 
     return (
         <SimpleToolLayout
+            mobileOrder="controls-first"
             containerRef={(el) => {
                 containerRef = el;
             }}

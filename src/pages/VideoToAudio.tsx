@@ -156,6 +156,7 @@ export default function VideoToAudio() {
 
     return (
         <SimpleToolLayout
+            mobileOrder="controls-first"
             containerRef={(el) => {
                 containerRef = el;
             }}

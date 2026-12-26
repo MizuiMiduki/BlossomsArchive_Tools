@@ -235,6 +235,7 @@ export default function GifMaker() {
 
     return (
         <SimpleToolLayout
+            mobileOrder="controls-first"
             containerRef={(el) => {
                 containerRef = el;
             }}

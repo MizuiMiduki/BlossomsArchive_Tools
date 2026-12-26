@@ -135,6 +135,7 @@ export default function PdfCompressor() {
 
     return (
         <SimpleToolLayout
+            mobileOrder="controls-first"
             containerRef={(el) => {
                 containerRef = el;
             }}

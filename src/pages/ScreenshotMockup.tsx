@@ -121,6 +121,7 @@ export default function ScreenshotMockup() {
 
     return (
         <SimpleToolLayout
+            mobileOrder="controls-first"
             containerRef={(el) => {
                 containerRef = el;
             }}
