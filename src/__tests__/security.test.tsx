@@ -247,6 +247,7 @@ describe("Security Tests (XSS, Sanitization, Code Injection, CSPRNG & Headers)",
         expect(htaccess).not.toContain("localhost");
         expect(htaccess).not.toContain("127.0.0.1");
         expect(htaccess).toContain("Strict-Transport-Security");
+        expect(htaccess).toContain("https://tools.blossomsarchive.com/$1/");
     });
 
     it("検索クエリ安全性: filterRoutesByQuery に ReDoS や正規表現メタ文字、XSS ペイロードが渡されても例外を起こさず安全に処理されること", () => {
