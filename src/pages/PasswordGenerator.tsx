@@ -18,6 +18,7 @@ export default function PasswordGenerator() {
     const [useUppercase, setUseUppercase] = createSignal(true);
     const [useNumbers, setUseNumbers] = createSignal(true);
     const [useSymbols, setUseSymbols] = createSignal(true);
+    const [excludeAmbiguous, setExcludeAmbiguous] = createSignal(false);
     const [results, setResults] = createSignal<string[]>([]);
     const [copiedIndex, setCopiedIndex] = createSignal<number | null>(null);
     const [allCopied, setAllCopied] = createSignal(false);
@@ -39,6 +40,10 @@ export default function PasswordGenerator() {
         if (useUppercase()) charPool += uppercaseChars;
         if (useNumbers()) charPool += numberChars;
         if (useSymbols()) charPool += symbolChars;
+
+        if (excludeAmbiguous()) {
+            charPool = charPool.replace(/[O0Il1|]/g, "");
+        }
 
         if (!charPool) {
             setResults(["文字種を選択してください"]);
@@ -245,6 +250,20 @@ export default function PasswordGenerator() {
                                         <span class="ba-font-bold ba-text-xs">記号 (!@#$)</span>
                                     </label>
                                 </div>
+                                <label
+                                    class="ba-flex ba-items-center ba-gap-2 ba-text-xs ba-font-semibold"
+                                    style={{ cursor: "pointer", "margin-top": "0.5rem" }}
+                                >
+                                    <input
+                                        id="pw-exclude-ambiguous"
+                                        name="pw-exclude-ambiguous"
+                                        type="checkbox"
+                                        checked={excludeAmbiguous()}
+                                        onChange={(e) => setExcludeAmbiguous(e.currentTarget.checked)}
+                                        class="ba-checkbox ba-checkbox--sm"
+                                    />
+                                    <span>紛らわしい文字を除外 (0 / O / 1 / l / I / |)</span>
+                                </label>
                             </div>
 
                             {/* 3. 生成個数 */}
@@ -276,11 +295,13 @@ export default function PasswordGenerator() {
 
                         {/* 推定強度メーター */}
                         {(() => {
-                            const poolSize = () =>
-                                (useLowercase() ? 26 : 0) +
-                                (useUppercase() ? 26 : 0) +
-                                (useNumbers() ? 10 : 0) +
-                                (useSymbols() ? 26 : 0);
+                            const poolSize = () => {
+                                const lower = useLowercase() ? (excludeAmbiguous() ? 25 : 26) : 0;
+                                const upper = useUppercase() ? (excludeAmbiguous() ? 24 : 26) : 0;
+                                const nums = useNumbers() ? (excludeAmbiguous() ? 8 : 10) : 0;
+                                const syms = useSymbols() ? (excludeAmbiguous() ? 25 : 26) : 0;
+                                return lower + upper + nums + syms;
+                            };
                             const strength = () => computePasswordStrength(length(), poolSize());
                             return (
                                 <div class="ba-stack-1" aria-live="polite">

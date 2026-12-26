@@ -89,4 +89,19 @@ describe("PasswordGenerator", () => {
         fireEvent.click(bulkCopyBtn);
         expect(navigator.clipboard.writeText).toHaveBeenCalled();
     });
+
+    it("紛らわしい文字を除外オプションが有効なとき 0/O/1/l/I/| を含まないこと", async () => {
+        render(() => <PasswordGenerator />);
+        const excludeCheckbox = screen.getByLabelText(/紛らわしい文字を除外/);
+        fireEvent.click(excludeCheckbox);
+
+        const lenInput = screen.getByLabelText("パスワードの文字数（桁数）") as HTMLInputElement;
+        fireEvent.input(lenInput, { target: { value: "60" } });
+
+        fireEvent.click(screen.getByRole("button", { name: "パスワードを自動生成" }));
+        const outputs = await screen.findAllByLabelText(/生成されたパスワード/);
+        for (const el of outputs) {
+            expect((el as HTMLInputElement).value).not.toMatch(/[O0Il1|]/);
+        }
+    });
 });
