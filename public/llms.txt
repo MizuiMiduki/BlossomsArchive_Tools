@@ -68,6 +68,7 @@
 - [フォント見比べ・文字サイズ確認](https://tools.blossomsarchive.com/font-preview/): 游ゴシック・ヒラギノ・メイリオ・明朝・等幅など主要フォントに任意の文章を入力し、太さ・文字サイズ・行間を並べて見比べられる無料ツールです。
 - [コントラスト比・配色アクセシビリティ検証](https://tools.blossomsarchive.com/contrast-checker/): 文字色と背景色のWCAG 2.1コントラスト比（AA/AAA基準）を即座に判定し、基準を満たす色へ1タップで自動補正できる無料Web制作・デザインツールです。
 - [画面ドット抜け・焼き付き確認](https://tools.blossomsarchive.com/screen-test/): モニターやスマホ画面のドット抜け・輝点・黒点・有機ELの焼き付き・色ムラを全画面の単色（赤/緑/青/白/黒/グレー）や階調グラデで確認できる無料ツールです。
+- [キーボード・マウス故障チェッカー](https://tools.blossomsarchive.com/keyboard-mouse-test/): キーボードの反応しないキーやチャタリング（二重入力）、同時押し数（NKRO）、マウスの各ボタン故障・ダブルクリック現象・ホイール逆流・ポーリングレートをブラウザ内で簡単に診断できる無料ツールです。
 - [画像圧縮（容量指定・軽量化）](https://tools.blossomsarchive.com/image-compressor/): 画像を指定したファイルサイズ（KB・MB以下）に自動で圧縮・軽量化できる無料ツールです。WebP・JPEG・PNG対応、複数画像の一括処理やサイズ縮小もブラウザ完結で安全に行えます。
 - [証明写真・履歴書用写真メーカー](https://tools.blossomsarchive.com/id-photo-maker/): スマホやPCの写真から履歴書(30×40mm)・マイナンバー/パスポート(35×45mm)・免許証サイズを自動作成し、コンビニL判プリント用の4枚/6枚レイアウト画像もブラウザ完結で出力できる無料ツールです。
 - [PDF圧縮・軽量化ツール](https://tools.blossomsarchive.com/pdf-compressor/): PDFファイルの容量をブラウザ内で安全に圧縮・軽量化できる無料ツールです。解像度(DPI)や画質プリセット、モノクロ化に対応し、サーバー送信なしでWeb提出・メール添付用にサイズを削減できます。

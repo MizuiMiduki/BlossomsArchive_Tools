@@ -676,6 +676,14 @@ export const routes: Route[] = [
         keywords: ["ドット抜け", "液晶テスト", "焼き付き確認", "モニターチェック"],
     },
     {
+        path: "/keyboard-mouse-test",
+        title: "キーボード・マウス故障チェッカー",
+        description:
+            "キーボードの反応しないキーやチャタリング（二重入力）、同時押し数（NKRO）、マウスの各ボタン故障・ダブルクリック現象・ホイール逆流・ポーリングレートをブラウザ内で簡単に診断できる無料ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["キーボードテスト", "チャタリングチェック", "マウス故障診断", "ダブルクリック現象"],
+    },
+    {
         path: "/image-compressor",
         title: "画像圧縮・容量指定(KB/MB)",
         description:

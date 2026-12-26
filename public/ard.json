@@ -1597,6 +1597,28 @@
       "representativeQueries": [
         "PSDファイルのレイヤーや表情差分を切り替えてPNGやZIPで一括書き出ししたい"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:keyboard-mouse-test",
+      "displayName": "キーボード・マウス故障チェッカー | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/keyboard-mouse-test/",
+      "description": "キーボードの反応しないキーやチャタリング（二重入力）、同時押し数（NKRO）、マウスの各ボタン故障・ダブルクリック現象・ホイール逆流・ポーリングレートをブラウザ内で簡単に診断できる無料ツールです。",
+      "capabilities": [
+        "KeyboardKeyAndChatterDetection",
+        "MouseButtonDoubleClickAndWheelTest",
+        "PollingRateEstimation"
+      ],
+      "tags": [
+        "キーボードテスト",
+        "チャタリングチェック",
+        "マウス故障診断"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-27T00:00:00Z",
+      "representativeQueries": [
+        "キーボードの効かないキーやチャタリング、マウスのダブルクリック故障やサイドボタン反応をブラウザで診断したい"
+      ]
     }
   ]
 }

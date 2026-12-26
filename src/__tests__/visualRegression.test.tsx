@@ -71,6 +71,7 @@ import CompoundCalculator from "../pages/CompoundCalculator";
 import ScreenRecorder from "../pages/ScreenRecorder";
 import ResumeBuilder from "../pages/ResumeBuilder";
 import PsdConverter from "../pages/PsdConverter";
+import KeyboardMouseTest from "../pages/KeyboardMouseTest";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -334,6 +335,11 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/screen-test",
         name: "ScreenTest",
         component: ScreenTest,
+    },
+    {
+        path: "/keyboard-mouse-test",
+        name: "KeyboardMouseTest",
+        component: KeyboardMouseTest,
     },
     {
         path: "/image-compressor",

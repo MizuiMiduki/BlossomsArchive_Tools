@@ -922,7 +922,7 @@ export default function Layout(props: LayoutProps) {
                         <button
                             type="button"
                             class="ba-btn ba-btn--secondary ba-btn--sm"
-                            aria-label={currentUi().searchPlaceholder}
+                            aria-label={`${currentUi().searchPlaceholder} ⌘K`}
                             onClick={() => setIsPaletteOpen(true)}
                         >
                             <ToolIcon name="search" class="ba-icon-xs" />

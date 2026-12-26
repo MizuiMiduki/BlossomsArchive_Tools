@@ -603,6 +603,17 @@ export const TOOL_GUIDES: Record<string, ToolGuideSection> = {
             "Escキーまたは画面クリックでいつでも全画面テストを終了できます。",
         ],
     },
+    "/keyboard-mouse-test": {
+        steps: [
+            "「キーボード診断」または「マウス診断」タブを選びます。",
+            "キーボードはJIS/US配列を選んで各キーを順番に押し、未反応やチャタリング（二重入力）を確認します。",
+            "マウスはテスト枠内で左・中・右・戻る・進むボタンのクリック、ホイール上下、マウス移動を試します。",
+        ],
+        tips: [
+            "チャタリング判定のしきい値（デフォルト80ms）は詳細設定から20〜200msで調整できます。",
+            "SpaceやTabキーでページがスクロールしないよう「ショートカット動作を抑止」をオンにするのがおすすめです。",
+        ],
+    },
 };
 
 export function getToolGuide(pathname: string): ToolGuideSection | null {

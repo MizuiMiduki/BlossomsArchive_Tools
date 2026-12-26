@@ -37,6 +37,7 @@ export type ToolIconName =
     | "download"
     | "file"
     | "monitor"
+    | "keyboard"
     | "sitemap";
 
 export interface ToolIconProps {
@@ -264,6 +265,18 @@ export default function ToolIcon(props: ToolIconProps) {
                     <rect x="2" y="3" width="20" height="14" rx="2" />
                     <line x1="8" y1="21" x2="16" y2="21" />
                     <line x1="12" y1="17" x2="12" y2="21" />
+                </Match>
+                <Match when={props.name === "keyboard"}>
+                    <rect x="2" y="5" width="20" height="14" rx="2" />
+                    <line x1="6" y1="9" x2="6.01" y2="9" />
+                    <line x1="10" y1="9" x2="10.01" y2="9" />
+                    <line x1="14" y1="9" x2="14.01" y2="9" />
+                    <line x1="18" y1="9" x2="18.01" y2="9" />
+                    <line x1="6" y1="12.5" x2="6.01" y2="12.5" />
+                    <line x1="10" y1="12.5" x2="10.01" y2="12.5" />
+                    <line x1="14" y1="12.5" x2="14.01" y2="12.5" />
+                    <line x1="18" y1="12.5" x2="18.01" y2="12.5" />
+                    <line x1="8" y1="16" x2="16" y2="16" />
                 </Match>
                 <Match when={props.name === "sitemap"}>
                     <rect x="9" y="2" width="6" height="4" rx="1" />

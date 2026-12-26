@@ -305,6 +305,18 @@ export const TOOL_FAQS: Record<string, ReadonlyArray<ToolFaqItem>> = {
                 "はい。安全な評価ロジックを採用しており、フラグ（g / i / m 等）の切り替えやエラー表示もブラウザ内で安全に動作します。",
         },
     ],
+    "/keyboard-mouse-test": [
+        {
+            question: "チャタリング（二重入力・ダブルクリック現象）も検出できますか？",
+            answer:
+                "はい。同一キーやマウスボタンが短い間隔（初期設定80ms未満、20〜200msで調整可）で連続反応した際に警告表示し、発生回数と最短間隔を記録します。",
+        },
+        {
+            question: "マウスのサイドボタン（戻る・進む）やホイールの故障も確認できますか？",
+            answer:
+                "はい。テスト枠内では戻る/進む/右クリックのブラウザ標準動作を抑止し、各ボタンの反応・ホイール上下・逆流（チャタリング）・推定ポーリングレート(Hz)を診断できます。",
+        },
+    ],
 };
 
 export function getToolFaqs(path: string): ReadonlyArray<ToolFaqItem> {

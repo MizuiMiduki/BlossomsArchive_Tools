@@ -2488,6 +2488,44 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["битые пиксели", "тест монитора", "проверка экрана"],
         },
     },
+    "/keyboard-mouse-test": {
+        ja: {
+            title: "キーボード・マウス故障チェッカー",
+            description:
+                "キーボードの反応しないキーやチャタリング（二重入力）、同時押し数（NKRO）、マウスの各ボタン故障・ダブルクリック現象・ホイール逆流・ポーリングレートをブラウザ内で簡単に診断できる無料ツールです。",
+            keywords: ["キーボードテスト", "チャタリングチェック", "マウス故障診断"],
+        },
+        en: {
+            title: "Keyboard & Mouse Tester",
+            description:
+                "Test keyboard keys, chatter (double typing), NKRO rollover, mouse buttons, double-click faults, scroll wheel jitter, and polling rate locally.",
+            keywords: ["keyboard test", "mouse chatter test", "double click test"],
+        },
+        ko: {
+            title: "키보드·마우스 고장 테스터",
+            description:
+                "키보드 입력 불량, 채터링(이중 입력), 동시 입력(NKRO), 마우스 버튼·더블클릭 오류, 휠 역류 및 폴링레이트를 브라우저에서 바로 진단하는 무료 도구입니다.",
+            keywords: ["키보드 테스트", "마우스 채터링", "더블클릭 테스트"],
+        },
+        "zh-hans": {
+            title: "键盘与鼠标故障检测工具",
+            description:
+                "在浏览器中快速检测键盘失灵按键、按键连击（双击抖动）、全键无冲、鼠标各按键、双击故障、滚轮回滚及回报率（Hz）。",
+            keywords: ["键盘测试", "鼠标双击测试", "滚轮检测"],
+        },
+        "zh-hant": {
+            title: "鍵盤與滑鼠故障檢測工具",
+            description:
+                "在瀏覽器中快速檢測鍵盤失靈按鍵、按鍵連擊（雙擊抖動）、全鍵無衝、滑鼠各按鍵、雙擊故障、滾輪回滾及回報率（Hz）。",
+            keywords: ["鍵盤測試", "滑鼠雙擊測試", "滾輪檢測"],
+        },
+        ru: {
+            title: "Тест клавиатуры и мыши",
+            description:
+                "Проверьте работу клавиш клавиатуры, дребезг (дабл-клик), NKRO, кнопки мыши (включая боковые), прокрутку колеса и частоту опроса в браузере.",
+            keywords: ["тест клавиатуры", "тест мыши", "дабл-клик тест"],
+        },
+    },
     "/image-compressor": {
         ja: {
             title: "画像圧縮・容量指定(KB/MB)",

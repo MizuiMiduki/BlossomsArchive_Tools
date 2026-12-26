@@ -100,9 +100,9 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
                 <div style={{ "margin-top": "1.5rem" }}>{props.extra}</div>
             </Show>
 
-            <div aria-label="広告" style={{ "margin-top": "1.5rem" }}>
+            <aside aria-label="広告" style={{ "margin-top": "1.5rem" }}>
                 <AdSense />
-            </div>
+            </aside>
 
             <Show when={relatedTools().length > 0}>
                 <section
