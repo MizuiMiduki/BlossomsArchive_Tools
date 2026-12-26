@@ -161,9 +161,7 @@ export default function PasswordGenerator() {
 
                             {/* 2. 使用する文字種 */}
                             <div class="ba-field">
-                                <label class="ba-label">
-                                    <span>使用する文字の種類</span>
-                                </label>
+                                <span class="ba-label">使用する文字の種類</span>
                                 <div style={{ display: "grid", "grid-template-columns": "repeat(2, minmax(0, 1fr))", gap: "0.75rem" }}>
                                     <label
                                         class="ba-flex ba-items-center ba-gap-3"
