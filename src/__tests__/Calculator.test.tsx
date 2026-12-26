@@ -93,6 +93,20 @@ describe("Calculator", () => {
         expect(display.value).toBe("0");
     });
 
+    it("コピーボタンで計算結果をクリップボードにコピーできること", async () => {
+        const writeText = vi.fn().mockResolvedValue(undefined);
+        Object.assign(navigator, { clipboard: { writeText } });
+
+        render(() => <Calculator />);
+        fireEvent.click(screen.getByRole("button", { name: "6" }));
+        fireEvent.click(screen.getByRole("button", { name: "×" }));
+        fireEvent.click(screen.getByRole("button", { name: "7" }));
+        fireEvent.click(screen.getByRole("button", { name: "=" }));
+        await fireEvent.click(screen.getByRole("button", { name: "計算結果をコピー" }));
+
+        expect(writeText).toHaveBeenCalledWith("42");
+    });
+
     it("計算結果が履歴に追加され、履歴クリックで値を再読込できること", () => {
         render(() => <Calculator />);
         const display = screen.getByRole("textbox") as HTMLInputElement;

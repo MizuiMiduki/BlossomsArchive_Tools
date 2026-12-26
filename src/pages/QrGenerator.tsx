@@ -5,6 +5,7 @@ import ToolIcon from "../components/ToolIcon";
 import { animatePop, delayedCall, playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
 import { resolveQrPresetFromSearch } from "../utils/toolPresets";
+import { trackEvent } from "../utils/analytics";
 
 // ボタンオプション用の型を定義して TypeScript に型を教えます
 interface FormatOption {
@@ -183,6 +184,11 @@ export default function QrGenerator() {
         link.style.display = "none";
         document.body.appendChild(link);
         link.click();
+        trackEvent("tool_download", {
+            tool: "/qr_code",
+            format: fileFormat(),
+            mode: mode(),
+        });
         delayedCall(1, () => link.remove());
         if (revokeUrl) {
             const urlToRevoke = revokeUrl;

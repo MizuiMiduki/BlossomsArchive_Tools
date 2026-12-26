@@ -105,6 +105,8 @@ export default function Calculator() {
     const [display, setDisplay] = createSignal("0");
     const [history, setHistory] = createSignal<string[]>([]);
     const [isScientific, setIsScientific] = createSignal(false);
+    const [copiedDisplay, setCopiedDisplay] = createSignal(false);
+    let copyTimer: ReturnType<typeof setTimeout> | undefined;
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef);
@@ -260,6 +262,21 @@ export default function Calculator() {
         }
     };
 
+    const copyDisplay = async () => {
+        const val = display();
+        if (!val || val === "Error") return;
+        try {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(val);
+            }
+            setCopiedDisplay(true);
+            if (copyTimer) clearTimeout(copyTimer);
+            copyTimer = setTimeout(() => setCopiedDisplay(false), 1600);
+        } catch {
+            // Clipboard API not available
+        }
+    };
+
     const loadFromHistory = (item: string) => {
         const value = item.split(" = ")[0];
         setDisplay(value);
@@ -354,18 +371,28 @@ export default function Calculator() {
                     style={{ flex: "3 1 22rem", "max-width": "36rem", margin: "0 auto" }}
                 >
                     {/* モード切替とディスプレイ */}
-                    <div class="ba-flex ba-items-center ba-justify-between">
+                    <div class="ba-flex ba-items-center ba-justify-between" style={{ gap: "0.5rem" }}>
                         <span class="ba-text-xs ba-font-bold ba-text-muted">
                             {isScientific() ? "関数電卓モード" : "基本電卓モード"}
                         </span>
-                        <button
-                            type="button"
-                            onClick={() => setIsScientific(!isScientific())}
-                            class={`ba-btn ba-btn--xs ba-btn--pill ${isScientific() ? "ba-btn--primary" : "ba-btn--outline"}`}
-                            aria-label={isScientific() ? "基本モードへ切替" : "関数モードへ切替"}
-                        >
-                            {isScientific() ? "基本モード" : "関数電卓"}
-                        </button>
+                        <div class="ba-flex ba-items-center" style={{ gap: "0.35rem" }}>
+                            <button
+                                type="button"
+                                onClick={() => void copyDisplay()}
+                                class="ba-btn ba-btn--xs ba-btn--ghost"
+                                aria-label="計算結果をコピー"
+                            >
+                                {copiedDisplay() ? "コピー済" : "コピー"}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setIsScientific(!isScientific())}
+                                class={`ba-btn ba-btn--xs ba-btn--pill ${isScientific() ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                aria-label={isScientific() ? "基本モードへ切替" : "関数モードへ切替"}
+                            >
+                                {isScientific() ? "基本モード" : "関数電卓"}
+                            </button>
+                        </div>
                     </div>
 
                     <input
