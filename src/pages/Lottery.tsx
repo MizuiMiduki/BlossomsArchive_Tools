@@ -1180,8 +1180,8 @@ export default function Lottery() {
                         </h2>
                         <div class="ba-stack-3 ba-text-xs ba-text-muted" style={{ "line-height": 1.65 }}>
                             <p style={{ margin: 0 }}>
-                                本システムは、JavaScriptの一般的な `Math.random()` ではなく、Web Cryptography API に準拠した{" "}
-                                <strong>`window.crypto.getRandomValues`</strong>{" "}
+                                本システムは、JavaScriptの一般的な <code>Math.random()</code> ではなく、Web Cryptography API に準拠した{" "}
+                                <strong><code>window.crypto.getRandomValues</code></strong>{" "}
                                 から高精度なシードを生成してランダム抽選を行っています。
                             </p>
                             <p style={{ margin: 0 }}>
@@ -1214,7 +1214,7 @@ export default function Lottery() {
                         <details class="ba-accordion">
                             <summary>Q. Math.randomとCrypto APIの乱数はどう違いますか？</summary>
                             <div class="ba-accordion-body">
-                                標準の `Math.random()` はブラウザエンジンごとの実装（V8の場合はxorshift128+等）に依存し、暗号的に安全ではない擬似乱数を生成するため、一部のゲーム等で偏りが生じる懸念があります。`window.crypto.getRandomValues` は OS レベルの環境ノイズをソースにした暗号学的疑似乱数生成器（CSPRNG）であり、偏りやパターンの偏向が極限まで抑えられています。
+                                標準の <code>Math.random()</code> はブラウザエンジンごとの実装（V8の場合はxorshift128+等）に依存し、暗号的に安全ではない擬似乱数を生成するため、一部のゲーム等で偏りが生じる懸念があります。<code>window.crypto.getRandomValues</code> は OS レベルの環境ノイズをソースにした暗号学的疑似乱数生成器（CSPRNG）であり、偏りやパターンの偏向が極限まで抑えられています。
                             </div>
                         </details>
 
@@ -1228,7 +1228,7 @@ export default function Lottery() {
                         <details class="ba-accordion">
                             <summary>Q. 当選済みデータの除外アルゴリズムについて</summary>
                             <div class="ba-accordion-body">
-                                「一度引いたものは消す」を有効にすると、抽出処理の終了後、入力した元の配列データから該当するインデックスを自動で `splice` して削除し、テキストエリアの値を書き換える同期処理を行います。
+                                「一度引いたものは消す」を有効にすると、抽出処理の終了後、入力した元の配列データから該当するインデックスを自動で <code>splice</code> して削除し、テキストエリアの値を書き換える同期処理を行います。
                             </div>
                         </details>
                     </div>

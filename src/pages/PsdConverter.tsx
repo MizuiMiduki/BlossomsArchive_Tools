@@ -330,7 +330,7 @@ export default function PsdConverter() {
                             <Show
                                 when={psdWidth() > 0}
                                 fallback={
-                                    <span class="ba-text-sm ba-text-muted">
+                                    <span class="ba-text-sm ba-text-muted" style={{ "text-align": "center" }}>
                                         PSDファイルを読み込むとここにプレビューが表示されます
                                     </span>
                                 }

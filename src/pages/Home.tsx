@@ -256,7 +256,7 @@ export default function Home() {
             </Show>
 
             {/* カテゴリ切り替えフィルター */}
-            <div class="ba-flex ba-items-center ba-gap-2 ba-scroll-x">
+            <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
                 <button
                     type="button"
                     role="switch"
@@ -269,7 +269,7 @@ export default function Home() {
                     <span>★ {ui().favorites}</span>
                     <span class="ba-text-xs ba-opacity-75">({getFavorites().length})</span>
                 </button>
-                <div class="ba-flex ba-items-center ba-gap-2" role="tablist" aria-label="ツールカテゴリ">
+                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2" role="tablist" aria-label="ツールカテゴリ">
                     <For each={CATEGORIES}>
                     {(cat) => {
                         const isSelected = () => selectedCategory() === cat.id;
@@ -359,7 +359,13 @@ export default function Home() {
 
             {/* ツール一覧グリッド */}
             <Show when={filteredRoutes().length > 0}>
-                <div class="ba-grid-3">
+                <div
+                    class="ba-grid-3"
+                    style={{
+                        "grid-template-columns": "repeat(auto-fill, minmax(min(100%, 290px), 1fr))",
+                        gap: "0.875rem",
+                    }}
+                >
                     <For each={visibleGridItems()}>
                         {(item) => (
                             <Show
@@ -437,7 +443,7 @@ export default function Home() {
                                             <div class="ba-flex ba-items-center ba-gap-1 ba-shrink-0">
                                                 <button
                                                     type="button"
-                                                    class="ba-btn ba-btn--ghost ba-btn--xs ba-btn--square ba-shrink-0"
+                                                    class="ba-btn ba-btn--ghost ba-btn--sm ba-btn--square ba-shrink-0"
                                                     style={{ color: isFav() ? "#f59e0b" : "var(--ba-text-subtle)", position: "relative", "z-index": 2 }}
                                                     onClick={() => toggleFavorite(route.path)}
                                                     aria-label={
