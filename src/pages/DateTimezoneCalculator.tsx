@@ -105,6 +105,7 @@ export default function DateTimezoneCalculator() {
     const diffResult = createMemo(() => calculateDateDiff(startDate(), endDate()));
     const offsetResult = createMemo(() => addDateOffset(startDate(), offsetAmount(), offsetUnit()));
     const timezoneList = createMemo(() => {
+        if (mode() !== "timezone") return [];
         const parsed = Date.parse(dateTimeLocal());
         return convertEpochToTimezones(
             Number.isFinite(parsed) ? parsed : Date.now(),
@@ -115,7 +116,7 @@ export default function DateTimezoneCalculator() {
         () => timezoneList().find((t) => t.id === selectedTzId()) ?? timezoneList()[0] ?? null,
     );
     const citySearchCandidates = createMemo(() =>
-        searchTimezoneCities(citySearchQuery(), activeCityIds(), 60),
+        mode() !== "timezone" ? [] : searchTimezoneCities(citySearchQuery(), activeCityIds(), 60),
     );
 
     const addCity = (id: string) => {

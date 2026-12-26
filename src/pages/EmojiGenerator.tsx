@@ -208,8 +208,15 @@ export default function EmojiGenerator() {
         }
     };
 
+    let initialRenderTimer: ReturnType<typeof setTimeout> | undefined;
+    let hasCompletedInitialRender = false;
+
     onSettled(() => {
         return () => {
+            if (initialRenderTimer) {
+                clearTimeout(initialRenderTimer);
+                initialRenderTimer = undefined;
+            }
             if (rafId) {
                 window.cancelAnimationFrame(rafId);
                 rafId = 0;
@@ -228,14 +235,27 @@ export default function EmojiGenerator() {
                 window.cancelAnimationFrame(rafId);
                 rafId = 0;
             }
+            if (initialRenderTimer) {
+                clearTimeout(initialRenderTimer);
+                initialRenderTimer = undefined;
+            }
             const img = ver > 0 ? loadedImageEl : null;
             if (cfg.animation === "none") {
+                if (!hasCompletedInitialRender) {
+                    hasCompletedInitialRender = true;
+                    initialRenderTimer = setTimeout(() => {
+                        initialRenderTimer = undefined;
+                        renderAllPreviewCanvases(cfg, img, 0);
+                    }, 500);
+                    return;
+                }
                 rafId = window.requestAnimationFrame(() => {
                     rafId = 0;
                     renderAllPreviewCanvases(cfg, img, 0);
                 });
                 return;
             }
+            hasCompletedInitialRender = true;
             const start = performance.now();
             const speed = clampFiniteNumber(cfg.animationSpeed, 0.4, 3, 1);
             const cycleMs = 1000 / speed;
