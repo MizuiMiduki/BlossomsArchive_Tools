@@ -915,10 +915,11 @@ export default function Layout(props: LayoutProps) {
                         <button
                             type="button"
                             class="ba-btn ba-btn--secondary ba-btn--sm"
+                            aria-label={currentUi().searchPlaceholder}
                             onClick={() => setIsPaletteOpen(true)}
                         >
                             <ToolIcon name="search" class="ba-icon-xs" />
-                            <span class="ba-text-xs">{currentUi().searchPlaceholder}</span>
+                            <span class="ba-text-xs ba-hidden-mobile">{currentUi().searchPlaceholder}</span>
                             <kbd class="ba-kbd ba-hidden-mobile">⌘K</kbd>
                         </button>
                         <LanguageSwitcher />
@@ -951,35 +952,6 @@ export default function Layout(props: LayoutProps) {
                     </div>
                 </main>
             </div>
-
-            {/* スマホアプリ風ボトム操作バー (モバイルのみ表示) */}
-            <Show when={!isMizunaEmbed() && !isObsMode()}>
-                <div class="ba-app-bottom-nav" role="toolbar" aria-label="アプリ操作バー">
-                    <a
-                        href={getLocalizedRouteHref("/") === "/" ? "/" : `${getLocalizedRouteHref("/")}/`}
-                        class="ba-app-bottom-item"
-                    >
-                        <ToolIcon name="grid" class="ba-icon-sm" />
-                        <span>{currentUi().home}</span>
-                    </a>
-                    <button
-                        type="button"
-                        class="ba-app-bottom-item"
-                        onClick={() => setIsPaletteOpen(true)}
-                    >
-                        <ToolIcon name="search" class="ba-icon-sm" />
-                        <span>探す</span>
-                    </button>
-                    <button
-                        type="button"
-                        class="ba-app-bottom-item"
-                        onClick={() => setIsMenuOpen(true)}
-                    >
-                        <ToolIcon name="layers" class="ba-icon-sm" />
-                        <span>一覧</span>
-                    </button>
-                </div>
-            </Show>
 
             {/* クイック検索コマンドパレット（開くまでチャンクを遅延ロードして初回JSを軽量化） */}
             <Show when={!isMizunaEmbed() && isPaletteOpen()}>

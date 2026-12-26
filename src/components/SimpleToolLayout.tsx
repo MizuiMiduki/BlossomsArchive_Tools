@@ -40,11 +40,14 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
     });
     return (
         <div ref={props.containerRef} class="ba-page-container">
-            <header class="ba-page-header">
-                <h1 class="ba-page-title">
+            <header class="ba-page-header" style={{ "margin-bottom": "0.75rem" }}>
+                <h1 class="ba-page-title" style={{ "font-size": "1.35rem", "line-height": "1.3" }}>
                     <BudouX text={props.title} />
                 </h1>
-                <p class="ba-page-description">
+                <p
+                    class="ba-page-description"
+                    style={{ "font-size": "0.8125rem", "line-height": "1.45", "margin-top": "0.2rem" }}
+                >
                     <BudouX text={props.description} />
                 </p>
             </header>
@@ -57,7 +60,7 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
                     "align-items": "flex-start",
                 }}
             >
-                <div class="lg:sticky lg:top-4" style={{ flex: "1 1 320px", "min-width": "0" }}>
+                <div class="ba-sticky-desktop" style={{ flex: "1 1 320px", "min-width": "0" }}>
                     {props.preview}
                 </div>
                 <div style={{ flex: "1.4 1 380px", "min-width": "0" }}>
@@ -88,17 +91,17 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
                 <div style={{ "margin-top": "1.5rem" }}>{props.extra}</div>
             </Show>
 
-            <div class="mt-8">
+            <div style={{ "margin-top": "1.5rem" }}>
                 <AdSense />
             </div>
 
             <Show when={relatedTools().length > 0}>
                 <section
                     aria-label="関連ツール"
-                    style={{ "margin-top": "2rem", display: "flex", "flex-direction": "column", gap: "0.75rem" }}
+                    style={{ "margin-top": "1.5rem", display: "flex", "flex-direction": "column", gap: "0.75rem" }}
                 >
-                    <h2 class="ba-text-base ba-font-semibold">あわせて使える関連ツール</h2>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <h2 class="ba-text-base ba-font-semibold" style={{ margin: 0 }}>あわせて使える関連ツール</h2>
+                    <div class="ba-grid-4">
                         <For each={relatedTools()}>
                             {(tool) => (
                                 <a
@@ -112,9 +115,9 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
                                         "text-decoration": "none",
                                     }}
                                 >
-                                    <span class="text-sm font-bold">{tool.title}</span>
+                                    <span class="ba-text-sm ba-font-bold">{tool.title}</span>
                                     <span
-                                        class="text-xs"
+                                        class="ba-text-xs"
                                         style={{
                                             color: "var(--ba-text-muted)",
                                             display: "-webkit-box",
@@ -133,13 +136,12 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
             </Show>
 
             <section
-                class="ba-card"
                 aria-label="よくある質問"
-                style={{ "margin-top": "1.5rem" }}
+                style={{ "margin-top": "1.25rem" }}
             >
-                <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "0.75rem" }}>
-                    <h2 class="ba-text-base ba-font-semibold">よくある質問（FAQ）</h2>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <details class="ba-details">
+                    <summary>よくある質問（FAQ）</summary>
+                    <div class="ba-grid-3" style={{ "margin-top": "0.75rem" }}>
                         <For each={faqs()}>
                             {(faq) => (
                                 <div
@@ -150,15 +152,15 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
                                         border: "1px solid var(--ba-border)",
                                     }}
                                 >
-                                    <div class="text-xs font-bold mb-1">{faq.question}</div>
-                                    <p class="text-xs" style={{ color: "var(--ba-text-muted)" }}>
+                                    <div class="ba-text-xs ba-font-bold" style={{ "margin-bottom": "0.25rem" }}>{faq.question}</div>
+                                    <p class="ba-text-xs" style={{ color: "var(--ba-text-muted)", margin: 0 }}>
                                         {faq.answer}
                                     </p>
                                 </div>
                             )}
                         </For>
                     </div>
-                </div>
+                </details>
             </section>
         </div>
     );
@@ -184,7 +186,7 @@ export function SnsShareIconBar(props: SnsShareIconBarProps) {
                 gap: "0.5rem",
             }}
         >
-            <span class="text-xs font-semibold">{props.label ?? "シェア"}</span>
+            <span class="ba-text-xs ba-font-semibold">{props.label ?? "シェア"}</span>
             <div style={{ display: "flex", "flex-wrap": "wrap", "align-items": "center", gap: "0.375rem" }}>
                 <For each={props.links}>
                     {(link) => (

@@ -394,62 +394,91 @@ export default function Home() {
                                     const localizedHref = () => getPathWithLocale(route.path, currentLocale());
 
                                     return (
-                                        <div class="ba-card ba-tool-card" style={{ position: "relative" }}>
-                                            <div>
-                                                <div class="ba-flex ba-items-start ba-justify-between ba-gap-2" style={{ "margin-bottom": "0.75rem" }}>
-                                                    <div class="ba-flex ba-items-center ba-gap-3 ba-min-w-0">
-                                                        <span class="ba-icon-box" aria-hidden="true">
-                                                            <ToolIcon name={getToolIcon(route.path)} class="ba-icon-md" />
-                                                        </span>
-                                                        <div class="ba-min-w-0">
-                                                            <h2 class="ba-section-title ba-truncate" style={{ "font-size": "1.05rem" }}>
-                                                                {meta().title}
-                                                            </h2>
-                                                            <span
-                                                                class={catInfo().badgeClass}
-                                                                style={{ "margin-top": "0.2rem" }}
-                                                            >
-                                                                {getLocalizedCategoryName(catInfo().id)}
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                    <button
-                                                        type="button"
-                                                        class="ba-btn ba-btn--ghost ba-btn--xs ba-btn--square ba-shrink-0"
-                                                        style={{ color: isFav() ? "#f59e0b" : "var(--ba-text-subtle)", position: "relative", "z-index": 2 }}
-                                                        onClick={() => toggleFavorite(route.path)}
-                                                        aria-label={
-                                                            isFav()
-                                                                ? `${meta().title} - ${ui().unpinTool}`
-                                                                : `${meta().title} - ${ui().pinTool}`
-                                                        }
+                                        <div
+                                            class="ba-card ba-tool-card"
+                                            style={{
+                                                position: "relative",
+                                                padding: "0.875rem 1rem",
+                                                display: "flex",
+                                                "flex-direction": "row",
+                                                "align-items": "center",
+                                                "justify-content": "space-between",
+                                                gap: "0.75rem",
+                                            }}
+                                        >
+                                            <div class="ba-flex ba-items-center ba-gap-3 ba-min-w-0 ba-flex-1">
+                                                <span
+                                                    class="ba-icon-box"
+                                                    aria-hidden="true"
+                                                    style={{
+                                                        width: "2.75rem",
+                                                        height: "2.75rem",
+                                                        "border-radius": "0.75rem",
+                                                    }}
+                                                >
+                                                    <ToolIcon name={getToolIcon(route.path)} class="ba-icon-md" />
+                                                </span>
+                                                <div class="ba-min-w-0 ba-flex-1">
+                                                    <h2
+                                                        class="ba-section-title ba-truncate"
+                                                        style={{ "font-size": "0.95rem", "line-height": "1.35" }}
                                                     >
-                                                        <svg
-                                                            xmlns="http://www.w3.org/2000/svg"
-                                                            viewBox="0 0 24 24"
-                                                            class="ba-icon-sm"
-                                                            fill={isFav() ? "currentColor" : "none"}
-                                                            stroke="currentColor"
-                                                            stroke-width="2"
-                                                            aria-hidden="true"
-                                                        >
-                                                            <path
-                                                                stroke-linecap="round"
-                                                                stroke-linejoin="round"
-                                                                d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z"
-                                                            />
-                                                        </svg>
-                                                    </button>
+                                                        {meta().title}
+                                                    </h2>
+                                                    <span
+                                                        class={catInfo().badgeClass}
+                                                        style={{ "margin-top": "0.25rem", "font-size": "0.6875rem" }}
+                                                    >
+                                                        {getLocalizedCategoryName(catInfo().id)}
+                                                    </span>
                                                 </div>
                                             </div>
 
-                                            <div class="ba-flex ba-justify-end" style={{ "margin-top": "0.25rem" }}>
+                                            <div class="ba-flex ba-items-center ba-gap-1 ba-shrink-0">
+                                                <button
+                                                    type="button"
+                                                    class="ba-btn ba-btn--ghost ba-btn--xs ba-btn--square ba-shrink-0"
+                                                    style={{ color: isFav() ? "#f59e0b" : "var(--ba-text-subtle)", position: "relative", "z-index": 2 }}
+                                                    onClick={() => toggleFavorite(route.path)}
+                                                    aria-label={
+                                                        isFav()
+                                                            ? `${meta().title} - ${ui().unpinTool}`
+                                                            : `${meta().title} - ${ui().pinTool}`
+                                                    }
+                                                >
+                                                    <svg
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                        viewBox="0 0 24 24"
+                                                        class="ba-icon-sm"
+                                                        fill={isFav() ? "currentColor" : "none"}
+                                                        stroke="currentColor"
+                                                        stroke-width="2"
+                                                        aria-hidden="true"
+                                                    >
+                                                        <path
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                            d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z"
+                                                        />
+                                                    </svg>
+                                                </button>
                                                 <a
                                                     href={localizedHref()}
-                                                    class="ba-btn ba-btn--primary ba-btn--sm ba-card-stretched"
+                                                    class="ba-btn ba-btn--ghost ba-btn--xs ba-btn--square ba-card-stretched"
                                                     aria-label={`${meta().title} - ${ui().tryTool}`}
+                                                    style={{ color: "var(--ba-text-muted)" }}
                                                 >
-                                                    {ui().tryTool}
+                                                    <svg
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                        viewBox="0 0 24 24"
+                                                        class="ba-icon-sm"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        stroke-width="2"
+                                                        aria-hidden="true"
+                                                    >
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                                                    </svg>
                                                 </a>
                                             </div>
                                         </div>
