@@ -401,10 +401,10 @@ export default function QrGenerator() {
                                 />
                                 <button
                                     type="button"
-                                    class="ba-btn ba-btn--xs ba-btn--outline"
+                                    class="ba-btn ba-btn--sm ba-btn--secondary"
                                     onClick={() => logoInputRef?.click()}
                                 >
-                                    {logoDataUrl() ? "中央ロゴ画像を変更" : "中央ロゴ画像を埋め込む (任意)"}
+                                    {logoDataUrl() ? "中央ロゴ画像を変更" : "中央ロゴ画像を選択 (任意)"}
                                 </button>
                                 <Show when={logoDataUrl()}>
                                     <button

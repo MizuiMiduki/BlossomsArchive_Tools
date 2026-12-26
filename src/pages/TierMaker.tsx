@@ -575,7 +575,7 @@ export default function TierMaker() {
                                             class="ba-w-full ba-font-black ba-text-center ba-text-lg"
                                             style={{
                                                 background: "transparent",
-                                                border: "none",
+                                                border: "1.5px solid rgba(255,255,255,0.85)",
                                                 "border-bottom": "1px solid transparent",
                                                 outline: "none",
                                                 padding: "0 0.25rem",
@@ -619,7 +619,7 @@ export default function TierMaker() {
                                                 height: "1.5rem",
                                                 "border-radius": "0.25rem",
                                                 cursor: "pointer",
-                                                border: "none",
+                                                border: "1.5px solid rgba(255,255,255,0.85)",
                                                 padding: 0,
                                                 background: "transparent",
                                             }}
@@ -729,9 +729,9 @@ export default function TierMaker() {
                                                                 "box-shadow": "var(--ba-shadow-sm)",
                                                                 "background-color": item.subTier === "plus" ? "var(--ba-success)" : "var(--ba-warning)",
                                                                 color: item.subTier === "plus" ? "var(--ba-success-fg)" : "var(--ba-warning-fg)",
-                                                                right: "-0.5rem",
-                                                                top: item.subTier === "plus" ? "-0.5rem" : undefined,
-                                                                bottom: item.subTier === "minus" ? "-0.5rem" : undefined,
+                                                                right: "0.2rem",
+                                                                top: item.subTier === "plus" ? "0.2rem" : undefined,
+                                                                bottom: item.subTier === "minus" ? "0.2rem" : undefined,
                                                             }}
                                                         >
                                                             {subInfo.badgeText}
@@ -971,7 +971,7 @@ export default function TierMaker() {
                                                 width: "1.1rem",
                                                 height: "1.1rem",
                                                 "border-radius": "9999px",
-                                                border: "none",
+                                                border: "1.5px solid rgba(255,255,255,0.85)",
                                                 "background-color": "var(--ba-danger)",
                                                 color: "var(--ba-danger-fg)",
                                                 "font-size": "0.625rem",

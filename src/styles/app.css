@@ -945,6 +945,8 @@ html[data-theme="dark"] .ba-lang-menu {
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
 }
 
+.ba-card-stretched { position: static !important; transform: none !important; }
+.ba-card-stretched:active:not(:disabled) { transform: none !important; }
 .ba-card-stretched::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 
 /* Moved from critical.css (non-blocking) */
@@ -984,6 +986,6 @@ input[type="file"]::file-selector-button:hover {
 }
 .ba-btn:active:not(:disabled) { transform: scale(0.97); }
 .ba-btn:focus-visible, .ba-nav-link:focus-visible { outline: 2px solid var(--ba-primary); outline-offset: 2px; }
-.ba-tool-card { transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease; }
-.ba-tool-card:hover { border-color: var(--ba-primary); box-shadow: var(--ba-shadow-sm); transform: translateY(-1px); }
+.ba-tool-card { transition: border-color 0.16s ease, box-shadow 0.16s ease; }
+.ba-tool-card:hover { border-color: var(--ba-primary); box-shadow: var(--ba-shadow-sm); }
 .ba-grid-pills-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }

@@ -204,7 +204,7 @@ export default function JsonFormatter() {
                         </button>
                         <button
                             type="button"
-                            class="ba-btn ba-btn--xs ba-btn--danger"
+                            class={`ba-btn ba-btn--xs ${rawJson() ? "ba-btn--danger" : "ba-btn--outline"}`}
                             onClick={() => setRawJson("")}
                             disabled={!rawJson()}
                         >

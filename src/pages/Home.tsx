@@ -413,6 +413,7 @@ export default function Home() {
                                                 "align-items": "center",
                                                 "justify-content": "space-between",
                                                 gap: "0.75rem",
+                                                cursor: "pointer",
                                             }}
                                         >
                                             <div class="ba-flex ba-items-center ba-gap-3 ba-min-w-0 ba-flex-1">
