@@ -111,19 +111,49 @@ export default function Calculator() {
     });
 
     const standardButtons = [
-        "7", "8", "9", "÷",
-        "4", "5", "6", "×",
-        "1", "2", "3", "-",
-        "0", ".", "=", "+",
+        "AC", "( )", "%", "÷",
+        "7", "8", "9", "×",
+        "4", "5", "6", "-",
+        "1", "2", "3", "+",
+        "0", ".", "⌫", "=",
     ];
 
     const scientificButtons = [
         "(", ")", "√", "x²", "±", "%",
     ];
 
+    const appendSmartParen = () => {
+        setDisplay((prev) => {
+            if (prev === "0" || prev === "Error") return "(";
+            const openCount = (prev.match(/\(/g) ?? []).length;
+            const closeCount = (prev.match(/\)/g) ?? []).length;
+            const last = prev[prev.length - 1] ?? "";
+            const isAfterOpOrOpen = ["+", "-", "×", "÷", "("].includes(last);
+            if (openCount > closeCount && !isAfterOpOrOpen) {
+                return `${prev})`;
+            }
+            return `${prev}(`;
+        });
+    };
+
+    const backspace = () => {
+        setDisplay((prev) => {
+            if (prev === "Error" || prev.length <= 1) return "0";
+            return prev.slice(0, -1);
+        });
+    };
+
     const handleButtonClick = (btn: string, targetEl: HTMLElement) => {
         animatePop(targetEl, 0.9, 0.15);
-        if (btn === "=") {
+        if (btn === "AC") {
+            clear();
+        } else if (btn === "⌫") {
+            backspace();
+        } else if (btn === "( )") {
+            appendSmartParen();
+        } else if (btn === "%") {
+            handleScientificOp("%", targetEl);
+        } else if (btn === "=") {
             calculate();
         } else {
             append(btn);
@@ -202,23 +232,41 @@ export default function Calculator() {
 
     const getButtonClass = (btn: string) => {
         if (btn === "=") return "ba-btn ba-btn--primary ba-w-full";
+        if (btn === "AC") return "ba-btn ba-btn--secondary ba-w-full";
         return "ba-btn ba-w-full";
     };
 
+    const getButtonLabel = (btn: string) => {
+        if (btn === "AC") return "クリア";
+        if (btn === "⌫") return "1文字削除";
+        if (btn === "( )") return "括弧";
+        return btn;
+    };
+
     const getButtonStyle = (btn: string) => {
-        if (["÷", "×", "-", "+"].includes(btn)) {
+        const base = {
+            height: "3.75rem",
+            "font-size": btn === "AC" || btn === "( )" ? "1.125rem" : "1.4rem",
+            "font-weight": "700",
+            "border-radius": "9999px",
+        };
+        if (btn === "AC") {
             return {
-                height: "4rem",
-                "font-size": "1.5rem",
-                "background-color": "var(--ba-info)",
-                "border-color": "var(--ba-info)",
-                color: "var(--ba-info-fg)",
+                ...base,
+                "background-color": "var(--ba-danger-soft)",
+                "border-color": "transparent",
+                color: "var(--ba-danger-soft-fg)",
             };
         }
-        return {
-            height: "4rem",
-            "font-size": "1.5rem",
-        };
+        if (["÷", "×", "-", "+", "( )", "%"].includes(btn)) {
+            return {
+                ...base,
+                "background-color": "var(--ba-info-soft)",
+                "border-color": "transparent",
+                color: "var(--ba-info-soft-fg)",
+            };
+        }
+        return base;
     };
 
     return (
@@ -334,21 +382,12 @@ export default function Calculator() {
                                     class={getButtonClass(btn)}
                                     style={getButtonStyle(btn)}
                                     onClick={(e) => handleButtonClick(btn, e.currentTarget)}
-                                    aria-label={btn}
+                                    aria-label={getButtonLabel(btn)}
                                 >
                                     {btn}
                                 </button>
                             )}
                         </For>
-                        <button
-                            type="button"
-                            onClick={(e) => clear(e.currentTarget)}
-                            class="ba-btn ba-btn--danger ba-btn--lg ba-w-full"
-                            style={{ "grid-column": "span 4 / span 4", height: "3.5rem", "font-size": "1.2rem" }}
-                            aria-label="クリア"
-                        >
-                            クリア
-                        </button>
                     </div>
                 </div>
             </div>

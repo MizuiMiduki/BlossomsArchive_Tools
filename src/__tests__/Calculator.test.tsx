@@ -48,6 +48,34 @@ describe("Calculator", () => {
         expect(display.value).toBe("0");
     });
 
+    it("Android純正電卓風の配置（1文字削除・括弧・パーセント）が動作すること", () => {
+        render(() => <Calculator />);
+        const display = screen.getByRole("textbox") as HTMLInputElement;
+
+        // 1文字削除
+        fireEvent.click(screen.getByRole("button", { name: "1" }));
+        fireEvent.click(screen.getByRole("button", { name: "2" }));
+        fireEvent.click(screen.getByRole("button", { name: "3" }));
+        fireEvent.click(screen.getByRole("button", { name: "1文字削除" }));
+        expect(display.value).toBe("12");
+
+        // 括弧トグル: (12+8) = 20
+        fireEvent.click(screen.getByRole("button", { name: "クリア" }));
+        fireEvent.click(screen.getByRole("button", { name: "括弧" }));
+        fireEvent.click(screen.getByRole("button", { name: "1" }));
+        fireEvent.click(screen.getByRole("button", { name: "2" }));
+        fireEvent.click(screen.getByRole("button", { name: "+" }));
+        fireEvent.click(screen.getByRole("button", { name: "8" }));
+        fireEvent.click(screen.getByRole("button", { name: "括弧" }));
+        expect(display.value).toBe("(12+8)");
+        fireEvent.click(screen.getByRole("button", { name: "=" }));
+        expect(display.value).toBe("20");
+
+        // パーセント: 20 -> 0.2
+        fireEvent.click(screen.getByRole("button", { name: "%" }));
+        expect(display.value).toBe("0.2");
+    });
+
     it("計算結果が履歴に追加され、履歴クリックで値を再読込できること", () => {
         render(() => <Calculator />);
         const display = screen.getByRole("textbox") as HTMLInputElement;
