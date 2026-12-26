@@ -20,6 +20,8 @@ export interface SimpleToolLayoutProps {
     extra?: JSX.Element;
     /** Optional contextual next-step tool links */
     nextActions?: ReadonlyArray<{ label: string; href: string }>;
+    /** Column order on narrow mobile screens (default: preview-first) */
+    mobileOrder?: "preview-first" | "controls-first";
 }
 
 /**
@@ -53,17 +55,16 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
             </header>
 
             <div
-                style={{
-                    display: "flex",
-                    "flex-wrap": "wrap",
-                    gap: "1.25rem",
-                    "align-items": "flex-start",
-                }}
+                class={
+                    props.mobileOrder === "controls-first"
+                        ? "ba-simple-grid ba-simple-grid--controls-first"
+                        : "ba-simple-grid"
+                }
             >
-                <div class="ba-sticky-desktop" style={{ flex: "1 1 320px", "min-width": "0" }}>
+                <div class="ba-sticky-desktop ba-simple-preview" style={{ flex: "1 1 320px", "min-width": "0" }}>
                     {props.preview}
                 </div>
-                <div style={{ flex: "1.4 1 380px", "min-width": "0" }}>
+                <div class="ba-simple-controls" style={{ flex: "1.4 1 380px", "min-width": "0" }}>
                     {props.controls}
                 </div>
             </div>
@@ -178,6 +179,7 @@ export function SnsShareIconBar(props: SnsShareIconBarProps) {
     return (
         <div
             style={{
+                width: "100%",
                 "padding-top": "0.65rem",
                 "border-top": "1px solid var(--ba-border)",
                 display: "flex",

@@ -1,4 +1,4 @@
-import { createSignal, For, onSettled } from "solid-js";
+import { createSignal, For, Show, onSettled } from "solid-js";
 import { animatePop, playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
 
@@ -226,7 +226,7 @@ export default function Calculator() {
             <h1 class="ba-sr-only">{title()}</h1>
             <div class="ba-flex ba-flex-wrap ba-gap-6 ba-items-start">
                 <div
-                    class="ba-card ba-stack-3"
+                    class={`ba-card ba-stack-3 ${history().length === 0 ? "ba-calc-history-empty" : ""}`}
                     style={{
                         flex: "1 1 14rem",
                         "max-height": "32rem",
@@ -239,19 +239,28 @@ export default function Calculator() {
                     >
                         計算履歴
                     </h2>
-                    <ul class="ba-stack-2" style={{ "list-style": "none", margin: 0, padding: 0 }}>
-                        <For each={history()}>
-                            {(item) => (
-                                <li
-                                    onClick={() => loadFromHistory(item)}
-                                    class="ba-panel ba-mono ba-text-xs ba-break-all"
-                                    style={{ padding: "0.6rem 0.75rem", cursor: "pointer" }}
-                                >
-                                    {item}
-                                </li>
-                            )}
-                        </For>
-                    </ul>
+                    <Show
+                        when={history().length > 0}
+                        fallback={
+                            <p class="ba-text-xs ba-text-muted" style={{ margin: 0 }}>
+                                まだ履歴はありません
+                            </p>
+                        }
+                    >
+                        <ul class="ba-stack-2" style={{ "list-style": "none", margin: 0, padding: 0 }}>
+                            <For each={history()}>
+                                {(item) => (
+                                    <li
+                                        onClick={() => loadFromHistory(item)}
+                                        class="ba-panel ba-mono ba-text-xs ba-break-all"
+                                        style={{ padding: "0.6rem 0.75rem", cursor: "pointer" }}
+                                    >
+                                        {item}
+                                    </li>
+                                )}
+                            </For>
+                        </ul>
+                    </Show>
                 </div>
 
                 <div
@@ -266,7 +275,7 @@ export default function Calculator() {
                         <button
                             type="button"
                             onClick={() => setIsScientific(!isScientific())}
-                            class="ba-btn ba-btn--ghost ba-btn--xs ba-text-primary"
+                            class={`ba-btn ba-btn--xs ba-btn--pill ${isScientific() ? "ba-btn--primary" : "ba-btn--outline"}`}
                             aria-label={isScientific() ? "基本モードへ切替" : "関数モードへ切替"}
                         >
                             {isScientific() ? "基本モード" : "関数電卓"}
@@ -274,6 +283,8 @@ export default function Calculator() {
                     </div>
 
                     <input
+                        id="calc-display"
+                        name="calc-display"
                         ref={displayInputRef}
                         type="text"
                         value={display()}

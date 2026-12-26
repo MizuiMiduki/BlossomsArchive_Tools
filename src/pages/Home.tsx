@@ -256,7 +256,7 @@ export default function Home() {
             </Show>
 
             {/* カテゴリ切り替えフィルター */}
-            <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+            <div class="ba-home-cats">
                 <button
                     type="button"
                     role="switch"
@@ -269,7 +269,7 @@ export default function Home() {
                     <span>★ {ui().favorites}</span>
                     <span class="ba-text-xs ba-opacity-75">({getFavorites().length})</span>
                 </button>
-                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2" role="tablist" aria-label="ツールカテゴリ">
+                <div class="ba-home-cats-tabs" role="tablist" aria-label="ツールカテゴリ">
                     <For each={CATEGORIES}>
                     {(cat) => {
                         const isSelected = () => selectedCategory() === cat.id;
@@ -426,8 +426,15 @@ export default function Home() {
                                                 </span>
                                                 <div class="ba-min-w-0 ba-flex-1">
                                                     <h2
-                                                        class="ba-section-title ba-truncate"
-                                                        style={{ "font-size": "0.95rem", "line-height": "1.35" }}
+                                                        class="ba-section-title"
+                                                        style={{
+                                                            "font-size": "0.9375rem",
+                                                            "line-height": "1.35",
+                                                            display: "-webkit-box",
+                                                            "-webkit-line-clamp": "2",
+                                                            "-webkit-box-orient": "vertical",
+                                                            overflow: "hidden",
+                                                        }}
                                                     >
                                                         {meta().title}
                                                     </h2>

@@ -115,7 +115,7 @@ export default function PasswordGenerator() {
                         <div class="ba-stack-6">
                             {/* 1. パスワードの長さ */}
                             <div class="ba-field">
-                                <label class="ba-label">
+                                <label for="pw-length-number" class="ba-label">
                                     <span>
                                         パスワードの長さ:{" "}
                                         <span class="ba-mono ba-font-black">{length()}</span>{" "}
@@ -124,6 +124,8 @@ export default function PasswordGenerator() {
                                 </label>
                                 <div class="ba-flex ba-gap-4 ba-items-center">
                                     <input
+                                        id="pw-length-range"
+                                        name="pw-length-range"
                                         type="range"
                                         min="4"
                                         max="100"
@@ -138,6 +140,8 @@ export default function PasswordGenerator() {
                                         class="ba-range ba-flex-1"
                                     />
                                     <input
+                                        id="pw-length-number"
+                                        name="pw-length-number"
                                         type="number"
                                         min="4"
                                         max="100"
@@ -172,6 +176,8 @@ export default function PasswordGenerator() {
                                         }}
                                     >
                                         <input
+                                            id="pw-use-lower"
+                                            name="pw-use-lower"
                                             type="checkbox"
                                             checked={useLowercase()}
                                             onChange={(e) => setUseLowercase(e.currentTarget.checked)}
@@ -190,6 +196,8 @@ export default function PasswordGenerator() {
                                         }}
                                     >
                                         <input
+                                            id="pw-use-upper"
+                                            name="pw-use-upper"
                                             type="checkbox"
                                             checked={useUppercase()}
                                             onChange={(e) => setUseUppercase(e.currentTarget.checked)}
@@ -208,6 +216,8 @@ export default function PasswordGenerator() {
                                         }}
                                     >
                                         <input
+                                            id="pw-use-numbers"
+                                            name="pw-use-numbers"
                                             type="checkbox"
                                             checked={useNumbers()}
                                             onChange={(e) => setUseNumbers(e.currentTarget.checked)}
@@ -226,6 +236,8 @@ export default function PasswordGenerator() {
                                         }}
                                     >
                                         <input
+                                            id="pw-use-symbols"
+                                            name="pw-use-symbols"
                                             type="checkbox"
                                             checked={useSymbols()}
                                             onChange={(e) => setUseSymbols(e.currentTarget.checked)}
@@ -238,10 +250,12 @@ export default function PasswordGenerator() {
 
                             {/* 3. 生成個数 */}
                             <div class="ba-field" style={{ "max-width": "12rem" }}>
-                                <label class="ba-label">
+                                <label for="pw-count-select" class="ba-label">
                                     <span>生成する個数</span>
                                 </label>
                                 <select
+                                    id="pw-count-select"
+                                    name="pw-count-select"
                                     value={count()}
                                     aria-label="生成する個数"
                                     onChange={(e) => {
@@ -328,6 +342,8 @@ export default function PasswordGenerator() {
                                                 }}
                                             >
                                                 <input
+                                                    id={`pw-result-${index()}`}
+                                                    name={`pw-result-${index()}`}
                                                     type="text"
                                                     value={item}
                                                     readonly

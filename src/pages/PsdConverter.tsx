@@ -250,6 +250,7 @@ export default function PsdConverter() {
             title={title()}
             description={description()}
             toolPath="/psd-converter"
+            mobileOrder="controls-first"
             nextActions={[
                 { label: "出力した画像をさらに圧縮する", href: "/image-compressor/" },
                 { label: "画像に余白・背景を追加する", href: "/image-padding/" },

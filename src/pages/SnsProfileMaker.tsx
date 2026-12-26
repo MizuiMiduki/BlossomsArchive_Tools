@@ -432,7 +432,7 @@ export default function SnsProfileMaker() {
                             Misskey・Mastodon・Bluesky・Threads のアカウントやURLを入力すると、名前・ID・自己紹介・アイコン等を自動反映できます（ThreadsはIDのみ自動入力）。
                         </p>
                         <div class="ba-flex ba-flex-wrap ba-gap-2">
-                            <select
+                            <select id="spm-field-1" name="spm-field-1"
                                 class="ba-select ba-select--sm"
                                 style={{ "max-width": "135px" }}
                                 value={snsPlatform()}
@@ -447,7 +447,7 @@ export default function SnsProfileMaker() {
                                 <option value="bluesky">Bluesky</option>
                                 <option value="threads">Threads</option>
                             </select>
-                            <input
+                            <input id="spm-field-2" name="spm-field-2"
                                 type="text"
                                 class="ba-input ba-input--sm"
                                 style={{ flex: "1 1 200px" }}
@@ -587,7 +587,7 @@ export default function SnsProfileMaker() {
                         <div class="ba-grid ba-grid--cols-3 ba-gap-3">
                             <label class="ba-field">
                                 <span class="ba-label">アクセント色</span>
-                                <input
+                                <input id="spm-field-3" name="spm-field-3"
                                     type="color"
                                     class="ba-input"
                                     style={{ height: "2.5rem", padding: "0.2rem" }}
@@ -600,7 +600,7 @@ export default function SnsProfileMaker() {
                             </label>
                             <label class="ba-field">
                                 <span class="ba-label">背景色</span>
-                                <input
+                                <input id="spm-field-4" name="spm-field-4"
                                     type="color"
                                     class="ba-input"
                                     style={{ height: "2.5rem", padding: "0.2rem" }}
@@ -613,7 +613,7 @@ export default function SnsProfileMaker() {
                             </label>
                             <label class="ba-field">
                                 <span class="ba-label">文字色</span>
-                                <input
+                                <input id="spm-field-5" name="spm-field-5"
                                     type="color"
                                     class="ba-input"
                                     style={{ height: "2.5rem", padding: "0.2rem" }}
@@ -663,7 +663,7 @@ export default function SnsProfileMaker() {
                             <div class="ba-grid ba-grid--cols-1 ba-grid--sm-3 ba-gap-3">
                                 <label class="ba-field">
                                     <span class="ba-label">拡大率 ({avatarZoom().toFixed(2)}x)</span>
-                                    <input
+                                    <input id="spm-field-6" name="spm-field-6"
                                         type="range"
                                         min="0.8"
                                         max="2.5"
@@ -685,7 +685,7 @@ export default function SnsProfileMaker() {
                                 </label>
                                 <label class="ba-field">
                                     <span class="ba-label">横位置 ({avatarOffsetX()}%)</span>
-                                    <input
+                                    <input id="spm-field-7" name="spm-field-7"
                                         type="range"
                                         min="-40"
                                         max="40"
@@ -707,7 +707,7 @@ export default function SnsProfileMaker() {
                                 </label>
                                 <label class="ba-field">
                                     <span class="ba-label">縦位置 ({avatarOffsetY()}%)</span>
-                                    <input
+                                    <input id="spm-field-8" name="spm-field-8"
                                         type="range"
                                         min="-40"
                                         max="40"
@@ -733,7 +733,7 @@ export default function SnsProfileMaker() {
                         <div class="ba-grid ba-grid--cols-1 ba-grid--sm-2 ba-gap-3">
                             <label class="ba-field">
                                 <span class="ba-label">カード見出し</span>
-                                <input
+                                <input id="spm-field-9" name="spm-field-9"
                                     type="text"
                                     class="ba-input ba-input--sm"
                                     value={profileData().headerTitle}
@@ -743,7 +743,7 @@ export default function SnsProfileMaker() {
                             </label>
                             <label class="ba-field">
                                 <span class="ba-label">バッジ・ステータス</span>
-                                <input
+                                <input id="spm-field-10" name="spm-field-10"
                                     type="text"
                                     class="ba-input ba-input--sm"
                                     value={profileData().badge}
@@ -753,7 +753,7 @@ export default function SnsProfileMaker() {
                             </label>
                             <label class="ba-field">
                                 <span class="ba-label">名前 / ニックネーム</span>
-                                <input
+                                <input id="spm-field-11" name="spm-field-11"
                                     type="text"
                                     class="ba-input ba-input--sm"
                                     value={profileData().name}
@@ -763,7 +763,7 @@ export default function SnsProfileMaker() {
                             </label>
                             <label class="ba-field">
                                 <span class="ba-label">SNS ID / ハンドル名</span>
-                                <input
+                                <input id="spm-field-12" name="spm-field-12"
                                     type="text"
                                     class="ba-input ba-input--sm"
                                     value={profileData().handle}
@@ -775,7 +775,7 @@ export default function SnsProfileMaker() {
 
                         <label class="ba-field">
                             <span class="ba-label">自己紹介文</span>
-                            <textarea
+                            <textarea id="spm-field-13" name="spm-field-13"
                                 class="ba-textarea"
                                 rows={3}
                                 value={profileData().bio}
@@ -799,7 +799,7 @@ export default function SnsProfileMaker() {
                                 <For each={profileData().items}>
                                     {(item, index) => (
                                         <div class="ba-flex ba-items-center ba-gap-2">
-                                            <input
+                                            <input id="spm-field-14" name="spm-field-14"
                                                 type="text"
                                                 class="ba-input ba-input--sm"
                                                 style={{ "max-width": "150px" }}
@@ -809,7 +809,7 @@ export default function SnsProfileMaker() {
                                                 }
                                                 aria-label={`項目名 ${index() + 1}`}
                                             />
-                                            <input
+                                            <input id="spm-field-15" name="spm-field-15"
                                                 type="text"
                                                 class="ba-input ba-input--sm"
                                                 value={item.value}
@@ -834,7 +834,7 @@ export default function SnsProfileMaker() {
 
                         <label class="ba-field">
                             <span class="ba-label">タグ（カンマ区切り）</span>
-                            <input
+                            <input id="spm-field-16" name="spm-field-16"
                                 type="text"
                                 class="ba-input ba-input--sm"
                                 value={tagsInput()}
@@ -845,7 +845,7 @@ export default function SnsProfileMaker() {
 
                         <label class="ba-field">
                             <span class="ba-label">QRコード埋め込み URL（任意・カード右下に配置）</span>
-                            <input
+                            <input id="spm-field-17" name="spm-field-17"
                                 type="url"
                                 class="ba-input ba-input--sm"
                                 placeholder="https://example.com"
@@ -856,7 +856,7 @@ export default function SnsProfileMaker() {
                         </label>
 
                         <label class="ba-flex ba-items-center ba-gap-2">
-                            <input
+                            <input id="spm-field-18" name="spm-field-18"
                                 type="checkbox"
                                 class="ba-toggle ba-toggle--sm"
                                 checked={showWatermark()}

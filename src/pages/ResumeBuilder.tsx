@@ -188,6 +188,7 @@ export default function ResumeBuilder() {
             title={title()}
             description={description()}
             toolPath="/resume-builder"
+            mobileOrder="controls-first"
             nextActions={[
                 { label: "証明写真を作成する（30×40mm）", href: "/id-photo-maker/" },
                 { label: "出力したPDFを圧縮・軽量化する", href: "/pdf-compressor/" },
@@ -214,7 +215,7 @@ export default function ResumeBuilder() {
                             </button>
                             <button
                                 type="button"
-                                class="ba-btn ba-btn--ghost ba-btn--sm"
+                                class="ba-btn ba-btn--outline ba-btn--sm ba-text-danger"
                                 onClick={handleClearAll}
                             >
                                 全消去
@@ -621,7 +622,7 @@ export default function ResumeBuilder() {
                             <For each={data().education}>
                                 {(row, idx) => (
                                     <div style={{ display: "grid", "grid-template-columns": "4.5rem 3.5rem 1fr auto", gap: "0.4rem", "align-items": "center" }}>
-                                        <input
+                                        <input id="rb-field-1" name="rb-field-1"
                                             type="text"
                                             class="ba-input"
                                             aria-label={`学歴${idx() + 1}の年`}
@@ -629,7 +630,7 @@ export default function ResumeBuilder() {
                                             value={row.year}
                                             onInput={(e) => updateEntry("education", row.id, "year", e.currentTarget.value)}
                                         />
-                                        <input
+                                        <input id="rb-field-2" name="rb-field-2"
                                             type="text"
                                             class="ba-input"
                                             aria-label={`学歴${idx() + 1}の月`}
@@ -637,7 +638,7 @@ export default function ResumeBuilder() {
                                             value={row.month}
                                             onInput={(e) => updateEntry("education", row.id, "month", e.currentTarget.value)}
                                         />
-                                        <input
+                                        <input id="rb-field-3" name="rb-field-3"
                                             type="text"
                                             class="ba-input"
                                             aria-label={`学歴${idx() + 1}の内容`}
@@ -673,7 +674,7 @@ export default function ResumeBuilder() {
                             <For each={data().experience}>
                                 {(row, idx) => (
                                     <div style={{ display: "grid", "grid-template-columns": "4.5rem 3.5rem 1fr auto", gap: "0.4rem", "align-items": "center" }}>
-                                        <input
+                                        <input id="rb-field-4" name="rb-field-4"
                                             type="text"
                                             class="ba-input"
                                             aria-label={`職歴${idx() + 1}の年`}
@@ -681,7 +682,7 @@ export default function ResumeBuilder() {
                                             value={row.year}
                                             onInput={(e) => updateEntry("experience", row.id, "year", e.currentTarget.value)}
                                         />
-                                        <input
+                                        <input id="rb-field-5" name="rb-field-5"
                                             type="text"
                                             class="ba-input"
                                             aria-label={`職歴${idx() + 1}の月`}
@@ -689,7 +690,7 @@ export default function ResumeBuilder() {
                                             value={row.month}
                                             onInput={(e) => updateEntry("experience", row.id, "month", e.currentTarget.value)}
                                         />
-                                        <input
+                                        <input id="rb-field-6" name="rb-field-6"
                                             type="text"
                                             class="ba-input"
                                             aria-label={`職歴${idx() + 1}の内容`}
@@ -725,7 +726,7 @@ export default function ResumeBuilder() {
                             <For each={data().licenses}>
                                 {(row, idx) => (
                                     <div style={{ display: "grid", "grid-template-columns": "4.5rem 3.5rem 1fr auto", gap: "0.4rem", "align-items": "center" }}>
-                                        <input
+                                        <input id="rb-field-7" name="rb-field-7"
                                             type="text"
                                             class="ba-input"
                                             aria-label={`資格${idx() + 1}の年`}
@@ -733,7 +734,7 @@ export default function ResumeBuilder() {
                                             value={row.year}
                                             onInput={(e) => updateEntry("licenses", row.id, "year", e.currentTarget.value)}
                                         />
-                                        <input
+                                        <input id="rb-field-8" name="rb-field-8"
                                             type="text"
                                             class="ba-input"
                                             aria-label={`資格${idx() + 1}の月`}
@@ -741,7 +742,7 @@ export default function ResumeBuilder() {
                                             value={row.month}
                                             onInput={(e) => updateEntry("licenses", row.id, "month", e.currentTarget.value)}
                                         />
-                                        <input
+                                        <input id="rb-field-9" name="rb-field-9"
                                             type="text"
                                             class="ba-input"
                                             aria-label={`資格${idx() + 1}の内容`}
