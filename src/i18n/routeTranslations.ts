@@ -2640,6 +2640,120 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["калькулятор зарплаты япония", "чистый доход", "налоги"],
         },
     },
+    "/tax-calculator": {
+        ja: {
+            title: "消費税（税込・税抜・軽減税率）計算機",
+            description:
+                "標準税率10%と軽減税率8%に対応し、税込・税抜の相互計算、端数処理（切捨/四捨五入/切上）、複数行の混在リスト一括計算をブラウザ内で即座に行える無料ツールです。",
+            keywords: ["消費税計算", "税込計算", "税抜計算"],
+        },
+        en: {
+            title: "Japan Tax Calculator (8%/10%)",
+            description:
+                "Calculate tax-inclusive and tax-exclusive amounts for Japan's 10% standard and 8% reduced rates with rounding options and multi-item batch totals.",
+            keywords: ["consumption tax calculator", "japan tax 8% 10%", "invoice tax"],
+        },
+        ko: {
+            title: "소비세(세금 포함·제외·8%/10%) 계산기",
+            description:
+                "표준세율 10%와 경감세율 8%를 지원하며 세금 포함/제외 계산, 반올림·버림·올림 설정, 여러 품목 혼합 일괄 계산을 브라우저에서 바로 수행합니다.",
+            keywords: ["소비세 계산기", "일본 세금 계산", "부가세 계산"],
+        },
+        "zh-hans": {
+            title: "日本消费税（含税·不含税·8%/10%）计算器",
+            description:
+                "支持日本标准税率10%与轻减税率8%，免费在浏览器中进行含税与不含税互算、舍入方式切换及多行混合税率清单批量汇总。",
+            keywords: ["日本消费税计算器", "含税不含税", "轻减税率8%"],
+        },
+        "zh-hant": {
+            title: "日本消費稅（含稅·未稅·8%/10%）計算機",
+            description:
+                "支援日本標準稅率10%與輕減稅率8%，免費在瀏覽器中進行含稅與未稅互算、捨入方式切換及多行混合稅率清單批次彙總。",
+            keywords: ["日本消費稅計算機", "含稅未稅", "輕減稅率8%"],
+        },
+        ru: {
+            title: "Калькулятор налога Японии (8%/10%)",
+            description:
+                "Рассчитывайте суммы с налогом и без налога по ставкам 10% и 8% с выбором округления и пакетным подсчётом смешанных списков товаров.",
+            keywords: ["калькулятор налога япония", "ставка 8% 10%", "налог"],
+        },
+    },
+    "/reaction-test": {
+        ja: {
+            title: "反応速度・クリック連打(CPS)テスト",
+            description:
+                "緑色に変わった瞬間の反応速度（ms計測・平均/自己ベスト）と、1秒〜30秒間のクリック連打速度（CPS）をブラウザで簡単に計測・シェアできる無料ツールです。",
+            keywords: ["反応速度テスト", "CPSテスト", "クリック連打"],
+        },
+        en: {
+            title: "Reaction Time & CPS Click Test",
+            description:
+                "Measure your reaction speed in milliseconds with average and best tracking, and test clicks per second (CPS) across 1s, 5s, 10s, and 30s modes.",
+            keywords: ["reaction time test", "cps test", "click speed test"],
+        },
+        ko: {
+            title: "반응속도·클릭 연타(CPS) 테스트",
+            description:
+                "초록색으로 바뀌는 순간의 반응속도(ms 측정·평균/최고기록)와 1초~30초 클릭 연타 속도(CPS)를 브라우저에서 바로 측정하고 공유하세요.",
+            keywords: ["반응속도 테스트", "CPS 테스트", "클릭 속도"],
+        },
+        "zh-hans": {
+            title: "反应速度与点击连点(CPS)测试工具",
+            description:
+                "在浏览器中免费测量看到绿色信号后的反应时间（毫秒、平均值与最佳记录），并支持1秒至30秒的每秒点击次数(CPS)连点测速。",
+            keywords: ["反应速度测试", "CPS测试", "点击速度"],
+        },
+        "zh-hant": {
+            title: "反應速度與點擊連點(CPS)測試工具",
+            description:
+                "在瀏覽器中免費測量看到綠色訊號後的反應時間（毫秒、平均值與最佳紀錄），並支援1秒至30秒的每秒點擊次數(CPS)連點測速。",
+            keywords: ["反應速度測試", "CPS測試", "點擊速度"],
+        },
+        ru: {
+            title: "Тест реакции и скорости кликов (CPS)",
+            description:
+                "Измерьте скорость реакции в миллисекундах со средним и лучшим результатом, а также проверьте число кликов в секунду (CPS) за 1–30 секунд.",
+            keywords: ["тест реакции", "тест cps", "скорость кликов"],
+        },
+    },
+    "/wage-converter": {
+        ja: {
+            title: "時給・日給・月給・年収 換算ツール",
+            description:
+                "時給・日給・月給・年収のいずれかを入力するだけで、1日の労働時間・週勤務日数・賞与月数に応じてすべて相互換算できる無料ツールです。",
+            keywords: ["時給年収換算", "月給時給計算", "日給換算"],
+        },
+        en: {
+            title: "Hourly & Annual Wage Converter",
+            description:
+                "Convert between hourly, daily, monthly, and annual pay based on your daily hours, workdays per week, and bonus months right in your browser.",
+            keywords: ["wage converter", "hourly to annual", "salary converter"],
+        },
+        ko: {
+            title: "시급·일급·월급·연봉 상호 환산기",
+            description:
+                "시급, 일급, 월급, 연봉 중 하나만 입력하면 1일 근무시간, 주 근무일수, 상여금 개월 수에 맞춰 모든 급여 단위를 즉시 상호 환산합니다.",
+            keywords: ["시급 연봉 환산", "월급 시급 계산", "급여 환산기"],
+        },
+        "zh-hans": {
+            title: "时薪·日薪·月薪·年薪相互换算工具",
+            description:
+                "只需输入时薪、日薪、月薪或年薪中的任意一项，即可根据每日工时、每周出勤天数和奖金月数免费实时换算所有薪资单位。",
+            keywords: ["时薪年薪换算", "月薪换算", "工资计算"],
+        },
+        "zh-hant": {
+            title: "時薪·日薪·月薪·年薪相互換算工具",
+            description:
+                "只需輸入時薪、日薪、月薪或年薪中的任意一項，即可根據每日工時、每週出勤天數和獎金月數免費即時換算所有薪資單位。",
+            keywords: ["時薪年薪換算", "月薪換算", "薪資計算"],
+        },
+        ru: {
+            title: "Конвертер зарплаты (час/месяц/год)",
+            description:
+                "Пересчитывайте почасовую, дневную, месячную и годовую оплату с учётом рабочих часов в день, дней в неделю и годовых бонусов в браузере.",
+            keywords: ["конвертер зарплаты", "почасовая оплата", "расчет дохода"],
+        },
+    },
     "/image-compressor": {
         ja: {
             title: "画像圧縮・容量指定(KB/MB)",

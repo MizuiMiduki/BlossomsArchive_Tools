@@ -1684,6 +1684,42 @@
       "representativeQueries": [
         "額面年収から手取り年収・月収や社会保険料・税金の内訳をブラウザだけで概算計算したい"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:tax-calculator",
+      "displayName": "消費税（税込・税抜・軽減税率）計算機 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/tax-calculator/",
+      "description": "標準税率10%と軽減税率8%に対応し、税込・税抜の相互計算、端数処理（切捨/四捨五入/切上）、複数行の混在リスト一括計算をブラウザ内で即座に行える無料ツールです。",
+      "capabilities": ["ConsumptionTaxConversion", "MixedTaxRateBatchCalculation"],
+      "tags": ["消費税計算", "税込計算", "軽減税率"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-27T00:00:00Z",
+      "representativeQueries": ["10%と8%の軽減税率が混ざった税込・税抜金額をまとめて計算したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:reaction-test",
+      "displayName": "反応速度・クリック連打(CPS)テスト | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/reaction-test/",
+      "description": "緑色に変わった瞬間の反応速度（ms計測・平均/自己ベスト）と、1秒〜30秒間のクリック連打速度（CPS）をブラウザで簡単に計測・シェアできる無料ツールです。",
+      "capabilities": ["ReactionTimeMeasurement", "ClickSpeedCpsTest"],
+      "tags": ["反応速度テスト", "CPSテスト", "クリック連打"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-27T00:00:00Z",
+      "representativeQueries": ["自分の反応速度(ms)やクリック連打速度(CPS)をブラウザで計測したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:wage-converter",
+      "displayName": "時給・日給・月給・年収 換算ツール | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/wage-converter/",
+      "description": "時給・日給・月給・年収のいずれかを入力するだけで、1日の労働時間・週勤務日数・賞与月数に応じてすべて相互換算できる無料ツールです。",
+      "capabilities": ["BidirectionalWageConversion"],
+      "tags": ["時給年収換算", "月給計算", "給与換算"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-27T00:00:00Z",
+      "representativeQueries": ["時給や月給から年収がいくらになるか勤務条件込みで換算したい"]
     }
   ]
 }

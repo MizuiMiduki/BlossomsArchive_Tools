@@ -708,6 +708,30 @@ export const routes: Route[] = [
         keywords: ["手取り計算", "年収シミュレーター", "社会保険料計算", "税金計算"],
     },
     {
+        path: "/tax-calculator",
+        title: "消費税（税込・税抜・軽減税率）計算機",
+        description:
+            "標準税率10%と軽減税率8%に対応し、税込・税抜の相互計算、端数処理（切捨/四捨五入/切上）、複数行の混在リスト一括計算をブラウザ内で即座に行える無料ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["消費税計算", "税込計算", "税抜計算", "軽減税率8%"],
+    },
+    {
+        path: "/reaction-test",
+        title: "反応速度・クリック連打(CPS)テスト",
+        description:
+            "緑色に変わった瞬間の反応速度（ms計測・平均/自己ベスト）と、1秒〜30秒間のクリック連打速度（CPS）をブラウザで簡単に計測・シェアできる無料ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["反応速度テスト", "CPSテスト", "クリック連打", "反射神経測定"],
+    },
+    {
+        path: "/wage-converter",
+        title: "時給・日給・月給・年収 換算ツール",
+        description:
+            "時給・日給・月給・年収のいずれかを入力するだけで、1日の労働時間・週勤務日数・賞与月数に応じてすべて相互換算できる無料ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["時給年収換算", "月給時給計算", "日給換算", "給与計算"],
+    },
+    {
         path: "/image-compressor",
         title: "画像圧縮・容量指定(KB/MB)",
         description:

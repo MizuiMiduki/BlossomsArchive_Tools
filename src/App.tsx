@@ -84,6 +84,9 @@ const KeyboardMouseTest = lazy(() => import("./pages/KeyboardMouseTest"));
 const FpsTest = lazy(() => import("./pages/FpsTest"));
 const GamepadTest = lazy(() => import("./pages/GamepadTest"));
 const SalaryCalculator = lazy(() => import("./pages/SalaryCalculator"));
+const TaxCalculator = lazy(() => import("./pages/TaxCalculator"));
+const ReactionTest = lazy(() => import("./pages/ReactionTest"));
+const WageConverter = lazy(() => import("./pages/WageConverter"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -163,6 +166,9 @@ const baseRoutes = [
     { path: "/fps-test", component: FpsTest },
     { path: "/gamepad-test", component: GamepadTest },
     { path: "/salary-calculator", component: SalaryCalculator },
+    { path: "/tax-calculator", component: TaxCalculator },
+    { path: "/reaction-test", component: ReactionTest },
+    { path: "/wage-converter", component: WageConverter },
 ];
 
 const allRoutes = [...baseRoutes];
