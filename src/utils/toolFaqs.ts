@@ -449,6 +449,18 @@ export const TOOL_FAQS: Record<string, ReadonlyArray<ToolFaqItem>> = {
                 "Escキーを押すか画面をクリックするだけで、いつでも元の画面に戻れます。",
         },
     ],
+    "/fps-test": [
+        {
+            question: "60Hz・120Hz・144Hz・240Hzモニターのリフレッシュレートを測れますか？",
+            answer:
+                "はい。requestAnimationFrame の描画間隔から実測FPSと推定リフレッシュレート（Hz）を自動算出し、フレームドロップ回数と波形グラフもリアルタイム表示します。",
+        },
+        {
+            question: "60fpsと120fpsの違いを目で見て比べられますか？",
+            answer:
+                "はい。3段の移動レーンでフルレート・1/2・1/4（または 60/30/15 fps 固定）を同時に走らせ、滑らかさや残像の違いをひと目で比較できます。",
+        },
+    ],
 };
 
 export function getToolFaqs(path: string): ReadonlyArray<ToolFaqItem> {

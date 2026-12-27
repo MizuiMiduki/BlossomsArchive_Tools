@@ -227,6 +227,7 @@ const ROUTE_CHUNK_PREFIX: Record<string, string> = {
     "/resume-builder": "ResumeBuilder",
     "/psd-converter": "PsdConverter",
     "/keyboard-mouse-test": "KeyboardMouseTest",
+    "/fps-test": "FpsTest",
 };
 
 function findRouteChunk(routePath: string): string | undefined {

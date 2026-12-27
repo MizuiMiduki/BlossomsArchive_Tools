@@ -81,6 +81,7 @@ const ScreenRecorder = lazy(() => import("./pages/ScreenRecorder"));
 const ResumeBuilder = lazy(() => import("./pages/ResumeBuilder"));
 const PsdConverter = lazy(() => import("./pages/PsdConverter"));
 const KeyboardMouseTest = lazy(() => import("./pages/KeyboardMouseTest"));
+const FpsTest = lazy(() => import("./pages/FpsTest"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -157,6 +158,7 @@ const baseRoutes = [
     { path: "/resume-builder", component: ResumeBuilder },
     { path: "/psd-converter", component: PsdConverter },
     { path: "/keyboard-mouse-test", component: KeyboardMouseTest },
+    { path: "/fps-test", component: FpsTest },
 ];
 
 const allRoutes = [...baseRoutes];

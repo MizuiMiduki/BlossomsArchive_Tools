@@ -2526,6 +2526,44 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["тест клавиатуры", "тест мыши", "дабл-клик тест"],
         },
     },
+    "/fps-test": {
+        ja: {
+            title: "フレームレート・Hz確認テスト",
+            description:
+                "モニターのリフレッシュレート（60Hz / 120Hz / 144Hz / 240Hz等）を自動計測し、移動オブジェクトでフルレート・1/2・1/4の滑らかさやフレームドロップをリアルタイム比較できる無料ツールです。",
+            keywords: ["フレームレート確認", "リフレッシュレート計測", "Hz確認"],
+        },
+        en: {
+            title: "Refresh Rate & FPS Test",
+            description:
+                "Measure your display refresh rate (60Hz, 120Hz, 144Hz, 240Hz+) and compare motion smoothness across multi-rate lanes with frame-time graph.",
+            keywords: ["refresh rate test", "fps test", "hz checker"],
+        },
+        ko: {
+            title: "프레임레이트·Hz 주사율 테스트",
+            description:
+                "모니터 주사율(60Hz / 120Hz / 144Hz / 240Hz 등)을 자동 측정하고 이동 오브젝트로 풀·1/2·1/4 프레임 부드러움과 프레임 드롭을 비교하세요.",
+            keywords: ["주사율 테스트", "프레임 테스트", "Hz 확인"],
+        },
+        "zh-hans": {
+            title: "屏幕刷新率与帧率(FPS/Hz)测试",
+            description:
+                "自动检测显示器刷新率（60Hz/120Hz/144Hz/240Hz等），通过多轨道移动目标实时对比不同帧率流畅度与丢帧波形。",
+            keywords: ["刷新率测试", "帧率测试", "Hz检测"],
+        },
+        "zh-hant": {
+            title: "螢幕更新率與影格率(FPS/Hz)測試",
+            description:
+                "自動檢測顯示器更新率（60Hz/120Hz/144Hz/240Hz等），透過多軌道移動目標即時對比不同影格率流暢度與掉幀波形。",
+            keywords: ["更新率測試", "影格率測試", "Hz檢測"],
+        },
+        ru: {
+            title: "Тест частоты кадров (FPS / Hz)",
+            description:
+                "Измерьте частоту обновления экрана (60/120/144/240 Гц) и сравните плавность движения на нескольких дорожках с графиком времени кадра.",
+            keywords: ["тест герцовки", "тест fps", "частота экрана"],
+        },
+    },
     "/image-compressor": {
         ja: {
             title: "画像圧縮・容量指定(KB/MB)",

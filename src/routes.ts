@@ -684,6 +684,14 @@ export const routes: Route[] = [
         keywords: ["キーボードテスト", "チャタリングチェック", "マウス故障診断", "ダブルクリック現象"],
     },
     {
+        path: "/fps-test",
+        title: "フレームレート・Hz確認テスト",
+        description:
+            "モニターのリフレッシュレート（60Hz / 120Hz / 144Hz / 240Hz等）を自動計測し、移動オブジェクトでフルレート・1/2・1/4の滑らかさやフレームドロップをリアルタイム比較できる無料ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["フレームレート確認", "リフレッシュレート計測", "Hz確認", "FPS比較テスト"],
+    },
+    {
         path: "/image-compressor",
         title: "画像圧縮・容量指定(KB/MB)",
         description:

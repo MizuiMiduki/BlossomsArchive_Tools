@@ -1619,6 +1619,28 @@
       "representativeQueries": [
         "キーボードの効かないキーやチャタリング、マウスのダブルクリック故障やサイドボタン反応をブラウザで診断したい"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:fps-test",
+      "displayName": "フレームレート・Hz確認テスト | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/fps-test/",
+      "description": "モニターのリフレッシュレート（60Hz / 120Hz / 144Hz / 240Hz等）を自動計測し、移動オブジェクトでフルレート・1/2・1/4の滑らかさやフレームドロップをリアルタイム比較できる無料ツールです。",
+      "capabilities": [
+        "RefreshRateAndFpsMeasurement",
+        "MultiLaneMotionComparison",
+        "FrameTimeSparklineGraph"
+      ],
+      "tags": [
+        "フレームレート確認",
+        "リフレッシュレート計測",
+        "Hz確認"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-27T00:00:00Z",
+      "representativeQueries": [
+        "モニターが120Hzや144Hzで動作しているか確認し、60fpsとの滑らかさの違いを目視比較したい"
+      ]
     }
   ]
 }

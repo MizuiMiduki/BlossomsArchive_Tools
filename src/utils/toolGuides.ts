@@ -614,6 +614,17 @@ export const TOOL_GUIDES: Record<string, ToolGuideSection> = {
             "SpaceやTabキーでページがスクロールしないよう「ショートカット動作を抑止」をオンにするのがおすすめです。",
         ],
     },
+    "/fps-test": {
+        steps: [
+            "ページを開くとお使いのモニターの実測FPSと推定リフレッシュレート（Hz）が自動計測されます。",
+            "3段の移動レーン（フル / 1/2 / 1/4、または 60 / 30 / 15 fps）で滑らかさや残像の違いを見比べます。",
+            "必要に応じて速度・背景（ダーク/グリッド/ライト）・全画面表示を切り替えます。",
+        ],
+        tips: [
+            "正確なHzを測るため、他の重いタブを閉じてフォアグラウンド表示で確認してください。",
+            "省電力モード時はブラウザが60Hz以下に制限されることがあります。",
+        ],
+    },
 };
 
 export function getToolGuide(pathname: string): ToolGuideSection | null {
