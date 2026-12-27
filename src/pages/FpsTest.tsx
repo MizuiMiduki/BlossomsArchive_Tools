@@ -1,7 +1,8 @@
-import { For, createMemo, createSignal, onSettled } from "solid-js";
+import { For, createEffect, createMemo, createSignal, onSettled } from "solid-js";
 import { SimpleToolLayout } from "../components/SimpleToolLayout";
 import { usePageI18n } from "../i18n/index";
 import { playPageEntrance } from "../utils/animations";
+import { loadToolPref, saveToolPref } from "../utils/toolPrefs";
 import {
     FPS_SPEED_PRESETS,
     clampLaneFps,
@@ -32,14 +33,52 @@ export default function FpsTest() {
     let droppedAcc = 0;
     let frameCounter = 0;
 
+    const savedPref = loadToolPref("fps_test", {
+        speedPxPerSec: 480,
+        compareMode: "ratio" as CompareMode,
+        bgTheme: "dark" as BgTheme,
+        targetShape: "sakura" as TargetShape,
+        customFpsList: [] as number[],
+    });
+    const initialCustomFps = Array.isArray(savedPref.customFpsList)
+        ? Array.from(
+              new Set(
+                  savedPref.customFpsList
+                      .map((n) => clampLaneFps(Number(n)))
+                      .filter((n): n is number => n !== null),
+              ),
+          ).slice(0, 6)
+        : [];
+
     const [isPaused, setIsPaused] = createSignal(false);
-    const [speedPxPerSec, setSpeedPxPerSec] = createSignal(480);
-    const [compareMode, setCompareMode] = createSignal<CompareMode>("ratio");
-    const [bgTheme, setBgTheme] = createSignal<BgTheme>("dark");
-    const [targetShape, setTargetShape] = createSignal<TargetShape>("sakura");
-    const [customFpsList, setCustomFpsList] = createSignal<number[]>([]);
+    const [speedPxPerSec, setSpeedPxPerSec] = createSignal(clampSpeedPxPerSec(savedPref.speedPxPerSec));
+    const [compareMode, setCompareMode] = createSignal<CompareMode>(
+        savedPref.compareMode === "fixed" ? "fixed" : "ratio",
+    );
+    const [bgTheme, setBgTheme] = createSignal<BgTheme>(
+        savedPref.bgTheme === "light" || savedPref.bgTheme === "grid" ? savedPref.bgTheme : "dark",
+    );
+    const [targetShape, setTargetShape] = createSignal<TargetShape>(
+        savedPref.targetShape === "bar" || savedPref.targetShape === "plane"
+            ? savedPref.targetShape
+            : "sakura",
+    );
+    const [customFpsList, setCustomFpsList] = createSignal<number[]>(initialCustomFps);
     const [customFpsInput, setCustomFpsInput] = createSignal("90");
     const [customFpsError, setCustomFpsError] = createSignal("");
+
+    createEffect(
+        () => ({
+            speedPxPerSec: speedPxPerSec(),
+            compareMode: compareMode(),
+            bgTheme: bgTheme(),
+            targetShape: targetShape(),
+            customFpsList: customFpsList(),
+        }),
+        (prefs) => {
+            saveToolPref("fps_test", prefs);
+        },
+    );
     const [elapsedSec, setElapsedSec] = createSignal(0);
     const [trackWidth, setTrackWidth] = createSignal(640);
     const [stats, setStats] = createSignal<FpsSampleStats>({

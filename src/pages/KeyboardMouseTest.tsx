@@ -483,8 +483,8 @@ export default function KeyboardMouseTest() {
                                     </div>
                                 </div>
 
-                                {/* 各ボタン反応カード */}
-                                <div style={{ display: "grid", "grid-template-columns": "repeat(auto-fit, minmax(150px, 1fr))", gap: "0.6rem" }}>
+                                {/* 各ボタン反応カード + ホイールサマリー (2×3 / 3×2 で端数なし) */}
+                                <div style={{ display: "grid", "grid-template-columns": "repeat(auto-fit, minmax(145px, 1fr))", gap: "0.6rem" }}>
                                     <For each={MOUSE_BUTTONS}>
                                         {(btn) => {
                                             const stat = () => mouseStats()[btn.id];
@@ -506,20 +506,28 @@ export default function KeyboardMouseTest() {
                                             );
                                         }}
                                     </For>
-                                </div>
-
-                                {/* ホイールカウンタ */}
-                                <div class="ba-panel ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-3 ba-mono ba-text-xs">
-                                    <span>ホイール上: <strong>{wheelUp()}</strong></span>
-                                    <span>ホイール下: <strong>{wheelDown()}</strong></span>
-                                    <span
+                                    <div
                                         style={{
-                                            color: wheelJitterCount() > 0 ? "var(--ba-danger)" : "var(--ba-text-muted)",
-                                            "font-weight": wheelJitterCount() > 0 ? "700" : "400",
+                                            padding: "0.75rem",
+                                            "border-radius": "var(--ba-radius-sm)",
+                                            "background-color": wheelJitterCount() > 0 ? "var(--ba-danger-soft)" : "var(--ba-surface-2)",
+                                            border: `1.5px solid ${wheelJitterCount() > 0 ? "var(--ba-danger)" : "var(--ba-border)"}`,
                                         }}
                                     >
-                                        逆流/チャタリング疑い: {wheelJitterCount()}回
-                                    </span>
+                                        <div class="ba-text-xs ba-font-bold">ホイール回転</div>
+                                        <div class="ba-mono ba-text-xs ba-text-muted" style={{ "margin-top": "0.25rem" }}>
+                                            上: {wheelUp()} / 下: {wheelDown()}
+                                        </div>
+                                        <div
+                                            class="ba-mono ba-text-xs"
+                                            style={{
+                                                color: wheelJitterCount() > 0 ? "var(--ba-danger)" : "var(--ba-text-muted)",
+                                                "font-weight": wheelJitterCount() > 0 ? "700" : "400",
+                                            }}
+                                        >
+                                            逆流/チャタリング疑い: {wheelJitterCount()}回
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </Show>

@@ -322,11 +322,12 @@ export default function TimerStopwatch() {
                                 try {
                                     await navigator.clipboard.writeText(text);
                                     setLapsCopied(true);
-                                    window.setTimeout(() => setLapsCopied(false), 2000);
+                                    window.setTimeout(() => setLapsCopied(false), 2500);
                                 } catch {}
                             }}
+                            aria-live="polite"
                         >
-                            {lapsCopied() ? "コピー完了" : "ラップをコピー"}
+                            {lapsCopied() ? "コピーしました" : "ラップをコピー"}
                         </button>
                     </div>
                     <div class="ba-scroll-y" style={{ "max-height": "11rem" }}>

@@ -112,4 +112,19 @@ describe("FpsTest page", () => {
         await fireEvent.click(screen.getByRole("button", { name: "90 fps を削除" }));
         expect(screen.queryByText("90 fps (カスタム)")).not.toBeInTheDocument();
     });
+
+    it("カスタム設定がlocalStorageへ自動保存され再マウント時に復元されること", async () => {
+        window.localStorage.clear();
+        const first = render(() => <FpsTest />);
+        await fireEvent.click(first.getByRole("button", { name: "バー" }));
+        await fireEvent.input(first.getByLabelText("カスタムFPSを追加 (1〜360)"), {
+            target: { value: "120" },
+        });
+        await fireEvent.click(first.getByRole("button", { name: "追加" }));
+        first.unmount();
+
+        const second = render(() => <FpsTest />);
+        expect(second.getByText("120 fps (カスタム)")).toBeInTheDocument();
+        expect(second.getByRole("button", { name: "バー" }).className).toContain("ba-btn--primary");
+    });
 });
