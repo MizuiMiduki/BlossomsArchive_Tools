@@ -307,8 +307,9 @@ export default function KeyboardMouseTest() {
             description={description()}
             toolPath="/keyboard-mouse-test"
             nextActions={[
-                { label: "マイク・スピーカー音質テスト", href: "/audio-device-test/" },
+                { label: "フレームレート・Hz確認テスト", href: "/fps-test/" },
                 { label: "画面ドット抜け・焼き付き確認", href: "/screen-test/" },
+                { label: "マイク・スピーカー音質テスト", href: "/audio-device-test/" },
             ]}
             preview={
                 <section class="ba-card" aria-label="入力デバイス診断エリア">

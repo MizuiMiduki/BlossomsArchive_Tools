@@ -248,6 +248,7 @@ export default function FpsTest() {
             nextActions={[
                 { label: "画面ドット抜け・焼き付き確認", href: "/screen-test/" },
                 { label: "キーボード・マウス故障チェッカー", href: "/keyboard-mouse-test/" },
+                { label: "マイク・スピーカー音質テスト", href: "/audio-device-test/" },
             ]}
             preview={
                 <section class="ba-card" aria-label="フレームレート比較ステージ">

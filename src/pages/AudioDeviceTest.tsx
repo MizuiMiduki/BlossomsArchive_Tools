@@ -179,6 +179,12 @@ export default function AudioDeviceTest() {
             containerRef={(el) => {
                 containerRef = el;
             }}
+            toolPath="/audio-device-test"
+            nextActions={[
+                { label: "キーボード・マウス故障チェッカー", href: "/keyboard-mouse-test/" },
+                { label: "フレームレート・Hz確認テスト", href: "/fps-test/" },
+                { label: "画面ドット抜け・焼き付き確認", href: "/screen-test/" },
+            ]}
             title={title()}
             description={description()}
             preview={

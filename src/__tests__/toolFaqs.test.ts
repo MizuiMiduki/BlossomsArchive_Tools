@@ -22,7 +22,15 @@ describe("toolFaqs utility", () => {
         expect(getToolFaqs("/favicon-generator").length).toBeGreaterThanOrEqual(2);
         expect(getToolFaqs("/emoji-generator").length).toBeGreaterThanOrEqual(2);
         expect(getToolFaqs("/keyboard-mouse-test").length).toBeGreaterThanOrEqual(2);
-        expect(Object.keys(TOOL_FAQS).length).toBeGreaterThanOrEqual(31);
+        expect(Object.keys(TOOL_FAQS).length).toBeGreaterThanOrEqual(67);
+    });
+
+    it("全公開ツール（/を除く）に固有 TOOL_FAQS が定義されていること", () => {
+        const publicTools = routes.filter((r) => !r.hidden && r.path !== "/");
+        for (const r of publicTools) {
+            expect(TOOL_FAQS[r.path], `Missing TOOL_FAQS entry for ${r.path}`).toBeDefined();
+            expect(TOOL_FAQS[r.path].length).toBeGreaterThanOrEqual(2);
+        }
     });
 
     it("buildFaqPageJsonLd が Schema.org FAQPage 形式を生成すること", () => {
