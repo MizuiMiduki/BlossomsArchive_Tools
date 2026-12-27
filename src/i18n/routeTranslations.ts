@@ -2602,6 +2602,44 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["тест геймпада", "дрифт стиков", "проверка контроллера"],
         },
     },
+    "/salary-calculator": {
+        ja: {
+            title: "年収・月収 手取り計算シミュレーター",
+            description:
+                "額面年収から手取り年収・月収の目安、健康保険・介護保険・厚生年金・雇用保険・所得税・住民税の内訳をリアルタイムに概算シミュレーションできる無料ツールです。",
+            keywords: ["手取り計算", "年収シミュレーター", "社会保険料計算"],
+        },
+        en: {
+            title: "Japan Salary Take-Home Calculator",
+            description:
+                "Estimate annual and monthly take-home pay in Japan with breakdowns for health insurance, pension, employment insurance, income tax, and resident tax.",
+            keywords: ["salary calculator japan", "take home pay", "tax estimator"],
+        },
+        ko: {
+            title: "연봉·월급 실수령액 계산기 (일본)",
+            description:
+                "액면 연봉을 입력하면 건강보험, 후생연금, 고용보험, 소득세, 주민세 공제 후 예상 연·월 실수령액을 브라우저에서 간편하게 계산합니다.",
+            keywords: ["일본 연봉 계산기", "실수령액 계산", "세금 시뮬레이터"],
+        },
+        "zh-hans": {
+            title: "日本年薪·月薪税后收入估算器",
+            description:
+                "无需上传任何个人信息，在浏览器中免费估算日本税前年薪对应的健康保险、厚生年金、雇用保险、所得税、住民税及到手净收入。",
+            keywords: ["日本工资计算器", "税后收入估算", "社保计算"],
+        },
+        "zh-hant": {
+            title: "日本年薪·月薪稅後收入估算器",
+            description:
+                "無需上傳任何個人資訊，在瀏覽器中免費估算日本稅前年薪對應的健康保險、厚生年金、雇用保險、所得稅、住民稅及實拿淨收入。",
+            keywords: ["日本薪資計算機", "稅後收入估算", "社保計算"],
+        },
+        ru: {
+            title: "Калькулятор зарплаты в Японии",
+            description:
+                "Рассчитайте примерную чистую зарплату в Японии с разбивкой по медстраховке, пенсии, страховке занятости, подоходному и местному налогам.",
+            keywords: ["калькулятор зарплаты япония", "чистый доход", "налоги"],
+        },
+    },
     "/image-compressor": {
         ja: {
             title: "画像圧縮・容量指定(KB/MB)",

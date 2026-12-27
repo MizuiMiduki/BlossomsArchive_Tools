@@ -233,6 +233,7 @@ const ROUTE_CHUNK_PREFIX: Record<string, string> = {
     "/keyboard-mouse-test": "KeyboardMouseTest",
     "/fps-test": "FpsTest",
     "/gamepad-test": "GamepadTest",
+    "/salary-calculator": "SalaryCalculator",
 };
 
 function findRouteChunk(routePath: string): string | undefined {

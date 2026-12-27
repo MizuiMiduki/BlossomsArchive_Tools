@@ -893,6 +893,18 @@ export const TOOL_FAQS: Record<string, ReadonlyArray<ToolFaqItem>> = {
                 "はい。ブラウザのWeb Gamepad APIが認識するUSB/Bluetoothコントローラーであれば、いずれかのボタンを押すだけで自動認識・振動テストが行えます。",
         },
     ],
+    "/salary-calculator": [
+        {
+            question: "手取り年収・月収の計算はどの前提に基づいていますか？",
+            answer:
+                "東京都・協会けんぽの一般的な料率、基礎控除のみ（扶養控除なし）を前提とした概算シミュレーションです。実際の税額は自治体や各種控除により異なります。",
+        },
+        {
+            question: "入力した年収情報が外部サーバーに送信されることはありますか？",
+            answer:
+                "いいえ。すべての計算処理はお使いのブラウザ内のみで完結し、入力値が保存・送信されることは一切ありません。",
+        },
+    ],
 };
 
 export function getToolFaqs(path: string): ReadonlyArray<ToolFaqItem> {

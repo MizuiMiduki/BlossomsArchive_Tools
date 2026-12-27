@@ -700,6 +700,14 @@ export const routes: Route[] = [
         keywords: ["コントローラーテスト", "ゲームパッド診断", "スティックドリフト", "振動テスト"],
     },
     {
+        path: "/salary-calculator",
+        title: "年収・月収 手取り計算シミュレーター",
+        description:
+            "額面年収から手取り年収・月収の目安、健康保険・介護保険・厚生年金・雇用保険・所得税・住民税の内訳をリアルタイムに概算シミュレーションできる無料ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["手取り計算", "年収シミュレーター", "社会保険料計算", "税金計算"],
+    },
+    {
         path: "/image-compressor",
         title: "画像圧縮・容量指定(KB/MB)",
         description:

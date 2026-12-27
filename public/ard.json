@@ -1663,6 +1663,27 @@
       "representativeQueries": [
         "コントローラーのスティックドリフトやボタン故障、トリガー反応・振動機能をブラウザで診断したい"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:salary-calculator",
+      "displayName": "年収・月収 手取り計算シミュレーター | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/salary-calculator/",
+      "description": "額面年収から手取り年収・月収の目安、健康保険・介護保険・厚生年金・雇用保険・所得税・住民税の内訳をリアルタイムに概算シミュレーションできる無料ツールです。",
+      "capabilities": [
+        "TakeHomeSalaryEstimation",
+        "SocialInsuranceAndTaxBreakdown"
+      ],
+      "tags": [
+        "手取り計算",
+        "年収シミュレーター",
+        "社会保険料計算"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-27T00:00:00Z",
+      "representativeQueries": [
+        "額面年収から手取り年収・月収や社会保険料・税金の内訳をブラウザだけで概算計算したい"
+      ]
     }
   ]
 }

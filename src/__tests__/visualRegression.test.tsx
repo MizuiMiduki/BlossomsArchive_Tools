@@ -74,6 +74,7 @@ import PsdConverter from "../pages/PsdConverter";
 import KeyboardMouseTest from "../pages/KeyboardMouseTest";
 import FpsTest from "../pages/FpsTest";
 import GamepadTest from "../pages/GamepadTest";
+import SalaryCalculator from "../pages/SalaryCalculator";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -352,6 +353,11 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/gamepad-test",
         name: "GamepadTest",
         component: GamepadTest,
+    },
+    {
+        path: "/salary-calculator",
+        name: "SalaryCalculator",
+        component: SalaryCalculator,
     },
     {
         path: "/image-compressor",
