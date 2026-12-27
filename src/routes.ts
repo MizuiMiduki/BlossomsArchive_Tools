@@ -692,6 +692,14 @@ export const routes: Route[] = [
         keywords: ["フレームレート確認", "リフレッシュレート計測", "Hz確認", "FPS比較テスト"],
     },
     {
+        path: "/gamepad-test",
+        title: "コントローラー・ゲームパッド故障診断",
+        description:
+            "PC・スマホに接続したゲームパッドやコントローラーのスティックドリフト（勝手な入力）、全ボタン反応、トリガー押し込み値、振動テストをブラウザ完結で診断できる無料ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["コントローラーテスト", "ゲームパッド診断", "スティックドリフト", "振動テスト"],
+    },
+    {
         path: "/image-compressor",
         title: "画像圧縮・容量指定(KB/MB)",
         description:

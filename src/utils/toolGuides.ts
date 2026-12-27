@@ -625,6 +625,17 @@ export const TOOL_GUIDES: Record<string, ToolGuideSection> = {
             "省電力モード時はブラウザが60Hz以下に制限されることがあります。",
         ],
     },
+    "/gamepad-test": {
+        steps: [
+            "コントローラーをUSBまたはBluetoothで接続し、いずれかのボタンを1回押して認識させます。",
+            "左右スティックを離した状態で「ニュートラル」か（ドリフトしていないか）確認します。",
+            "全ボタン・トリガーを順番に押して反応率（0〜100%）と振動テストを確認します。",
+        ],
+        tips: [
+            "わずかなスティックの傾き（ドリフト）が気になる場合は、デッドゾーンのスライダーで感度調整できます。",
+            "複数台のコントローラーを接続した場合は右パネルの #1 / #2 で切り替えられます。",
+        ],
+    },
 };
 
 export function getToolGuide(pathname: string): ToolGuideSection | null {

@@ -73,6 +73,7 @@ import ResumeBuilder from "../pages/ResumeBuilder";
 import PsdConverter from "../pages/PsdConverter";
 import KeyboardMouseTest from "../pages/KeyboardMouseTest";
 import FpsTest from "../pages/FpsTest";
+import GamepadTest from "../pages/GamepadTest";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -346,6 +347,11 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/fps-test",
         name: "FpsTest",
         component: FpsTest,
+    },
+    {
+        path: "/gamepad-test",
+        name: "GamepadTest",
+        component: GamepadTest,
     },
     {
         path: "/image-compressor",

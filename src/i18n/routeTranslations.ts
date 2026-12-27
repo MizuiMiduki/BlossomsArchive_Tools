@@ -2564,6 +2564,44 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["тест герцовки", "тест fps", "частота экрана"],
         },
     },
+    "/gamepad-test": {
+        ja: {
+            title: "コントローラー・ゲームパッド故障診断",
+            description:
+                "PC・スマホに接続したゲームパッドやコントローラーのスティックドリフト（勝手な入力）、全ボタン反応、トリガー押し込み値、振動テストをブラウザ完結で診断できる無料ツールです。",
+            keywords: ["コントローラーテスト", "ゲームパッド診断", "スティックドリフト"],
+        },
+        en: {
+            title: "Gamepad & Controller Tester",
+            description:
+                "Test USB and Bluetooth gamepads for stick drift, button response, analog triggers, deadzone sensitivity, and vibration right in your browser.",
+            keywords: ["gamepad tester", "controller test", "stick drift check"],
+        },
+        ko: {
+            title: "게임패드·컨트롤러 고장 테스터",
+            description:
+                "USB/블루투스 게임패드의 스틱 쏠림(드리프트), 버튼 입력, 아날로그 트리거 압력, 진동 테스트를 브라우저에서 바로 진단하세요.",
+            keywords: ["게임패드 테스트", "컨트롤러 진단", "스틱 쏠림"],
+        },
+        "zh-hans": {
+            title: "手柄与游戏控制器故障检测",
+            description:
+                "无需安装软件，在浏览器中免费检测USB/蓝牙手柄的摇杆漂移、死区灵敏度、全按键响应、扳机键模拟量及马达震动功能。",
+            keywords: ["手柄测试", "摇杆漂移检测", "控制器测试"],
+        },
+        "zh-hant": {
+            title: "手把與遊戲控制器故障檢測",
+            description:
+                "無需安裝軟體，在瀏覽器中免費檢測USB/藍牙手把的搖桿飄移、死區靈敏度、全按鍵響應、板機鍵模擬量及馬達震動功能。",
+            keywords: ["手把測試", "搖桿飄移檢測", "控制器測試"],
+        },
+        ru: {
+            title: "Тест геймпада и контроллера",
+            description:
+                "Проверьте USB/Bluetooth-геймпад на дрифт стиков, отклик кнопок, аналоговые триггеры, мёртвую зону и вибрацию прямо в браузере.",
+            keywords: ["тест геймпада", "дрифт стиков", "проверка контроллера"],
+        },
+    },
     "/image-compressor": {
         ja: {
             title: "画像圧縮・容量指定(KB/MB)",

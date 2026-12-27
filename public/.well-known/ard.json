@@ -1641,6 +1641,28 @@
       "representativeQueries": [
         "モニターが120Hzや144Hzで動作しているか確認し、60fpsとの滑らかさの違いを目視比較したい"
       ]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:gamepad-test",
+      "displayName": "コントローラー・ゲームパッド故障診断 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/gamepad-test/",
+      "description": "PC・スマホに接続したゲームパッドやコントローラーのスティックドリフト（勝手な入力）、全ボタン反応、トリガー押し込み値、振動テストをブラウザ完結で診断できる無料ツールです。",
+      "capabilities": [
+        "GamepadStickDriftDetection",
+        "ButtonAndTriggerValueMonitor",
+        "DualRumbleVibrationTest"
+      ],
+      "tags": [
+        "コントローラーテスト",
+        "ゲームパッド診断",
+        "スティックドリフト"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-27T00:00:00Z",
+      "representativeQueries": [
+        "コントローラーのスティックドリフトやボタン故障、トリガー反応・振動機能をブラウザで診断したい"
+      ]
     }
   ]
 }

@@ -56,6 +56,7 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/screen-test": { category: "utility", icon: "monitor" },
     "/keyboard-mouse-test": { category: "utility", icon: "keyboard" },
     "/fps-test": { category: "utility", icon: "monitor" },
+    "/gamepad-test": { category: "utility", icon: "sliders" },
     "/pdf-compressor": { category: "document", icon: "file-text" },
     "/compound-calculator": { category: "utility", icon: "calculator" },
     "/resume-builder": { category: "document", icon: "file-text" },

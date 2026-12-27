@@ -881,6 +881,18 @@ export const TOOL_FAQS: Record<string, ReadonlyArray<ToolFaqItem>> = {
                 "はい。カラーピッカー・HEX入力・前後景色の入れ替えに対応しています。",
         },
     ],
+    "/gamepad-test": [
+        {
+            question: "コントローラーのスティックドリフト（勝手な移動）を確認できますか？",
+            answer:
+                "はい。左右スティックのX/Y座標をリアルタイムで数値・グラフィック表示し、デッドゾーン（1〜40%）を超えた傾きを自動で警告します。",
+        },
+        {
+            question: "USB接続だけでなくBluetooth接続のコントローラーにも対応していますか？",
+            answer:
+                "はい。ブラウザのWeb Gamepad APIが認識するUSB/Bluetoothコントローラーであれば、いずれかのボタンを押すだけで自動認識・振動テストが行えます。",
+        },
+    ],
 };
 
 export function getToolFaqs(path: string): ReadonlyArray<ToolFaqItem> {
