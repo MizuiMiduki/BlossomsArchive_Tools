@@ -4,6 +4,7 @@ import { usePageI18n } from "../i18n/index";
 import { playPageEntrance } from "../utils/animations";
 import {
     FPS_SPEED_PRESETS,
+    clampLaneFps,
     clampSpeedPxPerSec,
     computeFpsStats,
     computeLanePositionPx,
@@ -36,6 +37,9 @@ export default function FpsTest() {
     const [compareMode, setCompareMode] = createSignal<CompareMode>("ratio");
     const [bgTheme, setBgTheme] = createSignal<BgTheme>("dark");
     const [targetShape, setTargetShape] = createSignal<TargetShape>("sakura");
+    const [customFpsList, setCustomFpsList] = createSignal<number[]>([]);
+    const [customFpsInput, setCustomFpsInput] = createSignal("90");
+    const [customFpsError, setCustomFpsError] = createSignal("");
     const [elapsedSec, setElapsedSec] = createSignal(0);
     const [trackWidth, setTrackWidth] = createSignal(640);
     const [stats, setStats] = createSignal<FpsSampleStats>({
@@ -47,20 +51,50 @@ export default function FpsTest() {
         droppedFrames: 0,
     });
 
+    const addCustomFps = () => {
+        const parsed = clampLaneFps(Number(customFpsInput()));
+        if (parsed === null) {
+            setCustomFpsError("1〜360 の整数を入力してください。");
+            return;
+        }
+        const current = customFpsList();
+        if (current.includes(parsed)) {
+            setCustomFpsError(`${parsed} fps はすでに追加されています。`);
+            return;
+        }
+        if (current.length >= 6) {
+            setCustomFpsError("カスタムレーンは最大6件まで追加できます。");
+            return;
+        }
+        setCustomFpsError("");
+        setCustomFpsList([...current, parsed]);
+    };
+
+    const removeCustomFps = (fps: number) => {
+        setCustomFpsList((prev) => prev.filter((item) => item !== fps));
+        setCustomFpsError("");
+    };
+
     const lanes = createMemo(() => {
         const hz = stats().detectedHz || 60;
-        if (compareMode() === "fixed") {
-            return [
-                { id: "fixed-60", label: "60 fps", fps: 60 },
-                { id: "fixed-30", label: "30 fps", fps: 30 },
-                { id: "fixed-15", label: "15 fps", fps: 15 },
-            ];
-        }
-        return [
-            { id: "full", label: `${hz} fps (フル)`, fps: hz },
-            { id: "half", label: `${Math.max(1, Math.round(hz / 2))} fps (1/2)`, fps: Math.max(1, hz / 2) },
-            { id: "quarter", label: `${Math.max(1, Math.round(hz / 4))} fps (1/4)`, fps: Math.max(1, hz / 4) },
-        ];
+        const base =
+            compareMode() === "fixed"
+                ? [
+                      { id: "fixed-60", label: "60 fps", fps: 60 },
+                      { id: "fixed-30", label: "30 fps", fps: 30 },
+                      { id: "fixed-15", label: "15 fps", fps: 15 },
+                  ]
+                : [
+                      { id: "full", label: `${hz} fps (フル)`, fps: hz },
+                      { id: "half", label: `${Math.max(1, Math.round(hz / 2))} fps (1/2)`, fps: Math.max(1, hz / 2) },
+                      { id: "quarter", label: `${Math.max(1, Math.round(hz / 4))} fps (1/4)`, fps: Math.max(1, hz / 4) },
+                  ];
+        const extras = customFpsList().map((fps) => ({
+            id: `custom-${fps}`,
+            label: `${fps} fps (カスタム)`,
+            fps,
+        }));
+        return [...base, ...extras];
     });
 
     const drawGraph = () => {
@@ -266,12 +300,12 @@ export default function FpsTest() {
                                             lane.fps,
                                             Math.max(120, trackWidth()),
                                         );
-                                    const accentColor = () =>
-                                        idx() === 0
-                                            ? bgTheme() === "light" ? "#db2777" : "#f472b6"
-                                            : idx() === 1
-                                              ? bgTheme() === "light" ? "#2563eb" : "#60a5fa"
-                                              : bgTheme() === "light" ? "#d97706" : "#fbbf24";
+                                    const paletteDark = ["#f472b6", "#60a5fa", "#fbbf24", "#34d399", "#c084fc", "#fb923c"];
+                                    const paletteLight = ["#db2777", "#2563eb", "#d97706", "#059669", "#7c3aed", "#ea580c"];
+                                    const accentColor = () => {
+                                        const pal = bgTheme() === "light" ? paletteLight : paletteDark;
+                                        return pal[idx() % pal.length];
+                                    };
                                     const rulerColor = () =>
                                         bgTheme() === "light"
                                             ? "rgba(15,23,42,0.14)"
@@ -413,6 +447,62 @@ export default function FpsTest() {
                                     固定 (60/30/15)
                                 </button>
                             </div>
+                        </div>
+
+                        <div class="ba-stack-2">
+                            <label for="custom-fps-input" class="ba-text-xs ba-font-bold ba-text-muted">
+                                カスタムFPSを追加 (1〜360)
+                            </label>
+                            <div style={{ display: "flex", gap: "0.4rem" }}>
+                                <input
+                                    id="custom-fps-input"
+                                    type="number"
+                                    min={1}
+                                    max={360}
+                                    value={customFpsInput()}
+                                    onInput={(e) => {
+                                        setCustomFpsInput(e.currentTarget.value);
+                                        if (customFpsError()) setCustomFpsError("");
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === "Enter") {
+                                            e.preventDefault();
+                                            addCustomFps();
+                                        }
+                                    }}
+                                    class="ba-input ba-mono"
+                                    style={{ flex: "1 1 0%", "min-width": "0" }}
+                                    placeholder="例: 90"
+                                />
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn--primary ba-btn--sm"
+                                    onClick={addCustomFps}
+                                >
+                                    追加
+                                </button>
+                            </div>
+                            {customFpsError() && (
+                                <div role="alert" class="ba-text-xs" style={{ color: "var(--ba-danger)" }}>
+                                    {customFpsError()}
+                                </div>
+                            )}
+                            {customFpsList().length > 0 && (
+                                <div style={{ display: "flex", "flex-wrap": "wrap", gap: "0.35rem" }}>
+                                    <For each={customFpsList()}>
+                                        {(fps) => (
+                                            <button
+                                                type="button"
+                                                class="ba-btn ba-btn--xs ba-btn--outline ba-mono"
+                                                aria-label={`${fps} fps を削除`}
+                                                onClick={() => removeCustomFps(fps)}
+                                            >
+                                                {fps} fps ×
+                                            </button>
+                                        )}
+                                    </For>
+                                </div>
+                            )}
                         </div>
 
                         <div class="ba-stack-2">

@@ -85,6 +85,13 @@ export function clampSpeedPxPerSec(val: number): number {
     return Math.max(60, Math.min(2400, Math.round(val)));
 }
 
+export function clampLaneFps(val: number): number | null {
+    if (!Number.isFinite(val)) return null;
+    const rounded = Math.round(val);
+    if (rounded < 1 || rounded > 360) return null;
+    return rounded;
+}
+
 export function computeLanePositionPx(
     elapsedSec: number,
     speedPxPerSec: number,

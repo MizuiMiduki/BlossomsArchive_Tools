@@ -5,6 +5,7 @@ import {
     snapToStandardHz,
     computeFpsStats,
     clampSpeedPxPerSec,
+    clampLaneFps,
     computeLanePositionPx,
 } from "../utils/fpsTest";
 
@@ -38,6 +39,11 @@ describe("fpsTest utils", () => {
         expect(computeLanePositionPx(0.01, 600, 60, 1000)).toBe(0);
         expect(computeLanePositionPx(0.5, 400, 60, 1000)).toBe(200);
         expect(computeLanePositionPx(Number.NaN, 400, 60, 1000)).toBe(0);
+
+        expect(clampLaneFps(90)).toBe(90);
+        expect(clampLaneFps(0)).toBeNull();
+        expect(clampLaneFps(999)).toBeNull();
+        expect(clampLaneFps(Number.NaN)).toBeNull();
     });
 });
 
@@ -82,5 +88,28 @@ describe("FpsTest page", () => {
 
         await fireEvent.click(screen.getByRole("button", { name: "計測リセット" }));
         expect(screen.getByText("0")).toBeInTheDocument();
+    });
+
+    it("カスタムFPSレーンの追加・重複警告・削除ができること", async () => {
+        render(() => <FpsTest />);
+        const input = screen.getByLabelText("カスタムFPSを追加 (1〜360)") as HTMLInputElement;
+        const addBtn = screen.getByRole("button", { name: "追加" });
+
+        await fireEvent.input(input, { target: { value: "90" } });
+        await fireEvent.click(addBtn);
+        expect(screen.getByText("90 fps (カスタム)")).toBeInTheDocument();
+
+        // 重複追加はアラート表示
+        await fireEvent.click(addBtn);
+        expect(screen.getByRole("alert")).toHaveTextContent("90 fps はすでに追加されています。");
+
+        // 範囲外はアラート表示
+        await fireEvent.input(input, { target: { value: "500" } });
+        await fireEvent.click(addBtn);
+        expect(screen.getByRole("alert")).toHaveTextContent("1〜360 の整数を入力してください。");
+
+        // 削除
+        await fireEvent.click(screen.getByRole("button", { name: "90 fps を削除" }));
+        expect(screen.queryByText("90 fps (カスタム)")).not.toBeInTheDocument();
     });
 });
