@@ -80,6 +80,11 @@ ErrorDocument 404 /404.html
     # ARD (Agentic Resource Discovery) マニフェストの確実な配信
     RewriteRule ^\.well-known/ard\.json$ ard.json [L]
 
+    # 隠しファイル(.env/.git等・.well-known除く)や静的サイトに不要な探索パスは即404を返す（多層防御・ボット対策）
+    RewriteRule (?:^|/)\.(?!well-known(?:/|$)) - [R=404,L]
+    RewriteRule ^(?:wp-admin|wp-content|wp-includes|wp-login\.php|wp-config|phpinfo) - [R=404,NC,L]
+    RewriteRule \.(?:php|sql|bak|old|log|ya?ml|ini|env)$ - [R=404,NC,L]
+
     # ルートアクセスはindex.htmlを直接配信
     RewriteRule ^$ index.html [L]
 

@@ -252,6 +252,8 @@ describe("Security Tests (XSS, Sanitization, Code Injection, CSPRNG & Headers)",
         expect(htaccess).toContain("RewriteRule ^(.+)/$ $1/index.html [L]");
         expect(htaccess).toContain("ErrorDocument 404 /404.html");
         expect(htaccess).toContain("RewriteCond %{HTTPS} !=on");
+        expect(htaccess).toContain("RewriteRule (?:^|/)\\.(?!well-known(?:/|$)) - [R=404,L]");
+        expect(htaccess).toContain("RewriteRule \\.(?:php|sql|bak|old|log|ya?ml|ini|env)$ - [R=404,NC,L]");
     });
 
     it("検索クエリ安全性: filterRoutesByQuery に ReDoS や正規表現メタ文字、XSS ペイロードが渡されても例外を起こさず安全に処理されること", () => {
