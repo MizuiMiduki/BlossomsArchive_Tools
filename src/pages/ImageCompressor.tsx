@@ -597,7 +597,7 @@ export default function ImageCompressor() {
                                     type="button"
                                     class="ba-btn ba-btn--ghost ba-btn--xs"
                                     onClick={() => void copyPresetUrl()}
-                                    aria-label="この容量設定のURLをコピー"
+                                    aria-label="URLコピー（この容量設定）"
                                 >
                                     {copiedPresetUrl() ? "コピー済" : "URLコピー"}
                                 </button>

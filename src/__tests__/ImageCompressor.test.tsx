@@ -41,7 +41,7 @@ describe("ImageCompressor page", () => {
 
         const { getByRole } = render(() => <ImageCompressor />);
         await fireEvent.click(getByRole("button", { name: "500 KB" }));
-        await fireEvent.click(getByRole("button", { name: "この容量設定のURLをコピー" }));
+        await fireEvent.click(getByRole("button", { name: "URLコピー（この容量設定）" }));
 
         expect(writeText).toHaveBeenCalledWith(
             "https://tools.blossomsarchive.com/image-compressor/?preset=500kb",

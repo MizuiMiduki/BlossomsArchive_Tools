@@ -53,7 +53,7 @@ describe("WordCounter Component", () => {
         const textarea = screen.getByLabelText("文字数カウント対象テキスト");
         fireEvent.input(textarea, { target: { value: "こんにちは" } });
 
-        const copyBtn = screen.getByRole("button", { name: "集計結果をコピー" });
+        const copyBtn = screen.getByRole("button", { name: "集計をコピー" });
         await fireEvent.click(copyBtn);
 
         expect(writeText).toHaveBeenCalledTimes(1);

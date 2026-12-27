@@ -408,7 +408,7 @@ export default function IdPhotoMaker() {
                                     type="button"
                                     class="ba-btn ba-btn--ghost ba-btn--xs"
                                     onClick={() => void copyPresetUrl()}
-                                    aria-label="この証明写真サイズのURLをコピー"
+                                    aria-label="URLコピー（この証明写真サイズ）"
                                 >
                                     {copiedPresetUrl() ? "コピー済" : "URLコピー"}
                                 </button>

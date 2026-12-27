@@ -36,7 +36,7 @@ describe("IdPhotoMaker page", () => {
 
         const { getByRole } = render(() => <IdPhotoMaker />);
         await fireEvent.click(getByRole("button", { name: "マイナンバー・パスポート (35×45mm)" }));
-        await fireEvent.click(getByRole("button", { name: "この証明写真サイズのURLをコピー" }));
+        await fireEvent.click(getByRole("button", { name: "URLコピー（この証明写真サイズ）" }));
 
         expect(writeText).toHaveBeenCalledWith(
             "https://tools.blossomsarchive.com/id-photo-maker/?preset=passport",

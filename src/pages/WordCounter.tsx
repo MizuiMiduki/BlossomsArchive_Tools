@@ -206,7 +206,7 @@ export default function WordCounter() {
                                 type="button"
                                 class="ba-btn ba-btn--outline ba-btn--xs"
                                 onClick={() => void copySummary()}
-                                aria-label="集計結果をコピー"
+                                aria-label="集計をコピー"
                             >
                                 {copiedSummary() ? "コピーしました" : "集計をコピー"}
                             </button>

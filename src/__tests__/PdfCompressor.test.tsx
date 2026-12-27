@@ -32,7 +32,7 @@ describe("PdfCompressor page", () => {
 
         const { getByRole } = render(() => <PdfCompressor />);
         await fireEvent.click(getByRole("button", { name: "最大圧縮 (72dpi)" }));
-        await fireEvent.click(getByRole("button", { name: "この圧縮プリセットのURLをコピー" }));
+        await fireEvent.click(getByRole("button", { name: "URLコピー（この圧縮プリセット）" }));
 
         expect(writeText).toHaveBeenCalledWith(
             "https://tools.blossomsarchive.com/pdf-compressor/?preset=light",

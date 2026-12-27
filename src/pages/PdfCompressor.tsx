@@ -319,7 +319,7 @@ export default function PdfCompressor() {
                                     type="button"
                                     class="ba-btn ba-btn--ghost ba-btn--xs"
                                     onClick={() => void copyPresetUrl()}
-                                    aria-label="この圧縮プリセットのURLをコピー"
+                                    aria-label="URLコピー（この圧縮プリセット）"
                                 >
                                     {copiedPresetUrl() ? "コピー済" : "URLコピー"}
                                 </button>
