@@ -30,6 +30,7 @@ import {
     fetchCorsImageAsElement,
 } from "../utils/snsImportApi";
 import { buildSnsShareLinks, downloadBlobAsFile, shareOrCopyPngBlob } from "../utils/snsShare";
+import { trackEvent } from "../utils/analytics";
 
 export default function SnsAnnouncementMaker() {
     const { title: pageTitle, description } = usePageI18n("/sns-announcement-maker", {
@@ -323,6 +324,7 @@ export default function SnsAnnouncementMaker() {
                 return;
             }
             downloadBlobAsFile(blob, `sns-announcement-${purpose()}-${design()}.png`);
+            trackEvent("tool_download", { tool: "/sns-announcement-maker", format: "png", purpose: purpose() });
             showStatus("PNG画像をダウンロードしました。");
         } finally {
             setIsExporting(false);

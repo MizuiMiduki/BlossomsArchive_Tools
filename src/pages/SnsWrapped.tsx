@@ -4,6 +4,7 @@ import SnsAccountYearConnector from "../components/SnsAccountYearConnector";
 import { playPageEntrance } from "../utils/animations";
 import type { SnsYearPostItem } from "../utils/snsAccountClient";
 import { buildSnsShareLinks, downloadBlobAsFile, shareOrCopyPngBlob } from "../utils/snsShare";
+import { trackEvent } from "../utils/analytics";
 import { parseRawPostsInput } from "../utils/snsStyleAnalyzer";
 import {
     renderWrappedCardPng,
@@ -66,6 +67,7 @@ export default function SnsWrapped() {
         try {
             const blob = await renderWrappedCardPng(summary(), themeId(), ratio());
             downloadBlobAsFile(blob, `sns-wrapped-${targetYear()}.png`);
+            trackEvent("tool_download", { tool: "/sns-wrapped", format: "png", year: targetYear() });
             setStatusMsg(`${targetYear()}年のWrappedカードをPNG保存しました。`);
         } catch (err) {
             setErrorMsg(err instanceof Error ? err.message : "画像生成に失敗しました。");

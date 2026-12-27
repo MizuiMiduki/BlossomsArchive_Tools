@@ -4,6 +4,7 @@ import ToolIcon from "../components/ToolIcon";
 import { usePageI18n } from "../i18n/index";
 import { playPageEntrance } from "../utils/animations";
 import { downloadBlobAsFile } from "../utils/snsShare";
+import { trackEvent } from "../utils/analytics";
 import {
     AUDIO_FORMAT_OPTIONS,
     type AudioOutputFormat,
@@ -145,6 +146,7 @@ export default function VideoToAudio() {
             const base = (sourceFile()?.name || "extracted-audio").replace(/\.[^.]+$/, "");
             const outName = `${base}.${fmt.ext}`;
             downloadBlobAsFile(outBlob, outName);
+            trackEvent("tool_download", { tool: "/video-to-audio", format: fmt.ext });
             setStatusMessage(`${outName}（${(outBlob.size / (1024 * 1024)).toFixed(2)} MB）を保存しました。`);
         } catch (err) {
             setErrorMessage(err instanceof Error ? err.message : `${fmt.label}書き出しに失敗しました。`);

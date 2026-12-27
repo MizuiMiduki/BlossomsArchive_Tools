@@ -12,6 +12,7 @@ import {
 } from "../utils/bestShotsCollage";
 import { filterPostsByYear } from "../utils/snsAccountClient";
 import { downloadBlobAsFile, shareOrCopyPngBlob } from "../utils/snsShare";
+import { trackEvent } from "../utils/analytics";
 
 export default function BestShotsCollage() {
     let pageRef: HTMLDivElement | undefined;
@@ -104,6 +105,7 @@ export default function BestShotsCollage() {
                 titleText: effectiveTitle(),
             });
             downloadBlobAsFile(blob, `best-shots-${targetYear()}-${layoutMode()}.png`);
+            trackEvent("tool_download", { tool: "/best-shots-collage", format: "png", layout: layoutMode() });
             setStatusMsg(`${effectiveTitle()} のPNG画像を保存しました。`);
         } catch (err) {
             setErrorMsg(err instanceof Error ? err.message : "画像生成に失敗しました。");

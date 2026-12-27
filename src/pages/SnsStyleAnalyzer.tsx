@@ -2,6 +2,7 @@ import { For, Show, createMemo, createSignal, onSettled } from "solid-js";
 import AdSense from "../components/AdSense";
 import { playPageEntrance } from "../utils/animations";
 import { buildSnsShareLinks, downloadBlobAsFile, shareOrCopyPngBlob } from "../utils/snsShare";
+import { trackEvent } from "../utils/analytics";
 import type { SnsPlatformId } from "../utils/snsImportApi";
 import {
     analyzePostsStyle,
@@ -116,6 +117,7 @@ export default function SnsStyleAnalyzer() {
         try {
             const blob = await renderStyleDiagnosisCardPng(diagnosis(), accountLabel() || undefined);
             downloadBlobAsFile(blob, "sns-style-diagnosis.png");
+            trackEvent("tool_download", { tool: "/sns-style-analyzer", format: "png" });
             setStatusMsg("診断結果カードをPNG画像として保存しました。");
         } catch (err) {
             setErrorMsg(err instanceof Error ? err.message : "画像生成に失敗しました。");

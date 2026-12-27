@@ -4,6 +4,7 @@ import ToolIcon from "../components/ToolIcon";
 import { usePageI18n } from "../i18n/index";
 import { playPageEntrance } from "../utils/animations";
 import { downloadBlobAsFile } from "../utils/snsShare";
+import { trackEvent } from "../utils/analytics";
 import { attachImagePasteListener } from "../utils/pasteImage";
 import {
     ASPECT_RATIO_PRESETS,
@@ -22,6 +23,7 @@ import {
 
 function triggerSafeBlobDownload(blob: Blob, fileName: string) {
     downloadBlobAsFile(blob, fileName);
+    trackEvent("tool_download", { tool: "/image-padding" });
 }
 
 export default function ImagePadding() {

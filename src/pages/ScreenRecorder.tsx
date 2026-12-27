@@ -4,6 +4,7 @@ import ToolIcon from "../components/ToolIcon";
 import { animatePop, playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
 import { buildSnsShareLinks, downloadBlobAsFile } from "../utils/snsShare";
+import { trackEvent } from "../utils/analytics";
 import {
     selectSupportedRecorderMime,
     formatRecordingDuration,
@@ -171,6 +172,7 @@ export default function ScreenRecorder() {
         if (!blob) return;
         animatePop(e.currentTarget as HTMLElement);
         downloadBlobAsFile(blob, buildRecordingFileName(outputExt()));
+        trackEvent("tool_download", { tool: "/screen-recorder", format: outputExt() });
     };
 
     return (

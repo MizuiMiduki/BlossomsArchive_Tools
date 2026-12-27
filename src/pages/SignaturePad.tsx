@@ -11,6 +11,7 @@ import {
     type SignatureStroke,
 } from "../utils/signaturePad";
 import { downloadBlobAsFile } from "../utils/snsShare";
+import { trackEvent } from "../utils/analytics";
 
 const CANVAS_W = 720;
 const CANVAS_H = 360;
@@ -129,6 +130,7 @@ export default function SignaturePad() {
         );
         if (!blob) return;
         downloadBlobAsFile(blob, "signature.png");
+        trackEvent("tool_download", { tool: "/signature-pad", format: "png" });
         setStatusMessage(`signature.png (${outW}×${outH}px) を保存しました。`);
     };
 

@@ -4,6 +4,7 @@ import ToolIcon from "../components/ToolIcon";
 import { usePageI18n } from "../i18n/index";
 import { playPageEntrance } from "../utils/animations";
 import { downloadBlobAsFile } from "../utils/snsShare";
+import { trackEvent } from "../utils/analytics";
 import { attachImagePasteListener } from "../utils/pasteImage";
 import {
     MOCKUP_ASPECT_RATIOS,
@@ -111,6 +112,7 @@ export default function ScreenshotMockup() {
             const base = (fileName() || "screenshot").replace(/\.[^.]+$/, "");
             const outName = `${base}-mockup.${ext}`;
             downloadBlobAsFile(blob, outName);
+            trackEvent("tool_download", { tool: "/screenshot-mockup", format: ext });
             setStatusMessage(`${outName}（${outDims.width} × ${outDims.height}px）を保存しました。`);
         } catch (err) {
             setErrorMessage(err instanceof Error ? err.message : "保存中にエラーが発生しました。");

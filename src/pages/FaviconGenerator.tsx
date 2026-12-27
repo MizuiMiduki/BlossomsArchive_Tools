@@ -4,6 +4,7 @@ import ToolIcon from "../components/ToolIcon";
 import { usePageI18n } from "../i18n/index";
 import { playPageEntrance } from "../utils/animations";
 import { downloadBlobAsFile } from "../utils/snsShare";
+import { trackEvent } from "../utils/analytics";
 import {
     FAVICON_SIZES,
     ICO_SIZES,
@@ -138,6 +139,7 @@ export default function FaviconGenerator() {
             }
             const icoBlob = buildIcoBlob(entries);
             downloadBlobAsFile(icoBlob, "favicon.ico");
+            trackEvent("tool_download", { tool: "/favicon-generator", format: "ico" });
             setStatusMessage("favicon.ico（16/32/48px マルチサイズ）を保存しました。");
         } catch (err) {
             setErrorMessage(err instanceof Error ? err.message : "ICO生成に失敗しました。");
@@ -168,6 +170,7 @@ export default function FaviconGenerator() {
             const blob = await canvasToPngBlob(canvas);
             const name = size === 180 ? "apple-touch-icon.png" : `icon-${size}.png`;
             downloadBlobAsFile(blob, name);
+            trackEvent("tool_download", { tool: "/favicon-generator", format: "png", size });
             setStatusMessage(`${name}（${size}×${size}px）を保存しました。`);
         } catch (err) {
             setErrorMessage(err instanceof Error ? err.message : "PNG生成に失敗しました。");
@@ -179,6 +182,7 @@ export default function FaviconGenerator() {
     const handleDownloadManifest = () => {
         const blob = new Blob([manifestJson()], { type: "application/manifest+json;charset=utf-8" });
         downloadBlobAsFile(blob, "site.webmanifest");
+        trackEvent("tool_download", { tool: "/favicon-generator", format: "webmanifest" });
         setStatusMessage("site.webmanifest を保存しました。");
     };
 

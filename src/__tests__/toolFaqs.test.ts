@@ -19,6 +19,10 @@ describe("toolFaqs utility", () => {
         expect(getToolFaqs("/json-formatter").length).toBeGreaterThanOrEqual(2);
         expect(getToolFaqs("/calculator").length).toBeGreaterThanOrEqual(2);
         expect(getToolFaqs("/unit-converter").length).toBeGreaterThanOrEqual(2);
+        expect(getToolFaqs("/favicon-generator").length).toBeGreaterThanOrEqual(2);
+        expect(getToolFaqs("/emoji-generator").length).toBeGreaterThanOrEqual(2);
+        expect(getToolFaqs("/keyboard-mouse-test").length).toBeGreaterThanOrEqual(2);
+        expect(Object.keys(TOOL_FAQS).length).toBeGreaterThanOrEqual(31);
     });
 
     it("buildFaqPageJsonLd が Schema.org FAQPage 形式を生成すること", () => {

@@ -4,6 +4,7 @@ import BudouX from "../components/BudouX";
 import { playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
 import { downloadBlobAsFile } from "../utils/snsShare";
+import { trackEvent } from "../utils/analytics";
 import {
     COMPRESS_PRESETS,
     CompressPreset,
@@ -31,6 +32,7 @@ interface BatchCompressedVideoItem {
 
 function triggerSafeVideoDownload(blob: Blob, fileName: string) {
     downloadBlobAsFile(blob, fileName);
+    trackEvent("tool_download", { tool: "/video-compressor" });
 }
 
 export default function VideoCompressor() {
