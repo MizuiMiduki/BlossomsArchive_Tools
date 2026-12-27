@@ -174,6 +174,7 @@ const ROUTE_CHUNK_PREFIX: Record<string, string> = {
     "/ogp-checker": "OgpChecker",
     "/seo-checker": "SeoChecker",
     "/exif-frame": "ExifFrameGenerator",
+    "/exif-editor": "ExifEditor",
     "/timer": "TimerStopwatch",
     "/privacy": "PrivacyPolicy",
     "/credits": "Credits",

@@ -1720,6 +1720,18 @@
       "version": "1.0.0",
       "updatedAt": "2026-12-27T00:00:00Z",
       "representativeQueries": ["時給や月給から年収がいくらになるか勤務条件込みで換算したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:exif-editor",
+      "displayName": "Exifエディター | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/exif-editor/",
+      "description": "写真のExif情報（焦点距離・35mm換算・F値・シャッター速度・ISO・カメラ/レンズ名）をテレコン×1.4 / ×2.0ワンタップや任意数値で書き換えてJPEG保存できる無料ツールです。",
+      "capabilities": ["EditExifMetadata", "ApplyTeleconverterMultiplier"],
+      "tags": ["Exif編集", "Exifエディター", "テレコン"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-28T00:00:00Z",
+      "representativeQueries": ["テレコン1.4倍や2.0倍に合わせて写真のExif焦点距離とF値を書き換えて保存したい"]
     }
   ]
 }

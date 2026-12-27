@@ -24,6 +24,7 @@ const AccessInfo = lazy(() => import("./pages/AccessInfo"));
 const OgpChecker = lazy(() => import("./pages/OgpChecker"));
 const SeoChecker = lazy(() => import("./pages/SeoChecker"));
 const ExifFrameGenerator = lazy(() => import("./pages/ExifFrameGenerator"));
+const ExifEditor = lazy(() => import("./pages/ExifEditor"));
 const TimerStopwatch = lazy(() => import("./pages/TimerStopwatch"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const Credits = lazy(() => import("./pages/Credits"));
@@ -103,6 +104,7 @@ const baseRoutes = [
     { path: "/ogp-checker", component: OgpChecker },
     { path: "/seo-checker", component: SeoChecker },
     { path: "/exif-frame", component: ExifFrameGenerator },
+    { path: "/exif-editor", component: ExifEditor },
     { path: "/clock", component: () => <RedirectTo to="/timer/" /> },
     { path: "/timer", component: TimerStopwatch },
     { path: "/privacy", component: PrivacyPolicy },

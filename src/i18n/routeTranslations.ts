@@ -3058,6 +3058,44 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["конвертер PSD", "PSD в PNG", "экспорт слоев PSD"],
         },
     },
+    "/exif-editor": {
+        ja: {
+            title: "Exifエディター",
+            description:
+                "写真のExif情報（焦点距離・35mm換算・F値・シャッター速度・ISO・カメラ/レンズ名）をテレコン×1.4 / ×2.0ワンタップや任意数値で書き換えてJPEG保存できる無料ツールです。",
+            keywords: ["Exif編集", "Exifエディター", "テレコン", "焦点距離変更"],
+        },
+        en: {
+            title: "EXIF Editor & Teleconverter Calc",
+            description:
+                "Edit photo EXIF metadata (focal length, F-number, shutter speed, ISO, camera/lens) with one-tap x1.4/x2.0 teleconverter scaling and save JPEG locally.",
+            keywords: ["exif editor", "teleconverter exif", "edit focal length"],
+        },
+        ko: {
+            title: "EXIF 편집기 (텔레컨버터 배율 변환)",
+            description:
+                "사진의 EXIF 정보(초점거리·F값·셔터속도·ISO·카메라/렌즈명)를 1.4배/2.0배 원탭 또는 임의 수치로 수정하여 JPEG로 저장할 수 있는 무료 도구입니다.",
+            keywords: ["EXIF 편집", "EXIF 에디터", "텔레컨버터"],
+        },
+        "zh-hans": {
+            title: "EXIF编辑器与增距镜倍率转换",
+            description:
+                "一键将照片的EXIF焦距和光圈乘以1.4x/2.0x增距镜倍率，或自由修改焦距、快门、ISO与镜头型号并无损保存JPEG。",
+            keywords: ["EXIF编辑", "增距镜EXIF", "修改焦距"],
+        },
+        "zh-hant": {
+            title: "EXIF編輯器與增距鏡倍率轉換",
+            description:
+                "一鍵將照片的EXIF焦距與光圈乘以1.4x/2.0x增距鏡倍率，或自由修改焦距、快門、ISO與鏡頭型號並無損儲存JPEG。",
+            keywords: ["EXIF編輯", "增距鏡EXIF", "修改焦距"],
+        },
+        ru: {
+            title: "Редактор EXIF и телеконвертер",
+            description:
+                "Редактируйте EXIF-данные фото (фокусное расстояние, диафрагма, выдержка, ISO, объектив) с множителем x1.4/x2.0 в браузере.",
+            keywords: ["редактор exif", "телеконвертер exif", "изменить фокусное"],
+        },
+    },
 };
 export function getLocalizedRouteMeta(
     path: string,

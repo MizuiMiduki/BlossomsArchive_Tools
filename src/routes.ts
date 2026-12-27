@@ -139,6 +139,14 @@ export const routes: Route[] = [
         keywords: ["EXIFフレーム", "カメラ情報", "写真フレーム", "撮影データ", "フィルム風枠"],
     },
     {
+        path: "/exif-editor",
+        title: "Exifエディター",
+        description:
+            "写真のExif情報（焦点距離・35mm換算・F値・シャッター速度・ISO・カメラ/レンズ名）をテレコン×1.4 / ×2.0ワンタップや任意数値で書き換えてJPEG保存できる無料ツールです。",
+        applicationCategory: "MultimediaApplication",
+        keywords: ["Exif編集", "Exifエディター", "テレコン", "焦点距離変更", "Exif書き換え"],
+    },
+    {
         path: "/timer",
         title: "時計（ミリ秒・アナログ）・タイマー・ストップウォッチ",
         description:
