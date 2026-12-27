@@ -12,6 +12,7 @@ import {
 
 type CompareMode = "ratio" | "fixed";
 type BgTheme = "dark" | "light" | "grid";
+type TargetShape = "sakura" | "bar" | "plane";
 
 export default function FpsTest() {
     const { title, description } = usePageI18n("/fps-test", {
@@ -34,6 +35,7 @@ export default function FpsTest() {
     const [speedPxPerSec, setSpeedPxPerSec] = createSignal(480);
     const [compareMode, setCompareMode] = createSignal<CompareMode>("ratio");
     const [bgTheme, setBgTheme] = createSignal<BgTheme>("dark");
+    const [targetShape, setTargetShape] = createSignal<TargetShape>("sakura");
     const [elapsedSec, setElapsedSec] = createSignal(0);
     const [trackWidth, setTrackWidth] = createSignal(640);
     const [stats, setStats] = createSignal<FpsSampleStats>({
@@ -264,21 +266,29 @@ export default function FpsTest() {
                                             lane.fps,
                                             Math.max(120, trackWidth()),
                                         );
-                                    const gliderColor = () =>
+                                    const accentColor = () =>
                                         idx() === 0
-                                            ? "#38bdf8"
+                                            ? bgTheme() === "light" ? "#db2777" : "#f472b6"
                                             : idx() === 1
-                                              ? "#fbbf24"
-                                              : "#f87171";
+                                              ? bgTheme() === "light" ? "#2563eb" : "#60a5fa"
+                                              : bgTheme() === "light" ? "#d97706" : "#fbbf24";
+                                    const rulerColor = () =>
+                                        bgTheme() === "light"
+                                            ? "rgba(15,23,42,0.14)"
+                                            : "rgba(248,250,252,0.14)";
                                     return (
                                         <div
                                             style={{
                                                 position: "relative",
-                                                height: "76px",
+                                                height: "78px",
                                                 "border-bottom":
                                                     idx() < lanes().length - 1
                                                         ? "1px solid rgba(148,163,184,0.28)"
                                                         : "none",
+                                                "background-image": `repeating-linear-gradient(to right, ${rulerColor()} 0, ${rulerColor()} 1px, transparent 1px, transparent 48px)`,
+                                                "background-size": "48px 10px",
+                                                "background-position": "bottom left",
+                                                "background-repeat": "repeat-x",
                                                 overflow: "hidden",
                                                 display: "flex",
                                                 "align-items": "center",
@@ -302,17 +312,36 @@ export default function FpsTest() {
                                                     position: "absolute",
                                                     left: 0,
                                                     top: "50%",
-                                                    transform: `translate3d(${xPx()}px, -40%, 0)`,
+                                                    transform: `translate3d(${xPx()}px, -42%, 0)`,
                                                     "will-change": "transform",
                                                 }}
                                             >
-                                                <svg width="56" height="32" viewBox="0 0 56 32" fill="none">
-                                                    <ellipse cx="28" cy="21" rx="22" ry="7" fill={gliderColor()} />
-                                                    <path d="M16 19 C16 8, 40 8, 40 19 Z" fill="#e0f2fe" fill-opacity="0.9" />
-                                                    <circle cx="15" cy="21" r="2.2" fill="#0f172a" />
-                                                    <circle cx="28" cy="22" r="2.2" fill="#0f172a" />
-                                                    <circle cx="41" cy="21" r="2.2" fill="#0f172a" />
-                                                </svg>
+                                                {targetShape() === "sakura" ? (
+                                                    <svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+                                                        <g transform="translate(21 21)">
+                                                            <path d="M0 -4 C-6 -12, -5 -18, 0 -16 C5 -18, 6 -12, 0 -4 Z" fill={accentColor()} />
+                                                            <path d="M0 -4 C-6 -12, -5 -18, 0 -16 C5 -18, 6 -12, 0 -4 Z" fill={accentColor()} transform="rotate(72)" />
+                                                            <path d="M0 -4 C-6 -12, -5 -18, 0 -16 C5 -18, 6 -12, 0 -4 Z" fill={accentColor()} transform="rotate(144)" />
+                                                            <path d="M0 -4 C-6 -12, -5 -18, 0 -16 C5 -18, 6 -12, 0 -4 Z" fill={accentColor()} transform="rotate(216)" />
+                                                            <path d="M0 -4 C-6 -12, -5 -18, 0 -16 C5 -18, 6 -12, 0 -4 Z" fill={accentColor()} transform="rotate(288)" />
+                                                            <circle cx="0" cy="0" r="3.6" fill={bgTheme() === "light" ? "#ffffff" : "#0f172a"} />
+                                                        </g>
+                                                    </svg>
+                                                ) : targetShape() === "bar" ? (
+                                                    <svg width="46" height="40" viewBox="0 0 46 40" fill="none">
+                                                        <rect x="2" y="4" width="6" height="32" rx="1.5" fill={accentColor()} />
+                                                        <rect x="13" y="4" width="3" height="32" rx="1" fill={accentColor()} fill-opacity="0.8" />
+                                                        <rect x="21" y="4" width="12" height="32" rx="2" fill={bgTheme() === "light" ? "#0f172a" : "#f8fafc"} />
+                                                        <line x1="27" y1="4" x2="27" y2="36" stroke={accentColor()} stroke-width="2" />
+                                                        <rect x="38" y="4" width="6" height="32" rx="1.5" fill={accentColor()} />
+                                                    </svg>
+                                                ) : (
+                                                    <svg width="48" height="34" viewBox="0 0 48 34" fill="none">
+                                                        <path d="M4 17 L44 5 L28 29 L21 19 L4 17 Z" fill={accentColor()} />
+                                                        <path d="M21 19 L44 5 L25 22 L21 19 Z" fill={bgTheme() === "light" ? "#ffffff" : "#0f172a"} fill-opacity="0.45" />
+                                                        <path d="M21 19 L28 29 L25 22 Z" fill={bgTheme() === "light" ? "#0f172a" : "#f8fafc"} fill-opacity="0.35" />
+                                                    </svg>
+                                                )}
                                             </div>
                                         </div>
                                     );
@@ -382,6 +411,33 @@ export default function FpsTest() {
                                     onClick={() => setCompareMode("fixed")}
                                 >
                                     固定 (60/30/15)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="ba-stack-2">
+                            <span class="ba-text-xs ba-font-bold ba-text-muted">移動マーカー</span>
+                            <div style={{ display: "grid", "grid-template-columns": "repeat(3, minmax(0, 1fr))", gap: "0.4rem" }}>
+                                <button
+                                    type="button"
+                                    class={`ba-btn ba-btn--xs ${targetShape() === "sakura" ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                    onClick={() => setTargetShape("sakura")}
+                                >
+                                    桜
+                                </button>
+                                <button
+                                    type="button"
+                                    class={`ba-btn ba-btn--xs ${targetShape() === "bar" ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                    onClick={() => setTargetShape("bar")}
+                                >
+                                    バー
+                                </button>
+                                <button
+                                    type="button"
+                                    class={`ba-btn ba-btn--xs ${targetShape() === "plane" ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                    onClick={() => setTargetShape("plane")}
+                                >
+                                    紙飛行機
                                 </button>
                             </div>
                         </div>

@@ -68,6 +68,14 @@ describe("FpsTest page", () => {
         await fireEvent.click(lightBtn);
         expect(lightBtn.className).toContain("ba-btn--primary");
 
+        const barBtn = screen.getByRole("button", { name: "バー" });
+        await fireEvent.click(barBtn);
+        expect(barBtn.className).toContain("ba-btn--primary");
+
+        const planeBtn = screen.getByRole("button", { name: "紙飛行機" });
+        await fireEvent.click(planeBtn);
+        expect(planeBtn.className).toContain("ba-btn--primary");
+
         const pauseBtn = screen.getByRole("button", { name: "一時停止" });
         await fireEvent.click(pauseBtn);
         expect(screen.getByRole("button", { name: "計測を再開" })).toBeInTheDocument();
