@@ -53,7 +53,8 @@ export default function ExifEditor() {
     const [sourceJpegUrl, setSourceJpegUrl] = createSignal("");
     const [previewUrl, setPreviewUrl] = createSignal("");
     const [originalFields, setOriginalFields] = createSignal<ExifEditFields>({ ...EMPTY_EXIF_FIELDS });
-    const [fields, setFields] = createSignal<ExifEditFields>({ ...EMPTY_EXIF_FIELDS });
+    const [baseFields, setBaseFields] = createSignal<ExifEditFields>({ ...EMPTY_EXIF_FIELDS });
+    const [teleconverterMode, setTeleconverterMode] = createSignal<"none" | "1.4" | "2.0" | "1.5" | "custom">("none");
     const [customMultiplier, setCustomMultiplier] = createSignal("1.4");
     const [scaleAperture, setScaleAperture] = createSignal(true);
     const [stripGps, setStripGps] = createSignal(false);
@@ -61,6 +62,22 @@ export default function ExifEditor() {
     const [errorMsg, setErrorMsg] = createSignal("");
     const [copied, setCopied] = createSignal(false);
     const [isSaving, setIsSaving] = createSignal(false);
+
+    const activeMultiplier = createMemo(() => {
+        const mode = teleconverterMode();
+        if (mode === "none") return 1;
+        if (mode === "1.4") return 1.4;
+        if (mode === "2.0") return 2.0;
+        if (mode === "1.5") return 1.5;
+        const parsed = Number(customMultiplier());
+        return Number.isFinite(parsed) && parsed > 0 ? Math.min(20, Math.max(0.1, parsed)) : 1;
+    });
+
+    const fields = createMemo(() => {
+        const base = baseFields();
+        const mult = activeMultiplier();
+        return mult === 1 ? base : applyMultiplierToFields(base, mult, scaleAperture());
+    });
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef);
@@ -105,7 +122,8 @@ export default function ExifEditor() {
             setSourceJpegUrl(jpegUrl);
             setPreviewUrl(jpegUrl);
             setOriginalFields(extracted);
-            setFields({ ...extracted });
+            setBaseFields({ ...extracted });
+            setTeleconverterMode("none");
             setStatusMsg(
                 converted
                     ? `${file.name} を読み込みました（保存時はJPEGとして書き出します）。`
@@ -116,19 +134,26 @@ export default function ExifEditor() {
         }
     };
 
-    const applyMultiplier = (mult: number, label: string) => {
-        if (!Number.isFinite(mult) || mult <= 0) {
-            setErrorMsg("倍率は 0 より大きい数値を指定してください。");
-            return;
+    const selectTeleconverter = (
+        mode: "none" | "1.4" | "2.0" | "1.5" | "custom",
+        label: string,
+    ) => {
+        if (mode === "custom") {
+            const mult = Number(customMultiplier());
+            if (!Number.isFinite(mult) || mult <= 0) {
+                setErrorMsg("倍率は 0 より大きい数値を指定してください。");
+                return;
+            }
         }
         setErrorMsg("");
-        setFields((prev) => applyMultiplierToFields(prev, mult, scaleAperture()));
-        setStatusMsg(`${label}（×${mult}）を適用しました。`);
+        setTeleconverterMode(mode);
+        setStatusMsg(mode === "none" ? "テレコンなし（元の倍率 ×1.0）を選択しました。" : `${label}を選択しました。`);
     };
 
     const handleReset = () => {
         setErrorMsg("");
-        setFields({ ...originalFields() });
+        setTeleconverterMode("none");
+        setBaseFields({ ...originalFields() });
         setStatusMsg("読み込み時のExif値に戻しました。");
     };
 
@@ -180,14 +205,18 @@ export default function ExifEditor() {
         raw: string,
         isInt = false,
     ) => {
+        if (key !== "iso" && teleconverterMode() !== "none") {
+            setBaseFields({ ...fields() });
+            setTeleconverterMode("none");
+        }
         const trimmed = raw.trim();
         if (!trimmed) {
-            setFields((prev) => ({ ...prev, [key]: null }));
+            setBaseFields((prev) => ({ ...prev, [key]: null }));
             return;
         }
         const val = Number(trimmed);
         if (!Number.isFinite(val) || val < 0) return;
-        setFields((prev) => ({ ...prev, [key]: isInt ? Math.round(val) : val }));
+        setBaseFields((prev) => ({ ...prev, [key]: isInt ? Math.round(val) : val }));
     };
 
     const previewPane = (
@@ -291,27 +320,38 @@ export default function ExifEditor() {
         <div class="ba-card ba-stack-4">
             <div class="ba-stack-2">
                 <div class="ba-text-xs ba-font-bold" style={{ color: "var(--ba-text-muted)" }}>
-                    ワンタップ倍率変換（テレコン・クロップ対応）
+                    テレコン・倍率選択（重複掛けなし・1つだけ選択）
                 </div>
-                <div class="ba-flex ba-flex-wrap ba-gap-2">
+                <div class="ba-flex ba-flex-wrap ba-gap-2" role="group" aria-label="テレコン倍率選択">
                     <button
                         type="button"
-                        class="ba-btn ba-btn--secondary ba-btn--sm"
-                        onClick={() => applyMultiplier(1.4, "×1.4 テレコン")}
+                        class={`ba-btn ba-btn--sm ${teleconverterMode() === "none" ? "ba-btn--primary" : "ba-btn--secondary"}`}
+                        aria-pressed={teleconverterMode() === "none" ? "true" : "false"}
+                        onClick={() => selectTeleconverter("none", "テレコンなし")}
+                    >
+                        なし (×1.0)
+                    </button>
+                    <button
+                        type="button"
+                        class={`ba-btn ba-btn--sm ${teleconverterMode() === "1.4" ? "ba-btn--primary" : "ba-btn--secondary"}`}
+                        aria-pressed={teleconverterMode() === "1.4" ? "true" : "false"}
+                        onClick={() => selectTeleconverter("1.4", "×1.4 テレコン")}
                     >
                         ×1.4 テレコン
                     </button>
                     <button
                         type="button"
-                        class="ba-btn ba-btn--secondary ba-btn--sm"
-                        onClick={() => applyMultiplier(2.0, "×2.0 テレコン")}
+                        class={`ba-btn ba-btn--sm ${teleconverterMode() === "2.0" ? "ba-btn--primary" : "ba-btn--secondary"}`}
+                        aria-pressed={teleconverterMode() === "2.0" ? "true" : "false"}
+                        onClick={() => selectTeleconverter("2.0", "×2.0 テレコン")}
                     >
                         ×2.0 テレコン
                     </button>
                     <button
                         type="button"
-                        class="ba-btn ba-btn--secondary ba-btn--sm"
-                        onClick={() => applyMultiplier(1.5, "×1.5 APS-C")}
+                        class={`ba-btn ba-btn--sm ${teleconverterMode() === "1.5" ? "ba-btn--primary" : "ba-btn--secondary"}`}
+                        aria-pressed={teleconverterMode() === "1.5" ? "true" : "false"}
+                        onClick={() => selectTeleconverter("1.5", "×1.5 APS-C")}
                     >
                         ×1.5 APS-C
                     </button>
@@ -340,10 +380,11 @@ export default function ExifEditor() {
                     />
                     <button
                         type="button"
-                        class="ba-btn ba-btn--outline ba-btn--sm"
-                        onClick={() => applyMultiplier(Number(customMultiplier()), "任意倍率")}
+                        class={`ba-btn ba-btn--sm ${teleconverterMode() === "custom" ? "ba-btn--primary" : "ba-btn--outline"}`}
+                        aria-pressed={teleconverterMode() === "custom" ? "true" : "false"}
+                        onClick={() => selectTeleconverter("custom", `任意倍率 (×${customMultiplier()})`)}
                     >
-                        倍率を適用
+                        任意倍率を選択
                     </button>
                 </div>
             </div>
@@ -404,10 +445,10 @@ export default function ExifEditor() {
                         class="ba-input ba-input--sm"
                         placeholder="例: 1/250 または 2"
                         value={fields().exposureTimeInput}
-                        onInput={(e) => {
-                            const v = e.currentTarget.value;
-                            setFields((prev) => ({ ...prev, exposureTimeInput: v }));
-                        }}
+                            onInput={(e) => {
+                                const v = e.currentTarget.value;
+                                setBaseFields((prev) => ({ ...prev, exposureTimeInput: v }));
+                            }}
                     />
                 </div>
                 <div class="ba-stack-1">
@@ -460,7 +501,7 @@ export default function ExifEditor() {
                                 value={fields().make}
                                 onInput={(e) => {
                                     const v = e.currentTarget.value;
-                                    setFields((prev) => ({ ...prev, make: v }));
+                                    setBaseFields((prev) => ({ ...prev, make: v }));
                                 }}
                             />
                         </div>
@@ -476,7 +517,7 @@ export default function ExifEditor() {
                                 value={fields().model}
                                 onInput={(e) => {
                                     const v = e.currentTarget.value;
-                                    setFields((prev) => ({ ...prev, model: v }));
+                                    setBaseFields((prev) => ({ ...prev, model: v }));
                                 }}
                             />
                         </div>
@@ -492,7 +533,7 @@ export default function ExifEditor() {
                                 value={fields().lensMake}
                                 onInput={(e) => {
                                     const v = e.currentTarget.value;
-                                    setFields((prev) => ({ ...prev, lensMake: v }));
+                                    setBaseFields((prev) => ({ ...prev, lensMake: v }));
                                 }}
                             />
                         </div>
@@ -508,7 +549,7 @@ export default function ExifEditor() {
                                 value={fields().lensModel}
                                 onInput={(e) => {
                                     const v = e.currentTarget.value;
-                                    setFields((prev) => ({ ...prev, lensModel: v }));
+                                    setBaseFields((prev) => ({ ...prev, lensModel: v }));
                                 }}
                             />
                         </div>
@@ -524,7 +565,7 @@ export default function ExifEditor() {
                                 value={fields().dateTimeOriginal}
                                 onInput={(e) => {
                                     const v = e.currentTarget.value;
-                                    setFields((prev) => ({ ...prev, dateTimeOriginal: v }));
+                                    setBaseFields((prev) => ({ ...prev, dateTimeOriginal: v }));
                                 }}
                             />
                         </div>
