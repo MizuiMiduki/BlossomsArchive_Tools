@@ -2396,6 +2396,7 @@ export default function ExposureCalculator() {
 
             {/* 広告エリア */}
             <AdSense />
+            <AdSense />
         </div>
     );
 }

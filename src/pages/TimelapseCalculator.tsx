@@ -624,6 +624,7 @@ export default function TimelapseCalculator() {
                 </div>
 
                 <AdSense />
+                <AdSense />
             </div>
         </div>
     );

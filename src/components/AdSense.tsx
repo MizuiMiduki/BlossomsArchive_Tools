@@ -70,6 +70,7 @@ function mountAd(
 
     const cleanupTriggers = () => {
         window.removeEventListener("pointerdown", startMount);
+        window.removeEventListener("pointermove", startMount);
         window.removeEventListener("touchstart", startMount);
         window.removeEventListener("keydown", startMount);
         window.removeEventListener("wheel", startMount);
@@ -77,6 +78,7 @@ function mountAd(
     };
 
     window.addEventListener("pointerdown", startMount, { passive: true, once: true });
+    window.addEventListener("pointermove", startMount, { passive: true, once: true });
     window.addEventListener("touchstart", startMount, { passive: true, once: true });
     window.addEventListener("keydown", startMount, { passive: true, once: true });
     window.addEventListener("wheel", startMount, { passive: true, once: true });

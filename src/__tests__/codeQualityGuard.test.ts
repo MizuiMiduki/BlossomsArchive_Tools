@@ -147,6 +147,10 @@ describe("Code Quality, Architecture & Stability Invariant Guards", () => {
 
         // AdSense のマウントトリガーに scroll が混入していないこと
         expect(adSenseSrc).not.toMatch(/addEventListener\(\s*["']scroll["']/);
+        expect(layoutSrc).not.toMatch(/addEventListener\(\s*["']scroll["']\s*,\s*triggerLoad/);
+        // PCユーザーの視認インプレッション改善のため pointermove トリガーが設定されていること
+        expect(adSenseSrc).toContain('addEventListener("pointermove"');
+        expect(layoutSrc).toContain('addEventListener("pointermove"');
         // Layout で createScriptLoader の無条件読み込みが再導入されていないこと
         expect(layoutSrc).not.toContain("createScriptLoader");
         // PrivacyPolicy の外部リンクに常時下線クラスがあること（link-in-text-block 対策）

@@ -118,6 +118,7 @@ export default function Layout(props: LayoutProps) {
             if (thirdPartyLoaded || isMizunaEmbed()) return;
             thirdPartyLoaded = true;
             window.removeEventListener("pointerdown", triggerLoad);
+            window.removeEventListener("pointermove", triggerLoad);
             window.removeEventListener("touchstart", triggerLoad);
             window.removeEventListener("keydown", triggerLoad);
             window.removeEventListener("wheel", triggerLoad);
@@ -192,6 +193,7 @@ export default function Layout(props: LayoutProps) {
         };
 
         window.addEventListener("pointerdown", triggerLoad, { passive: true, once: true });
+        window.addEventListener("pointermove", triggerLoad, { passive: true, once: true });
         window.addEventListener("touchstart", triggerLoad, { passive: true, once: true });
         window.addEventListener("keydown", triggerLoad, { passive: true, once: true });
         window.addEventListener("wheel", triggerLoad, { passive: true, once: true });
@@ -206,6 +208,7 @@ export default function Layout(props: LayoutProps) {
             if (sidebarNavTimer !== undefined) window.clearTimeout(sidebarNavTimer);
             if (hoverTween !== undefined) window.clearTimeout(hoverTween);
             window.removeEventListener("pointerdown", triggerLoad);
+            window.removeEventListener("pointermove", triggerLoad);
             window.removeEventListener("touchstart", triggerLoad);
             window.removeEventListener("keydown", triggerLoad);
             window.removeEventListener("wheel", triggerLoad);
