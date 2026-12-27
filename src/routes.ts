@@ -124,11 +124,11 @@ export const routes: Route[] = [
     },
     {
         path: "/seo-checker",
-        title: "メタタグ(SEO)確認",
+        title: "SEO診断・メタタグ確認ツール（無料）",
         description:
-            "URLやHTMLからtitle、description、canonical、robots、JSON-LD構造化データ等のSEOメタタグを解析し、Google検索結果の表示をPC・スマホ表示でプレビュー確認できます。",
+            "URLやHTMLを入れるだけでSEO診断・確認を無料で即実行。title・description・canonical・見出し階層(H1-H6)・JSON-LD構造化データ・Google検索プレビューを一括チェックできます。",
         applicationCategory: "DeveloperApplication",
-        keywords: ["SEO確認", "メタタグ確認", "Google検索プレビュー", "JSON-LD確認", "検索スニペット"],
+        keywords: ["SEO診断", "SEO確認", "メタタグ確認", "SEOチェッカー", "構造化データ"],
     },
     {
         path: "/exif-frame",
@@ -140,11 +140,11 @@ export const routes: Route[] = [
     },
     {
         path: "/timer",
-        title: "時計・タイマー・ストップウォッチ",
+        title: "時計（ミリ秒・アナログ）・タイマー・ストップウォッチ",
         description:
-            "カウントダウンタイマー、1/100秒単位のラップタイム計測対応ストップウォッチ、25分集中＋5分休憩のポモドーロタイマーをひとつにまとめたシンプルで使いやすい無料Webツールです。",
+            "ミリ秒まで正確なリアルタイム時計・アナログ時計、ラップ対応ストップウォッチ、アラーム付きカウントダウン＆ポモドーロタイマーを1画面に統合。全画面表示対応・無料ブラウザ完結ツールです。",
         applicationCategory: "UtilityApplication",
-        keywords: ["タイマー", "ストップウォッチ", "カウントダウン", "ラップタイム", "Webタイマー"],
+        keywords: ["ミリ秒時計", "アナログ時計", "タイマー", "ストップウォッチ", "ポモドーロ"],
     },
     {
         path: "/hyperfocal",
@@ -223,11 +223,11 @@ export const routes: Route[] = [
     },
     {
         path: "/tier-maker",
-        title: "ティア表作成ツール (Tier List)",
+        title: "ティア表作成ツール・Tier表メーカー",
         description:
-            "画像や文字を自由に並べてオリジナルのティア表を作成できる無料Webツールです。ランク数の増減や配色変更、アイテムごとのA+やA-などの上下微調整、高画質画像エクスポートに対応。ブラウザ完結で安全に動作します。",
+            "【無料・登録不要・スマホ対応】テンプレから即作成！画像や文字をS/A/B/Cのランク行にドラッグ＆ドロップで並べてオリジナルTier表を作成し、高画質PNGで保存・共有できるブラウザ完結ツールです。",
         applicationCategory: "DesignApplication",
-        keywords: ["ティア表", "Tier表", "TierMaker", "ランキング作成", "ティアリスト"],
+        keywords: ["Tier表作成ツール", "ティア表メーカー", "tier表 テンプレ", "ティアリスト", "ランキング作成"],
     },
     {
         path: "/sitemap-visualizer",

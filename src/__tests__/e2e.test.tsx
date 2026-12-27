@@ -209,7 +209,7 @@ describe("E2E User Journey Tests (End-to-End Application Workflows)", () => {
         fireEvent.input(homeSearch, { target: { value: "たいまー" } });
 
         // タイマーカードが表示され、電卓カードの見出しは非表示になる
-        expect(screen.getAllByText("時計・タイマー・ストップウォッチ").length).toBeGreaterThan(0);
+        expect(screen.getAllByText("時計（ミリ秒・アナログ）・タイマー・ストップウォッチ").length).toBeGreaterThan(0);
         expect(screen.queryByRole("heading", { name: "電卓ツール" })).toBeNull();
 
         // タイマーカードをクリックして遷移

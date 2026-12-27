@@ -432,10 +432,10 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
     },
     "/seo-checker": {
         ja: {
-            title: "メタタグ(SEO)確認",
+            title: "SEO診断・メタタグ確認ツール（無料）",
             description:
-                "WebサイトのSEO品質を徹底分析。Title・Description・Canonical・Robots・H1階層・JSON-LD構造化データ・キーワード出現頻度などを総合診断し改善点を提示する無料ツールです。",
-            keywords: ["SEO確認", "SEOチェッカー", "メタタグ診断", "構造化データ", "SEO内部対策"],
+                "URLやHTMLを入れるだけでSEO診断・確認を無料で即実行。title・description・canonical・見出し階層(H1-H6)・JSON-LD構造化データ・Google検索プレビューを一括チェックできます。",
+            keywords: ["SEO診断", "SEO確認", "メタタグ確認", "SEOチェッカー", "構造化データ"],
         },
         en: {
             title: "SEO Meta Tags & Structure Checker",
@@ -508,7 +508,7 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
     },
     "/clock": {
         ja: {
-            title: "時計",
+            title: "ミリ秒・アナログ時計（リアルタイム現在時刻）",
             description:
                 "ミリ秒単位まで正確に刻むデジタル時計と美しいアナログ時計。日本標準時（JST）や世界主要都市の世界時計、フルスクリーン全画面表示にも対応した無料のWeb時計ツールです。",
             keywords: ["Web時計", "デジタル時計", "アナログ時計", "世界時計", "ミリ秒時計"],
@@ -520,7 +520,7 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["online clock", "digital clock", "analog clock", "world clock", "precision time"],
         },
         ko: {
-            title: "정밀 온라인 시계",
+            title: "정밀시계 · 밀리초 온라인 아날로그 시계",
             description:
                 "밀리초 단위까지 정확한 디지털 시계와 세련된 아날로그 시계. 주요 세계 도시 시간 및 전체 화면 표시를 지원하는 고정밀 무료 웹 시계 도구입니다.",
             keywords: ["온라인 시계", "디지털 시계", "아날로그 시계", "세계 시계", "밀리초 시계"],
@@ -546,10 +546,10 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
     },
     "/timer": {
         ja: {
-            title: "時計・タイマー・ストップウォッチ",
+            title: "時計（ミリ秒・アナログ）・タイマー・ストップウォッチ",
             description:
-                "ラップタイム計測に対応したストップウォッチと、アラーム音・全画面表示付きのカウントダウンタイマー。ポモドーロや作業時間計測、プレゼン管理に役立つ無料ツールです。",
-            keywords: ["タイマー", "ストップウォッチ", "ポモドーロ", "ラップタイム", "カウントダウン"],
+                "ミリ秒まで正確なリアルタイム時計・アナログ時計、ラップ対応ストップウォッチ、アラーム付きカウントダウン＆ポモドーロタイマーを1画面に統合。全画面表示対応・無料ブラウザ完結ツールです。",
+            keywords: ["ミリ秒時計", "アナログ時計", "タイマー", "ストップウォッチ", "ポモドーロ"],
         },
         en: {
             title: "Timer & Stopwatch",
@@ -558,10 +558,10 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["online timer", "stopwatch", "countdown timer", "lap timer", "pomodoro sprint"],
         },
         ko: {
-            title: "타이머 및 스톱워치",
+            title: "정밀시계(밀리초)·아날로그·타이머·스톱워치",
             description:
-                "랩 타임 기록이 가능한 스톱워치와 알람음 및 전체화면을 지원하는 카운트다운 타이머입니다. 공부, 업무 집중, 운동, 발표 시간 관리에 이상적입니다.",
-            keywords: ["온라인 타이머", "스톱워치", "카운트다운", "랩타임", "뽀모도로"],
+                "밀리초 단위 실시간 정밀시계와 아날로그 시계, 랩타임 스톱워치, 알람·전체화면 카운트다운 타이머를 무료로 한 곳에서 사용하세요. 설치 없이 브라우저에서 즉시 실행됩니다.",
+            keywords: ["정밀시계", "밀리초 시계", "아날로그 시계", "타이머", "스톱워치"],
         },
         "zh-hans": {
             title: "在线计时器与秒表",
@@ -766,9 +766,9 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["縮時攝影計算", "拍攝間隔計算", "縮時快門", "總張數計算", "星空縮時"],
         },
         ru: {
-            title: "Калькулятор таймлапса",
+            title: "Калькулятор таймлапса онлайн",
             description:
-                "Рассчитывайте интервал съемки, общее количество кадров, время съемки и длительность готового видеоролика с оценкой необходимого места на карте памяти.",
+                "Бесплатный расчёт интервала, числа кадров, времени съёмки и объёма карты памяти для таймлапса. Удобный калькулятор для фото и видео прямо в браузере.",
             keywords: ["калькулятор таймлапса", "интервал съемки", "интервалометр", "расчет кадров"],
         },
     },
@@ -888,10 +888,10 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
     },
     "/tier-maker": {
         ja: {
-            title: "ティア表作成ツール (Tier List)",
+            title: "ティア表作成ツール・Tier表メーカー",
             description:
-                "画像やテキストをS・A・B・Cなどのランク行にドラッグ＆ドロップで直感的に配置し、オリジナルのティアリスト（Tier表）を作成して高画質画像で保存・共有できる無料ツールです。",
-            keywords: ["Tier表作成", "ティア表", "ティアリスト", "ランキング作成", "TierMaker"],
+                "【無料・登録不要・スマホ対応】テンプレから即作成！画像や文字をS/A/B/Cのランク行にドラッグ＆ドロップで並べてオリジナルTier表を作成し、高画質PNGで保存・共有できるブラウザ完結ツールです。",
+            keywords: ["Tier表作成ツール", "ティア表メーカー", "tier表 テンプレ", "ティアリスト", "ランキング作成"],
         },
         en: {
             title: "Custom Tier List Maker",

@@ -229,7 +229,7 @@ describe("Integration Tests (Router + Layout + Metadata + Discovery Files)", () 
         fireEvent.input(sidebarSearchInput, { target: { value: "たいまー" } });
 
         // タイマー・ストップウォッチリンク（keywords: "タイマー"）が表示されていること
-        const timerLink = screen.getByRole("link", { name: "時計・タイマー・ストップウォッチ" });
+        const timerLink = screen.getByRole("link", { name: "時計（ミリ秒・アナログ）・タイマー・ストップウォッチ" });
         expect(timerLink).toBeInTheDocument();
 
         // 電卓ツールリンクはサイドバーから除外されていること

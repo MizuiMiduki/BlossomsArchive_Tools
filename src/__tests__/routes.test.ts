@@ -39,7 +39,7 @@ describe("routes", () => {
         expect(ogpMeta.url).toBe(`${SITE_URL}/ogp-checker`);
 
         const seoMeta = getPageMetadata("/seo-checker");
-        expect(seoMeta.title).toBe(`メタタグ(SEO)確認 | ${SITE_TITLE}`);
+        expect(seoMeta.title).toBe(`SEO診断・メタタグ確認ツール（無料） | ${SITE_TITLE}`);
         expect(seoMeta.url).toBe(`${SITE_URL}/seo-checker`);
     });
 
@@ -77,14 +77,14 @@ describe("routes", () => {
 
             const webpage = schema["@graph"].find((item) => item["@type"] === "WebPage");
             expect(webpage).toBeDefined();
-            expect(webpage.name).toContain("メタタグ(SEO)確認");
+            expect(webpage.name).toContain("SEO診断・メタタグ確認ツール（無料）");
             expect(webpage.url).toBe(`${SITE_URL}/seo-checker`);
 
             const webapp = schema["@graph"].find(
                 (item) => item["@type"] === "WebApplication",
             );
             expect(webapp).toBeDefined();
-            expect(webapp.name).toContain("メタタグ(SEO)確認");
+            expect(webapp.name).toContain("SEO診断・メタタグ確認ツール（無料）");
             expect(webapp.url).toBe(`${SITE_URL}/seo-checker`);
             expect(webapp.offers.price).toBe("0");
 
@@ -94,7 +94,7 @@ describe("routes", () => {
             expect(breadcrumb).toBeDefined();
             expect(breadcrumb.itemListElement.length).toBe(2);
             expect(breadcrumb.itemListElement[0].name).toBe("ホーム");
-            expect(breadcrumb.itemListElement[1].name).toBe("メタタグ(SEO)確認");
+            expect(breadcrumb.itemListElement[1].name).toBe("SEO診断・メタタグ確認ツール（無料）");
         });
 
         it("静的ページ (/privacy) 用のJSON-LDにWebPageとBreadcrumbListが含まれること", () => {
