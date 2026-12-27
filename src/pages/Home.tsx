@@ -20,7 +20,8 @@ import {
     getLocaleFromPath,
     getPathWithLocale,
     getUiTranslations,
-    getLocalizedRouteMeta,
+    getRuntimeRouteMeta,
+    localeMetaVersion,
     type SupportedLocale,
 } from "../i18n/index";
 
@@ -133,12 +134,13 @@ export default function Home() {
         if (!q) return base;
         const loc = currentLocale();
 
+        localeMetaVersion();
         return base.filter((r) => {
-            const localized = getLocalizedRouteMeta(r.path, loc);
-            const titleMatch = (localized.title || r.title || "").toLowerCase().includes(q);
-            const descMatch = (localized.description || r.description || "").toLowerCase().includes(q);
+            const localized = getRuntimeRouteMeta(r.path, loc);
+            const titleMatch = (localized?.title || r.title || "").toLowerCase().includes(q);
+            const descMatch = (localized?.description || r.description || "").toLowerCase().includes(q);
             const pathMatch = r.path.toLowerCase().includes(q);
-            const kwMatch = localized.keywords?.some((k) => k.toLowerCase().includes(q));
+            const kwMatch = (localized?.keywords ?? r.keywords)?.some((k) => k.toLowerCase().includes(q));
             return titleMatch || descMatch || pathMatch || kwMatch;
         });
     });
@@ -299,7 +301,15 @@ export default function Home() {
                     <span class="ba-text-xs ba-font-bold ba-text-muted ba-shrink-0">最近使ったツール:</span>
                     <For each={recentRoutes()}>
                         {(r) => {
-                            const localized = () => getLocalizedRouteMeta(r.path, currentLocale());
+                            const localized = () => {
+                                localeMetaVersion();
+                                const m = getRuntimeRouteMeta(r.path, currentLocale());
+                                return {
+                                    title: m?.title || r.title,
+                                    description: m?.description || r.description,
+                                    keywords: m?.keywords ?? r.keywords,
+                                };
+                            };
                             const href = () => {
                                 const p = getPathWithLocale(r.path, currentLocale());
                                 return p === "/" ? "/" : `${p}/`;
@@ -477,7 +487,15 @@ export default function Home() {
                             >
                                 {(() => {
                                     const route = (item as { type: "tool"; route: Route }).route;
-                                    const meta = () => getLocalizedRouteMeta(route.path, currentLocale());
+                                    const meta = () => {
+                                        localeMetaVersion();
+                                        const m = getRuntimeRouteMeta(route.path, currentLocale());
+                                        return {
+                                            title: m?.title || route.title,
+                                            description: m?.description || route.description,
+                                            keywords: m?.keywords ?? route.keywords,
+                                        };
+                                    };
                                     const isFav = () => getFavorites().includes(route.path);
                                     const catInfo = () => getToolCategory(route.path);
                                     const localizedHref = () => {

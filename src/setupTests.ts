@@ -2,6 +2,10 @@ import "@testing-library/jest-dom/vitest";
 import { fireEvent } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { vi } from "vitest";
+import { registerAllRouteTranslations } from "./i18n/runtimeRouteMeta";
+import { ROUTE_TRANSLATIONS } from "./i18n/routeTranslations";
+
+registerAllRouteTranslations(ROUTE_TRANSLATIONS);
 
 // Solid 2.0: microtask-batched な更新をテスト中の fireEvent 後に即時 flush して同期的に DOM を更新
 for (const key of Object.keys(fireEvent)) {

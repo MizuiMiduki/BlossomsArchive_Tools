@@ -1,7 +1,7 @@
 export * from "./types";
 export * from "./url";
 export * from "./translations";
-export * from "./routeTranslations";
+export * from "./runtimeRouteMeta";
 export * from "./usePageI18n";
 
 

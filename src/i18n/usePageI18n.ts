@@ -3,7 +3,13 @@ import { createMemo } from "solid-js";
 import type { SupportedLocale } from "./types";
 import { getLocaleFromPath, getPathWithoutLocale } from "./url";
 import { getUiTranslations, type UiTranslations } from "./translations";
-import { getLocalizedRouteMeta, type LocalizedRouteMeta } from "./routeTranslations";
+import {
+    ensureLocaleRouteMetaLoaded,
+    getRuntimeRouteMeta,
+    localeMetaVersion,
+    type RuntimeLocalizedRouteMeta,
+} from "./runtimeRouteMeta";
+import { routes } from "../routes";
 
 export interface PageI18nOptions {
     defaultTitle?: string;
@@ -28,17 +34,30 @@ export function usePageI18n(routePath?: string, options?: PageI18nOptions) {
     });
 
     const ui = createMemo<UiTranslations>(() => getUiTranslations(locale()));
-    const meta = createMemo<LocalizedRouteMeta>(() => {
+    const meta = createMemo<RuntimeLocalizedRouteMeta>(() => {
+        localeMetaVersion();
+        const loc = locale();
+        if (loc !== "ja") {
+            void ensureLocaleRouteMetaLoaded(loc);
+        }
         const path = routePath || internalPath();
-        const m = getLocalizedRouteMeta(path, locale());
-        if (locale() === "ja") {
+        const loaded = getRuntimeRouteMeta(path, loc);
+        if (loc === "ja") {
+            const fallback = routes.find((r) => r.path === path);
             return {
-                title: options?.defaultTitle || m.title,
-                description: options?.defaultDescription || m.description,
-                keywords: m.keywords,
+                title: options?.defaultTitle || loaded?.title || fallback?.title || "",
+                description:
+                    options?.defaultDescription || loaded?.description || fallback?.description || "",
+                keywords: loaded?.keywords ?? fallback?.keywords,
             };
         }
-        return m;
+        if (loaded) return loaded;
+        const fallback = routes.find((r) => r.path === path);
+        return {
+            title: fallback?.title || options?.defaultTitle || "",
+            description: fallback?.description || options?.defaultDescription || "",
+            keywords: fallback?.keywords,
+        };
     });
 
     return {

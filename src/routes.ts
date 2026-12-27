@@ -7,7 +7,7 @@ import {
     getUiTranslations,
     type SupportedLocale,
 } from "./i18n/index";
-import { ROUTE_TRANSLATIONS } from "./i18n/routeTranslations";
+import { getRuntimeRouteMeta } from "./i18n/runtimeRouteMeta";
 import { buildFaqPageJsonLd } from "./utils/toolFaqs";
 
 export interface Route {
@@ -792,7 +792,7 @@ export function getPageMetadata(
     const locale = explicitLocale ?? getLocaleFromPath(pathname);
     const internalPath = normalizePath(getPathWithoutLocale(pathname));
     const route = routes.find((item) => item.path === internalPath);
-    const localizedMeta = ROUTE_TRANSLATIONS[internalPath]?.[locale];
+    const localizedMeta = getRuntimeRouteMeta(internalPath, locale);
     const localeConfig = SUPPORTED_LOCALES[locale] ?? SUPPORTED_LOCALES[DEFAULT_LOCALE];
 
     const title =
@@ -833,7 +833,7 @@ export function getPageJsonLd(
     const locale = explicitLocale ?? getLocaleFromPath(pathname);
     const internalPath = normalizePath(getPathWithoutLocale(pathname));
     const route = routes.find((r) => r.path === internalPath);
-    const localizedMeta = ROUTE_TRANSLATIONS[internalPath]?.[locale];
+    const localizedMeta = getRuntimeRouteMeta(internalPath, locale);
     const localeConfig = SUPPORTED_LOCALES[locale] ?? SUPPORTED_LOCALES[DEFAULT_LOCALE];
     const ui = getUiTranslations(locale);
 
@@ -911,7 +911,7 @@ export function getPageJsonLd(
                 "@type": "ItemList",
                 numberOfItems: publicTools.length,
                 itemListElement: publicTools.map((r, index) => {
-                    const itemMeta = ROUTE_TRANSLATIONS[r.path]?.[locale];
+                    const itemMeta = getRuntimeRouteMeta(r.path, locale);
                     const itemUrl = `${SITE_URL}${getPathWithLocale(r.path, locale)}`;
                     return {
                         "@type": "ListItem",
@@ -922,7 +922,7 @@ export function getPageJsonLd(
                 }),
             },
             hasPart: publicTools.map((r) => {
-                const itemMeta = ROUTE_TRANSLATIONS[r.path]?.[locale];
+                const itemMeta = getRuntimeRouteMeta(r.path, locale);
                 const itemUrl = `${SITE_URL}${getPathWithLocale(r.path, locale)}`;
                 return {
                     "@type": "WebApplication",

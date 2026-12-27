@@ -23,7 +23,11 @@ import {
     getHreflangLinks,
     getUiTranslations,
 } from "../i18n/index";
-import { ROUTE_TRANSLATIONS } from "../i18n/routeTranslations";
+import {
+    ensureLocaleRouteMetaLoaded,
+    getRuntimeRouteMeta,
+    localeMetaVersion,
+} from "../i18n/runtimeRouteMeta";
 import ThemeToggle from "./ThemeToggle";
 import LanguageSwitcher from "./LanguageSwitcher";
 const CommandPalette = lazy(() => import("./CommandPalette"));
@@ -85,7 +89,8 @@ export default function Layout(props: LayoutProps) {
     };
 
     const getLocalizedRouteTitle = (path: string) => {
-        return ROUTE_TRANSLATIONS[path]?.[currentLocale()]?.title ?? routes.find((r) => r.path === path)?.title ?? "";
+        localeMetaVersion();
+        return getRuntimeRouteMeta(path, currentLocale())?.title ?? routes.find((r) => r.path === path)?.title ?? "";
     };
 
     const withTrailingSlash = (p: string) => (p.endsWith("/") ? p : `${p}/`);
@@ -260,8 +265,18 @@ export default function Layout(props: LayoutProps) {
         () => new URLSearchParams(location.search).get("obs") === "1",
     );
 
+    createEffect(
+        () => currentLocale(),
+        (loc) => {
+            if (loc !== "ja") {
+                void ensureLocaleRouteMetaLoaded(loc);
+            }
+        },
+    );
+
     const getHeaderTitle = createMemo(() => {
-        const trans = ROUTE_TRANSLATIONS[internalPath()]?.[currentLocale()];
+        localeMetaVersion();
+        const trans = getRuntimeRouteMeta(internalPath(), currentLocale());
         if (trans) return trans.title;
         const route = routes.find((r) => r.path === internalPath());
         return route ? route.title : currentUi().dashboardTitle;

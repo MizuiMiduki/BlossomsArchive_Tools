@@ -19,7 +19,11 @@ import {
     getPathWithLocale,
     getHreflangLinks,
     getUiTranslations,
+    registerAllRouteTranslations,
 } from "../src/i18n/index";
+import { ROUTE_TRANSLATIONS } from "../src/i18n/routeTranslations";
+
+registerAllRouteTranslations(ROUTE_TRANSLATIONS);
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const distDirectory = path.resolve(scriptDirectory, "../dist");

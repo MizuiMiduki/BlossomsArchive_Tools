@@ -1,7 +1,7 @@
 import { For, Show, createMemo } from "solid-js";
 import { routes, type Route } from "../routes";
 import { getPathWithLocale, type SupportedLocale } from "../i18n/index";
-import { ROUTE_TRANSLATIONS } from "../i18n/routeTranslations";
+import { getRuntimeRouteMeta, localeMetaVersion } from "../i18n/runtimeRouteMeta";
 import { getRoutesByCategory, getToolCategory, getToolIcon } from "../utils/categories";
 import ToolIcon from "./ToolIcon";
 import { detectMizunaQueryParam, useMizunaMode } from "../utils/mizunaBridge";
@@ -63,11 +63,15 @@ export default function ToolFooterNav(props: ToolFooterNavProps) {
         return [...sameCategory, ...others].slice(0, 3);
     });
 
-    const getTitle = (r: Route) =>
-        ROUTE_TRANSLATIONS[r.path]?.[props.locale]?.title ?? r.title;
+    const getTitle = (r: Route) => {
+        localeMetaVersion();
+        return getRuntimeRouteMeta(r.path, props.locale)?.title ?? r.title;
+    };
 
-    const getDescription = (r: Route) =>
-        ROUTE_TRANSLATIONS[r.path]?.[props.locale]?.description ?? r.description;
+    const getDescription = (r: Route) => {
+        localeMetaVersion();
+        return getRuntimeRouteMeta(r.path, props.locale)?.description ?? r.description;
+    };
 
     return (
         <Show when={shouldRender()}>
