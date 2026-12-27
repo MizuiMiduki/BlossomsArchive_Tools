@@ -245,6 +245,8 @@ export default function FpsTest() {
             title={title()}
             description={description()}
             toolPath="/fps-test"
+            widePreview
+            nextActionsLabel="関連診断ツール:"
             nextActions={[
                 { label: "画面ドット抜け・焼き付き確認", href: "/screen-test/" },
                 { label: "キーボード・マウス故障チェッカー", href: "/keyboard-mouse-test/" },
@@ -386,9 +388,9 @@ export default function FpsTest() {
 
                         {/* フレームタイム波形グラフ */}
                         <div class="ba-stack-1">
-                            <div class="ba-flex ba-items-center ba-justify-between ba-text-xs ba-text-muted ba-mono">
-                                <span>フレーム時間波形 (0–40ms)</span>
-                                <span>
+                            <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-text-xs ba-text-muted ba-mono" style={{ gap: "0.2rem 0.75rem" }}>
+                                <span style={{ "white-space": "nowrap" }}>フレーム時間波形 (0–40ms)</span>
+                                <span style={{ "white-space": "nowrap" }}>
                                     平均 {stats().avgFrameMs.toFixed(2)}ms (最小 {stats().minFrameMs.toFixed(1)} / 最大 {stats().maxFrameMs.toFixed(1)})
                                 </span>
                             </div>

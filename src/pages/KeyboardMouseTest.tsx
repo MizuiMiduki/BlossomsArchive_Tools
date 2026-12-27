@@ -306,6 +306,8 @@ export default function KeyboardMouseTest() {
             title={title()}
             description={description()}
             toolPath="/keyboard-mouse-test"
+            widePreview
+            nextActionsLabel="関連診断ツール:"
             nextActions={[
                 { label: "フレームレート・Hz確認テスト", href: "/fps-test/" },
                 { label: "画面ドット抜け・焼き付き確認", href: "/screen-test/" },
@@ -336,7 +338,7 @@ export default function KeyboardMouseTest() {
                             <div class="ba-stack-3">
                                 <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2">
                                     <div class="ba-text-xs ba-text-muted">
-                                        任意のキーを押して反応を確認（青: 押下中 / 薄青: 確認済 / 赤: チャタリング疑い）
+                                        任意のキーを押して反応を確認（青: 押下中 / 薄青: 確認済 / 赤: チャタリング疑い / 狭い画面では左右スクロール可）
                                     </div>
                                     <span class="ba-badge ba-badge--neutral ba-mono">
                                         {testedKeyCount()} / {totalLayoutKeys()} キー

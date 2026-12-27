@@ -189,10 +189,8 @@ export default function TimerStopwatch() {
 
             {/* タブ切り替え */}
             <div
-                class="ba-tabs ba-w-full"
+                class="ba-tabs ba-mode-tabs ba-w-full"
                 style={{
-                    display: "flex",
-                    "flex-wrap": "wrap",
                     gap: "0.25rem",
                 }}
             >
@@ -285,7 +283,7 @@ export default function TimerStopwatch() {
                     <button
                         type="button"
                         class="ba-btn ba-btn--secondary"
-                        style={{ width: "5.5rem" }}
+                        style={{ width: "5.5rem", opacity: time() <= 0 ? 0.45 : 1 }}
                         disabled={time() <= 0}
                         onClick={() => {
                             const current = time();

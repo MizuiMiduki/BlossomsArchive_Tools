@@ -180,6 +180,7 @@ export default function AudioDeviceTest() {
                 containerRef = el;
             }}
             toolPath="/audio-device-test"
+            nextActionsLabel="関連診断ツール:"
             nextActions={[
                 { label: "キーボード・マウス故障チェッカー", href: "/keyboard-mouse-test/" },
                 { label: "フレームレート・Hz確認テスト", href: "/fps-test/" },

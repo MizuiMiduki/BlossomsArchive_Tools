@@ -55,6 +55,7 @@ export default function ScreenTest() {
                 containerRef = el;
             }}
             toolPath="/screen-test"
+            nextActionsLabel="関連診断ツール:"
             nextActions={[
                 { label: "フレームレート・Hz確認テスト", href: "/fps-test/" },
                 { label: "キーボード・マウス故障チェッカー", href: "/keyboard-mouse-test/" },

@@ -22,6 +22,10 @@ export interface SimpleToolLayoutProps {
     extra?: JSX.Element;
     /** Optional contextual next-step tool links */
     nextActions?: ReadonlyArray<{ label: string; href: string }>;
+    /** Optional prefix label for nextActions (default: "続けて加工・変換:") */
+    nextActionsLabel?: string;
+    /** Give preview column wider space on desktop (ideal for visual testers) */
+    widePreview?: boolean;
     /** Column order on narrow mobile screens (default: preview-first) */
     mobileOrder?: "preview-first" | "controls-first";
 }
@@ -79,10 +83,16 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
                         : "ba-simple-grid"
                 }
             >
-                <div class="ba-sticky-desktop ba-simple-preview" style={{ flex: "1 1 320px", "min-width": "0" }}>
+                <div
+                    class="ba-sticky-desktop ba-simple-preview"
+                    style={{ flex: props.widePreview ? "2.2 1 500px" : "1 1 320px", "min-width": "0" }}
+                >
                     {props.preview}
                 </div>
-                <div class="ba-simple-controls" style={{ flex: "1.4 1 380px", "min-width": "0" }}>
+                <div
+                    class="ba-simple-controls"
+                    style={{ flex: props.widePreview ? "1 1 250px" : "1.4 1 380px", "min-width": "0" }}
+                >
                     {props.controls}
                 </div>
             </div>
@@ -94,7 +104,7 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
                     aria-label="次のアクション"
                 >
                     <span class="ba-text-xs ba-font-semibold" style={{ color: "var(--ba-text-muted)" }}>
-                        続けて加工・変換:
+                        {props.nextActionsLabel ?? "続けて加工・変換:"}
                     </span>
                     <For each={props.nextActions}>
                         {(act) => (
