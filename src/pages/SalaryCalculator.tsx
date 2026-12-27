@@ -154,10 +154,22 @@ export default function SalaryCalculator() {
                                 <div style={{ width: `${pct(result().residentTax)}%`, "background-color": "#ef4444" }} />
                             </div>
                             <div class="ba-flex ba-flex-wrap ba-text-xs ba-text-muted" style={{ gap: "0.4rem 0.9rem" }}>
-                                <span>■ 手取り {pct(result().annualTakeHome).toFixed(1)}%</span>
-                                <span style={{ color: "#0284c7" }}>■ 社会保険 {pct(result().socialInsuranceTotal).toFixed(1)}%</span>
-                                <span style={{ color: "#d97706" }}>■ 所得税 {pct(result().incomeTax).toFixed(1)}%</span>
-                                <span style={{ color: "#dc2626" }}>■ 住民税 {pct(result().residentTax).toFixed(1)}%</span>
+                                <span style={{ display: "inline-flex", "align-items": "center", gap: "0.3rem" }}>
+                                    <span aria-hidden="true" style={{ width: "0.6rem", height: "0.6rem", "border-radius": "2px", "background-color": "var(--ba-primary)", display: "inline-block" }} />
+                                    手取り {pct(result().annualTakeHome).toFixed(1)}%
+                                </span>
+                                <span style={{ display: "inline-flex", "align-items": "center", gap: "0.3rem" }}>
+                                    <span aria-hidden="true" style={{ width: "0.6rem", height: "0.6rem", "border-radius": "2px", "background-color": "#0ea5e9", display: "inline-block" }} />
+                                    社会保険 {pct(result().socialInsuranceTotal).toFixed(1)}%
+                                </span>
+                                <span style={{ display: "inline-flex", "align-items": "center", gap: "0.3rem" }}>
+                                    <span aria-hidden="true" style={{ width: "0.6rem", height: "0.6rem", "border-radius": "2px", "background-color": "#f59e0b", display: "inline-block" }} />
+                                    所得税 {pct(result().incomeTax).toFixed(1)}%
+                                </span>
+                                <span style={{ display: "inline-flex", "align-items": "center", gap: "0.3rem" }}>
+                                    <span aria-hidden="true" style={{ width: "0.6rem", height: "0.6rem", "border-radius": "2px", "background-color": "#ef4444", display: "inline-block" }} />
+                                    住民税 {pct(result().residentTax).toFixed(1)}%
+                                </span>
                             </div>
                         </div>
 
