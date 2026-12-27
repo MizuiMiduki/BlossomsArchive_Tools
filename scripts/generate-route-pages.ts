@@ -491,3 +491,37 @@ for (const route of routes) {
 }
 
 console.log(`Generated ${totalGeneratedPages} route HTML pages across 6 languages with full SEO, modulepreload, H1 & JSON-LD`);
+
+// 専用 404.html を生成（index.html で上書きされないソフト404対策）
+const notFoundHtml = `<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ページが見つかりません | ${escapeAttribute(SITE_TITLE)}</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png" />
+  <style>
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#fff;color:#1f2937;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem}
+    .card{max-width:480px;text-align:center;border:1px solid #e5e7eb;border-radius:16px;padding:2rem}
+    h1{font-size:1.5rem;margin:0 0 .75rem}
+    p{color:#4b5563;line-height:1.6;margin:0 0 1.25rem}
+    a{display:inline-block;padding:.65rem 1.25rem;border-radius:10px;background:#be185d;color:#fff;text-decoration:none;font-weight:700;margin:.25rem}
+    a.sub{background:#f3f4f6;color:#111827}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>404 — ページが見つかりません</h1>
+    <p>指定されたURLは移動または削除された可能性があります。トップページからツール一覧をご利用ください。</p>
+    <div>
+      <a href="/">ツール一覧へ戻る</a>
+      <a class="sub" href="https://blossomsarchive.com/" rel="noopener noreferrer">ブログ</a>
+      <a class="sub" href="https://games.blossomsarchive.com/" rel="noopener noreferrer">Games</a>
+    </div>
+  </main>
+</body>
+</html>
+`;
+fs.writeFileSync(path.join(distDirectory, "404.html"), notFoundHtml);
+console.log("Generated dedicated dist/404.html (noindex, nofollow)");

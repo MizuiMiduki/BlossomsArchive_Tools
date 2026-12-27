@@ -250,6 +250,8 @@ describe("Security Tests (XSS, Sanitization, Code Injection, CSPRNG & Headers)",
         expect(htaccess).toContain("https://tools.blossomsarchive.com/$1/");
         expect(htaccess).toContain("RewriteRule ^(.+[^/])$ https://tools.blossomsarchive.com/$1/ [R=301,L]");
         expect(htaccess).toContain("RewriteRule ^(.+)/$ $1/index.html [L]");
+        expect(htaccess).toContain("ErrorDocument 404 /404.html");
+        expect(htaccess).toContain("RewriteCond %{HTTPS} !=on");
     });
 
     it("検索クエリ安全性: filterRoutesByQuery に ReDoS や正規表現メタ文字、XSS ペイロードが渡されても例外を起こさず安全に処理されること", () => {

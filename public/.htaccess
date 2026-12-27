@@ -59,6 +59,7 @@
 </IfModule>
 
 # SPAのルーティング対応：存在しないファイル・ディレクトリへのアクセスをindex.htmlにリダイレクト
+ErrorDocument 404 /404.html
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteBase /
@@ -71,6 +72,10 @@
     RewriteRule ^((?:en|ko|zh-hans|zh-hant|ru)/)?writing-checker/?$ https://tools.blossomsarchive.com/$1word-counter/ [R=301,L]
     RewriteRule ^((?:en|ko|zh-hans|zh-hant|ru)/)?image_conversion/?$ https://tools.blossomsarchive.com/$1image-compressor/ [R=301,L]
     RewriteRule ^((?:en|ko|zh-hans|zh-hant|ru)/)?clock/?$ https://tools.blossomsarchive.com/$1timer/ [R=301,L]
+
+    # HTTPアクセスを正規HTTPS URLへ恒久リダイレクト (301)
+    RewriteCond %{HTTPS} !=on
+    RewriteRule ^ https://tools.blossomsarchive.com%{REQUEST_URI} [R=301,L]
 
     # ARD (Agentic Resource Discovery) マニフェストの確実な配信
     RewriteRule ^\.well-known/ard\.json$ ard.json [L]

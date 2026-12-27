@@ -5,6 +5,7 @@ import { getRuntimeRouteMeta, localeMetaVersion } from "../i18n/runtimeRouteMeta
 import { getRoutesByCategory, getToolCategory, getToolIcon } from "../utils/categories";
 import ToolIcon from "./ToolIcon";
 import { detectMizunaQueryParam, useMizunaMode } from "../utils/mizunaBridge";
+import { trackEvent } from "../utils/analytics";
 
 interface ToolFooterNavProps {
     internalPath: string;
@@ -157,6 +158,43 @@ export default function ToolFooterNav(props: ToolFooterNavProps) {
                         </div>
                     </div>
                 </Show>
+
+                <div
+                    class="ba-flex ba-flex-wrap ba-items-center ba-justify-center ba-gap-2"
+                    style={{
+                        "padding-top": "0.75rem",
+                        "border-top": "1px solid var(--ba-border)",
+                    }}
+                >
+                    <a
+                        href="https://blossomsarchive.com/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="ba-btn ba-btn--ghost ba-btn--xs"
+                        onClick={() =>
+                            trackEvent("cross_site_click", {
+                                target: "blog",
+                                source_path: props.internalPath,
+                            })
+                        }
+                    >
+                        BlossomsArchive（ブログ）
+                    </a>
+                    <a
+                        href="https://games.blossomsarchive.com/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="ba-btn ba-btn--ghost ba-btn--xs"
+                        onClick={() =>
+                            trackEvent("cross_site_click", {
+                                target: "games",
+                                source_path: props.internalPath,
+                            })
+                        }
+                    >
+                        BlossomsArchive Games
+                    </a>
+                </div>
             </aside>
         </Show>
     );
