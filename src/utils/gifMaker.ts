@@ -18,6 +18,14 @@ export function clampGifNumber(
     return Math.max(min, Math.min(max, val));
 }
 
+/** 元ファイル名から拡張子を除去して安全なベース名を返す */
+export function stripFileExtension(fileName: string, fallback = "animation"): string {
+    const trimmed = fileName.trim();
+    if (!trimmed) return fallback;
+    const base = trimmed.replace(/\.[^/.]+$/, "").trim();
+    return base || fallback;
+}
+
 export function calcFitDimensions(
     srcW: number,
     srcH: number,
@@ -39,6 +47,7 @@ export function buildAnimatedGifFromFrames(
     height: number,
     delayMs: number,
     loopCount = 0,
+    dither = true,
 ): Blob {
     if (!frames || frames.length === 0) {
         throw new Error("GIFを作成するフレーム画像がありません。");
@@ -49,6 +58,7 @@ export function buildAnimatedGifFromFrames(
         height: clampGifNumber(Math.round(height), 2, 1024, 320),
         frames: frames.map((f) => ({ rgba: f.rgba, delayMs: f.delayMs || safeDelay })),
         loopCount: clampGifNumber(Math.round(loopCount), 0, 100, 0),
+        dither,
     });
 }
 
@@ -353,8 +363,8 @@ export function sampleVideoTimestamps(
     if (!Number.isFinite(durationSec) || durationSec <= 0) return [];
     const safeStart = clampGifNumber(startSec, 0, Math.max(0, durationSec - 0.1), 0);
     const safeLen = clampGifNumber(maxDurationSec, 0.5, 30, 5);
-    const safeFps = clampGifNumber(fps, 1, 30, 10);
-    const safeCap = Math.max(1, Math.min(240, Math.round(maxFrames)));
+    const safeFps = clampGifNumber(fps, 1, 60, 10);
+    const safeCap = Math.max(1, Math.min(600, Math.round(maxFrames)));
 
     const end = Math.min(durationSec, safeStart + safeLen);
     const span = Math.max(0.1, end - safeStart);

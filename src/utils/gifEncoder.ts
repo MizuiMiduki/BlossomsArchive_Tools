@@ -13,6 +13,7 @@ export interface GifEncodeOptions {
     height: number;
     frames: GifFrameInput[];
     loopCount?: number; // 0 = infinite loop
+    dither?: boolean; // Floyd-Steinberg dithering (default: true)
 }
 
 interface ColorBox {
@@ -21,7 +22,10 @@ interface ColorBox {
 
 function quantizeFrame(
     rgba: Uint8ClampedArray,
+    width: number,
+    height: number,
     maxColors: number,
+    dither = true,
 ): {
     palette: Uint8Array;
     indices: Uint8Array;
@@ -142,30 +146,23 @@ function quantizeFrame(
     const lookupCache = new Map<number, number>();
     const indices = new Uint8Array(pixelCount);
 
-    for (let p = 0; p < pixelCount; p++) {
-        const offset = p * 4;
-        if (rgba[offset + 3] < 128) {
-            indices[p] = 0;
-            continue;
-        }
-        const r = rgba[offset];
-        const g = rgba[offset + 1];
-        const b = rgba[offset + 2];
-        const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+    const findNearestIndex = (r: number, g: number, b: number): number => {
+        const cr = r < 0 ? 0 : r > 255 ? 255 : Math.round(r);
+        const cg = g < 0 ? 0 : g > 255 ? 255 : Math.round(g);
+        const cb = b < 0 ? 0 : b > 255 ? 255 : Math.round(b);
+        const key = ((cr >> 2) << 12) | ((cg >> 2) << 6) | (cb >> 2);
         const cached = lookupCache.get(key);
-        if (cached !== undefined) {
-            indices[p] = cached;
-            continue;
-        }
+        if (cached !== undefined) return cached;
 
         let bestIdx = startSearchIdx < paletteRgb.length ? startSearchIdx : 0;
         let bestDist = Number.POSITIVE_INFINITY;
         for (let i = startSearchIdx; i < paletteRgb.length; i++) {
             const [pr, pg, pb] = paletteRgb[i];
-            const dr = r - pr;
-            const dg = g - pg;
-            const db = b - pb;
-            const dist = dr * dr + dg * dg + db * db;
+            const dr = cr - pr;
+            const dg = cg - pg;
+            const db = cb - pb;
+            // 知覚重み付き色差（人間の視覚感度に合わせて階調飛びを抑制）
+            const dist = 2 * dr * dr + 4 * dg * dg + 3 * db * db;
             if (dist < bestDist) {
                 bestDist = dist;
                 bestIdx = i;
@@ -173,7 +170,57 @@ function quantizeFrame(
             }
         }
         lookupCache.set(key, bestIdx);
-        indices[p] = bestIdx;
+        return bestIdx;
+    };
+
+    if (dither && width > 0 && height > 0) {
+        const errBuf = new Float32Array(pixelCount * 3);
+        for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+                const p = y * width + x;
+                const offset = p * 4;
+                if (rgba[offset + 3] < 128) {
+                    indices[p] = 0;
+                    continue;
+                }
+                const eOff = p * 3;
+                const r = Math.min(255, Math.max(0, rgba[offset] + errBuf[eOff]));
+                const g = Math.min(255, Math.max(0, rgba[offset + 1] + errBuf[eOff + 1]));
+                const b = Math.min(255, Math.max(0, rgba[offset + 2] + errBuf[eOff + 2]));
+
+                const bestIdx = findNearestIndex(r, g, b);
+                indices[p] = bestIdx;
+
+                const [pr, pg, pb] = paletteRgb[bestIdx];
+                const er = r - pr;
+                const eg = g - pg;
+                const eb = b - pb;
+
+                const distribute = (nx: number, ny: number, factor: number) => {
+                    if (nx < 0 || nx >= width || ny >= height) return;
+                    const np = ny * width + nx;
+                    if (rgba[np * 4 + 3] < 128) return;
+                    const ne = np * 3;
+                    errBuf[ne] += er * factor;
+                    errBuf[ne + 1] += eg * factor;
+                    errBuf[ne + 2] += eb * factor;
+                };
+
+                distribute(x + 1, y, 7 / 16);
+                distribute(x - 1, y + 1, 3 / 16);
+                distribute(x, y + 1, 5 / 16);
+                distribute(x + 1, y + 1, 1 / 16);
+            }
+        }
+    } else {
+        for (let p = 0; p < pixelCount; p++) {
+            const offset = p * 4;
+            if (rgba[offset + 3] < 128) {
+                indices[p] = 0;
+                continue;
+            }
+            indices[p] = findNearestIndex(rgba[offset], rgba[offset + 1], rgba[offset + 2]);
+        }
     }
 
     return { palette, indices, hasTransparency, transparentIndex };
@@ -295,7 +342,13 @@ export function encodeGif(options: GifEncodeOptions): Uint8Array {
                       return padded;
                   })();
 
-        const { palette, indices, hasTransparency, transparentIndex } = quantizeFrame(rgba, 256);
+        const { palette, indices, hasTransparency, transparentIndex } = quantizeFrame(
+            rgba,
+            width,
+            height,
+            256,
+            options.dither !== false,
+        );
         const delayCentiseconds = Math.max(
             2,
             Math.min(65535, Math.round((Number.isFinite(frame.delayMs) ? frame.delayMs : 60) / 10)),

@@ -10,6 +10,7 @@ import {
     encodeGifFramesToVideo,
     parseGifFrames,
     sampleVideoTimestamps,
+    stripFileExtension,
 } from "../utils/gifMaker";
 import type { GifFrameInput } from "../utils/gifEncoder";
 import {
@@ -70,8 +71,10 @@ export default function GifMaker() {
     const [loopInfinite, setLoopInfinite] = createSignal(true);
     const [generatedGifUrl, setGeneratedGifUrl] = createSignal("");
     const [generatedGifBlob, setGeneratedGifBlob] = createSignal<Blob | null>(null);
+    const [generatedGifBaseName, setGeneratedGifBaseName] = createSignal("animation");
     const [videoFile, setVideoFile] = createSignal<File | null>(null);
     const [videoFps, setVideoFps] = createSignal(10);
+    const [sourceVideoMaxFps, setSourceVideoMaxFps] = createSignal(60);
     const [videoStartSec, setVideoStartSec] = createSignal(0);
     const [videoDurationSec, setVideoDurationSec] = createSignal(5);
     const [gifToVideoFile, setGifToVideoFile] = createSignal<File | null>(null);
@@ -80,6 +83,7 @@ export default function GifMaker() {
     const [generatedVideoUrl, setGeneratedVideoUrl] = createSignal("");
     const [generatedVideoBlob, setGeneratedVideoBlob] = createSignal<Blob | null>(null);
     const [generatedVideoExt, setGeneratedVideoExt] = createSignal<"mp4" | "webm">("mp4");
+    const [generatedVideoBaseName, setGeneratedVideoBaseName] = createSignal("gif_video");
     const [splitFrames, setSplitFrames] = createSignal<SplitFrameItem[]>([]);
     const [isProcessing, setIsProcessing] = createSignal(false);
     const [statusMessage, setStatusMessage] = createSignal("");
@@ -269,13 +273,14 @@ export default function GifMaker() {
             });
 
             const duration = video.duration;
-            const fps = clampGifNumber(videoFps(), 1, 20, 10);
+            const maxFps = clampGifNumber(sourceVideoMaxFps(), 1, 60, 60);
+            const fps = clampGifNumber(videoFps(), 1, maxFps, 10);
             const times = sampleVideoTimestamps(
                 duration,
                 videoStartSec(),
                 videoDurationSec(),
                 fps,
-                120,
+                300,
             );
             if (times.length === 0) {
                 throw new Error("動画の長さが有効ではありません。");
@@ -313,6 +318,7 @@ export default function GifMaker() {
                 loopInfinite() ? 0 : 1,
             );
             setGeneratedGifBlob(blob);
+            setGeneratedGifBaseName(stripFileExtension(file.name, "animation"));
             setGeneratedGifUrl(registerUrl(URL.createObjectURL(blob)));
             setStatusMessage(
                 `動画からGIFを作成しました（${frames.length}フレーム / ${(blob.size / 1024).toFixed(1)} KB）`,
@@ -342,6 +348,7 @@ export default function GifMaker() {
             });
             setGeneratedVideoBlob(result.blob);
             setGeneratedVideoExt(result.extension);
+            setGeneratedVideoBaseName(stripFileExtension(file.name, "gif_video"));
             setGeneratedVideoUrl(registerUrl(URL.createObjectURL(result.blob)));
             setStatusMessage(
                 `GIFを${result.extension.toUpperCase()}動画に変換しました（${result.width}×${result.height} / ${(result.blob.size / 1024).toFixed(1)} KB）`,
@@ -428,7 +435,7 @@ export default function GifMaker() {
                                         const b = generatedVideoBlob();
                                         if (b) {
                                             const ext = generatedVideoExt();
-                                            downloadBlobAsFile(b, `gif_video.${ext}`);
+                                            downloadBlobAsFile(b, `${generatedVideoBaseName()}.${ext}`);
                                             trackEvent("tool_download", { tool: "/gif-maker", format: ext });
                                         }
                                     }}
@@ -482,7 +489,7 @@ export default function GifMaker() {
                                     onClick={() => {
                                         const b = generatedGifBlob();
                                         if (b) {
-                                            downloadBlobAsFile(b, "animation.gif");
+                                            downloadBlobAsFile(b, `${generatedGifBaseName()}.gif`);
                                             trackEvent("tool_download", { tool: "/gif-maker", format: "gif" });
                                         }
                                     }}
@@ -788,7 +795,37 @@ export default function GifMaker() {
                                 style={{ display: "none" }}
                                 onChange={(e) => {
                                     const f = e.currentTarget.files?.[0] ?? null;
-                                    if (f) setVideoFile(f);
+                                    if (f) {
+                                        setVideoFile(f);
+                                        setSourceVideoMaxFps(60);
+                                        const probeUrl = URL.createObjectURL(f);
+                                        const probe = document.createElement("video");
+                                        probe.muted = true;
+                                        probe.preload = "metadata";
+                                        probe.src = probeUrl;
+                                        probe.onloadedmetadata = () => {
+                                            try {
+                                                const stream = (
+                                                    probe as HTMLVideoElement & {
+                                                        captureStream?: () => MediaStream;
+                                                    }
+                                                ).captureStream?.();
+                                                const track = stream?.getVideoTracks()?.[0];
+                                                const fr = track?.getSettings?.().frameRate;
+                                                if (typeof fr === "number" && Number.isFinite(fr) && fr >= 1) {
+                                                    const rounded = Math.min(60, Math.max(1, Math.round(fr)));
+                                                    setSourceVideoMaxFps(rounded);
+                                                    setVideoFps((cur) => Math.min(cur, rounded));
+                                                }
+                                                stream?.getTracks().forEach((t) => t.stop());
+                                            } catch {
+                                                // fallback to 60fps max
+                                            } finally {
+                                                URL.revokeObjectURL(probeUrl);
+                                            }
+                                        };
+                                        probe.onerror = () => URL.revokeObjectURL(probeUrl);
+                                    }
                                     e.currentTarget.value = "";
                                 }}
                             />
@@ -801,17 +838,49 @@ export default function GifMaker() {
                             </button>
 
                             <div class="ba-stack-2">
-                                <span class="ba-text-xs ba-font-semibold">フレームレート (FPS)</span>
+                                <span class="ba-text-xs ba-font-semibold">
+                                    フレームレート (FPS / 最大 {sourceVideoMaxFps()}fps)
+                                </span>
                                 <div class="ba-flex ba-flex-wrap ba-gap-2">
-                                    {[5, 10, 15].map((fps) => (
-                                        <button
-                                            type="button"
-                                            class={`ba-btn ba-btn--xs ${videoFps() === fps ? "ba-btn--primary" : "ba-btn--outline"}`}
-                                            onClick={() => setVideoFps(fps)}
-                                        >
-                                            {fps} fps
-                                        </button>
-                                    ))}
+                                    {[5, 10, 15, 24, 30]
+                                        .filter((f) => f <= sourceVideoMaxFps())
+                                        .map((fps) => (
+                                            <button
+                                                type="button"
+                                                class={`ba-btn ba-btn--xs ${videoFps() === fps ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                                onClick={() => setVideoFps(fps)}
+                                            >
+                                                {fps} fps
+                                            </button>
+                                        ))}
+                                    <button
+                                        type="button"
+                                        class={`ba-btn ba-btn--xs ${videoFps() === sourceVideoMaxFps() ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                        onClick={() => setVideoFps(sourceVideoMaxFps())}
+                                    >
+                                        元と同じ ({sourceVideoMaxFps()} fps)
+                                    </button>
+                                </div>
+                                <div class="ba-flex ba-items-center ba-gap-2">
+                                    <label for="v2g-fps" class="ba-text-xs ba-shrink-0">
+                                        FPS指定:
+                                    </label>
+                                    <input
+                                        id="v2g-fps"
+                                        type="number"
+                                        min="1"
+                                        max={sourceVideoMaxFps()}
+                                        step="1"
+                                        class="ba-input ba-input--sm"
+                                        style={{ width: "5.5rem" }}
+                                        value={videoFps()}
+                                        onInput={(e) => {
+                                            const v = Number(e.currentTarget.value);
+                                            if (Number.isFinite(v)) {
+                                                setVideoFps(clampGifNumber(Math.round(v), 1, sourceVideoMaxFps(), 10));
+                                            }
+                                        }}
+                                    />
                                 </div>
                             </div>
 
