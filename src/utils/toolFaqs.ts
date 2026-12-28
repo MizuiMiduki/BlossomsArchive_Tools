@@ -638,6 +638,11 @@ export const TOOL_FAQS: Record<string, ReadonlyArray<ToolFaqItem>> = {
             answer:
                 "いいえ。すべてお使いのブラウザ内で処理されるため、プライベートな画像や検証用リストも安全に作成できます。",
         },
+        {
+            question: "作成したTier表をPNG画像として保存・SNS共有できますか？",
+            answer:
+                "はい。「画像として保存・共有」ボタンから高画質PNGをローカル生成し、そのまま端末へ保存したりXやMisskey等へシェアできます。",
+        },
     ],
     "/sitemap-visualizer": [
         {

@@ -126,5 +126,8 @@ describe("FpsTest page", () => {
         const second = render(() => <FpsTest />);
         expect(second.getByText("120 fps (カスタム)")).toBeInTheDocument();
         expect(second.getByRole("button", { name: "バー" }).className).toContain("ba-btn--primary");
+
+        const xShare = second.getByRole("link", { name: "Xでシェア" });
+        expect(xShare.getAttribute("href")).toContain(encodeURIComponent("/fps-test/"));
     });
 });

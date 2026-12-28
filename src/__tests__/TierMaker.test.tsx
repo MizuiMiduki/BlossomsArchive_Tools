@@ -161,5 +161,10 @@ describe("TierMaker Page Component Tests", () => {
 
         const h2s = screen.getAllByRole("heading", { level: 2 });
         expect(h2s.length).toBeGreaterThanOrEqual(1);
+
+        // SNSシェア導線
+        const xLinks = screen.getAllByRole("link", { name: "Xでシェア" });
+        expect(xLinks.length).toBeGreaterThanOrEqual(1);
+        expect(xLinks[0].getAttribute("href")).toContain(encodeURIComponent("/tier-maker/"));
     });
 });

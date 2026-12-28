@@ -1,6 +1,8 @@
 import { createSignal, createMemo, onSettled, For, Show } from "solid-js";
 import AdSense from "../components/AdSense";
+import { SnsShareIconBar } from "../components/SimpleToolLayout";
 import { playPageEntrance } from "../utils/animations";
+import { buildSnsShareLinks } from "../utils/snsShare";
 import { usePageI18n } from "../i18n/index";
 import {
     type Tier,
@@ -88,6 +90,14 @@ export default function TierMaker() {
     // 入力フォーム状態
     const [textInput, setTextInput] = createSignal("");
     const [draggedItemId, setDraggedItemId] = createSignal<string | null>(null);
+
+    const shareLinks = createMemo(() => {
+        const tierTitle = title().trim() || "オリジナルティア表";
+        return buildSnsShareLinks(
+            `「${tierTitle}」のTier表を作成しました！ #Tier表メーカー #BlossomsArchiveTools`,
+            "/tier-maker/",
+        );
+    });
     const [dragOverTierId, setDragOverTierId] = createSignal<string | null | "pool">(null);
     const [selectedItemId, setSelectedItemId] = createSignal<string | null>(null);
     const [hoveredItemId, setHoveredItemId] = createSignal<string | null>(null);
@@ -1097,6 +1107,7 @@ export default function TierMaker() {
                         </p>
                     </div>
                 </div>
+                <SnsShareIconBar links={shareLinks()} />
             </div>
 
             {/* エクスポート画像プレビューモーダル */}
@@ -1123,7 +1134,7 @@ export default function TierMaker() {
                             )}
                         </Show>
                     </div>
-                    <div class="ba-flex ba-items-center ba-justify-between">
+                    <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between" style={{ gap: "0.75rem" }}>
                         <button
                             type="button"
                             onClick={() => previewModalRef?.close()}
@@ -1131,6 +1142,7 @@ export default function TierMaker() {
                         >
                             閉じる
                         </button>
+                        <SnsShareIconBar links={shareLinks()} />
                         <button
                             type="button"
                             onClick={handleDownloadPng}

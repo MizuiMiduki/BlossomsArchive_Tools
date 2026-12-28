@@ -1,7 +1,8 @@
 import { For, createEffect, createMemo, createSignal, onSettled } from "solid-js";
-import { SimpleToolLayout } from "../components/SimpleToolLayout";
+import { SimpleToolLayout, SnsShareIconBar } from "../components/SimpleToolLayout";
 import { usePageI18n } from "../i18n/index";
 import { playPageEntrance } from "../utils/animations";
+import { buildSnsShareLinks } from "../utils/snsShare";
 import { loadToolPref, saveToolPref } from "../utils/toolPrefs";
 import {
     FPS_SPEED_PRESETS,
@@ -88,6 +89,15 @@ export default function FpsTest() {
         maxFrameMs: 0,
         detectedHz: 60,
         droppedFrames: 0,
+    });
+
+    const shareLinks = createMemo(() => {
+        const currentStats = stats();
+        const text =
+            currentStats.currentFps > 0
+                ? `モニターのリフレッシュレート計測結果：${currentStats.detectedHz}Hz（平均 ${currentStats.currentFps.toFixed(1)}fps）！ #BlossomsArchiveTools`
+                : `${title()} | BlossomsArchive Tools`;
+        return buildSnsShareLinks(text, "/fps-test/");
     });
 
     const addCustomFps = () => {
@@ -446,6 +456,8 @@ export default function FpsTest() {
                                 aria-label="フレーム時間の推移グラフ"
                             />
                         </div>
+
+                        <SnsShareIconBar links={shareLinks()} />
                     </div>
                 </section>
             }

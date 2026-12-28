@@ -58,9 +58,9 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["電卓", "計算機", "計算履歴", "無料電卓", "Web電卓"],
         },
         en: {
-            title: "Online Calculator",
+            title: "Free Online Calculator with History",
             description:
-                "A fast, clean online calculator with automatic calculation history, decimal precision, keyboard support, and instant recalculation right in your browser.",
+                "Free, fast online calculator with auto-saved calculation history, click-to-reuse results, keyboard shortcuts, and precise decimal math in your browser.",
             keywords: ["calculator", "online calculator", "free calculator", "calculation history", "math tool"],
         },
         ko: {
@@ -766,9 +766,9 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["縮時攝影計算", "拍攝間隔計算", "縮時快門", "總張數計算", "星空縮時"],
         },
         ru: {
-            title: "Калькулятор таймлапса онлайн",
+            title: "Калькулятор таймлапса и интервала",
             description:
-                "Бесплатный расчёт интервала, числа кадров, времени съёмки и объёма карты памяти для таймлапса. Удобный калькулятор для фото и видео прямо в браузере.",
+                "Бесплатный расчёт интервала съёмки, числа фото, длительности видео и места на карте памяти для таймлапса (24/30/60 fps) без регистрации прямо в браузере.",
             keywords: ["калькулятор таймлапса", "интервал съемки", "интервалометр", "расчет кадров"],
         },
     },
@@ -804,9 +804,9 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["BPM測速", "TapTempo", "節拍計算器", "延遲時間ms換算", "編曲音訊工具"],
         },
         ru: {
-            title: "Калькулятор темпа BPM (Tap Tempo)",
+            title: "Измеритель BPM онлайн — Tap Tempo",
             description:
-                "Измеряйте темп музыки (BPM) нажатием клавиши. Включает перевод длительностей нот в миллисекунды (мс) и частоту (Гц) для звукорежиссеров.",
+                "Узнайте темп трека (BPM) нажатием клавиши или кликом. Мгновенный расчёт задержки (delay) в мс и частоты в Гц для нот — бесплатно и без регистрации.",
             keywords: ["tap tempo", "определить bpm", "калькулятор темпа", "bpm в миллисекунды"],
         },
     },

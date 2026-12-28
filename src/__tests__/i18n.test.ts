@@ -182,7 +182,7 @@ describe("i18n / Internationalization System", () => {
     describe("getLocalizedRouteMeta & usePageI18n", () => {
         it("getLocalizedRouteMeta: 指定言語のルートメタデータを正確に取得できること", () => {
             const enCalc = getLocalizedRouteMeta("/calculator", "en");
-            expect(enCalc.title).toBe("Online Calculator");
+            expect(enCalc.title).toBe("Free Online Calculator with History");
             expect(enCalc.description).toContain("online calculator");
 
             const jaCalc = getLocalizedRouteMeta("/calculator", "ja");
