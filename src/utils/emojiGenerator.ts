@@ -247,6 +247,48 @@ export function sanitizeShortcode(raw: string, platform: EmojiPlatform): string 
     return out.slice(0, 64) || "custom_emoji";
 }
 
+/** OS で禁止されたファイル名文字・制御文字を除去しつつ、日本語や英数字を残した安全なベース名を生成する */
+export function sanitizeEmojiFilename(raw: string): string {
+    const collapsed = raw.trim().replace(/[\r\n]+/g, "_");
+    let out = "";
+    for (let i = 0; i < collapsed.length && out.length < 64; i++) {
+        const ch = collapsed[i];
+        const code = ch.charCodeAt(0);
+        if (code < 0x20 || code === 0x7f) continue;
+        if ('/\\:*?"<>|'.includes(ch)) {
+            out += "_";
+        } else {
+            out += ch;
+        }
+    }
+    const cleaned = out.replace(/^_+|_+$/g, "").replace(/^\.+/, "").toLowerCase();
+    return cleaned || "custom_emoji";
+}
+
+/** 現在の設定・入力テキスト・画像ファイル名から保存用ファイル名（拡張子なし）を決定する */
+export function buildEmojiDownloadBaseName(
+    config: Pick<EmojiConfig, "mode" | "text" | "shortcode">,
+    isShortcodeCustomized: boolean,
+    imageFileName: string,
+): string {
+    if (isShortcodeCustomized && config.shortcode.trim()) {
+        return sanitizeEmojiFilename(config.shortcode);
+    }
+    if (config.mode === "image" && imageFileName.trim()) {
+        const base = imageFileName.replace(/\.[^.]+$/, "");
+        if (base.trim()) {
+            return sanitizeEmojiFilename(base);
+        }
+    }
+    if (config.text.trim()) {
+        return sanitizeEmojiFilename(config.text);
+    }
+    if (config.shortcode.trim()) {
+        return sanitizeEmojiFilename(config.shortcode);
+    }
+    return "custom_emoji";
+}
+
 export function hslToHex(h: number, s: number, l: number): string {
     const hue = ((h % 360) + 360) % 360;
     const sat = clampFiniteNumber(s, 0, 100, 90) / 100;

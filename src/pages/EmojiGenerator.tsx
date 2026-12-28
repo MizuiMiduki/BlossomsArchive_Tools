@@ -10,6 +10,7 @@ import {
     EMOJI_FONT_PRESETS,
     EMOJI_PLATFORMS,
     applyStampPreset,
+    buildEmojiDownloadBaseName,
     checkPlatformCompliance,
     clampFiniteNumber,
     createDefaultEmojiConfig,
@@ -102,6 +103,7 @@ export default function EmojiGenerator() {
     const [lastByteSize, setLastByteSize] = createSignal<number | null>(null);
     const [statusMessage, setStatusMessage] = createSignal("");
     const [errorMessage, setErrorMessage] = createSignal("");
+    const [isShortcodeCustomized, setIsShortcodeCustomized] = createSignal(false);
 
     const updateConfig = <K extends keyof EmojiConfig>(key: K, value: EmojiConfig[K]) => {
         setConfig((prev) => ({ ...prev, [key]: value }));
@@ -109,7 +111,7 @@ export default function EmojiGenerator() {
     };
 
     const sanitizedShortcode = createMemo(() =>
-        sanitizeShortcode(config().shortcode, config().platform),
+        buildEmojiDownloadBaseName(config(), isShortcodeCustomized(), imageFileName()),
     );
     const compliance = createMemo(() => {
         const size = lastByteSize();
@@ -180,6 +182,7 @@ export default function EmojiGenerator() {
             updateConfig("mode", "image");
             const baseName = file.name.replace(/\.[^.]+$/, "");
             if (baseName) {
+                setIsShortcodeCustomized(false);
                 updateConfig("shortcode", sanitizeShortcode(baseName, config().platform));
             }
         };
@@ -1220,11 +1223,17 @@ export default function EmojiGenerator() {
                                                 id="emoji-shortcode-input"
                                                 type="text"
                                                 class="ba-input ba-mono"
-                                                value={config().shortcode}
-                                                onInput={(e) =>
-                                                    updateConfig("shortcode", e.currentTarget.value)
+                                                value={
+                                                    isShortcodeCustomized()
+                                                        ? config().shortcode
+                                                        : sanitizedShortcode()
                                                 }
-                                                placeholder="lgtm"
+                                                onInput={(e) => {
+                                                    const v = e.currentTarget.value;
+                                                    setIsShortcodeCustomized(v.trim().length > 0);
+                                                    updateConfig("shortcode", v);
+                                                }}
+                                                placeholder="例: lgtm / 了解"
                                             />
                                         </div>
 

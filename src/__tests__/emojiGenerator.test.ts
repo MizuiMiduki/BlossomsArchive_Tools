@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { encodeGif, encodeGifBlob } from "../utils/gifEncoder";
 import {
     EMOJI_ANIMATIONS,
+    buildEmojiDownloadBaseName,
     checkPlatformCompliance,
     clampFiniteNumber,
     computeAnimationFrameTransform,
@@ -140,5 +141,27 @@ describe("emojiGenerator utilities", () => {
         expect(cfg.decoration).toBe("none");
         expect(cfg.textShadow).toBe(false);
         expect(cfg.textTiltDeg).toBe(0);
+    });
+
+    it("buildEmojiDownloadBaseName がテキスト・画像名・手動ファイル名を優先順で反映すること", () => {
+        const base = createDefaultEmojiConfig();
+        expect(buildEmojiDownloadBaseName({ ...base, text: "了解！" }, false, "")).toBe("了解！");
+        expect(buildEmojiDownloadBaseName({ ...base, text: "進捗\nどうですか" }, false, "")).toBe(
+            "進捗_どうですか",
+        );
+        expect(
+            buildEmojiDownloadBaseName(
+                { ...base, mode: "image", text: "ignored" },
+                false,
+                "my_photo.png",
+            ),
+        ).toBe("my_photo");
+        expect(
+            buildEmojiDownloadBaseName(
+                { ...base, text: "草", shortcode: "custom_kusa" },
+                true,
+                "",
+            ),
+        ).toBe("custom_kusa");
     });
 });

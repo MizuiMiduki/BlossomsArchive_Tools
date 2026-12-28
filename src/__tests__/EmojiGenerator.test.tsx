@@ -174,4 +174,16 @@ describe("EmojiGenerator Page", () => {
             document.documentElement.removeAttribute("data-theme");
         }
     });
+
+    it("文字入力を変更すると保存ファイル名もlgtm固定ではなく入力内容に追従すること", async () => {
+        render(() => <EmojiGenerator />);
+        const textInput = screen.getByLabelText("テキスト（改行で複数行）") as HTMLTextAreaElement;
+        fireEvent.input(textInput, { target: { value: "了解！" } });
+
+        const exportBtn = screen.getByRole("button", { name: /PNGを保存/ });
+        fireEvent.click(exportBtn);
+
+        await new Promise((r) => setTimeout(r, 30));
+        expect(screen.getByText(/了解！\.png/)).toBeInTheDocument();
+    });
 });
