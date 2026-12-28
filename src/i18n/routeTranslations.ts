@@ -3096,6 +3096,44 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["редактор exif", "телеконвертер exif", "изменить фокусное"],
         },
     },
+    "/transparent-bg": {
+        ja: {
+            title: "透過画像・背景追加",
+            description:
+                "透過PNGやWebP画像に単色・グラデーション・お好みの背景画像をワンタップで付けて、PNG・JPEG・WebPとしてブラウザ完結で保存できる無料ツールです。",
+            keywords: ["透過画像 背景", "PNG 背景追加", "背景色 追加"],
+        },
+        en: {
+            title: "Add Background to Transparent PNG",
+            description:
+                "Add solid colors, custom gradients, or background photos (with blur) behind transparent PNG or WebP images locally in your browser and export cleanly.",
+            keywords: ["add background png", "transparent png background", "png bg"],
+        },
+        ko: {
+            title: "투명 이미지 배경 추가 도구",
+            description:
+                "투명 PNG/WebP 이미지 뒤에 단색, 그라데이션, 배경 사진(흐림 효과 지원)을 원클릭으로 추가하여 브라우저에서 바로 저장할 수 있습니다.",
+            keywords: ["투명 PNG 배경", "배경색 추가", "이미지 배경 합성"],
+        },
+        "zh-hans": {
+            title: "透明图片添加背景工具",
+            description:
+                "一键为透明PNG/WebP图片添加纯色、渐变或自定义背景照片（支持背景模糊），在浏览器本地无损导出PNG/JPEG/WebP。",
+            keywords: ["透明图加背景", "PNG换背景色", "透明图片背景"],
+        },
+        "zh-hant": {
+            title: "透明圖片新增背景工具",
+            description:
+                "一鍵為透明PNG/WebP圖片加上純色、漸層或自訂背景照片（支援背景模糊），在瀏覽器本地匯出PNG/JPEG/WebP。",
+            keywords: ["透明圖加背景", "PNG換背景色", "透明圖片背景"],
+        },
+        ru: {
+            title: "Добавить фон к PNG онлайн",
+            description:
+                "Добавляйте однотонный фон, градиент или фоновое фото (с размытием) за прозрачными PNG и WebP прямо в браузере.",
+            keywords: ["фон для png", "добавить фон картинке", "прозрачный png фон"],
+        },
+    },
 };
 export function getLocalizedRouteMeta(
     path: string,

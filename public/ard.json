@@ -1732,6 +1732,18 @@
       "version": "1.0.0",
       "updatedAt": "2026-12-28T00:00:00Z",
       "representativeQueries": ["テレコン1.4倍や2.0倍に合わせて写真のExif焦点距離とF値を書き換えて保存したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:transparent-bg",
+      "displayName": "透過画像・背景追加 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/transparent-bg/",
+      "description": "透過PNGやWebP画像に単色・グラデーション・お好みの背景画像をワンタップで付けて、PNG・JPEG・WebPとしてブラウザ完結で保存できる無料ツールです。",
+      "capabilities": ["AddBackgroundToTransparentImage"],
+      "tags": ["透過画像 背景", "PNG 背景追加", "背景色 追加"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-28T00:00:00Z",
+      "representativeQueries": ["透過PNG画像の背景に白やグラデーションや別の画像を付けて保存したい"]
     }
   ]
 }

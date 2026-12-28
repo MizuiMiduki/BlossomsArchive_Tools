@@ -147,6 +147,14 @@ export const routes: Route[] = [
         keywords: ["Exif編集", "Exifエディター", "テレコン", "焦点距離変更", "Exif書き換え"],
     },
     {
+        path: "/transparent-bg",
+        title: "透過画像・背景追加",
+        description:
+            "透過PNGやWebP画像に単色・グラデーション・お好みの背景画像をワンタップで付けて、PNG・JPEG・WebPとしてブラウザ完結で保存できる無料ツールです。",
+        applicationCategory: "DesignApplication",
+        keywords: ["透過画像 背景", "PNG 背景追加", "背景色 追加", "透過PNG 変換"],
+    },
+    {
         path: "/timer",
         title: "時計（ミリ秒・アナログ）・タイマー・ストップウォッチ",
         description:

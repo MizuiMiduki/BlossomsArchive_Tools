@@ -16,6 +16,7 @@ import OgpChecker from "../pages/OgpChecker";
 import SeoChecker from "../pages/SeoChecker";
 import ExifFrameGenerator from "../pages/ExifFrameGenerator";
 import ExifEditor from "../pages/ExifEditor";
+import TransparentBg from "../pages/TransparentBg";
 import Clock from "../pages/Clock";
 import TimerStopwatch from "../pages/TimerStopwatch";
 import HyperfocalCalculator from "../pages/Hyperfocal";
@@ -120,6 +121,11 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/exif-editor",
         name: "ExifEditor",
         component: ExifEditor,
+    },
+    {
+        path: "/transparent-bg",
+        name: "TransparentBg",
+        component: TransparentBg,
     },
     { path: "/timer", name: "TimerStopwatch", component: TimerStopwatch },
     {
