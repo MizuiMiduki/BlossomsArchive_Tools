@@ -327,3 +327,219 @@ export function parseGifFrames(bytes: Uint8Array): ExtractedGifFrame[] {
     }
     return frames;
 }
+
+/** MP4(H.264) エンコード向けに2の倍数へ丸めた出力サイズを算出する */
+export function calcEvenDimensions(
+    srcW: number,
+    srcH: number,
+    maxSize: number,
+): { width: number; height: number } {
+    const fit = calcFitDimensions(srcW, srcH, clampGifNumber(Math.round(maxSize), 32, 1920, 720));
+    const even = (n: number) => Math.max(2, Math.floor(n / 2) * 2);
+    return {
+        width: even(fit.width),
+        height: even(fit.height),
+    };
+}
+
+/** 動画の長さ・開始位置・上限秒数・FPSからサンプリング時刻(秒)の配列を生成する */
+export function sampleVideoTimestamps(
+    durationSec: number,
+    startSec: number,
+    maxDurationSec: number,
+    fps: number,
+    maxFrames = 120,
+): number[] {
+    if (!Number.isFinite(durationSec) || durationSec <= 0) return [];
+    const safeStart = clampGifNumber(startSec, 0, Math.max(0, durationSec - 0.1), 0);
+    const safeLen = clampGifNumber(maxDurationSec, 0.5, 30, 5);
+    const safeFps = clampGifNumber(fps, 1, 30, 10);
+    const safeCap = Math.max(1, Math.min(240, Math.round(maxFrames)));
+
+    const end = Math.min(durationSec, safeStart + safeLen);
+    const span = Math.max(0.1, end - safeStart);
+    const step = 1 / safeFps;
+    const count = Math.min(safeCap, Math.max(1, Math.floor(span * safeFps)));
+
+    const times: number[] = [];
+    for (let i = 0; i < count; i++) {
+        const t = Math.min(durationSec - 0.01, safeStart + i * step);
+        times.push(Math.max(0, Number(t.toFixed(4))));
+    }
+    return times;
+}
+
+export interface GifToVideoResult {
+    blob: Blob;
+    extension: "mp4" | "webm";
+    width: number;
+    height: number;
+    totalDurationMs: number;
+}
+
+/** GIFの抽出フレーム列をループ回数付きでMP4（非対応環境ではWebM）動画に変換する */
+export async function encodeGifFramesToVideo(
+    frames: ExtractedGifFrame[],
+    options: { maxSize?: number; loopCount?: number } = {},
+): Promise<GifToVideoResult> {
+    if (!frames || frames.length === 0) {
+        throw new Error("変換するGIFフレームがありません。");
+    }
+    const maxSize = clampGifNumber(Math.round(options.maxSize ?? 720), 64, 1920, 720);
+    const loopCount = clampGifNumber(Math.round(options.loopCount ?? 1), 1, 10, 1);
+    const { width, height } = calcEvenDimensions(frames[0].width, frames[0].height, maxSize);
+
+    const drawCanvas = document.createElement("canvas");
+    drawCanvas.width = width;
+    drawCanvas.height = height;
+    const drawCtx = drawCanvas.getContext("2d");
+    if (!drawCtx) {
+        throw new Error("Canvas 2D コンテキストが利用できません。");
+    }
+
+    const frameCanvas = document.createElement("canvas");
+    frameCanvas.width = frames[0].width;
+    frameCanvas.height = frames[0].height;
+    const frameCtx = frameCanvas.getContext("2d");
+    if (!frameCtx) {
+        throw new Error("Canvas 2D コンテキストが利用できません。");
+    }
+
+    const repeatedFrames: ExtractedGifFrame[] = [];
+    for (let l = 0; l < loopCount; l++) {
+        for (const f of frames) repeatedFrames.push(f);
+    }
+    const totalDurationMs = repeatedFrames.reduce(
+        (acc, f) => acc + clampGifNumber(f.delayMs, 20, 5000, 100),
+        0,
+    );
+
+    // 1. WebCodecs VideoEncoder + mp4-muxer (MP4 / H.264)
+    if (typeof VideoEncoder !== "undefined" && typeof VideoFrame !== "undefined") {
+        const codecs = ["avc1.42001f", "avc1.4d001f", "avc1.640028"];
+        let selectedCodec: string | null = null;
+        for (const c of codecs) {
+            try {
+                const res = await VideoEncoder.isConfigSupported({
+                    codec: c,
+                    width,
+                    height,
+                    bitrate: 2_000_000,
+                    framerate: 30,
+                });
+                if (res.supported) {
+                    selectedCodec = c;
+                    break;
+                }
+            } catch {
+                // try next codec
+            }
+        }
+
+        if (selectedCodec) {
+            const { ArrayBufferTarget, Muxer } = await import("mp4-muxer");
+            const target = new ArrayBufferTarget();
+            const muxer = new Muxer({
+                target,
+                video: { codec: "avc", width, height },
+                fastStart: "in-memory",
+            });
+
+            let encoderError: unknown = null;
+            const encoder = new VideoEncoder({
+                output: (chunk, meta) => {
+                    muxer.addVideoChunk(chunk, meta);
+                },
+                error: (err) => {
+                    encoderError = err;
+                },
+            });
+
+            encoder.configure({
+                codec: selectedCodec,
+                width,
+                height,
+                bitrate: 2_000_000,
+                framerate: 30,
+            });
+
+            let timestampUs = 0;
+            for (let i = 0; i < repeatedFrames.length; i++) {
+                if (encoderError) throw encoderError;
+                const f = repeatedFrames[i];
+                const delayMs = clampGifNumber(f.delayMs, 20, 5000, 100);
+                const durationUs = Math.round(delayMs * 1000);
+
+                const imgData = frameCtx.createImageData(f.width, f.height);
+                imgData.data.set(f.rgba);
+                frameCtx.putImageData(imgData, 0, 0);
+
+                drawCtx.fillStyle = "#000000";
+                drawCtx.fillRect(0, 0, width, height);
+                drawCtx.drawImage(frameCanvas, 0, 0, width, height);
+
+                const vf = new VideoFrame(drawCanvas, {
+                    timestamp: timestampUs,
+                    duration: durationUs,
+                });
+                encoder.encode(vf, { keyFrame: i === 0 || i % 30 === 0 });
+                vf.close();
+                timestampUs += durationUs;
+            }
+
+            await encoder.flush();
+            if (encoderError) throw encoderError;
+            encoder.close();
+            muxer.finalize();
+
+            return {
+                blob: new Blob([target.buffer], { type: "video/mp4" }),
+                extension: "mp4",
+                width,
+                height,
+                totalDurationMs,
+            };
+        }
+    }
+
+    // 2. Fallback: Canvas captureStream + MediaRecorder (WebM)
+    if (typeof MediaRecorder !== "undefined" && typeof drawCanvas.captureStream === "function") {
+        const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+            ? "video/webm;codecs=vp9"
+            : "video/webm";
+        const stream = drawCanvas.captureStream(30);
+        const chunks: BlobPart[] = [];
+        const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 2_000_000 });
+        recorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+
+        const stopped = new Promise<void>((resolve) => {
+            recorder.onstop = () => resolve();
+        });
+        recorder.start();
+
+        for (const f of repeatedFrames) {
+            const imgData = frameCtx.createImageData(f.width, f.height);
+            imgData.data.set(f.rgba);
+            frameCtx.putImageData(imgData, 0, 0);
+            drawCtx.fillStyle = "#000000";
+            drawCtx.fillRect(0, 0, width, height);
+            drawCtx.drawImage(frameCanvas, 0, 0, width, height);
+            const delayMs = clampGifNumber(f.delayMs, 20, 5000, 100);
+            await new Promise((r) => setTimeout(r, delayMs));
+        }
+
+        recorder.stop();
+        await stopped;
+        return {
+            blob: new Blob(chunks, { type: "video/webm" }),
+            extension: "webm",
+            width,
+            height,
+            totalDurationMs,
+        };
+    }
+
+    throw new Error("お使いのブラウザではGIFから動画への変換（WebCodecs / MediaRecorder）に対応していません。");
+}

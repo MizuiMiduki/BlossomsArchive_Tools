@@ -7,7 +7,9 @@ import {
     buildAnimatedGifFromFrames,
     calcFitDimensions,
     clampGifNumber,
+    encodeGifFramesToVideo,
     parseGifFrames,
+    sampleVideoTimestamps,
 } from "../utils/gifMaker";
 import type { GifFrameInput } from "../utils/gifEncoder";
 import {
@@ -21,7 +23,7 @@ import { downloadBlobAsFile } from "../utils/snsShare";
 import { trackEvent } from "../utils/analytics";
 import { attachImagePasteListener } from "../utils/pasteImage";
 
-type GifToolTab = "create" | "effect" | "split";
+type GifToolTab = "create" | "video-to-gif" | "effect" | "split" | "gif-to-video";
 
 interface SplitFrameItem {
     index: number;
@@ -39,8 +41,10 @@ export default function GifMaker() {
 
     let containerRef: HTMLDivElement | undefined;
     let imageFilesInputRef: HTMLInputElement | undefined;
+    let videoFileInputRef: HTMLInputElement | undefined;
     let effectImageInputRef: HTMLInputElement | undefined;
     let gifFileInputRef: HTMLInputElement | undefined;
+    let gifToVideoInputRef: HTMLInputElement | undefined;
     let activeUrls: string[] = [];
 
     const registerUrl = (url: string): string => {
@@ -66,6 +70,16 @@ export default function GifMaker() {
     const [loopInfinite, setLoopInfinite] = createSignal(true);
     const [generatedGifUrl, setGeneratedGifUrl] = createSignal("");
     const [generatedGifBlob, setGeneratedGifBlob] = createSignal<Blob | null>(null);
+    const [videoFile, setVideoFile] = createSignal<File | null>(null);
+    const [videoFps, setVideoFps] = createSignal(10);
+    const [videoStartSec, setVideoStartSec] = createSignal(0);
+    const [videoDurationSec, setVideoDurationSec] = createSignal(5);
+    const [gifToVideoFile, setGifToVideoFile] = createSignal<File | null>(null);
+    const [videoLoopCount, setVideoLoopCount] = createSignal(2);
+    const [videoMaxSize, setVideoMaxSize] = createSignal(720);
+    const [generatedVideoUrl, setGeneratedVideoUrl] = createSignal("");
+    const [generatedVideoBlob, setGeneratedVideoBlob] = createSignal<Blob | null>(null);
+    const [generatedVideoExt, setGeneratedVideoExt] = createSignal<"mp4" | "webm">("mp4");
     const [splitFrames, setSplitFrames] = createSignal<SplitFrameItem[]>([]);
     const [isProcessing, setIsProcessing] = createSignal(false);
     const [statusMessage, setStatusMessage] = createSignal("");
@@ -234,6 +248,112 @@ export default function GifMaker() {
         }
     };
 
+    const handleVideoToGif = async () => {
+        const file = videoFile();
+        if (!file || isProcessing()) return;
+        setErrorMessage("");
+        setIsProcessing(true);
+        setStatusMessage("動画からフレームを抽出してGIFを作成しています...");
+
+        const objUrl = URL.createObjectURL(file);
+        try {
+            const video = document.createElement("video");
+            video.muted = true;
+            video.playsInline = true;
+            video.preload = "auto";
+            video.src = objUrl;
+
+            await new Promise<void>((resolve, reject) => {
+                video.onloadedmetadata = () => resolve();
+                video.onerror = () => reject(new Error("動画ファイルの読み込みに失敗しました。"));
+            });
+
+            const duration = video.duration;
+            const fps = clampGifNumber(videoFps(), 1, 20, 10);
+            const times = sampleVideoTimestamps(
+                duration,
+                videoStartSec(),
+                videoDurationSec(),
+                fps,
+                120,
+            );
+            if (times.length === 0) {
+                throw new Error("動画の長さが有効ではありません。");
+            }
+
+            const dims = calcFitDimensions(video.videoWidth || 480, video.videoHeight || 270, maxSize());
+            const canvas = document.createElement("canvas");
+            canvas.width = dims.width;
+            canvas.height = dims.height;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) throw new Error("Canvas 2D コンテキストが利用できません。");
+
+            const frameDelayMs = Math.round(1000 / fps);
+            const frames: GifFrameInput[] = [];
+            for (const t of times) {
+                await new Promise<void>((resolve) => {
+                    const timer = window.setTimeout(resolve, 1500);
+                    video.onseeked = () => {
+                        window.clearTimeout(timer);
+                        resolve();
+                    };
+                    video.currentTime = t;
+                });
+                ctx.clearRect(0, 0, dims.width, dims.height);
+                ctx.drawImage(video, 0, 0, dims.width, dims.height);
+                const imgData = ctx.getImageData(0, 0, dims.width, dims.height);
+                frames.push({ rgba: imgData.data, delayMs: frameDelayMs });
+            }
+
+            const blob = buildAnimatedGifFromFrames(
+                frames,
+                dims.width,
+                dims.height,
+                frameDelayMs,
+                loopInfinite() ? 0 : 1,
+            );
+            setGeneratedGifBlob(blob);
+            setGeneratedGifUrl(registerUrl(URL.createObjectURL(blob)));
+            setStatusMessage(
+                `動画からGIFを作成しました（${frames.length}フレーム / ${(blob.size / 1024).toFixed(1)} KB）`,
+            );
+        } catch (err) {
+            setErrorMessage(err instanceof Error ? err.message : "動画のGIF変換に失敗しました。");
+            setStatusMessage("");
+        } finally {
+            URL.revokeObjectURL(objUrl);
+            setIsProcessing(false);
+        }
+    };
+
+    const handleGifToVideo = async () => {
+        const file = gifToVideoFile();
+        if (!file || isProcessing()) return;
+        setErrorMessage("");
+        setIsProcessing(true);
+        setStatusMessage("GIFを解析して動画（MP4/WebM）にエンコードしています...");
+
+        try {
+            const bytes = new Uint8Array(await file.arrayBuffer());
+            const parsed = parseGifFrames(bytes);
+            const result = await encodeGifFramesToVideo(parsed, {
+                maxSize: videoMaxSize(),
+                loopCount: videoLoopCount(),
+            });
+            setGeneratedVideoBlob(result.blob);
+            setGeneratedVideoExt(result.extension);
+            setGeneratedVideoUrl(registerUrl(URL.createObjectURL(result.blob)));
+            setStatusMessage(
+                `GIFを${result.extension.toUpperCase()}動画に変換しました（${result.width}×${result.height} / ${(result.blob.size / 1024).toFixed(1)} KB）`,
+            );
+        } catch (err) {
+            setErrorMessage(err instanceof Error ? err.message : "GIFの動画変換に失敗しました。");
+            setStatusMessage("");
+        } finally {
+            setIsProcessing(false);
+        }
+    };
+
     return (
         <SimpleToolLayout
             mobileOrder="controls-first"
@@ -246,7 +366,11 @@ export default function GifMaker() {
                 <section class="ba-card" aria-label="プレビューと保存">
                     <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "0.9rem" }}>
                         <h2 class="ba-text-base ba-font-semibold">
-                            {activeTab() === "split" ? "抽出されたフレーム" : "作成されたGIF"}
+                            {activeTab() === "split"
+                                ? "抽出されたフレーム"
+                                : activeTab() === "gif-to-video"
+                                  ? "変換された動画"
+                                  : "作成されたGIF"}
                         </h2>
 
                         <Show when={errorMessage()}>
@@ -256,7 +380,66 @@ export default function GifMaker() {
                             <div role="status" class="ba-alert ba-alert--info">{statusMessage()}</div>
                         </Show>
 
-                        <Show when={activeTab() !== "split"}>
+                        <Show when={activeTab() === "gif-to-video"}>
+                            <Show
+                                when={generatedVideoUrl()}
+                                fallback={
+                                    <div
+                                        style={{
+                                            padding: "2.5rem 1rem",
+                                            "text-align": "center",
+                                            "background-color": "var(--ba-surface-2)",
+                                            "border-radius": "var(--ba-radius)",
+                                            border: "1px solid var(--ba-border)",
+                                            display: "flex",
+                                            "flex-direction": "column",
+                                            "align-items": "center",
+                                            gap: "0.75rem",
+                                        }}
+                                    >
+                                        <ToolIcon name="film" />
+                                        <p class="ba-text-sm" style={{ color: "var(--ba-text-muted)" }}>
+                                            GIFファイルを選択して「GIFを動画に変換」を押すとここにプレビューが表示されます
+                                        </p>
+                                    </div>
+                                }
+                            >
+                                <div style={{ "text-align": "center" }}>
+                                    <video
+                                        src={generatedVideoUrl()}
+                                        controls
+                                        loop
+                                        autoplay
+                                        muted
+                                        playsinline
+                                        style={{
+                                            "max-width": "100%",
+                                            "max-height": "360px",
+                                            margin: "0 auto",
+                                            "border-radius": "var(--ba-radius-sm)",
+                                            border: "1px solid var(--ba-border)",
+                                        }}
+                                    />
+                                </div>
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn--primary ba-btn--lg ba-w-full"
+                                    onClick={() => {
+                                        const b = generatedVideoBlob();
+                                        if (b) {
+                                            const ext = generatedVideoExt();
+                                            downloadBlobAsFile(b, `gif_video.${ext}`);
+                                            trackEvent("tool_download", { tool: "/gif-maker", format: ext });
+                                        }
+                                    }}
+                                >
+                                    <ToolIcon name="download" class="w-4 h-4" />
+                                    動画をダウンロード ({generatedVideoExt().toUpperCase()})
+                                </button>
+                            </Show>
+                        </Show>
+
+                        <Show when={activeTab() !== "split" && activeTab() !== "gif-to-video"}>
                             <Show
                                 when={generatedGifUrl()}
                                 fallback={
@@ -372,13 +555,20 @@ export default function GifMaker() {
             controls={
                 <section class="ba-card" aria-label="GIF設定">
                     <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "1.1rem" }}>
-                        <div class="ba-tabs ba-w-full" role="group" aria-label="GIF機能モード">
+                        <div class="ba-tabs ba-w-full ba-flex-wrap" role="group" aria-label="GIF機能モード">
                             <button
                                 type="button"
                                 class={`ba-tab flex-1 ${activeTab() === "create" ? "is-active" : ""}`}
                                 onClick={() => setActiveTab("create")}
                             >
                                 画像からGIF作成
+                            </button>
+                            <button
+                                type="button"
+                                class={`ba-tab flex-1 ${activeTab() === "video-to-gif" ? "is-active" : ""}`}
+                                onClick={() => setActiveTab("video-to-gif")}
+                            >
+                                動画からGIF作成
                             </button>
                             <button
                                 type="button"
@@ -393,6 +583,13 @@ export default function GifMaker() {
                                 onClick={() => setActiveTab("split")}
                             >
                                 GIFコマ抜き分解
+                            </button>
+                            <button
+                                type="button"
+                                class={`ba-tab flex-1 ${activeTab() === "gif-to-video" ? "is-active" : ""}`}
+                                onClick={() => setActiveTab("gif-to-video")}
+                            >
+                                GIFから動画変換
                             </button>
                         </div>
 
@@ -579,6 +776,168 @@ export default function GifMaker() {
                                 onClick={() => gifFileInputRef?.click()}
                             >
                                 {isProcessing() ? "分解中..." : "GIFファイルを選択してコマ抜き"}
+                            </button>
+                        </Show>
+
+                        <Show when={activeTab() === "video-to-gif"}>
+                            <input
+                                ref={videoFileInputRef}
+                                type="file"
+                                accept="video/*"
+                                aria-label="GIFにする動画ファイルを選択"
+                                style={{ display: "none" }}
+                                onChange={(e) => {
+                                    const f = e.currentTarget.files?.[0] ?? null;
+                                    if (f) setVideoFile(f);
+                                    e.currentTarget.value = "";
+                                }}
+                            />
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn--outline ba-w-full"
+                                onClick={() => videoFileInputRef?.click()}
+                            >
+                                {videoFile() ? `選択中: ${videoFile()!.name}（変更）` : "動画ファイルを選択（MP4 / WebM / MOV）"}
+                            </button>
+
+                            <div class="ba-stack-2">
+                                <span class="ba-text-xs ba-font-semibold">フレームレート (FPS)</span>
+                                <div class="ba-flex ba-flex-wrap ba-gap-2">
+                                    {[5, 10, 15].map((fps) => (
+                                        <button
+                                            type="button"
+                                            class={`ba-btn ba-btn--xs ${videoFps() === fps ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                            onClick={() => setVideoFps(fps)}
+                                        >
+                                            {fps} fps
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div class="ba-stack-2">
+                                <span class="ba-text-xs ba-font-semibold">最大サイズ</span>
+                                <div class="ba-flex ba-flex-wrap ba-gap-2">
+                                    {[320, 480, 640].map((px) => (
+                                        <button
+                                            type="button"
+                                            class={`ba-btn ba-btn--xs ${maxSize() === px ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                            onClick={() => setMaxSize(px)}
+                                        >
+                                            {px}px
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div class="ba-grid-2 ba-gap-3">
+                                <div class="ba-field">
+                                    <label class="ba-label" for="v2g-start">
+                                        <span>開始位置 (秒)</span>
+                                    </label>
+                                    <input
+                                        id="v2g-start"
+                                        type="number"
+                                        min="0"
+                                        step="0.5"
+                                        class="ba-input ba-input--sm"
+                                        value={videoStartSec()}
+                                        onInput={(e) => {
+                                            const v = Number(e.currentTarget.value);
+                                            if (Number.isFinite(v) && v >= 0) setVideoStartSec(v);
+                                        }}
+                                    />
+                                </div>
+                                <div class="ba-field">
+                                    <label class="ba-label" for="v2g-duration">
+                                        <span>切り出し秒数 (最大15秒)</span>
+                                    </label>
+                                    <input
+                                        id="v2g-duration"
+                                        type="number"
+                                        min="0.5"
+                                        max="15"
+                                        step="0.5"
+                                        class="ba-input ba-input--sm"
+                                        value={videoDurationSec()}
+                                        onInput={(e) => {
+                                            const v = Number(e.currentTarget.value);
+                                            if (Number.isFinite(v)) {
+                                                setVideoDurationSec(clampGifNumber(v, 0.5, 15, 5));
+                                            }
+                                        }}
+                                    />
+                                </div>
+                            </div>
+
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn--primary ba-btn--lg ba-w-full"
+                                disabled={!videoFile() || isProcessing()}
+                                onClick={() => void handleVideoToGif()}
+                            >
+                                {isProcessing() ? "GIF変換中..." : "動画をGIFに変換"}
+                            </button>
+                        </Show>
+
+                        <Show when={activeTab() === "gif-to-video"}>
+                            <input
+                                ref={gifToVideoInputRef}
+                                type="file"
+                                accept="image/gif"
+                                aria-label="動画に変換するGIFファイルを選択"
+                                style={{ display: "none" }}
+                                onChange={(e) => {
+                                    const f = e.currentTarget.files?.[0] ?? null;
+                                    if (f) setGifToVideoFile(f);
+                                    e.currentTarget.value = "";
+                                }}
+                            />
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn--outline ba-w-full"
+                                onClick={() => gifToVideoInputRef?.click()}
+                            >
+                                {gifToVideoFile() ? `選択中: ${gifToVideoFile()!.name}（変更）` : "GIFファイルを選択"}
+                            </button>
+
+                            <div class="ba-stack-2">
+                                <span class="ba-text-xs ba-font-semibold">ループ回数（SNS投稿用に尺を延長）</span>
+                                <div class="ba-flex ba-flex-wrap ba-gap-2">
+                                    {[1, 2, 3, 5].map((cnt) => (
+                                        <button
+                                            type="button"
+                                            class={`ba-btn ba-btn--xs ${videoLoopCount() === cnt ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                            onClick={() => setVideoLoopCount(cnt)}
+                                        >
+                                            {cnt}回
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div class="ba-stack-2">
+                                <span class="ba-text-xs ba-font-semibold">出力最大解像度</span>
+                                <div class="ba-flex ba-flex-wrap ba-gap-2">
+                                    {[480, 720, 1080].map((px) => (
+                                        <button
+                                            type="button"
+                                            class={`ba-btn ba-btn--xs ${videoMaxSize() === px ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                            onClick={() => setVideoMaxSize(px)}
+                                        >
+                                            {px}px
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn--primary ba-btn--lg ba-w-full"
+                                disabled={!gifToVideoFile() || isProcessing()}
+                                onClick={() => void handleGifToVideo()}
+                            >
+                                {isProcessing() ? "動画変換中..." : "GIFを動画に変換"}
                             </button>
                         </Show>
                     </div>

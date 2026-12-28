@@ -106,6 +106,11 @@ export const TOOL_FAQS: Record<string, ReadonlyArray<ToolFaqItem>> = {
             answer:
                 "いいえ。透かしなしでそのまま保存でき、SNSアイコン・カスタム絵文字・ブログ記事素材として自由にご利用いただけます。",
         },
+        {
+            question: "動画からGIFアニメを作ったり、逆にGIFをMP4動画へ変換できますか？",
+            answer:
+                "はい。「動画からGIF作成」タブでMP4/WebM等の動画から指定区間を切り出してGIF化でき、「GIFから動画変換」タブでGIFアニメをループ回数指定付きでMP4動画へ変換できます。",
+        },
     ],
     "/qr_code": [
         {

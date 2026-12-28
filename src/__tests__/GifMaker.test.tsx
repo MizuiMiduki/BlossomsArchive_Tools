@@ -34,4 +34,20 @@ describe("GifMaker Page", () => {
 
         expect(screen.getByRole("button", { name: "エフェクトGIFを作成" })).toBeInTheDocument();
     });
+
+    it("動画からGIF作成・GIFから動画変換タブに切り替えられること", () => {
+        render(() => <GifMaker />);
+
+        const v2gTab = screen.getByRole("button", { name: "動画からGIF作成" });
+        fireEvent.click(v2gTab);
+        expect(v2gTab).toHaveClass("is-active");
+        expect(screen.getByRole("button", { name: "動画をGIFに変換" })).toBeDisabled();
+        expect(screen.getByLabelText("開始位置 (秒)")).toBeInTheDocument();
+
+        const g2vTab = screen.getByRole("button", { name: "GIFから動画変換" });
+        fireEvent.click(g2vTab);
+        expect(g2vTab).toHaveClass("is-active");
+        expect(screen.getByRole("button", { name: "GIFを動画に変換" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "2回" })).toHaveClass("ba-btn--primary");
+    });
 });
