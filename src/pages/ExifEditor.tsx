@@ -1,16 +1,27 @@
-import { createMemo, createSignal, onSettled, Show } from "solid-js";
+import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import { SimpleToolLayout, SnsShareIconBar } from "../components/SimpleToolLayout";
 import { usePageI18n } from "../i18n/index";
 import { trackEvent } from "../utils/analytics";
 import { playPageEntrance } from "../utils/animations";
 import {
-    applyMultiplierToFields,
+    buildBatchOutputFilename,
     buildUpdatedJpegDataUrl,
+    computeBatchItemFields,
+    dataUrlToUint8Array,
     EMPTY_EXIF_FIELDS,
     extractFieldsFromExif,
     type ExifEditFields,
 } from "../utils/exifEditor";
+import { buildStoreZip } from "../utils/imageCompressor";
+import { createSafeObjectUrl } from "../utils/snsCardCanvas";
 import { buildSnsShareLinks } from "../utils/snsShare";
+
+interface BatchExifItem {
+    id: string;
+    fileName: string;
+    sourceJpegUrl: string;
+    originalFields: ExifEditFields;
+}
 
 function readFileAsDataUrl(file: File): Promise<string> {
     return new Promise((resolve, reject) => {
@@ -49,11 +60,10 @@ export default function ExifEditor() {
             "写真のExif情報（焦点距離・35mm換算・F値・シャッター速度・ISO・カメラ/レンズ名）をテレコン×1.4 / ×2.0ワンタップや任意数値で書き換えてJPEG保存できる無料ツールです。",
     });
 
-    const [fileName, setFileName] = createSignal("");
-    const [sourceJpegUrl, setSourceJpegUrl] = createSignal("");
-    const [previewUrl, setPreviewUrl] = createSignal("");
-    const [originalFields, setOriginalFields] = createSignal<ExifEditFields>({ ...EMPTY_EXIF_FIELDS });
-    const [baseFields, setBaseFields] = createSignal<ExifEditFields>({ ...EMPTY_EXIF_FIELDS });
+    const [items, setItems] = createSignal<BatchExifItem[]>([]);
+    const [activeIndex, setActiveIndex] = createSignal(0);
+    const [manualBaseFields, setManualBaseFields] = createSignal<ExifEditFields>({ ...EMPTY_EXIF_FIELDS });
+    const [dirtyOverrides, setDirtyOverrides] = createSignal<Partial<ExifEditFields>>({});
     const [teleconverterMode, setTeleconverterMode] = createSignal<"none" | "1.4" | "2.0" | "1.5" | "custom">("none");
     const [customMultiplier, setCustomMultiplier] = createSignal("1.4");
     const [scaleAperture, setScaleAperture] = createSignal(true);
@@ -62,6 +72,8 @@ export default function ExifEditor() {
     const [errorMsg, setErrorMsg] = createSignal("");
     const [copied, setCopied] = createSignal(false);
     const [isSaving, setIsSaving] = createSignal(false);
+
+    const activeItem = createMemo(() => items()[activeIndex()] ?? null);
 
     const activeMultiplier = createMemo(() => {
         const mode = teleconverterMode();
@@ -74,9 +86,8 @@ export default function ExifEditor() {
     });
 
     const fields = createMemo(() => {
-        const base = baseFields();
-        const mult = activeMultiplier();
-        return mult === 1 ? base : applyMultiplierToFields(base, mult, scaleAperture());
+        const base = activeItem()?.originalFields ?? manualBaseFields();
+        return computeBatchItemFields(base, dirtyOverrides(), activeMultiplier(), scaleAperture());
     });
 
     onSettled(() => {
@@ -96,39 +107,64 @@ export default function ExifEditor() {
     });
 
     const shareLinks = createMemo(() => {
-        const url =
-            typeof window !== "undefined"
-                ? window.location.href
-                : "https://tools.blossomsarchive.com/exif-editor/";
-        return buildSnsShareLinks(url, `${title()} | BlossomsArchive Tools`);
+        return buildSnsShareLinks(`${title()} | BlossomsArchive Tools`, "/exif-editor/");
     });
 
-    const handleFileSelected = async (file: File | null | undefined) => {
-        if (!file) return;
+    const handleFilesSelected = async (fileList: FileList | File[] | null | undefined) => {
+        if (!fileList || fileList.length === 0) return;
+        const files = Array.from(fileList).filter(
+            (f) => f.type.startsWith("image/") || /\.(jpe?g|png|webp)$/i.test(f.name),
+        );
+        if (files.length === 0) {
+            setErrorMsg("JPEG / PNG / WebP 画像ファイルを選択してください。");
+            return;
+        }
         setErrorMsg("");
         setStatusMsg("");
         try {
-            const rawUrl = await readFileAsDataUrl(file);
-            const { jpegUrl, converted } = await ensureJpegDataUrl(rawUrl, file.type);
             const { default: piexif } = await import("piexifjs");
-            let extracted: ExifEditFields = { ...EMPTY_EXIF_FIELDS };
-            try {
-                const exifObj = piexif.load(jpegUrl);
-                extracted = extractFieldsFromExif(exifObj, piexif);
-            } catch {
-                // EXIF が無い JPEG の場合は空欄から開始
+            const loaded: BatchExifItem[] = [];
+            let convertedCount = 0;
+
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const rawUrl = await readFileAsDataUrl(file);
+                const { jpegUrl, converted } = await ensureJpegDataUrl(rawUrl, file.type);
+                if (converted) convertedCount += 1;
+
+                let extracted: ExifEditFields = { ...EMPTY_EXIF_FIELDS };
+                try {
+                    const exifObj = piexif.load(jpegUrl);
+                    extracted = extractFieldsFromExif(exifObj, piexif);
+                } catch {
+                    // EXIF が無い JPEG の場合は空欄から開始
+                }
+                loaded.push({
+                    id: `${file.name}-${file.size}-${i}-${Date.now()}`,
+                    fileName: file.name,
+                    sourceJpegUrl: jpegUrl,
+                    originalFields: extracted,
+                });
             }
-            setFileName(file.name);
-            setSourceJpegUrl(jpegUrl);
-            setPreviewUrl(jpegUrl);
-            setOriginalFields(extracted);
-            setBaseFields({ ...extracted });
+
+            setItems(loaded);
+            setActiveIndex(0);
+            setDirtyOverrides({});
             setTeleconverterMode("none");
-            setStatusMsg(
-                converted
-                    ? `${file.name} を読み込みました（保存時はJPEGとして書き出します）。`
-                    : `${file.name} のExif情報を読み込みました。`,
-            );
+
+            if (loaded.length === 1) {
+                setStatusMsg(
+                    convertedCount > 0
+                        ? `${loaded[0].fileName} を読み込みました（保存時はJPEGとして書き出します）。`
+                        : `${loaded[0].fileName} のExif情報を読み込みました。`,
+                );
+            } else {
+                setStatusMsg(
+                    convertedCount > 0
+                        ? `${loaded.length}枚の画像を読み込みました（一部は保存時にJPEG変換してZIP出力します）。`
+                        : `${loaded.length}枚の画像を読み込みました。テレコン倍率や変更を一括適用できます。`,
+                );
+            }
         } catch (err) {
             setErrorMsg(err instanceof Error ? err.message : "画像の読み込みに失敗しました。");
         }
@@ -153,13 +189,14 @@ export default function ExifEditor() {
     const handleReset = () => {
         setErrorMsg("");
         setTeleconverterMode("none");
-        setBaseFields({ ...originalFields() });
-        setStatusMsg("読み込み時のExif値に戻しました。");
+        setDirtyOverrides({});
+        setManualBaseFields({ ...EMPTY_EXIF_FIELDS });
+        setStatusMsg(items().length > 0 ? "読み込み時のExif値に戻しました。" : "入力値をリセットしました。");
     };
 
-    const handleSaveJpeg = async () => {
-        const src = sourceJpegUrl();
-        if (!src) {
+    const handleSaveSingleJpeg = async () => {
+        const item = activeItem();
+        if (!item) {
             setErrorMsg("先に画像を読み込んでください。");
             return;
         }
@@ -167,10 +204,10 @@ export default function ExifEditor() {
         setErrorMsg("");
         try {
             const { default: piexif } = await import("piexifjs");
-            const updatedUrl = buildUpdatedJpegDataUrl(src, fields(), piexif, {
+            const updatedUrl = buildUpdatedJpegDataUrl(item.sourceJpegUrl, fields(), piexif, {
                 stripGps: stripGps(),
             });
-            const base = (fileName() || "photo").replace(/\.[^.]+$/, "");
+            const base = (item.fileName || "photo").replace(/\.[^.]+$/, "");
             const outName = `${base}_exif_edited.jpg`;
 
             const a = document.createElement("a");
@@ -180,13 +217,80 @@ export default function ExifEditor() {
             a.click();
             a.remove();
 
-            trackEvent("tool_download", { tool: "exif-editor", format: "jpeg" });
+            trackEvent("tool_download", { tool: "exif-editor", format: "jpeg", count: 1 });
             setStatusMsg(`${outName} を保存しました（画質劣化なしでExifのみ書換）。`);
         } catch (err) {
             setErrorMsg(err instanceof Error ? err.message : "Exifの保存に失敗しました。");
         } finally {
             setIsSaving(false);
         }
+    };
+
+    const handleSaveBatchZip = async () => {
+        const list = items();
+        if (list.length === 0) {
+            setErrorMsg("先に画像を読み込んでください。");
+            return;
+        }
+        setIsSaving(true);
+        setErrorMsg("");
+        try {
+            const { default: piexif } = await import("piexifjs");
+            const usedNames = new Set<string>();
+            const entries: Array<{ name: string; data: Uint8Array }> = [];
+            const mult = activeMultiplier();
+            const overrides = dirtyOverrides();
+            const applyAperture = scaleAperture();
+            const removeGps = stripGps();
+
+            for (const item of list) {
+                const itemFields = computeBatchItemFields(
+                    item.originalFields,
+                    overrides,
+                    mult,
+                    applyAperture,
+                );
+                const updatedUrl = buildUpdatedJpegDataUrl(item.sourceJpegUrl, itemFields, piexif, {
+                    stripGps: removeGps,
+                });
+                entries.push({
+                    name: buildBatchOutputFilename(item.fileName, usedNames),
+                    data: dataUrlToUint8Array(updatedUrl),
+                });
+            }
+
+            const zipBlob = buildStoreZip(entries);
+            const zipUrl = createSafeObjectUrl(zipBlob);
+            const a = document.createElement("a");
+            a.href = zipUrl;
+            a.download = "exif_edited_batch.zip";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.setTimeout(() => URL.revokeObjectURL(zipUrl), 1000);
+
+            trackEvent("tool_download", { tool: "exif-editor", format: "zip", count: list.length });
+            setStatusMsg(`${list.length}枚のExifを一括書き換えして exif_edited_batch.zip を保存しました。`);
+        } catch (err) {
+            setErrorMsg(err instanceof Error ? err.message : "一括ZIP保存に失敗しました。");
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    const setFieldOverride = <K extends keyof ExifEditFields>(key: K, value: ExifEditFields[K]) => {
+        setManualBaseFields((prev) => ({ ...prev, [key]: value }));
+        setDirtyOverrides((prev) => ({ ...prev, [key]: value }));
+    };
+
+    const removeBatchItem = (idx: number) => {
+        setItems((prev) => {
+            const next = prev.filter((_, i) => i !== idx);
+            if (activeIndex() >= next.length) {
+                setActiveIndex(Math.max(0, next.length - 1));
+            }
+            return next;
+        });
     };
 
     const handleCopySummary = async () => {
@@ -206,17 +310,24 @@ export default function ExifEditor() {
         isInt = false,
     ) => {
         if (key !== "iso" && teleconverterMode() !== "none") {
-            setBaseFields({ ...fields() });
+            const current = fields();
+            setManualBaseFields({ ...current });
+            setDirtyOverrides((prev) => ({
+                ...prev,
+                focalLength: current.focalLength,
+                focalLength35mm: current.focalLength35mm,
+                fNumber: current.fNumber,
+            }));
             setTeleconverterMode("none");
         }
         const trimmed = raw.trim();
         if (!trimmed) {
-            setBaseFields((prev) => ({ ...prev, [key]: null }));
+            setFieldOverride(key, null);
             return;
         }
         const val = Number(trimmed);
         if (!Number.isFinite(val) || val < 0) return;
-        setBaseFields((prev) => ({ ...prev, [key]: isInt ? Math.round(val) : val }));
+        setFieldOverride(key, isInt ? Math.round(val) : val);
     };
 
     const previewPane = (
@@ -227,56 +338,146 @@ export default function ExifEditor() {
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={(e) => {
                     e.preventDefault();
-                    void handleFileSelected(e.dataTransfer?.files?.[0]);
+                    void handleFilesSelected(e.dataTransfer?.files);
                 }}
             >
                 <input
                     ref={fileInputRef}
                     type="file"
+                    multiple
                     accept="image/jpeg,image/png,image/webp"
-                    aria-label="Exifを編集する画像を選択"
+                    aria-label="Exifを編集する画像を選択（複数枚可）"
                     style={{ display: "none" }}
-                    onChange={(e) => void handleFileSelected(e.currentTarget.files?.[0])}
+                    onChange={(e) => void handleFilesSelected(e.currentTarget.files)}
                 />
                 <Show
-                    when={previewUrl()}
+                    when={activeItem()}
                     fallback={
                         <div class="ba-stack-2">
                             <p class="ba-text-sm ba-font-semibold" style={{ margin: 0 }}>
-                                JPEG / PNG / WebP 画像をドロップまたは選択
+                                JPEG / PNG / WebP 画像をドロップまたは選択（複数枚一括対応）
                             </p>
                             <p class="ba-text-xs ba-text-muted" style={{ margin: 0 }}>
-                                JPEG は再圧縮なしの無劣化で Exif のみを書き換えて保存します。
+                                複数枚選択時は各写真の元Exifにテレコン倍率を一括適用してZIP保存できます。
                             </p>
                         </div>
                     }
                 >
-                    <img
-                        src={previewUrl()}
-                        alt="選択中の写真プレビュー"
-                        style={{
-                            "max-height": "220px",
-                            "max-width": "100%",
-                            "object-fit": "contain",
-                            margin: "0 auto",
-                            "border-radius": "var(--ba-radius-sm)",
-                        }}
-                    />
+                    {(item) => (
+                        <img
+                            src={item().sourceJpegUrl}
+                            alt={`${item().fileName} のプレビュー`}
+                            style={{
+                                "max-height": "220px",
+                                "max-width": "100%",
+                                "object-fit": "contain",
+                                margin: "0 auto",
+                                "border-radius": "var(--ba-radius-sm)",
+                            }}
+                        />
+                    )}
                 </Show>
-                <div>
+                <div class="ba-flex ba-flex-wrap ba-justify-center ba-gap-2">
                     <button
                         type="button"
                         class="ba-btn ba-btn--secondary ba-btn--sm"
                         onClick={() => fileInputRef?.click()}
                     >
-                        {previewUrl() ? "別の画像を選ぶ" : "画像ファイルを選択"}
+                        {items().length > 0 ? "別の画像を選ぶ（複数可）" : "画像ファイルを選択（複数可）"}
                     </button>
+                    <Show when={items().length > 0}>
+                        <button
+                            type="button"
+                            class="ba-btn ba-btn--ghost ba-btn--sm"
+                            onClick={() => {
+                                setItems([]);
+                                setActiveIndex(0);
+                                setDirtyOverrides({});
+                                setStatusMsg("");
+                            }}
+                        >
+                            クリア
+                        </button>
+                    </Show>
                 </div>
             </div>
 
+            <Show when={items().length > 1}>
+                <div class="ba-stack-2">
+                    <div class="ba-text-xs ba-font-bold" style={{ color: "var(--ba-text-muted)" }}>
+                        一括対象ファイル ({items().length}枚) — クリックでプレビュー切替
+                    </div>
+                    <div
+                        role="list"
+                        aria-label="読み込み済み画像一覧"
+                        class="ba-stack-1"
+                        style={{ "max-height": "170px", overflow: "auto" }}
+                    >
+                        <For each={items()}>
+                            {(item, idx) => {
+                                const computed = () =>
+                                    computeBatchItemFields(
+                                        item.originalFields,
+                                        dirtyOverrides(),
+                                        activeMultiplier(),
+                                        scaleAperture(),
+                                    );
+                                return (
+                                    <div
+                                        role="listitem"
+                                        class="ba-flex ba-items-center ba-justify-between ba-gap-2"
+                                        style={{
+                                            padding: "0.4rem 0.6rem",
+                                            "border-radius": "var(--ba-radius-sm)",
+                                            border:
+                                                activeIndex() === idx()
+                                                    ? "1px solid var(--ba-primary)"
+                                                    : "1px solid var(--ba-border)",
+                                            background:
+                                                activeIndex() === idx()
+                                                    ? "var(--ba-surface-muted)"
+                                                    : "transparent",
+                                        }}
+                                    >
+                                        <button
+                                            type="button"
+                                            class="ba-text-xs ba-text-left ba-flex-1"
+                                            style={{
+                                                background: "none",
+                                                border: "none",
+                                                padding: 0,
+                                                cursor: "pointer",
+                                                color: "var(--ba-text)",
+                                            }}
+                                            onClick={() => setActiveIndex(idx())}
+                                        >
+                                            <span class="ba-font-semibold">{item.fileName}</span>
+                                            <span class="ba-text-muted" style={{ "margin-left": "0.5rem" }}>
+                                                {computed().focalLength !== null ? `${computed().focalLength}mm` : "-"}
+                                                {computed().fNumber !== null ? ` F${computed().fNumber}` : ""}
+                                            </span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="ba-btn ba-btn--ghost ba-btn--xs"
+                                            aria-label={`${item.fileName} を一覧から削除`}
+                                            onClick={() => removeBatchItem(idx())}
+                                        >
+                                            削除
+                                        </button>
+                                    </div>
+                                );
+                            }}
+                        </For>
+                    </div>
+                </div>
+            </Show>
+
             <div class="ba-surface-muted ba-stack-2" style={{ padding: "0.75rem", "border-radius": "var(--ba-radius-sm)" }}>
                 <div class="ba-text-xs ba-font-bold" style={{ color: "var(--ba-text-muted)" }}>
-                    現在のExifプレビュー
+                    {items().length > 1 && activeItem()
+                        ? `選択中のExifプレビュー（${activeItem()!.fileName}）`
+                        : "現在のExifプレビュー"}
                 </div>
                 <div class="ba-text-sm ba-font-bold" data-testid="exif-summary">
                     {summaryText()}
@@ -284,14 +485,36 @@ export default function ExifEditor() {
             </div>
 
             <div class="ba-flex ba-flex-wrap ba-gap-2">
-                <button
-                    type="button"
-                    class="ba-btn ba-btn--primary ba-flex-1"
-                    disabled={!sourceJpegUrl() || isSaving()}
-                    onClick={() => void handleSaveJpeg()}
+                <Show
+                    when={items().length > 1}
+                    fallback={
+                        <button
+                            type="button"
+                            class="ba-btn ba-btn--primary ba-flex-1"
+                            disabled={!activeItem() || isSaving()}
+                            onClick={() => void handleSaveSingleJpeg()}
+                        >
+                            {isSaving() ? "保存中..." : "変更したExifで保存 (JPEG)"}
+                        </button>
+                    }
                 >
-                    {isSaving() ? "保存中..." : "変更したExifで保存 (JPEG)"}
-                </button>
+                    <button
+                        type="button"
+                        class="ba-btn ba-btn--primary ba-flex-1"
+                        disabled={isSaving()}
+                        onClick={() => void handleSaveBatchZip()}
+                    >
+                        {isSaving() ? "ZIP作成中..." : `一括でZIP保存 (${items().length}枚)`}
+                    </button>
+                    <button
+                        type="button"
+                        class="ba-btn ba-btn--outline ba-btn--sm"
+                        disabled={!activeItem() || isSaving()}
+                        onClick={() => void handleSaveSingleJpeg()}
+                    >
+                        選択中のみ保存
+                    </button>
+                </Show>
                 <button
                     type="button"
                     class="ba-btn ba-btn--outline ba-btn--sm"
@@ -446,8 +669,7 @@ export default function ExifEditor() {
                         placeholder="例: 1/250 または 2"
                         value={fields().exposureTimeInput}
                             onInput={(e) => {
-                                const v = e.currentTarget.value;
-                                setBaseFields((prev) => ({ ...prev, exposureTimeInput: v }));
+                                setFieldOverride("exposureTimeInput", e.currentTarget.value);
                             }}
                     />
                 </div>
@@ -500,8 +722,7 @@ export default function ExifEditor() {
                                 placeholder="例: SONY"
                                 value={fields().make}
                                 onInput={(e) => {
-                                    const v = e.currentTarget.value;
-                                    setBaseFields((prev) => ({ ...prev, make: v }));
+                                    setFieldOverride("make", e.currentTarget.value);
                                 }}
                             />
                         </div>
@@ -516,8 +737,7 @@ export default function ExifEditor() {
                                 placeholder="例: ILCE-7M4"
                                 value={fields().model}
                                 onInput={(e) => {
-                                    const v = e.currentTarget.value;
-                                    setBaseFields((prev) => ({ ...prev, model: v }));
+                                    setFieldOverride("model", e.currentTarget.value);
                                 }}
                             />
                         </div>
@@ -532,8 +752,7 @@ export default function ExifEditor() {
                                 placeholder="例: SIGMA"
                                 value={fields().lensMake}
                                 onInput={(e) => {
-                                    const v = e.currentTarget.value;
-                                    setBaseFields((prev) => ({ ...prev, lensMake: v }));
+                                    setFieldOverride("lensMake", e.currentTarget.value);
                                 }}
                             />
                         </div>
@@ -548,8 +767,7 @@ export default function ExifEditor() {
                                 placeholder="例: FE 70-200mm F2.8 + 1.4x"
                                 value={fields().lensModel}
                                 onInput={(e) => {
-                                    const v = e.currentTarget.value;
-                                    setBaseFields((prev) => ({ ...prev, lensModel: v }));
+                                    setFieldOverride("lensModel", e.currentTarget.value);
                                 }}
                             />
                         </div>
@@ -564,8 +782,7 @@ export default function ExifEditor() {
                                 placeholder="例: 2026:12:28 08:30:00"
                                 value={fields().dateTimeOriginal}
                                 onInput={(e) => {
-                                    const v = e.currentTarget.value;
-                                    setBaseFields((prev) => ({ ...prev, dateTimeOriginal: v }));
+                                    setFieldOverride("dateTimeOriginal", e.currentTarget.value);
                                 }}
                             />
                         </div>

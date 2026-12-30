@@ -54,4 +54,33 @@ describe("ExifEditor Page", () => {
 
         expect(focalInput.value).toBe("170");
     });
+
+    it("複数画像を読み込んで一括で倍率変更とZIP保存ボタン表示ができること", async () => {
+        const origFileReader = globalThis.FileReader;
+        class MockFileReader {
+            result: string | ArrayBuffer | null = null;
+            onload: null | (() => void) = null;
+            onerror: null | (() => void) = null;
+            readAsDataURL(file: File) {
+                this.result = `data:image/jpeg;base64,${btoa(file.name)}`;
+                this.onload?.();
+            }
+        }
+        globalThis.FileReader = MockFileReader as unknown as typeof FileReader;
+
+        try {
+            renderPage();
+            const input = screen.getByLabelText("Exifを編集する画像を選択（複数枚可）") as HTMLInputElement;
+            const file1 = new File(["img1"], "photo1.jpg", { type: "image/jpeg" });
+            const file2 = new File(["img2"], "photo2.jpg", { type: "image/jpeg" });
+
+            await fireEvent.change(input, { target: { files: [file1, file2] } });
+
+            expect(await screen.findByText("一括対象ファイル (2枚) — クリックでプレビュー切替")).toBeInTheDocument();
+            expect(screen.getByRole("button", { name: "一括でZIP保存 (2枚)" })).toBeInTheDocument();
+            expect(screen.getByRole("button", { name: "選択中のみ保存" })).toBeInTheDocument();
+        } finally {
+            globalThis.FileReader = origFileReader;
+        }
+    });
 });

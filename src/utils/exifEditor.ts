@@ -280,3 +280,41 @@ export function buildUpdatedJpegDataUrl(
     const exifBytes = piexif.dump(exifObj);
     return piexif.insert(exifBytes, jpegDataUrl);
 }
+
+/** 個別の元EXIF・共通上書き・倍率から最終的なEXIFフィールドを算出する */
+export function computeBatchItemFields(
+    itemOriginal: ExifEditFields,
+    overrides: Partial<ExifEditFields>,
+    multiplier: number,
+    scaleAperture = true,
+): ExifEditFields {
+    const merged: ExifEditFields = { ...itemOriginal, ...overrides };
+    return multiplier === 1
+        ? merged
+        : applyMultiplierToFields(merged, multiplier, scaleAperture);
+}
+
+/** Base64 DataURL を Uint8Array へ変換する */
+export function dataUrlToUint8Array(dataUrl: string): Uint8Array {
+    const commaIdx = dataUrl.indexOf(",");
+    const base64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl;
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes;
+}
+
+/** 重複しない一括出力用ファイル名を生成する */
+export function buildBatchOutputFilename(fileName: string, usedNames: Set<string>): string {
+    const base = (fileName || "photo").replace(/\.[^.]+$/, "") || "photo";
+    let candidate = `${base}_exif_edited.jpg`;
+    let suffix = 2;
+    while (usedNames.has(candidate)) {
+        candidate = `${base}_exif_edited_${suffix}.jpg`;
+        suffix += 1;
+    }
+    usedNames.add(candidate);
+    return candidate;
+}

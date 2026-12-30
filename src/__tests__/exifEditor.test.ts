@@ -1,8 +1,11 @@
 import { describe, it, expect } from "vitest";
 import {
     applyMultiplierToFields,
+    buildBatchOutputFilename,
     buildUpdatedJpegDataUrl,
     cleanExifText,
+    computeBatchItemFields,
+    dataUrlToUint8Array,
     EMPTY_EXIF_FIELDS,
     formatShutterSpeed,
     parseRational,
@@ -104,5 +107,34 @@ describe("exifEditor utilities", () => {
         expect(dumpedObj["Exif"][33437]).toEqual([40, 10]);
         expect(dumpedObj["Exif"][33434]).toEqual([1, 1000]);
         expect(dumpedObj["Exif"][34855]).toBe(800);
+    });
+
+    it("computeBatchItemFields が各画像の元EXIFに共通上書きと倍率を適用すること", () => {
+        const photoA = { ...EMPTY_EXIF_FIELDS, focalLength: 200, focalLength35mm: 200, fNumber: 2.8, iso: 400 };
+        const photoB = { ...EMPTY_EXIF_FIELDS, focalLength: 70, focalLength35mm: 105, fNumber: 4, iso: 800 };
+        const overrides = { lensModel: "Telephoto + 2.0x" };
+
+        const outA = computeBatchItemFields(photoA, overrides, 2.0, true);
+        const outB = computeBatchItemFields(photoB, overrides, 2.0, true);
+
+        expect(outA.focalLength).toBe(400);
+        expect(outA.fNumber).toBe(5.6);
+        expect(outA.iso).toBe(400);
+        expect(outA.lensModel).toBe("Telephoto + 2.0x");
+
+        expect(outB.focalLength).toBe(140);
+        expect(outB.focalLength35mm).toBe(210);
+        expect(outB.fNumber).toBe(8);
+        expect(outB.iso).toBe(800);
+        expect(outB.lensModel).toBe("Telephoto + 2.0x");
+    });
+
+    it("dataUrlToUint8Array と buildBatchOutputFilename が安全に動作すること", () => {
+        const bytes = dataUrlToUint8Array("data:image/jpeg;base64,SGVsbG8=");
+        expect(Array.from(bytes)).toEqual([72, 101, 108, 108, 111]);
+
+        const used = new Set<string>();
+        expect(buildBatchOutputFilename("DSC_001.jpg", used)).toBe("DSC_001_exif_edited.jpg");
+        expect(buildBatchOutputFilename("DSC_001.png", used)).toBe("DSC_001_exif_edited_2.jpg");
     });
 });
