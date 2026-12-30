@@ -884,6 +884,30 @@ export const routes: Route[] = [
         keywords: ["カラーコード 変換", "HEX RGB 変換", "RGB CMYK 変換", "CSS グラデーション"],
     },
     {
+        path: "/sql-formatter",
+        title: "SQL整形・フォーマットツール",
+        description:
+            "SELECT・JOIN・WHERE・GROUP BYを含むSQLクエリを見やすく自動改行・インデント整形、キーワード大文字/小文字変換、1行圧縮（Minify）できるブラウザ完結の無料ツールです。",
+        applicationCategory: "DeveloperApplication",
+        keywords: ["SQL 整形", "SQL フォーマット", "SQL beautifier", "SQL 圧縮"],
+    },
+    {
+        path: "/bmi-calculator",
+        title: "BMI・適正体重・基礎代謝計算",
+        description:
+            "身長と体重・年齢を入力するだけでBMI値、肥満度判定（日本肥満学会基準）、標準体重・美容体重、基礎代謝量・消費カロリー目安を即座に計算できる無料ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["BMI 計算", "適正体重 計算", "基礎代謝 計算", "肥満度 チェック"],
+    },
+    {
+        path: "/text-list-tools",
+        title: "テキスト行操作・重複削除・ソート",
+        description:
+            "複数行テキストの重複行削除、空行削除、五十音/ABC順ソート、連番付与、一括置換をブラウザ完結で瞬時に処理してコピーできる無料リスト整形ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["重複行 削除", "テキスト ソート", "改行 整理", "一括置換 ツール"],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

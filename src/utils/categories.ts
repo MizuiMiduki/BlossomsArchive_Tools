@@ -62,12 +62,15 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/reaction-test": { category: "utility", icon: "clock" },
     "/wage-converter": { category: "utility", icon: "calculator" },
     "/loan-calculator": { category: "utility", icon: "calculator" },
+    "/bmi-calculator": { category: "utility", icon: "calculator" },
+    "/text-list-tools": { category: "utility", icon: "file-text" },
     "/pdf-compressor": { category: "document", icon: "file-text" },
     "/compound-calculator": { category: "utility", icon: "calculator" },
     "/resume-builder": { category: "document", icon: "file-text" },
     "/invoice-maker": { category: "document", icon: "file-text" },
     "/encoder-decoder": { category: "developer", icon: "code" },
     "/cron-builder": { category: "developer", icon: "code" },
+    "/sql-formatter": { category: "developer", icon: "code" },
     "/markdown-editor": { category: "developer", icon: "file-text" },
 
     // 写真・カメラ・メディア

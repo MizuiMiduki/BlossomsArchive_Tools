@@ -98,6 +98,9 @@ const InvoiceMaker = lazy(() => import("./pages/InvoiceMaker"));
 const CronBuilder = lazy(() => import("./pages/CronBuilder"));
 const MarkdownEditor = lazy(() => import("./pages/MarkdownEditor"));
 const ColorConverter = lazy(() => import("./pages/ColorConverter"));
+const SqlFormatter = lazy(() => import("./pages/SqlFormatter"));
+const BmiCalculator = lazy(() => import("./pages/BmiCalculator"));
+const TextListTools = lazy(() => import("./pages/TextListTools"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -191,6 +194,9 @@ const baseRoutes = [
     { path: "/cron-builder", component: CronBuilder },
     { path: "/markdown-editor", component: MarkdownEditor },
     { path: "/color-converter", component: ColorConverter },
+    { path: "/sql-formatter", component: SqlFormatter },
+    { path: "/bmi-calculator", component: BmiCalculator },
+    { path: "/text-list-tools", component: TextListTools },
 ];
 
 const allRoutes = [...baseRoutes];

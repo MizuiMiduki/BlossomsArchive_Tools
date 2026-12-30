@@ -89,6 +89,9 @@ import InvoiceMaker from "../pages/InvoiceMaker";
 import CronBuilder from "../pages/CronBuilder";
 import MarkdownEditor from "../pages/MarkdownEditor";
 import ColorConverter from "../pages/ColorConverter";
+import SqlFormatter from "../pages/SqlFormatter";
+import BmiCalculator from "../pages/BmiCalculator";
+import TextListTools from "../pages/TextListTools";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -482,6 +485,21 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/color-converter",
         name: "ColorConverter",
         component: ColorConverter,
+    },
+    {
+        path: "/sql-formatter",
+        name: "SqlFormatter",
+        component: SqlFormatter,
+    },
+    {
+        path: "/bmi-calculator",
+        name: "BmiCalculator",
+        component: BmiCalculator,
+    },
+    {
+        path: "/text-list-tools",
+        name: "TextListTools",
+        component: TextListTools,
     },
     { path: "/privacy", name: "PrivacyPolicy", component: PrivacyPolicy },
     { path: "/credits", name: "Credits", component: Credits },

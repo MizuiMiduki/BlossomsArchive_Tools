@@ -1108,6 +1108,42 @@ export const TOOL_FAQS: Record<string, ReadonlyArray<ToolFaqItem>> = {
                 "はい。HEX/RGB/HSLのWeb配色確認に加えて、近似CMYK値もリアルタイムで確認できます。",
         },
     ],
+    "/sql-formatter": [
+        {
+            question: "SELECT・JOIN・WHERE・GROUP BYを含むSQLを自動で改行整形できますか？",
+            answer:
+                "はい。主要句ごとの自動改行、AND/ORのインデント、予約語の大文字/小文字変換、1行圧縮（Minify）までブラウザ内だけで実行できます。",
+        },
+        {
+            question: "業務システムのSQLを貼り付けても外部へ送信されませんか？",
+            answer:
+                "はい。すべてお使いのブラウザ内で文字列処理するため、クエリやテーブル名が外部サーバーへ送信されることはありません。",
+        },
+    ],
+    "/bmi-calculator": [
+        {
+            question: "BMIのほかに適正体重や基礎代謝量も計算できますか？",
+            answer:
+                "はい。日本肥満学会基準の肥満度判定に加えて、BMI 22の適正体重との差、Mifflin-St Jeor式による基礎代謝量・1日の消費カロリー目安も同時計算します。",
+        },
+        {
+            question: "計算結果は他の人に公開されますか？",
+            answer:
+                "いいえ。すべて端末内のみで計算されるためプライバシーは完全に保護されます。",
+        },
+    ],
+    "/text-list-tools": [
+        {
+            question: "大量のリストから重複行削除・空行削除・五十音/ABC順ソートができますか？",
+            answer:
+                "はい。ワンクリックで重複削除・空行削除・前後空白トリム・並び替え・連番付与・一括置換を組み合わせて結果をコピーできます。",
+        },
+        {
+            question: "文字コードや個人データを含むリストを貼り付けても安全ですか？",
+            answer:
+                "はい。ブラウザ完結で外部送信を行わないため安全にご利用いただけます。",
+        },
+    ],
 };
 
 export function getToolFaqs(path: string): ReadonlyArray<ToolFaqItem> {

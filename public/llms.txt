@@ -96,6 +96,9 @@
 - [Cron式 GUIジェネレーター](https://tools.blossomsarchive.com/cron-builder/): 毎分・毎時・毎日・曜日指定などのCron式（crontab / GitHub Actions等）をGUIで直感的に組み立て、日本語の意味と次回実行予定時刻を即座に確認・コピーできる無料ツールです。
 - [Markdown プレビュー＆HTML/PDF変換](https://tools.blossomsarchive.com/markdown-editor/): Markdown記法をリアルタイムでプレビューしながら、安全なHTMLコード変換・.mdファイル保存・印刷PDF書き出しができるブラウザ完結の無料エディターです。
 - [カラーコード変換 (HEX/RGB/HSL/CMYK)](https://tools.blossomsarchive.com/color-converter/): HEX・RGB・HSL・CMYKカラーコードをリアルタイムで相互変換し、CSSグラデーション生成とワンタップコピーができるWeb制作・デザイン向け無料ツールです。
+- [SQL整形・フォーマットツール](https://tools.blossomsarchive.com/sql-formatter/): SELECT・JOIN・WHERE・GROUP BYを含むSQLクエリを見やすく自動改行・インデント整形、キーワード大文字/小文字変換、1行圧縮（Minify）できるブラウザ完結の無料ツールです。
+- [BMI・適正体重・基礎代謝計算](https://tools.blossomsarchive.com/bmi-calculator/): 身長と体重・年齢を入力するだけでBMI値、肥満度判定（日本肥満学会基準）、標準体重・美容体重、基礎代謝量・消費カロリー目安を即座に計算できる無料ツールです。
+- [テキスト行操作・重複削除・ソート](https://tools.blossomsarchive.com/text-list-tools/): 複数行テキストの重複行削除、空行削除、五十音/ABC順ソート、連番付与、一括置換をブラウザ完結で瞬時に処理してコピーできる無料リスト整形ツールです。
 
 ## 開発・運営情報
 - 運営元: BlossomsArchive (https://blossomsarchive.com)

@@ -3476,6 +3476,120 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["конвертер цветов", "hex в rgb", "генератор css градиента"],
         },
     },
+    "/sql-formatter": {
+        ja: {
+            title: "SQL整形・フォーマットツール",
+            description:
+                "SELECT・JOIN・WHERE・GROUP BYを含むSQLクエリを見やすく自動改行・インデント整形、キーワード大文字/小文字変換、1行圧縮（Minify）できるブラウザ完結の無料ツールです。",
+            keywords: ["SQL 整形", "SQL フォーマット", "SQL beautifier", "SQL 圧縮"],
+        },
+        en: {
+            title: "Online SQL Formatter & Minifier",
+            description:
+                "Format, indent, uppercase keywords, or minify SQL queries directly in your browser without sending sensitive schemas or queries to any server.",
+            keywords: ["sql formatter", "sql beautifier", "sql minifier", "format sql online"],
+        },
+        ko: {
+            title: "SQL 포맷터·쿼리 정리 도구",
+            description:
+                "SELECT·JOIN·WHERE 등이 포함된 SQL 쿼리를 브라우저에서 서버 전송 없이 깔끔하게 자동 줄바꿈, 키워드 대소문자 변환, 한 줄 압축할 수 있습니다.",
+            keywords: ["sql 포맷터", "sql 정렬", "sql 압축"],
+        },
+        "zh-hans": {
+            title: "SQL 格式化与压缩工具",
+            description:
+                "纯本地在浏览器中美化排版 SELECT、JOIN、WHERE 等 SQL 查询语句，支持关键词大小写切换与单行压缩（Minify），安全不上传。",
+            keywords: ["SQL格式化", "SQL美化", "SQL压缩"],
+        },
+        "zh-hant": {
+            title: "SQL 格式化與壓縮工具",
+            description:
+                "純本地在瀏覽器中美化排版 SELECT、JOIN、WHERE 等 SQL 查詢語句，支援關鍵字大小寫切換與單行壓縮（Minify），安全不上傳。",
+            keywords: ["SQL格式化", "SQL美化", "SQL壓縮"],
+        },
+        ru: {
+            title: "Форматирование SQL онлайн",
+            description:
+                "Форматируйте и сжимайте SQL-запросы с автоматическими отступами и регистром ключевых слов прямо в браузере без отправки на сервер.",
+            keywords: ["форматирование sql", "sql beautifier", "сжать sql"],
+        },
+    },
+    "/bmi-calculator": {
+        ja: {
+            title: "BMI・適正体重・基礎代謝計算",
+            description:
+                "身長と体重・年齢を入力するだけでBMI値、肥満度判定（日本肥満学会基準）、標準体重・美容体重、基礎代謝量・消費カロリー目安を即座に計算できる無料ツールです。",
+            keywords: ["BMI 計算", "適正体重 計算", "基礎代謝 計算", "肥満度 チェック"],
+        },
+        en: {
+            title: "BMI, Ideal Weight & BMR Calculator",
+            description:
+                "Calculate your Body Mass Index (BMI), ideal weight target, Basal Metabolic Rate (BMR), and daily calorie expenditure privately in your browser.",
+            keywords: ["bmi calculator", "bmr calculator", "ideal weight calculator"],
+        },
+        ko: {
+            title: "BMI·적정 체중·기초대사량 계산기",
+            description:
+                "키, 몸무게, 나이, 성별을 입력하면 BMI 지수, 비만도 판정, 적정 체중과 기초대사량(BMR), 하루 권장 소비 칼로리를 즉시 계산해 드립니다.",
+            keywords: ["bmi 계산기", "적정 체중 계산", "기초대사량 계산"],
+        },
+        "zh-hans": {
+            title: "BMI 体质指数与基础代谢计算器",
+            description:
+                "输入身高、体重、年龄与性别，即时计算 BMI 体质指数、标准体重参考值、基础代谢率（BMR）以及每日热量消耗估算。",
+            keywords: ["BMI计算器", "标准体重计算", "基础代谢率计算"],
+        },
+        "zh-hant": {
+            title: "BMI 體質指數與基礎代謝試算器",
+            description:
+                "輸入身高、體重、年齡與性別，即時計算 BMI 體質指數、標準體重參考值、基礎代謝率（BMR）以及每日熱量消耗估算。",
+            keywords: ["BMI試算", "標準體重計算", "基礎代謝率計算"],
+        },
+        ru: {
+            title: "Калькулятор ИМТ и метаболизма",
+            description:
+                "Рассчитайте индекс массы тела (ИМТ), идеальный вес, базовый обмен веществ (BMR) и дневную норму калорий онлайн без регистрации.",
+            keywords: ["калькулятор имт", "расчет базового обмена", "идеальный вес"],
+        },
+    },
+    "/text-list-tools": {
+        ja: {
+            title: "テキスト行操作・重複削除・ソート",
+            description:
+                "複数行テキストの重複行削除、空行削除、五十音/ABC順ソート、連番付与、一括置換をブラウザ完結で瞬時に処理してコピーできる無料リスト整形ツールです。",
+            keywords: ["重複行 削除", "テキスト ソート", "改行 整理", "一括置換 ツール"],
+        },
+        en: {
+            title: "Text Line Sorter & Deduplicator",
+            description:
+                "Remove duplicate lines, strip empty lines, trim spaces, sort alphabetically or by length, add line numbers, and bulk replace text locally.",
+            keywords: ["remove duplicate lines", "sort text lines", "text list cleaner"],
+        },
+        ko: {
+            title: "텍스트 줄 정렬·중복 제거 도구",
+            description:
+                "여러 줄 텍스트에서 중복 줄 제거, 빈 줄 삭제, 오름/내림차순 정렬, 번호 매기기, 일괄 치환을 브라우저에서 즉시 처리하고 복사합니다.",
+            keywords: ["중복 줄 제거", "텍스트 정렬", "일괄 치환 도구"],
+        },
+        "zh-hans": {
+            title: "文本行去重、排序与批量替换工具",
+            description:
+                "纯本地快速去除文本列表中的重复行与空行、修剪首尾空格、按字母或长度排序、自动添加行号以及执行批量查找替换并一键复制。",
+            keywords: ["文本去重", "文本行排序", "批量替换工具"],
+        },
+        "zh-hant": {
+            title: "文字行去重、排序與批次取代工具",
+            description:
+                "純本地快速去除文字清單中的重複行與空行、修剪首尾空白、依字母或長度排序、自動加入行號以及執行批次尋找取代並一鍵複製。",
+            keywords: ["文字去重", "文字行排序", "批次取代工具"],
+        },
+        ru: {
+            title: "Сортировка и удаление дублей строк",
+            description:
+                "Удаляйте дубликаты и пустые строки, сортируйте список по алфавиту или длине, добавляйте нумерацию и выполняйте массовую замену текста онлайн.",
+            keywords: ["удалить дубликаты строк", "сортировка строк онлайн", "очистка списка"],
+        },
+    },
 };
 export function getLocalizedRouteMeta(
     path: string,

@@ -1852,6 +1852,42 @@
       "version": "1.0.0",
       "updatedAt": "2026-12-30T00:00:00Z",
       "representativeQueries": ["HEXカラーコードをRGB・HSL・CMYKへ変換してCSSグラデーションも作りたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:sql-formatter",
+      "displayName": "SQL整形・フォーマットツール | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/sql-formatter/",
+      "description": "SELECT・JOIN・WHERE・GROUP BYを含むSQLクエリを見やすく自動改行・インデント整形、キーワード大文字/小文字変換、1行圧縮（Minify）できるブラウザ完結の無料ツールです。",
+      "capabilities": ["FormatSqlQuery"],
+      "tags": ["SQL 整形", "SQL フォーマット", "SQL 圧縮"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-30T00:00:00Z",
+      "representativeQueries": ["長いSQLクエリをSELECT・WHEREごとに改行して読みやすく整形したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:bmi-calculator",
+      "displayName": "BMI・適正体重・基礎代謝計算 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/bmi-calculator/",
+      "description": "身長と体重・年齢を入力するだけでBMI値、肥満度判定（日本肥満学会基準）、標準体重・美容体重、基礎代謝量・消費カロリー目安を即座に計算できる無料ツールです。",
+      "capabilities": ["CalculateBmiAndBmr"],
+      "tags": ["BMI 計算", "適正体重", "基礎代謝"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-30T00:00:00Z",
+      "representativeQueries": ["身長170cm体重62kgのBMIと適正体重と基礎代謝量を計算したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:text-list-tools",
+      "displayName": "テキスト行操作・重複削除・ソート | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/text-list-tools/",
+      "description": "複数行テキストの重複行削除、空行削除、五十音/ABC順ソート、連番付与、一括置換をブラウザ完結で瞬時に処理してコピーできる無料リスト整形ツールです。",
+      "capabilities": ["DeduplicateAndSortTextLines"],
+      "tags": ["重複行 削除", "テキスト ソート", "一括置換"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-30T00:00:00Z",
+      "representativeQueries": ["複数行テキストの重複行と空行を削除して五十音順に並び替えたい"]
     }
   ]
 }

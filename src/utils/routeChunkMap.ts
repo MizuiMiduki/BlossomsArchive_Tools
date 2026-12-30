@@ -85,4 +85,7 @@ export const ROUTE_CHUNK_PREFIX: Record<string, string> = {
     "/cron-builder": "CronBuilder",
     "/markdown-editor": "MarkdownEditor",
     "/color-converter": "ColorConverter",
+    "/sql-formatter": "SqlFormatter",
+    "/bmi-calculator": "BmiCalculator",
+    "/text-list-tools": "TextListTools",
 };
