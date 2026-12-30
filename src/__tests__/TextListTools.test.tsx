@@ -12,7 +12,10 @@ describe("TextListTools Page", () => {
 
     it("連番付与オプションで結果に行番号が付くこと", () => {
         render(() => <TextListTools />);
-        fireEvent.click(screen.getByLabelText("先頭に連番（1. 2. 3.）を付ける"));
+        const cb = screen.getByLabelText("先頭に連番（1. 2. 3.）を付ける") as HTMLInputElement;
+        expect(cb.style.width).toBe("24px");
+        expect(cb.style.height).toBe("24px");
+        fireEvent.click(cb);
         const out = screen.getByTestId("list-output") as HTMLTextAreaElement;
         expect(out.value).toContain("1. りんご");
     });

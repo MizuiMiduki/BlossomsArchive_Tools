@@ -142,21 +142,21 @@ export default function TextListTools() {
                             </div>
                         </div>
 
-                        <div class="ba-stack-1.5">
-                            <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
-                                <input type="checkbox" checked={deduplicate()} onChange={(e) => setDeduplicate(e.currentTarget.checked)} />
+                        <div class="ba-stack-2">
+                            <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs" style={{ "min-height": "28px", cursor: "pointer" }}>
+                                <input type="checkbox" style={{ width: "24px", height: "24px" }} checked={deduplicate()} onChange={(e) => setDeduplicate(e.currentTarget.checked)} />
                                 <span>重複行を削除する</span>
                             </label>
-                            <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
-                                <input type="checkbox" checked={removeEmpty()} onChange={(e) => setRemoveEmpty(e.currentTarget.checked)} />
+                            <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs" style={{ "min-height": "28px", cursor: "pointer" }}>
+                                <input type="checkbox" style={{ width: "24px", height: "24px" }} checked={removeEmpty()} onChange={(e) => setRemoveEmpty(e.currentTarget.checked)} />
                                 <span>空行を削除する</span>
                             </label>
-                            <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
-                                <input type="checkbox" checked={trimLines()} onChange={(e) => setTrimLines(e.currentTarget.checked)} />
+                            <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs" style={{ "min-height": "28px", cursor: "pointer" }}>
+                                <input type="checkbox" style={{ width: "24px", height: "24px" }} checked={trimLines()} onChange={(e) => setTrimLines(e.currentTarget.checked)} />
                                 <span>各行の前後空白をトリムする</span>
                             </label>
-                            <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs">
-                                <input type="checkbox" checked={addLineNumbers()} onChange={(e) => setAddLineNumbers(e.currentTarget.checked)} />
+                            <label class="ba-flex ba-items-center ba-gap-2 ba-text-xs" style={{ "min-height": "28px", cursor: "pointer" }}>
+                                <input type="checkbox" style={{ width: "24px", height: "24px" }} checked={addLineNumbers()} onChange={(e) => setAddLineNumbers(e.currentTarget.checked)} />
                                 <span>先頭に連番（1. 2. 3.）を付ける</span>
                             </label>
                         </div>
