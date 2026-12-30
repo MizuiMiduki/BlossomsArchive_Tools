@@ -3324,6 +3324,158 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["svg в png", "конвертер svg", "svg в webp"],
         },
     },
+    "/invoice-maker": {
+        ja: {
+            title: "請求書・見積書・領収書 PDF作成",
+            description:
+                "インボイス制度（適格請求書・登録番号・10%/8%軽減税率別集計）に対応した請求書・見積書・領収書をブラウザだけで作成し、そのまま印刷・PDF保存できる無料ツールです。",
+            keywords: ["請求書 作成 無料", "見積書 PDF", "領収書 作成", "インボイス対応 請求書"],
+        },
+        en: {
+            title: "Invoice, Quote & Receipt PDF Maker",
+            description:
+                "Create professional invoices, estimates, and receipts with automatic tax calculation directly in your browser and save or print as PDF privately.",
+            keywords: ["invoice maker", "free invoice generator", "receipt pdf maker"],
+        },
+        ko: {
+            title: "청구서·견적서·영수증 PDF 제작",
+            description:
+                "세율별 자동 합계 계산을 지원하는 청구서·견적서·영수증을 브라우저에서 간편하게 작성하고 바로 인쇄 또는 PDF로 저장할 수 있는 무료 도구입니다.",
+            keywords: ["청구서 양식", "견적서 만들기", "영수증 PDF 제작"],
+        },
+        "zh-hans": {
+            title: "发票报价单与收据PDF生成器",
+            description:
+                "纯本地在浏览器中填写明细、自动计算税率与总金额，快速生成专业的发票、报价单与收据并一键打印或导出为 PDF 文档。",
+            keywords: ["发票生成器", "报价单制作", "收据PDF导出"],
+        },
+        "zh-hant": {
+            title: "發票報價單與收據PDF產生器",
+            description:
+                "純本地在瀏覽器中填寫明細、自動計算稅率與總金額，快速產生專業的發票、報價單與收據並一鍵列印或匯出為 PDF 文件。",
+            keywords: ["發票產生器", "報價單製作", "收據PDF匯出"],
+        },
+        ru: {
+            title: "Генератор счетов и квитанций PDF",
+            description:
+                "Создавайте счета, сметы и квитанции с автоматическим расчётом налога прямо в браузере и сохраняйте в PDF без отправки данных на сервер.",
+            keywords: ["генератор счетов", "создать счет pdf", "квитанция онлайн"],
+        },
+    },
+    "/cron-builder": {
+        ja: {
+            title: "Cron式 GUIジェネレーター",
+            description:
+                "毎分・毎時・毎日・曜日指定などのCron式（crontab / GitHub Actions等）をGUIで直感的に組み立て、日本語の意味と次回実行予定時刻を即座に確認・コピーできる無料ツールです。",
+            keywords: ["cron 作成", "cron 式 ジェネレーター", "crontab 書き方", "cron 確認"],
+        },
+        en: {
+            title: "Visual Cron Expression Builder",
+            description:
+                "Build and validate 5-field cron expressions with one-click presets, human-readable explanations, and the next 5 scheduled execution timestamps.",
+            keywords: ["cron generator", "cron expression builder", "crontab helper"],
+        },
+        ko: {
+            title: "Cron 표현식 GUI 생성기",
+            description:
+                "매분·매시·매일·요일 지정 Cron 표현식(crontab, GitHub Actions 등)을 GUI로 직관적으로 작성하고 다음 실행 예정 시각 5회를 즉시 확인합니다.",
+            keywords: ["cron 생성기", "crontab 표현식", "크론 스케줄러"],
+        },
+        "zh-hans": {
+            title: "Cron 表达式可视化生成器",
+            description:
+                "通过直观的图形界面与常用预设快速组合 5 段式 Cron 表达式（适用于 crontab 与 GitHub Actions），实时查看中文含义及未来 5 次执行时间。",
+            keywords: ["cron表达式生成器", "crontab生成", "定时任务表达式"],
+        },
+        "zh-hant": {
+            title: "Cron 表達式視覺化產生器",
+            description:
+                "透過直覺的圖形介面與常用預設快速組合 5 段式 Cron 表達式（適用於 crontab 與 GitHub Actions），即時查看中文含義及未來 5 次執行時間。",
+            keywords: ["cron表達式產生器", "crontab產生", "排程表達式"],
+        },
+        ru: {
+            title: "Визуальный конструктор Cron",
+            description:
+                "Создавайте и проверяйте 5-польные Cron-выражения для crontab и GitHub Actions с пресетами и расчётом следующих 5 дат запуска.",
+            keywords: ["генератор cron", "конструктор crontab", "расписание cron"],
+        },
+    },
+    "/markdown-editor": {
+        ja: {
+            title: "Markdown プレビュー＆HTML/PDF変換",
+            description:
+                "Markdown記法をリアルタイムでプレビューしながら、安全なHTMLコード変換・.mdファイル保存・印刷PDF書き出しができるブラウザ完結の無料エディターです。",
+            keywords: ["Markdown プレビュー", "Markdown HTML 変換", "Markdown PDF", "マークダウンエディター"],
+        },
+        en: {
+            title: "Markdown Preview & HTML Converter",
+            description:
+                "Write and preview Markdown in real time, copy clean escaped HTML, download .md files, or print to PDF locally in your browser without tracking.",
+            keywords: ["markdown editor", "markdown preview", "markdown to html"],
+        },
+        ko: {
+            title: "Markdown 실시간 미리보기·HTML 변환",
+            description:
+                "마크다운 문법을 실시간으로 미리보며 안전한 HTML 코드 복사, .md 파일 저장, 인쇄용 PDF 내보내기를 브라우저에서 바로 처리할 수 있습니다.",
+            keywords: ["마크다운 에디터", "markdown 미리보기", "markdown html 변환"],
+        },
+        "zh-hans": {
+            title: "Markdown 实时预览与 HTML 转换",
+            description:
+                "纯本地实时编写与预览 Markdown 文档，支持一键复制转义后的安全 HTML 代码、下载 .md 源文件及浏览器打印导出为 PDF 文件。",
+            keywords: ["Markdown编辑器", "Markdown预览", "Markdown转HTML"],
+        },
+        "zh-hant": {
+            title: "Markdown 即時預覽與 HTML 轉換",
+            description:
+                "純本地即時編寫與預覽 Markdown 文件，支援一鍵複製安全 HTML 程式碼、下載 .md 原始檔及瀏覽器列印匯出為 PDF 檔案。",
+            keywords: ["Markdown編輯器", "Markdown預覽", "Markdown轉HTML"],
+        },
+        ru: {
+            title: "Онлайн Markdown редактор и HTML",
+            description:
+                "Пишите и просматривайте Markdown в реальном времени, копируйте безопасный HTML, сохраняйте файлы .md и печатайте в PDF прямо в браузере.",
+            keywords: ["markdown редактор", "markdown в html", "онлайн предпросмотр markdown"],
+        },
+    },
+    "/color-converter": {
+        ja: {
+            title: "カラーコード変換 (HEX/RGB/HSL/CMYK)",
+            description:
+                "HEX・RGB・HSL・CMYKカラーコードをリアルタイムで相互変換し、CSSグラデーション生成とワンタップコピーができるWeb制作・デザイン向け無料ツールです。",
+            keywords: ["カラーコード 変換", "HEX RGB 変換", "RGB CMYK 変換", "CSS グラデーション"],
+        },
+        en: {
+            title: "Color Code & CSS Gradient Converter",
+            description:
+                "Convert HEX, RGB, HSL, and CMYK color codes in real time with one-click copy and an interactive CSS linear-gradient generator for web design.",
+            keywords: ["color converter", "hex to rgb", "rgb to cmyk", "css gradient generator"],
+        },
+        ko: {
+            title: "컬러 코드 변환 (HEX/RGB/HSL/CMYK)",
+            description:
+                "HEX·RGB·HSL·CMYK 색상 코드를 실시간으로 상호 변환하고 CSS 그라데이션 코드까지 원클릭으로 복사할 수 있는 웹 디자인용 무료 도구입니다.",
+            keywords: ["색상 코드 변환", "hex rgb 변환", "css 그라데이션"],
+        },
+        "zh-hans": {
+            title: "颜色代码转换器 (HEX/RGB/HSL/CMYK)",
+            description:
+                "实时在 HEX、RGB、HSL 与 CMYK 颜色格式之间互相转换，支持色值一键复制与可视化 CSS 线性渐变代码生成。",
+            keywords: ["颜色代码转换", "HEX转RGB", "CSS渐变生成器"],
+        },
+        "zh-hant": {
+            title: "顏色代碼轉換器 (HEX/RGB/HSL/CMYK)",
+            description:
+                "即時在 HEX、RGB、HSL 與 CMYK 顏色格式之間互相轉換，支援色碼一鍵複製與視覺化 CSS 線性漸層程式碼產生。",
+            keywords: ["顏色代碼轉換", "HEX轉RGB", "CSS漸層產生器"],
+        },
+        ru: {
+            title: "Конвертер цветов HEX/RGB/HSL/CMYK",
+            description:
+                "Мгновенный перевод цветов между форматами HEX, RGB, HSL и CMYK с копированием в один клик и генератором CSS-градиентов онлайн.",
+            keywords: ["конвертер цветов", "hex в rgb", "генератор css градиента"],
+        },
+    },
 };
 export function getLocalizedRouteMeta(
     path: string,

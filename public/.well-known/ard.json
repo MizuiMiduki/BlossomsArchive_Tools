@@ -1804,6 +1804,54 @@
       "version": "1.0.0",
       "updatedAt": "2026-12-30T00:00:00Z",
       "representativeQueries": ["SVG画像を4倍の高解像度透過PNGに変換して保存したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:invoice-maker",
+      "displayName": "請求書・見積書・領収書 PDF作成 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/invoice-maker/",
+      "description": "インボイス制度（適格請求書・登録番号・10%/8%軽減税率別集計）に対応した請求書・見積書・領収書をブラウザだけで作成し、そのまま印刷・PDF保存できる無料ツールです。",
+      "capabilities": ["CreateInvoicePdf"],
+      "tags": ["請求書 作成", "見積書 PDF", "インボイス対応"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-30T00:00:00Z",
+      "representativeQueries": ["登録番号や10%・8%税率入りの請求書をブラウザだけで作ってPDF保存したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:cron-builder",
+      "displayName": "Cron式 GUIジェネレーター | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/cron-builder/",
+      "description": "毎分・毎時・毎日・曜日指定などのCron式（crontab / GitHub Actions等）をGUIで直感的に組み立て、日本語の意味と次回実行予定時刻を即座に確認・コピーできる無料ツールです。",
+      "capabilities": ["BuildCronExpression"],
+      "tags": ["cron 作成", "crontab", "スケジュール"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-30T00:00:00Z",
+      "representativeQueries": ["平日朝9時に実行するCron式をGUIで作って次回実行時刻を確認したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:markdown-editor",
+      "displayName": "Markdown プレビュー＆HTML/PDF変換 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/markdown-editor/",
+      "description": "Markdown記法をリアルタイムでプレビューしながら、安全なHTMLコード変換・.mdファイル保存・印刷PDF書き出しができるブラウザ完結の無料エディターです。",
+      "capabilities": ["PreviewAndConvertMarkdown"],
+      "tags": ["Markdown プレビュー", "Markdown HTML", "Markdown PDF"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-30T00:00:00Z",
+      "representativeQueries": ["MarkdownをプレビューしながらHTMLへ安全に変換してコピーしたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:color-converter",
+      "displayName": "カラーコード変換 (HEX/RGB/HSL/CMYK) | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/color-converter/",
+      "description": "HEX・RGB・HSL・CMYKカラーコードをリアルタイムで相互変換し、CSSグラデーション生成とワンタップコピーができるWeb制作・デザイン向け無料ツールです。",
+      "capabilities": ["ConvertColorCodes"],
+      "tags": ["カラーコード 変換", "HEX RGB", "CSS グラデーション"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-30T00:00:00Z",
+      "representativeQueries": ["HEXカラーコードをRGB・HSL・CMYKへ変換してCSSグラデーションも作りたい"]
     }
   ]
 }

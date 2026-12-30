@@ -92,6 +92,10 @@
 - [ローン返済・金利シミュレーター](https://tools.blossomsarchive.com/loan-calculator/): 借入金額・金利・返済期間から毎月の返済額・総返済額・利息総額を元利均等・元金均等で即座に計算できる無料ローンシミュレーターです。
 - [画像リサイズ・一括サイズ変更](https://tools.blossomsarchive.com/image-resize/): PNG・JPEG・WebP画像の横幅・高さをpx指定やSNS向けプリセットで複数枚まとめてリサイズし、個別保存やZIPダウンロードできる無料ツールです。
 - [SVG → PNG / WebP 高解像度変換](https://tools.blossomsarchive.com/svg-converter/): SVGベクター画像やSVGコードをブラウザ完結で1x〜8xの高解像度PNG・WebPへ綺麗に変換してダウンロードできる無料ツールです。
+- [請求書・見積書・領収書 PDF作成](https://tools.blossomsarchive.com/invoice-maker/): インボイス制度（適格請求書・登録番号・10%/8%軽減税率別集計）に対応した請求書・見積書・領収書をブラウザだけで作成し、そのまま印刷・PDF保存できる無料ツールです。
+- [Cron式 GUIジェネレーター](https://tools.blossomsarchive.com/cron-builder/): 毎分・毎時・毎日・曜日指定などのCron式（crontab / GitHub Actions等）をGUIで直感的に組み立て、日本語の意味と次回実行予定時刻を即座に確認・コピーできる無料ツールです。
+- [Markdown プレビュー＆HTML/PDF変換](https://tools.blossomsarchive.com/markdown-editor/): Markdown記法をリアルタイムでプレビューしながら、安全なHTMLコード変換・.mdファイル保存・印刷PDF書き出しができるブラウザ完結の無料エディターです。
+- [カラーコード変換 (HEX/RGB/HSL/CMYK)](https://tools.blossomsarchive.com/color-converter/): HEX・RGB・HSL・CMYKカラーコードをリアルタイムで相互変換し、CSSグラデーション生成とワンタップコピーができるWeb制作・デザイン向け無料ツールです。
 
 ## 開発・運営情報
 - 運営元: BlossomsArchive (https://blossomsarchive.com)

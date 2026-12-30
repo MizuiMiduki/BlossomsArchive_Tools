@@ -94,6 +94,10 @@ const ImageBlur = lazy(() => import("./pages/ImageBlur"));
 const LoanCalculator = lazy(() => import("./pages/LoanCalculator"));
 const ImageResize = lazy(() => import("./pages/ImageResize"));
 const SvgConverter = lazy(() => import("./pages/SvgConverter"));
+const InvoiceMaker = lazy(() => import("./pages/InvoiceMaker"));
+const CronBuilder = lazy(() => import("./pages/CronBuilder"));
+const MarkdownEditor = lazy(() => import("./pages/MarkdownEditor"));
+const ColorConverter = lazy(() => import("./pages/ColorConverter"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -183,6 +187,10 @@ const baseRoutes = [
     { path: "/loan-calculator", component: LoanCalculator },
     { path: "/image-resize", component: ImageResize },
     { path: "/svg-converter", component: SvgConverter },
+    { path: "/invoice-maker", component: InvoiceMaker },
+    { path: "/cron-builder", component: CronBuilder },
+    { path: "/markdown-editor", component: MarkdownEditor },
+    { path: "/color-converter", component: ColorConverter },
 ];
 
 const allRoutes = [...baseRoutes];

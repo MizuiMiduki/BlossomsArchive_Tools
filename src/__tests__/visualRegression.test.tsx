@@ -85,6 +85,10 @@ import ImageBlur from "../pages/ImageBlur";
 import LoanCalculator from "../pages/LoanCalculator";
 import ImageResize from "../pages/ImageResize";
 import SvgConverter from "../pages/SvgConverter";
+import InvoiceMaker from "../pages/InvoiceMaker";
+import CronBuilder from "../pages/CronBuilder";
+import MarkdownEditor from "../pages/MarkdownEditor";
+import ColorConverter from "../pages/ColorConverter";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -458,6 +462,26 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/svg-converter",
         name: "SvgConverter",
         component: SvgConverter,
+    },
+    {
+        path: "/invoice-maker",
+        name: "InvoiceMaker",
+        component: InvoiceMaker,
+    },
+    {
+        path: "/cron-builder",
+        name: "CronBuilder",
+        component: CronBuilder,
+    },
+    {
+        path: "/markdown-editor",
+        name: "MarkdownEditor",
+        component: MarkdownEditor,
+    },
+    {
+        path: "/color-converter",
+        name: "ColorConverter",
+        component: ColorConverter,
     },
     { path: "/privacy", name: "PrivacyPolicy", component: PrivacyPolicy },
     { path: "/credits", name: "Credits", component: Credits },

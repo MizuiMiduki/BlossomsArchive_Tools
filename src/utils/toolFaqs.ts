@@ -489,6 +489,11 @@ export const TOOL_FAQS: Record<string, ReadonlyArray<ToolFaqItem>> = {
             answer:
                 "はい。すべてブラウザ内で処理されるため、機密ファイルが外部サーバーに送信されることはありません。",
         },
+        {
+            question: "Excelで開くと文字化けするCSVファイルを直せますか？",
+            answer:
+                "はい。入力文字コードを自動判定したうえで「UTF-8 (BOM付き)」または「Shift_JIS」＋「CRLF改行」へ変換すれば、Windows版Excelでも文字化けせず開けます。",
+        },
     ],
     "/access-info": [
         {
@@ -524,6 +529,11 @@ export const TOOL_FAQS: Record<string, ReadonlyArray<ToolFaqItem>> = {
             question: "JSON-LDのツリー可視化にも対応していますか？",
             answer:
                 "はい。同一画面内でJSON-LDの構造化データ解析と可視化をまとめて確認できます。",
+        },
+        {
+            question: "公開前のローカルHTMLや多言語hreflang設定もチェックできますか？",
+            answer:
+                "はい。HTML直接入力モードでtitle・description文字数、canonicalの末尾スラッシュ統一、hreflang相互リンクの有無を公開前に検証できます。",
         },
     ],
     "/exif-frame": [
@@ -655,6 +665,11 @@ export const TOOL_FAQS: Record<string, ReadonlyArray<ToolFaqItem>> = {
             answer:
                 "はい。XML専用パーサでブラウザ内に安全に読み込み、HTMLとして再解釈しない設計でXSSリスクを排除しています。",
         },
+        {
+            question: "sitemapindex（親サイトマップ）やrobots.txtからの自動検出にも対応していますか？",
+            answer:
+                "はい。サイトURLやrobots.txtからサイトマップを自動検出し、複数の子サイトマップを再帰的に展開して全URL一覧やディレクトリ別件数を集計できます。",
+        },
     ],
     "/mosaic-art": [
         {
@@ -666,6 +681,11 @@ export const TOOL_FAQS: Record<string, ReadonlyArray<ToolFaqItem>> = {
             question: "大量の写真を読み込んでもサーバーへアップロードされませんか？",
             answer:
                 "いいえ。すべての解析・合成処理は端末内（ブラウザ）のみで完結します。",
+        },
+        {
+            question: "素材写真が少ない場合でもフォトモザイクを作れますか？",
+            answer:
+                "はい。素材写真の自動再利用や色調補正（ブレンド率調整）により、数十枚の写真からでも自然なモザイクアートを綺麗に生成できます。",
         },
     ],
     "/ar-camera": [
@@ -1038,6 +1058,54 @@ export const TOOL_FAQS: Record<string, ReadonlyArray<ToolFaqItem>> = {
             question: "SVGファイルではなくSVGコードを直接貼り付けても変換できますか？",
             answer:
                 "はい。「SVGコードを直接編集・貼り付け」を開いてコードを入力すればリアルタイムにプレビュー・保存できます。",
+        },
+    ],
+    "/invoice-maker": [
+        {
+            question: "インボイス制度（適格請求書）の登録番号や軽減税率8%に対応していますか？",
+            answer:
+                "はい。Tから始まる登録番号の記載欄や、10%標準税率・8%軽減税率・0%非課税の混在明細の自動集計に対応しています。",
+        },
+        {
+            question: "入力した請求先や金額が外部サーバーに保存されることはありますか？",
+            answer:
+                "いいえ。すべてお使いのブラウザ内のみで処理・印刷PDF化されるため、取引先情報を外部へ送信せず安全に作成できます。",
+        },
+    ],
+    "/cron-builder": [
+        {
+            question: "crontab や GitHub Actions の schedule にそのまま使える Cron 式が作れますか？",
+            answer:
+                "はい。標準的な5フィールド形式（分 時 日 月 曜日）のCron式をGUIで組み立て、日本語の意味と直近5回の実行予定時刻を確認した上でワンタップコピーできます。",
+        },
+        {
+            question: "*/5 や 1-5（平日）などのステップ・範囲指定にも対応していますか？",
+            answer:
+                "はい。プリセット選択だけでなく各フィールドへの直接入力（*/5、1-5、0,6 等）にも対応し、次回実行日時を自動計算します。",
+        },
+    ],
+    "/markdown-editor": [
+        {
+            question: "書いた Markdown を HTML コードや .md ファイル・PDF として保存できますか？",
+            answer:
+                "はい。リアルタイムプレビューを確認しながら、エスケープ済みの安全なHTMLコピー・.mdダウンロード・ブラウザ印刷によるPDF保存が行えます。",
+        },
+        {
+            question: "スクリプトタグ等の危険な入力が含まれていても安全ですか？",
+            answer:
+                "はい。Markdown専用パーサーで構造化レンダリングし、生HTMLを実行しない設計のため安全に利用できます。",
+        },
+    ],
+    "/color-converter": [
+        {
+            question: "HEX・RGB・HSL・CMYKの相互変換とCSSグラデーション生成ができますか？",
+            answer:
+                "はい。カラーピッカーやHEX/RGB数値入力と連動して4形式を即座に変換し、角度付きCSS linear-gradientコードもそのままコピーできます。",
+        },
+        {
+            question: "Webサイト配色や印刷物向けCMYK確認にも使えますか？",
+            answer:
+                "はい。HEX/RGB/HSLのWeb配色確認に加えて、近似CMYK値もリアルタイムで確認できます。",
         },
     ],
 };

@@ -852,6 +852,38 @@ export const routes: Route[] = [
         keywords: ["SVG PNG 変換", "SVG WebP 変換", "SVG 画像変換", "ベクター変換"],
     },
     {
+        path: "/invoice-maker",
+        title: "請求書・見積書・領収書 PDF作成",
+        description:
+            "インボイス制度（適格請求書・登録番号・10%/8%軽減税率別集計）に対応した請求書・見積書・領収書をブラウザだけで作成し、そのまま印刷・PDF保存できる無料ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["請求書 作成 無料", "見積書 PDF", "領収書 作成", "インボイス対応 請求書"],
+    },
+    {
+        path: "/cron-builder",
+        title: "Cron式 GUIジェネレーター",
+        description:
+            "毎分・毎時・毎日・曜日指定などのCron式（crontab / GitHub Actions等）をGUIで直感的に組み立て、日本語の意味と次回実行予定時刻を即座に確認・コピーできる無料ツールです。",
+        applicationCategory: "DeveloperApplication",
+        keywords: ["cron 作成", "cron 式 ジェネレーター", "crontab 書き方", "cron 確認"],
+    },
+    {
+        path: "/markdown-editor",
+        title: "Markdown プレビュー＆HTML/PDF変換",
+        description:
+            "Markdown記法をリアルタイムでプレビューしながら、安全なHTMLコード変換・.mdファイル保存・印刷PDF書き出しができるブラウザ完結の無料エディターです。",
+        applicationCategory: "DeveloperApplication",
+        keywords: ["Markdown プレビュー", "Markdown HTML 変換", "Markdown PDF", "マークダウンエディター"],
+    },
+    {
+        path: "/color-converter",
+        title: "カラーコード変換 (HEX/RGB/HSL/CMYK)",
+        description:
+            "HEX・RGB・HSL・CMYKカラーコードをリアルタイムで相互変換し、CSSグラデーション生成とワンタップコピーができるWeb制作・デザイン向け無料ツールです。",
+        applicationCategory: "DesignApplication",
+        keywords: ["カラーコード 変換", "HEX RGB 変換", "RGB CMYK 変換", "CSS グラデーション"],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

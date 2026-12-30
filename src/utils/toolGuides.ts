@@ -319,10 +319,11 @@ export const TOOL_GUIDES: Record<string, ToolGuideSection> = {
     "/seo-checker": {
         steps: [
             "確認したいWebページのURLまたはHTMLソースを入力して解析を実行します。",
-            "title / description / canonical / OGP / 見出し階層 / JSON-LD 構造化データを一括診断します。",
+            "title / description / canonical / OGP / hreflang / 見出し階層 / JSON-LD 構造化データを一括診断します。",
         ],
         tips: [
             "title は15〜60文字、description は50〜160文字を目安にすると検索結果で見切れにくくなります。",
+            "構造化データエラーやh1欠落を修正すると、検索エンジンへの意図伝達が改善します。",
         ],
     },
     "/ogp-checker": {
@@ -336,11 +337,12 @@ export const TOOL_GUIDES: Record<string, ToolGuideSection> = {
     },
     "/charset-converter": {
         steps: [
-            "文字化けしたテキストやファイルを読み込み、入力・出力の文字コード（UTF-8 / Shift_JIS / EUC-JP 等）を指定します。",
-            "改行コード（LF / CRLF / CR）の統一も同時に行ってダウンロードできます。",
+            "文字化けしたテキストやCSV・ログファイルを読み込み、入力・出力の文字コード（UTF-8 / Shift_JIS / EUC-JP / ISO-2022-JP 等）を指定します。",
+            "改行コード（LF / CRLF / CR）の統一やBOM付与も同時に行ってダウンロードできます。",
         ],
         tips: [
             "Excelで開いて文字化けするCSVは「UTF-8 (BOM付き)」または「Shift_JIS」に変換すると解消します。",
+            "サーバーへファイルを送信しないため、顧客リストや業務データの変換にも安心して使えます。",
         ],
     },
     "/split-bill": {
@@ -507,20 +509,20 @@ export const TOOL_GUIDES: Record<string, ToolGuideSection> = {
     },
     "/sitemap-visualizer": {
         steps: [
-            "sitemap.xml のURLまたはXMLテキストを読み込みます。",
-            "サイト階層構造をツリー／統計で確認し、リンク切れや構造の偏りを把握できます。",
+            "sitemap.xml のURL・robots.txt・またはXMLテキストを直接読み込みます。",
+            "ディレクトリ階層ツリー・URL件数・lastmod更新日・hreflang対応状況を一覧で確認します。",
         ],
         tips: [
-            "SEO対策で重要な階層深さのチェックに役立ちます。",
+            "SEO対策で重要な階層深さのチェックや、意図しない重複URL・古いURLの発見に役立ちます。",
         ],
     },
     "/mosaic-art": {
         steps: [
-            "画像を選択し、モザイクやぼかしを適用したい範囲を指定します。",
-            "仕上がりを確認して画像を保存します。",
+            "ベースとなるメイン写真と、タイルとして敷き詰める複数の素材写真を選びます。",
+            "タイル数・元画像とのブレンド率・出力解像度を調整し、高精細なフォトモザイク画像を生成して保存します。",
         ],
         tips: [
-            "SNS投稿前のナンバープレート・顔・個人情報の目隠し処理に便利です。",
+            "イベントの思い出写真や旅行写真を1枚の大きなアート作品にまとめる用途に最適です。",
         ],
     },
     "/ar-camera": {
@@ -740,6 +742,42 @@ export const TOOL_GUIDES: Record<string, ToolGuideSection> = {
         ],
         tips: [
             "アプリやWeb用の2x / 4x アイコン書き出しに最適です。",
+        ],
+    },
+    "/invoice-maker": {
+        steps: [
+            "書類種別（請求書・見積書・領収書）と宛名・発行日・登録番号を入力します。",
+            "明細行（数量・単価・税率10%/8%）を追加し、「印刷 / PDFとして保存」で出力します。",
+        ],
+        tips: [
+            "ブラウザの印刷ダイアログから「PDFに保存」を選ぶだけで綺麗な帳票を作成できます。",
+        ],
+    },
+    "/cron-builder": {
+        steps: [
+            "プリセットボタンまたは分・時・日・月・曜日の各欄でスケジュールを設定します。",
+            "日本語の意味と直近5回の次回実行予定時刻を確認し、「Cron式をコピー」を押します。",
+        ],
+        tips: [
+            "GitHub Actions の schedule や Linux crontab の設定ミス防止に便利です。",
+        ],
+    },
+    "/markdown-editor": {
+        steps: [
+            "右側のエディターに Markdown テキストを入力・貼り付けします。",
+            "プレビューを確認し、HTMLコピー・.md保存・PDF印刷から用途に合う形式で出力します。",
+        ],
+        tips: [
+            "技術メモやブログ下書きをサーバーに送らず手元で整形・確認できます。",
+        ],
+    },
+    "/color-converter": {
+        steps: [
+            "カラーピッカー、HEXコード、またはRGB数値を入力します。",
+            "自動変換された HEX / RGB / HSL / CMYK や CSS グラデーションをワンタップでコピーします。",
+        ],
+        tips: [
+            "配色決定後は「コントラストチェッカー」で文字色の視認性もあわせて確認できます。",
         ],
     },
 };

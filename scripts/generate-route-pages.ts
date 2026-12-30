@@ -244,6 +244,10 @@ const ROUTE_CHUNK_PREFIX: Record<string, string> = {
     "/loan-calculator": "LoanCalculator",
     "/image-resize": "ImageResize",
     "/svg-converter": "SvgConverter",
+    "/invoice-maker": "InvoiceMaker",
+    "/cron-builder": "CronBuilder",
+    "/markdown-editor": "MarkdownEditor",
+    "/color-converter": "ColorConverter",
 };
 
 function findRouteChunk(routePath: string): string | undefined {

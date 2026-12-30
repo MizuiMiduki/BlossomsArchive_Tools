@@ -65,7 +65,10 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/pdf-compressor": { category: "document", icon: "file-text" },
     "/compound-calculator": { category: "utility", icon: "calculator" },
     "/resume-builder": { category: "document", icon: "file-text" },
+    "/invoice-maker": { category: "document", icon: "file-text" },
     "/encoder-decoder": { category: "developer", icon: "code" },
+    "/cron-builder": { category: "developer", icon: "code" },
+    "/markdown-editor": { category: "developer", icon: "file-text" },
 
     // 写真・カメラ・メディア
     "/ar-camera": { category: "camera", icon: "camera" },
@@ -107,6 +110,7 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/access-info": { category: "developer", icon: "radio" },
     "/rss-checker": { category: "developer", icon: "radio" },
     "/color-palette": { category: "developer", icon: "layers" },
+    "/color-converter": { category: "developer", icon: "layers" },
     "/favicon-generator": { category: "developer", icon: "globe" },
 
     // 音響・オーディオ
