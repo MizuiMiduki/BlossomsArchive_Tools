@@ -18,5 +18,10 @@ describe("FontPreview Page", () => {
         const w900 = screen.getByRole("button", { name: "900" });
         fireEvent.click(w900);
         expect(w900).toHaveClass("ba-btn--primary");
+
+        expect(screen.getByRole("link", { name: /コントラストチェッカー/ })).toHaveAttribute(
+            "href",
+            "/contrast-checker/",
+        );
     });
 });

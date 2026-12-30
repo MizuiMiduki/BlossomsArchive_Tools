@@ -127,6 +127,12 @@ export default function ScreenshotMockup() {
             containerRef={(el) => {
                 containerRef = el;
             }}
+            toolPath="/screenshot-mockup"
+            nextActions={[
+                { label: "SNS用余白追加", href: "/image-padding/" },
+                { label: "透過画像・背景追加", href: "/transparent-bg/" },
+                { label: "画像圧縮 (KB/MB)", href: "/image-compressor/" },
+            ]}
             title={title()}
             description={description()}
             preview={

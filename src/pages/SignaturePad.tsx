@@ -139,6 +139,12 @@ export default function SignaturePad() {
             containerRef={(el) => {
                 containerRef = el;
             }}
+            toolPath="/signature-pad"
+            nextActions={[
+                { label: "透過画像・背景追加", href: "/transparent-bg/" },
+                { label: "PDFツール", href: "/pdf-studio/" },
+                { label: "履歴書・職務経歴書", href: "/resume-builder/" },
+            ]}
             title={title()}
             description={description()}
             preview={

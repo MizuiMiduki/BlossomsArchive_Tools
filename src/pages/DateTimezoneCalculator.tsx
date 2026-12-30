@@ -267,6 +267,12 @@ export default function DateTimezoneCalculator() {
             title={title()}
             description={description()}
             mobileOrder="controls-first"
+            toolPath="/date-timezone-calculator"
+            nextActions={[
+                { label: "年号・西暦・年齢早見表", href: "/age-era-table/" },
+                { label: "世界の現在時刻・時計", href: "/clock/" },
+                { label: "タイマー・ストップウォッチ", href: "/timer/" },
+            ]}
             preview={
                 <section class="ba-card" aria-label="計算結果">
                     <div class="ba-card-body" style={{ display: "flex", "flex-direction": "column", gap: "0.9rem" }}>

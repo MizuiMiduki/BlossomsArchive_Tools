@@ -379,6 +379,12 @@ export default function EmojiGenerator() {
             containerRef={(el) => {
                 containerRef = el;
             }}
+            toolPath="/emoji-generator"
+            nextActions={[
+                { label: "透過画像・背景追加", href: "/transparent-bg/" },
+                { label: "ファビコン一括生成", href: "/favicon-generator/" },
+                { label: "SNS用余白追加", href: "/image-padding/" },
+            ]}
             title={title()}
             description={description()}
             preview={

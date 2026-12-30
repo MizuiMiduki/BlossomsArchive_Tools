@@ -219,6 +219,12 @@ export default function ImagePadding() {
             containerRef={(el) => {
                 containerRef = el;
             }}
+            toolPath="/image-padding"
+            nextActions={[
+                { label: "透過画像・背景追加", href: "/transparent-bg/" },
+                { label: "EXIFフレーム生成", href: "/exif-frame/" },
+                { label: "画像圧縮 (KB/MB)", href: "/image-compressor/" },
+            ]}
             title={title()}
             description={description()}
             preview={

@@ -36,6 +36,12 @@ export default function RegexTester() {
             containerRef={(el) => {
                 containerRef = el;
             }}
+            toolPath="/regex-tester"
+            nextActions={[
+                { label: "テキスト比較 (Diff)", href: "/text-diff/" },
+                { label: "文字数カウント", href: "/word-counter/" },
+                { label: "JSON整形・検証", href: "/json-formatter/" },
+            ]}
             title={title()}
             description={description()}
             preview={

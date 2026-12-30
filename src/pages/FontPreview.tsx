@@ -30,6 +30,12 @@ export default function FontPreview() {
             containerRef={(el) => {
                 containerRef = el;
             }}
+            toolPath="/font-preview"
+            nextActions={[
+                { label: "コントラストチェッカー", href: "/contrast-checker/" },
+                { label: "カラーパレット抽出", href: "/color-palette/" },
+                { label: "SNSプロフィール画像", href: "/sns-profile-maker/" },
+            ]}
             title={title()}
             description={description()}
             preview={

@@ -117,6 +117,11 @@ export default function EncoderDecoder() {
             description={description()}
             mobileOrder="controls-first"
             toolPath="/encoder-decoder"
+            nextActions={[
+                { label: "文字コード変換", href: "/charset-converter/" },
+                { label: "JSON整形・検証", href: "/json-formatter/" },
+                { label: "正規表現テスター", href: "/regex-tester/" },
+            ]}
             preview={
                 <div class="ba-card">
                     <div class="ba-card-body ba-stack-3">

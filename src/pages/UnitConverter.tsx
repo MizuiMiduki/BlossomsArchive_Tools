@@ -83,6 +83,12 @@ export default function UnitConverter() {
             containerRef={(el) => {
                 containerRef = el;
             }}
+            toolPath="/unit-converter"
+            nextActions={[
+                { label: "電卓ツール", href: "/calculator/" },
+                { label: "日時・タイムゾーン計算", href: "/date-timezone-calculator/" },
+                { label: "価格・単価比較", href: "/price-compare/" },
+            ]}
             title={title()}
             description={description()}
             preview={

@@ -49,5 +49,9 @@ describe("GifMaker Page", () => {
         expect(g2vTab).toHaveClass("is-active");
         expect(screen.getByRole("button", { name: "GIFを動画に変換" })).toBeDisabled();
         expect(screen.getByRole("button", { name: "2回" })).toHaveClass("ba-btn--primary");
+        expect(screen.getByRole("link", { name: /透過画像・背景追加/ })).toHaveAttribute(
+            "href",
+            "/transparent-bg/",
+        );
     });
 });

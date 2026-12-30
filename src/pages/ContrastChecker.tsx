@@ -35,6 +35,11 @@ export default function ContrastChecker() {
                 containerRef = el;
             }}
             toolPath="/contrast-checker"
+            nextActions={[
+                { label: "フォント比較・プレビュー", href: "/font-preview/" },
+                { label: "カラーパレット抽出", href: "/color-palette/" },
+                { label: "SEO・構造チェック", href: "/seo-checker/" },
+            ]}
             title={title()}
             description={description()}
             preview={

@@ -162,6 +162,12 @@ export default function VideoToAudio() {
             containerRef={(el) => {
                 containerRef = el;
             }}
+            toolPath="/video-to-audio"
+            nextActions={[
+                { label: "動画⇄GIF変換", href: "/gif-maker/" },
+                { label: "動画容量圧縮 (MB指定)", href: "/video-compressor/" },
+                { label: "マイク・スピーカー診断", href: "/audio-device-test/" },
+            ]}
             title={title()}
             description={description()}
             preview={

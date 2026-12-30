@@ -201,6 +201,12 @@ export default function FaviconGenerator() {
             containerRef={(el) => {
                 containerRef = el;
             }}
+            toolPath="/favicon-generator"
+            nextActions={[
+                { label: "透過画像・背景追加", href: "/transparent-bg/" },
+                { label: "絵文字・スタンプ生成", href: "/emoji-generator/" },
+                { label: "OGPチェッカー", href: "/ogp-checker/" },
+            ]}
             title={title()}
             description={description()}
             preview={

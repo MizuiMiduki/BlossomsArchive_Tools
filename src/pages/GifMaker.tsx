@@ -367,6 +367,12 @@ export default function GifMaker() {
             containerRef={(el) => {
                 containerRef = el;
             }}
+            toolPath="/gif-maker"
+            nextActions={[
+                { label: "動画容量圧縮 (MB指定)", href: "/video-compressor/" },
+                { label: "動画から音声抽出", href: "/video-to-audio/" },
+                { label: "透過画像・背景追加", href: "/transparent-bg/" },
+            ]}
             title={title()}
             description={description()}
             preview={
