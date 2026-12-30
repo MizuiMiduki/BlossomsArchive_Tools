@@ -836,6 +836,22 @@ export const routes: Route[] = [
         keywords: ["ローン計算機", "住宅ローン シミュレーション", "返済額 計算", "元利均等 元金均等"],
     },
     {
+        path: "/image-resize",
+        title: "画像リサイズ・一括サイズ変更",
+        description:
+            "PNG・JPEG・WebP画像の横幅・高さをpx指定やSNS向けプリセットで複数枚まとめてリサイズし、個別保存やZIPダウンロードできる無料ツールです。",
+        applicationCategory: "MultimediaApplication",
+        keywords: ["画像 リサイズ", "画像 サイズ変更", "一括リサイズ", "px指定 リサイズ"],
+    },
+    {
+        path: "/svg-converter",
+        title: "SVG → PNG / WebP 高解像度変換",
+        description:
+            "SVGベクター画像やSVGコードをブラウザ完結で1x〜8xの高解像度PNG・WebPへ綺麗に変換してダウンロードできる無料ツールです。",
+        applicationCategory: "DesignApplication",
+        keywords: ["SVG PNG 変換", "SVG WebP 変換", "SVG 画像変換", "ベクター変換"],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

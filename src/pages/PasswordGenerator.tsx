@@ -173,6 +173,19 @@ export default function PasswordGenerator() {
                                         style={{ width: "5rem" }}
                                     />
                                 </div>
+                                <div class="ba-flex ba-flex-wrap ba-gap-1.5" style={{ "margin-top": "0.5rem" }}>
+                                    <For each={[8, 12, 16, 24, 32]}>
+                                        {(presetLen) => (
+                                            <button
+                                                type="button"
+                                                class={`ba-btn ba-btn--xs ${length() === presetLen ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                                onClick={() => setLength(presetLen)}
+                                            >
+                                                {presetLen}文字
+                                            </button>
+                                        )}
+                                    </For>
+                                </div>
                             </div>
 
                             {/* 2. 使用する文字種 */}

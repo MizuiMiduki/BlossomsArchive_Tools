@@ -1016,6 +1016,30 @@ export const TOOL_FAQS: Record<string, ReadonlyArray<ToolFaqItem>> = {
                 "はい。「年別返済推移（抜粋）」を開くことで、1年目から完済年までの年間返済額とローン残高の推移を確認できます。",
         },
     ],
+    "/image-resize": [
+        {
+            question: "複数枚の画像を同じ横幅やSNSサイズに一括リサイズできますか？",
+            answer:
+                "はい。複数枚をまとめてドロップして横幅（px）やSNSプリセットを選ぶと、一括リサイズしてZIPファイルでダウンロードできます。",
+        },
+        {
+            question: "縦横比を保ったままリサイズできますか？",
+            answer:
+                "はい。「縦横比を維持する」を有効にすると、指定した横幅に合わせて高さが自動で計算されます。",
+        },
+    ],
+    "/svg-converter": [
+        {
+            question: "SVGを高解像度（2x / 4x / 8x）の透過PNGに変換できますか？",
+            answer:
+                "はい。倍率ボタンを選ぶだけで背景を透過したまま高解像度PNG・WebPとして書き出せます。",
+        },
+        {
+            question: "SVGファイルではなくSVGコードを直接貼り付けても変換できますか？",
+            answer:
+                "はい。「SVGコードを直接編集・貼り付け」を開いてコードを入力すればリアルタイムにプレビュー・保存できます。",
+        },
+    ],
 };
 
 export function getToolFaqs(path: string): ReadonlyArray<ToolFaqItem> {

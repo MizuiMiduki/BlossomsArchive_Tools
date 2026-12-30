@@ -104,4 +104,10 @@ describe("PasswordGenerator", () => {
             expect((el as HTMLInputElement).value).not.toMatch(/[O0Il1|]/);
         }
     });
+
+    it("文字数ワンタッププリセット（24文字等）で桁数が切り替わること", () => {
+        render(() => <PasswordGenerator />);
+        fireEvent.click(screen.getByRole("button", { name: "24文字" }));
+        expect((screen.getByLabelText("パスワードの文字数（桁数）") as HTMLInputElement).value).toBe("24");
+    });
 });

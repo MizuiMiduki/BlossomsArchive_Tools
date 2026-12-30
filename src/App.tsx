@@ -92,6 +92,8 @@ const WageConverter = lazy(() => import("./pages/WageConverter"));
 const ImageConverter = lazy(() => import("./pages/ImageConverter"));
 const ImageBlur = lazy(() => import("./pages/ImageBlur"));
 const LoanCalculator = lazy(() => import("./pages/LoanCalculator"));
+const ImageResize = lazy(() => import("./pages/ImageResize"));
+const SvgConverter = lazy(() => import("./pages/SvgConverter"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -179,6 +181,8 @@ const baseRoutes = [
     { path: "/image-converter", component: ImageConverter },
     { path: "/image-blur", component: ImageBlur },
     { path: "/loan-calculator", component: LoanCalculator },
+    { path: "/image-resize", component: ImageResize },
+    { path: "/svg-converter", component: SvgConverter },
 ];
 
 const allRoutes = [...baseRoutes];

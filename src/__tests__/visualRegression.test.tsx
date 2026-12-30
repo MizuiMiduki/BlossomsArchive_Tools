@@ -83,6 +83,8 @@ import WageConverter from "../pages/WageConverter";
 import ImageConverter from "../pages/ImageConverter";
 import ImageBlur from "../pages/ImageBlur";
 import LoanCalculator from "../pages/LoanCalculator";
+import ImageResize from "../pages/ImageResize";
+import SvgConverter from "../pages/SvgConverter";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -446,6 +448,16 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/loan-calculator",
         name: "LoanCalculator",
         component: LoanCalculator,
+    },
+    {
+        path: "/image-resize",
+        name: "ImageResize",
+        component: ImageResize,
+    },
+    {
+        path: "/svg-converter",
+        name: "SvgConverter",
+        component: SvgConverter,
     },
     { path: "/privacy", name: "PrivacyPolicy", component: PrivacyPolicy },
     { path: "/credits", name: "Credits", component: Credits },

@@ -78,6 +78,8 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/hyperfocal": { category: "camera", icon: "ruler" },
     "/image-compressor": { category: "camera", icon: "image" },
     "/image-converter": { category: "camera", icon: "image" },
+    "/image-resize": { category: "camera", icon: "image" },
+    "/svg-converter": { category: "camera", icon: "image" },
     "/image-blur": { category: "camera", icon: "image" },
     "/psd-converter": { category: "camera", icon: "image" },
     "/id-photo-maker": { category: "camera", icon: "camera" },

@@ -90,6 +90,8 @@
 - [画像フォーマット一括変換 (WebP/PNG/JPEG)](https://tools.blossomsarchive.com/image-converter/): WebP・PNG・JPEG・GIF・SVG・BMP画像をブラウザ完結で相互に一括変換し、個別保存またはZIPでまとめてダウンロードできる無料ツールです。
 - [写真モザイク・ぼかし加工](https://tools.blossomsarchive.com/image-blur/): 画像の顔や個人情報・ナンバープレート部分をドラッグで囲んで、モザイク・ぼかし・黒塗りをブラウザ完結で安全にかけられる無料プライバシー保護ツールです。
 - [ローン返済・金利シミュレーター](https://tools.blossomsarchive.com/loan-calculator/): 借入金額・金利・返済期間から毎月の返済額・総返済額・利息総額を元利均等・元金均等で即座に計算できる無料ローンシミュレーターです。
+- [画像リサイズ・一括サイズ変更](https://tools.blossomsarchive.com/image-resize/): PNG・JPEG・WebP画像の横幅・高さをpx指定やSNS向けプリセットで複数枚まとめてリサイズし、個別保存やZIPダウンロードできる無料ツールです。
+- [SVG → PNG / WebP 高解像度変換](https://tools.blossomsarchive.com/svg-converter/): SVGベクター画像やSVGコードをブラウザ完結で1x〜8xの高解像度PNG・WebPへ綺麗に変換してダウンロードできる無料ツールです。
 
 ## 開発・運営情報
 - 運営元: BlossomsArchive (https://blossomsarchive.com)

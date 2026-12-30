@@ -60,5 +60,6 @@ describe("WordCounter Component", () => {
         const copied = writeText.mock.calls[0][0] as string;
         expect(copied).toContain("文字数（空白除外）: 5字");
         expect(copied).toContain("原稿用紙換算: 約1枚分");
+        expect(screen.getByRole("link", { name: /テキスト比較/ })).toHaveAttribute("href", "/text-diff/");
     });
 });

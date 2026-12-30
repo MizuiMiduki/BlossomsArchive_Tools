@@ -1780,6 +1780,30 @@
       "version": "1.0.0",
       "updatedAt": "2026-12-30T00:00:00Z",
       "representativeQueries": ["借入額3000万円・金利0.8%・35年ローンの毎月返済額と総利息を計算したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:image-resize",
+      "displayName": "画像リサイズ・一括サイズ変更 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/image-resize/",
+      "description": "PNG・JPEG・WebP画像の横幅・高さをpx指定やSNS向けプリセットで複数枚まとめてリサイズし、個別保存やZIPダウンロードできる無料ツールです。",
+      "capabilities": ["ResizeImagesBatch"],
+      "tags": ["画像 リサイズ", "画像 サイズ変更", "一括リサイズ"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-30T00:00:00Z",
+      "representativeQueries": ["複数枚の画像を横幅1200pxに一括リサイズしてZIPで保存したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:svg-converter",
+      "displayName": "SVG → PNG / WebP 高解像度変換 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/svg-converter/",
+      "description": "SVGベクター画像やSVGコードをブラウザ完結で1x〜8xの高解像度PNG・WebPへ綺麗に変換してダウンロードできる無料ツールです。",
+      "capabilities": ["RasterizeSvgToImage"],
+      "tags": ["SVG PNG 変換", "SVG WebP 変換", "ベクター変換"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-30T00:00:00Z",
+      "representativeQueries": ["SVG画像を4倍の高解像度透過PNGに変換して保存したい"]
     }
   ]
 }

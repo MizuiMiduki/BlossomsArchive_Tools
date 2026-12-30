@@ -391,6 +391,21 @@ export default function WordCounter() {
                         </details>
                     </div>
                 </div>
+
+                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2" style={{ "padding-top": "0.5rem", "border-top": "1px solid var(--ba-border)" }}>
+                    <span class="ba-text-xs ba-font-semibold" style={{ color: "var(--ba-text-muted)" }}>
+                        関連文章ツール:
+                    </span>
+                    <a href="/text-diff/" class="ba-btn ba-btn--xs ba-btn--outline">
+                        テキスト比較 (Diff) →
+                    </a>
+                    <a href="/text-converter/" class="ba-btn ba-btn--xs ba-btn--outline">
+                        テキスト変換・整形 →
+                    </a>
+                    <a href="/regex-tester/" class="ba-btn ba-btn--xs ba-btn--outline">
+                        正規表現テスター →
+                    </a>
+                </div>
             </div>
 
             <AdSense />

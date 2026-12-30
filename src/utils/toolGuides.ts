@@ -724,6 +724,24 @@ export const TOOL_GUIDES: Record<string, ToolGuideSection> = {
             "住宅ローンや自動車ローンの金利比較シミュレーションに活用できます。",
         ],
     },
+    "/image-resize": {
+        steps: [
+            "リサイズしたい画像を1枚または複数枚ドロップして読み込みます。",
+            "ワンタッププリセットまたは横幅・高さ(px)を指定し、形式を選んで保存します。",
+        ],
+        tips: [
+            "ブログ用（横幅800px / 1200px）やSNS用サイズへの一括変更に便利です。",
+        ],
+    },
+    "/svg-converter": {
+        steps: [
+            "SVGファイルをドロップするか、SVGコードを直接貼り付けます。",
+            "解像度倍率（1x〜8x）と出力形式（PNG / WebP）を選んで保存します。",
+        ],
+        tips: [
+            "アプリやWeb用の2x / 4x アイコン書き出しに最適です。",
+        ],
+    },
 };
 
 export function getToolGuide(pathname: string): ToolGuideSection | null {

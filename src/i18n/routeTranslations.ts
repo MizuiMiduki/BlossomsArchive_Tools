@@ -3248,6 +3248,82 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["кредитный калькулятор", "калькулятор ипотеки", "расчет платежа"],
         },
     },
+    "/image-resize": {
+        ja: {
+            title: "画像リサイズ・一括サイズ変更",
+            description:
+                "PNG・JPEG・WebP画像の横幅・高さをpx指定やSNS向けプリセットで複数枚まとめてリサイズし、個別保存やZIPダウンロードできる無料ツールです。",
+            keywords: ["画像 リサイズ", "画像 サイズ変更", "一括リサイズ", "px指定 リサイズ"],
+        },
+        en: {
+            title: "Batch Image Resizer Online",
+            description:
+                "Resize PNG, JPEG, and WebP images by exact pixels or social media presets directly in your browser. Export single files or ZIP archives privately.",
+            keywords: ["image resizer", "resize image online", "batch image resizer"],
+        },
+        ko: {
+            title: "이미지 크기 일괄 변경 (리사이즈)",
+            description:
+                "PNG·JPEG·WebP 이미지의 가로·세로 픽셀 크기나 SNS 규격에 맞춰 여러 장을 한 번에 리사이즈하고 ZIP으로 저장할 수 있는 무료 도구입니다.",
+            keywords: ["이미지 리사이즈", "사진 크기 줄이기", "일괄 크기 조절"],
+        },
+        "zh-hans": {
+            title: "图片尺寸批量调整工具 (Resize)",
+            description:
+                "支持按像素宽高或社交媒体预设尺寸在浏览器本地批量缩放 PNG、JPEG、WebP 图片，并可单张保存或打包为 ZIP 下载。",
+            keywords: ["图片尺寸调整", "批量修改图片大小", "图片缩放"],
+        },
+        "zh-hant": {
+            title: "圖片尺寸批次調整工具 (Resize)",
+            description:
+                "支援依像素寬高或社群媒體預設尺寸在瀏覽器本地批次縮放 PNG、JPEG、WebP 圖片，並可單張儲存或打包為 ZIP 下載。",
+            keywords: ["圖片尺寸調整", "批次修改圖片大小", "圖片縮放"],
+        },
+        ru: {
+            title: "Изменение размера фото онлайн",
+            description:
+                "Меняйте размер PNG, JPEG и WebP по точным пикселям или пресетам для соцсетей прямо в браузере с пакетной выгрузкой в ZIP.",
+            keywords: ["изменить размер фото", "ресайз картинок", "уменьшить размер в пикселях"],
+        },
+    },
+    "/svg-converter": {
+        ja: {
+            title: "SVG → PNG / WebP 高解像度変換",
+            description:
+                "SVGベクター画像やSVGコードをブラウザ完結で1x〜8xの高解像度PNG・WebPへ綺麗に変換してダウンロードできる無料ツールです。",
+            keywords: ["SVG PNG 変換", "SVG WebP 変換", "SVG 画像変換", "ベクター変換"],
+        },
+        en: {
+            title: "SVG to High-Res PNG / WebP Converter",
+            description:
+                "Convert SVG files or raw SVG code into crisp 1x–8x transparent PNG or WebP images locally in your browser without uploading files.",
+            keywords: ["svg to png", "svg to webp", "svg converter", "rasterize svg"],
+        },
+        ko: {
+            title: "SVG → PNG / WebP 고해상도 변환기",
+            description:
+                "SVG 벡터 파일이나 SVG 코드를 브라우저에서 1x~8x 고해상도 투명 PNG 또는 WebP 이미지로 깔끔하게 변환하여 저장할 수 있습니다.",
+            keywords: ["svg png 변환", "svg 변환기", "벡터 이미지 변환"],
+        },
+        "zh-hans": {
+            title: "SVG 转高分辨率 PNG / WebP 工具",
+            description:
+                "在浏览器本地将 SVG 矢量文件或 SVG 代码无损放大 1x 至 8x，快速导出为高清透明 PNG 或 WebP 格式图片。",
+            keywords: ["SVG转PNG", "SVG转WebP", "SVG高清导出"],
+        },
+        "zh-hant": {
+            title: "SVG 轉高解析度 PNG / WebP 工具",
+            description:
+                "在瀏覽器本地將 SVG 向量檔案或 SVG 程式碼無損放大 1x 至 8x，快速匯出為高清透明 PNG 或 WebP 格式圖片。",
+            keywords: ["SVG轉PNG", "SVG轉WebP", "SVG高清匯出"],
+        },
+        ru: {
+            title: "Конвертер SVG в PNG и WebP (до 8x)",
+            description:
+                "Преобразуйте SVG-файлы и SVG-код в чёткие прозрачные PNG или WebP с масштабом от 1x до 8x прямо в браузере без отправки на сервер.",
+            keywords: ["svg в png", "конвертер svg", "svg в webp"],
+        },
+    },
 };
 export function getLocalizedRouteMeta(
     path: string,
