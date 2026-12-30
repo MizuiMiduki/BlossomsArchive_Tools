@@ -812,6 +812,30 @@ export const routes: Route[] = [
         keywords: ["PSD 画像変換", "PSD PNG 変換", "PSD 表情差分", "立ち絵 差分 書き出し", "PSDビューアー"],
     },
     {
+        path: "/image-converter",
+        title: "画像フォーマット一括変換 (WebP/PNG/JPEG)",
+        description:
+            "WebP・PNG・JPEG・GIF・SVG・BMP画像をブラウザ完結で相互に一括変換し、個別保存またはZIPでまとめてダウンロードできる無料ツールです。",
+        applicationCategory: "MultimediaApplication",
+        keywords: ["WebP PNG 変換", "画像フォーマット変換", "PNG JPEG 変換", "画像一括変換"],
+    },
+    {
+        path: "/image-blur",
+        title: "写真モザイク・ぼかし加工",
+        description:
+            "画像の顔や個人情報・ナンバープレート部分をドラッグで囲んで、モザイク・ぼかし・黒塗りをブラウザ完結で安全にかけられる無料プライバシー保護ツールです。",
+        applicationCategory: "MultimediaApplication",
+        keywords: ["画像 モザイク", "写真 ぼかし", "顔隠し ツール", "黒塗り マスキング"],
+    },
+    {
+        path: "/loan-calculator",
+        title: "ローン返済・金利シミュレーター",
+        description:
+            "借入金額・金利・返済期間から毎月の返済額・総返済額・利息総額を元利均等・元金均等で即座に計算できる無料ローンシミュレーターです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["ローン計算機", "住宅ローン シミュレーション", "返済額 計算", "元利均等 元金均等"],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

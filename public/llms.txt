@@ -87,6 +87,9 @@
 - [PSD画像変換・表情差分書き出し](https://tools.blossomsarchive.com/psd-converter/): Photoshop形式（.psd）をブラウザだけでPNG・WebP・JPEGに変換し、レイヤー切替や表情差分のZIP一括書き出しができる無料ツールです。
 - [Exifエディター](https://tools.blossomsarchive.com/exif-editor/): 写真のExif情報（焦点距離・35mm換算・F値・シャッター速度・ISO・カメラ/レンズ名）をテレコン×1.4 / ×2.0ワンタップや任意数値で書き換えてJPEG保存できる無料ツールです。
 - [透過画像・背景追加](https://tools.blossomsarchive.com/transparent-bg/): 透過PNGやWebP画像に単色・グラデーション・お好みの背景画像をワンタップで付けて、PNG・JPEG・WebPとしてブラウザ完結で保存できる無料ツールです。
+- [画像フォーマット一括変換 (WebP/PNG/JPEG)](https://tools.blossomsarchive.com/image-converter/): WebP・PNG・JPEG・GIF・SVG・BMP画像をブラウザ完結で相互に一括変換し、個別保存またはZIPでまとめてダウンロードできる無料ツールです。
+- [写真モザイク・ぼかし加工](https://tools.blossomsarchive.com/image-blur/): 画像の顔や個人情報・ナンバープレート部分をドラッグで囲んで、モザイク・ぼかし・黒塗りをブラウザ完結で安全にかけられる無料プライバシー保護ツールです。
+- [ローン返済・金利シミュレーター](https://tools.blossomsarchive.com/loan-calculator/): 借入金額・金利・返済期間から毎月の返済額・総返済額・利息総額を元利均等・元金均等で即座に計算できる無料ローンシミュレーターです。
 
 ## 開発・運営情報
 - 運営元: BlossomsArchive (https://blossomsarchive.com)

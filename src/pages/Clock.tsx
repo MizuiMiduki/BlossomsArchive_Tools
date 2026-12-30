@@ -24,6 +24,27 @@ const CLOCK_TICKS = Array.from({ length: 60 }, (_, i) => ({
     angle: i * 6,
 }));
 
+const WORLD_CITIES = [
+    { label: "東京 (JST)", timeZone: "Asia/Tokyo" },
+    { label: "ソウル (KST)", timeZone: "Asia/Seoul" },
+    { label: "ロンドン (GMT/BST)", timeZone: "Europe/London" },
+    { label: "ニューヨーク (EST/EDT)", timeZone: "America/New_York" },
+] as const;
+
+function formatCityTime(date: Date, timeZone: string): string {
+    try {
+        return new Intl.DateTimeFormat("ja-JP", {
+            timeZone,
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false,
+        }).format(date);
+    } catch {
+        return "--:--:--";
+    }
+}
+
 export default function Clock(props: { embedded?: boolean } = {}) {
     const { title, description } = usePageI18n("/clock", {
         defaultTitle: "リアルタイム時計",
@@ -42,7 +63,9 @@ export default function Clock(props: { embedded?: boolean } = {}) {
     const [mode, setMode] = createSignal<"digital" | "analog">(getInitialMode());
     const [soundEnabled, setSoundEnabled] = createSignal(false);
     const [soundVolume, setSoundVolume] = createSignal(100);
+    const [isFullscreen, setIsFullscreen] = createSignal(false);
     let containerRef: HTMLDivElement | undefined;
+    let stageRef: HTMLDivElement | undefined;
 
     // 初期角度の計算
     const initialDate = new Date();
@@ -108,11 +131,17 @@ export default function Clock(props: { embedded?: boolean } = {}) {
         };
         const intervalId = window.setInterval(tick, 1000);
 
+        const handleFsChange = () => {
+            setIsFullscreen(Boolean(document.fullscreenElement));
+        };
+        document.addEventListener("fullscreenchange", handleFsChange);
+
         // ページエントランスアニメーション
         if (containerRef) playPageEntrance(containerRef);
 
         return () => {
             window.clearInterval(intervalId);
+            document.removeEventListener("fullscreenchange", handleFsChange);
         };
     });
 
@@ -161,11 +190,26 @@ export default function Clock(props: { embedded?: boolean } = {}) {
         } catch {}
     };
 
+    const toggleFullscreen = async () => {
+        if (!stageRef) return;
+        try {
+            if (document.fullscreenElement) {
+                await document.exitFullscreen();
+            } else if (typeof stageRef.requestFullscreen === "function") {
+                await stageRef.requestFullscreen();
+            } else {
+                setIsFullscreen((v) => !v);
+            }
+        } catch {
+            setIsFullscreen((v) => !v);
+        }
+    };
+
     return (
         <div
             ref={containerRef}
             class={props.embedded ? "ba-w-full ba-items-center ba-stack-4" : "ba-page ba-items-center"}
-            style={{ "max-width": "28rem", "min-height": props.embedded ? undefined : "350px" }}
+            style={{ "max-width": "34rem", "min-height": props.embedded ? undefined : "350px" }}
         >
             <Show when={!props.embedded}>
                 <h1 class="ba-sr-only">{title()}</h1>
@@ -176,22 +220,50 @@ export default function Clock(props: { embedded?: boolean } = {}) {
                     </p>
                 </div>
             </Show>
+            <div
+                ref={stageRef}
+                class="ba-w-full ba-flex-col ba-items-center ba-stack-4"
+                style={
+                    isFullscreen()
+                        ? {
+                              background: "var(--ba-bg)",
+                              color: "var(--ba-text)",
+                              padding: "2rem",
+                              display: "flex",
+                              "justify-content": "center",
+                              "min-height": "100vh",
+                          }
+                        : undefined
+                }
+            >
             {/* 切り替えボタン */}
-            <div class="ba-tabs">
-                <button
-                    type="button"
-                    class={`ba-tab ${mode() === "digital" ? "is-active" : ""}`}
-                    onClick={() => switchMode("digital")}
-                >
-                    デジタル
-                </button>
-                <button
-                    type="button"
-                    class={`ba-tab ${mode() === "analog" ? "is-active" : ""}`}
-                    onClick={() => switchMode("analog")}
-                >
-                    アナログ
-                </button>
+            <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-center ba-gap-2">
+                <div class="ba-tabs">
+                    <button
+                        type="button"
+                        class={`ba-tab ${mode() === "digital" ? "is-active" : ""}`}
+                        onClick={() => switchMode("digital")}
+                    >
+                        デジタル
+                    </button>
+                    <button
+                        type="button"
+                        class={`ba-tab ${mode() === "analog" ? "is-active" : ""}`}
+                        onClick={() => switchMode("analog")}
+                    >
+                        アナログ
+                    </button>
+                </div>
+                <Show when={!props.embedded}>
+                    <button
+                        type="button"
+                        class="ba-btn ba-btn--outline ba-btn--sm"
+                        aria-pressed={isFullscreen() ? "true" : "false"}
+                        onClick={() => void toggleFullscreen()}
+                    >
+                        {isFullscreen() ? "全画面を終了" : "全画面表示"}
+                    </button>
+                </Show>
             </div>
 
             <Switch>
@@ -362,7 +434,38 @@ export default function Clock(props: { embedded?: boolean } = {}) {
                     day: "numeric",
                 })}
             </div>
+            </div>
+
             <Show when={!props.embedded}>
+                <section class="ba-card ba-w-full ba-stack-3" aria-label="世界の主要都市時刻">
+                    <h2 class="ba-text-sm ba-font-bold" style={{ margin: 0 }}>
+                        世界の主要都市時刻
+                    </h2>
+                    <div class="ba-grid-2 ba-gap-2">
+                        <For each={WORLD_CITIES}>
+                            {(city) => (
+                                <div
+                                    class="ba-surface-muted ba-flex ba-items-center ba-justify-between"
+                                    style={{ padding: "0.5rem 0.75rem", "border-radius": "var(--ba-radius-sm)" }}
+                                >
+                                    <span class="ba-text-xs ba-text-muted">{city.label}</span>
+                                    <span class="ba-mono ba-text-sm ba-font-bold">
+                                        {formatCityTime(time(), city.timeZone)}
+                                    </span>
+                                </div>
+                            )}
+                        </For>
+                    </div>
+                </section>
+
+                <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-center ba-gap-2">
+                    <a href="/timer/" class="ba-btn ba-btn--outline ba-btn--xs">
+                        タイマー・ストップウォッチ →
+                    </a>
+                    <a href="/date-timezone-calculator/" class="ba-btn ba-btn--outline ba-btn--xs">
+                        日時・タイムゾーン計算 →
+                    </a>
+                </div>
                 <AdSense />
             </Show>
         </div>

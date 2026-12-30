@@ -89,6 +89,9 @@ const SalaryCalculator = lazy(() => import("./pages/SalaryCalculator"));
 const TaxCalculator = lazy(() => import("./pages/TaxCalculator"));
 const ReactionTest = lazy(() => import("./pages/ReactionTest"));
 const WageConverter = lazy(() => import("./pages/WageConverter"));
+const ImageConverter = lazy(() => import("./pages/ImageConverter"));
+const ImageBlur = lazy(() => import("./pages/ImageBlur"));
+const LoanCalculator = lazy(() => import("./pages/LoanCalculator"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -173,6 +176,9 @@ const baseRoutes = [
     { path: "/tax-calculator", component: TaxCalculator },
     { path: "/reaction-test", component: ReactionTest },
     { path: "/wage-converter", component: WageConverter },
+    { path: "/image-converter", component: ImageConverter },
+    { path: "/image-blur", component: ImageBlur },
+    { path: "/loan-calculator", component: LoanCalculator },
 ];
 
 const allRoutes = [...baseRoutes];

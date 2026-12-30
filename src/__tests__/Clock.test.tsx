@@ -138,4 +138,17 @@ describe("Clock", () => {
         expect(container3.querySelector("svg")).not.toBeInTheDocument();
         unmount3();
     });
+
+    it("全画面切替ボタンと世界主要都市の時刻表示・関連ツール導線が表示されること", () => {
+        render(() => <Clock />);
+        const fsBtn = screen.getByRole("button", { name: "全画面表示" });
+        expect(fsBtn).toBeInTheDocument();
+        fireEvent.click(fsBtn);
+        expect(screen.getByRole("button", { name: "全画面を終了" })).toBeInTheDocument();
+
+        expect(screen.getByLabelText("世界の主要都市時刻")).toBeInTheDocument();
+        expect(screen.getByText("東京 (JST)")).toBeInTheDocument();
+        expect(screen.getByText("ニューヨーク (EST/EDT)")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: /タイマー・ストップウォッチ/ })).toHaveAttribute("href", "/timer/");
+    });
 });

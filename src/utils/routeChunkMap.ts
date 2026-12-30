@@ -76,4 +76,7 @@ export const ROUTE_CHUNK_PREFIX: Record<string, string> = {
     "/tax-calculator": "TaxCalculator",
     "/reaction-test": "ReactionTest",
     "/wage-converter": "WageConverter",
+    "/image-converter": "ImageConverter",
+    "/image-blur": "ImageBlur",
+    "/loan-calculator": "LoanCalculator",
 };

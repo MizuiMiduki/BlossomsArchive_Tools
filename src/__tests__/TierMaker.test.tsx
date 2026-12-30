@@ -4,6 +4,7 @@ import TierMaker from "../pages/TierMaker";
 
 describe("TierMaker Page Component Tests", () => {
     beforeEach(() => {
+        window.localStorage.clear();
         vi.restoreAllMocks();
         window.alert = vi.fn();
         window.confirm = vi.fn().mockReturnValue(true);
@@ -166,5 +167,15 @@ describe("TierMaker Page Component Tests", () => {
         const xLinks = screen.getAllByRole("link", { name: "Xでシェア" });
         expect(xLinks.length).toBeGreaterThanOrEqual(1);
         expect(xLinks[0].getAttribute("href")).toContain(encodeURIComponent("/tier-maker/"));
+    });
+
+    it("作業内容がlocalStorageへ自動保存され再マウント時に復元されること", () => {
+        const first = render(() => <TierMaker />);
+        const titleInput = first.getByLabelText("ティア表タイトル") as HTMLInputElement;
+        fireEvent.input(titleInput, { target: { value: "マイベスト2026" } });
+        first.unmount();
+
+        const second = render(() => <TierMaker />);
+        expect((second.getByLabelText("ティア表タイトル") as HTMLInputElement).value).toBe("マイベスト2026");
     });
 });

@@ -1744,6 +1744,42 @@
       "version": "1.0.0",
       "updatedAt": "2026-12-28T00:00:00Z",
       "representativeQueries": ["透過PNG画像の背景に白やグラデーションや別の画像を付けて保存したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:image-converter",
+      "displayName": "画像フォーマット一括変換 (WebP/PNG/JPEG) | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/image-converter/",
+      "description": "WebP・PNG・JPEG・GIF・SVG・BMP画像をブラウザ完結で相互に一括変換し、個別保存またはZIPでまとめてダウンロードできる無料ツールです。",
+      "capabilities": ["ConvertImageFormatBatch"],
+      "tags": ["WebP PNG 変換", "画像フォーマット変換", "画像一括変換"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-30T00:00:00Z",
+      "representativeQueries": ["WebP画像を複数枚まとめてPNGやJPEGに変換してZIP保存したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:image-blur",
+      "displayName": "写真モザイク・ぼかし加工 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/image-blur/",
+      "description": "画像の顔や個人情報・ナンバープレート部分をドラッグで囲んで、モザイク・ぼかし・黒塗りをブラウザ完結で安全にかけられる無料プライバシー保護ツールです。",
+      "capabilities": ["RedactImageRegions"],
+      "tags": ["画像 モザイク", "写真 ぼかし", "顔隠し"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-30T00:00:00Z",
+      "representativeQueries": ["写真の顔やナンバープレートにブラウザだけでモザイクやぼかしをかけたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:loan-calculator",
+      "displayName": "ローン返済・金利シミュレーター | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/loan-calculator/",
+      "description": "借入金額・金利・返済期間から毎月の返済額・総返済額・利息総額を元利均等・元金均等で即座に計算できる無料ローンシミュレーターです。",
+      "capabilities": ["SimulateLoanRepayment"],
+      "tags": ["ローン計算機", "住宅ローン", "元利均等 元金均等"],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-30T00:00:00Z",
+      "representativeQueries": ["借入額3000万円・金利0.8%・35年ローンの毎月返済額と総利息を計算したい"]
     }
   ]
 }

@@ -3134,6 +3134,120 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["фон для png", "добавить фон картинке", "прозрачный png фон"],
         },
     },
+    "/image-converter": {
+        ja: {
+            title: "画像フォーマット一括変換 (WebP/PNG/JPEG)",
+            description:
+                "WebP・PNG・JPEG・GIF・SVG・BMP画像をブラウザ完結で相互に一括変換し、個別保存またはZIPでまとめてダウンロードできる無料ツールです。",
+            keywords: ["WebP PNG 変換", "画像フォーマット変換", "PNG JPEG 変換", "画像一括変換"],
+        },
+        en: {
+            title: "Batch Image Format Converter",
+            description:
+                "Convert WebP, PNG, JPEG, GIF, and SVG images in bulk directly in your browser. Download single files or batch-converted ZIP archives privately.",
+            keywords: ["webp to png", "image format converter", "batch image converter", "png to jpg"],
+        },
+        ko: {
+            title: "이미지 포맷 일괄 변환기 (WebP/PNG)",
+            description:
+                "WebP·PNG·JPEG·GIF·SVG 이미지를 서버 전송 없이 브라우저에서 일괄 변환하고 개별 또는 ZIP으로 저장할 수 있는 무료 도구입니다.",
+            keywords: ["webp png 변환", "이미지 변환기", "사진 포맷 일괄 변환"],
+        },
+        "zh-hans": {
+            title: "图片格式批量转换器 (WebP/PNG/JPG)",
+            description:
+                "纯本地浏览器批量将 WebP、PNG、JPEG、GIF、SVG 图片互相转换格式，支持单张导出或打包成 ZIP 压缩包下载。",
+            keywords: ["WebP转PNG", "图片格式转换", "批量转换图片格式"],
+        },
+        "zh-hant": {
+            title: "圖片格式批次轉換器 (WebP/PNG/JPG)",
+            description:
+                "純本地瀏覽器批次將 WebP、PNG、JPEG、GIF、SVG 圖片互相轉換格式，支援單張匯出或打包成 ZIP 壓縮檔下載。",
+            keywords: ["WebP轉PNG", "圖片格式轉換", "批次轉換圖片格式"],
+        },
+        ru: {
+            title: "Конвертер форматов фото (WebP/PNG)",
+            description:
+                "Пакетная конвертация WebP, PNG, JPEG, GIF и SVG прямо в браузере без загрузки на сервер. Скачивание по одному файлу или в ZIP-архиве.",
+            keywords: ["конвертер webp в png", "конвертер форматов фото", "пакетная конвертация"],
+        },
+    },
+    "/image-blur": {
+        ja: {
+            title: "写真モザイク・ぼかし加工",
+            description:
+                "画像の顔や個人情報・ナンバープレート部分をドラッグで囲んで、モザイク・ぼかし・黒塗りをブラウザ完結で安全にかけられる無料プライバシー保護ツールです。",
+            keywords: ["画像 モザイク", "写真 ぼかし", "顔隠し ツール", "黒塗り マスキング"],
+        },
+        en: {
+            title: "Photo Mosaic & Blur Redaction",
+            description:
+                "Hide faces, license plates, or sensitive text with mosaic pixelation, blur, or solid redaction directly in your browser without uploading files.",
+            keywords: ["blur image online", "photo mosaic tool", "redact photo", "censor image"],
+        },
+        ko: {
+            title: "사진 모자이크·블러 가리기",
+            description:
+                "얼굴, 번호판, 개인정보 부분을 드래그하여 모자이크·블러·검은색 가리기를 브라우저에서 안전하게 적용할 수 있는 무료 이미지 편집 도구입니다.",
+            keywords: ["사진 모자이크", "이미지 블러", "개인정보 가리기"],
+        },
+        "zh-hans": {
+            title: "图片马赛克与模糊打码工具",
+            description:
+                "框选图片中的人脸、车牌、二维码或隐私文字，纯本地在浏览器中添加马赛克、高斯模糊或黑条遮挡并导出保存，安全不上传。",
+            keywords: ["图片打码", "照片马赛克", "图片模糊工具"],
+        },
+        "zh-hant": {
+            title: "圖片馬賽克與模糊打碼工具",
+            description:
+                "框選圖片中的人臉、車牌、條碼或隱私文字，純本地在瀏覽器中新增馬賽克、高斯模糊或黑條遮擋並匯出儲存，安全不上傳。",
+            keywords: ["圖片打碼", "照片馬賽克", "圖片模糊工具"],
+        },
+        ru: {
+            title: "Мозаика и размытие на фото онлайн",
+            description:
+                "Скрывайте лица, номера авто и личные данные с помощью мозаики, размытия или чёрных полос прямо в браузере без отправки файлов.",
+            keywords: ["мозаика на фото", "размытие части фото", "замазать фото онлайн"],
+        },
+    },
+    "/loan-calculator": {
+        ja: {
+            title: "ローン返済・金利シミュレーター",
+            description:
+                "借入金額・金利・返済期間から毎月の返済額・総返済額・利息総額を元利均等・元金均等で即座に計算できる無料ローンシミュレーターです。",
+            keywords: ["ローン計算機", "住宅ローン シミュレーション", "返済額 計算", "元利均等 元金均等"],
+        },
+        en: {
+            title: "Loan & Mortgage Payment Calculator",
+            description:
+                "Calculate monthly loan payments, total repayment, total interest, and yearly balance schedules for equal payment and equal principal loans.",
+            keywords: ["loan calculator", "mortgage calculator", "monthly payment calculator"],
+        },
+        ko: {
+            title: "대출 상환·이자 계산 시뮬레이터",
+            description:
+                "대출 금액, 연 이자율, 상환 기간을 입력해 원리금균등·원금균등 방식의 월 상환액과 총 이자, 연도별 잔액을 즉시 계산합니다.",
+            keywords: ["대출 이자 계산기", "원리금균등 계산", "상환 시뮬레이터"],
+        },
+        "zh-hans": {
+            title: "贷款与房贷还款计算器",
+            description:
+                "输入贷款金额、年利率与还款期限，即时对比等额本息与等额本金下的每月月供、总还款额、总利息及逐年剩余本金明细。",
+            keywords: ["房贷计算器", "贷款计算器", "等额本息等额本金"],
+        },
+        "zh-hant": {
+            title: "貸款與房貸還款試算器",
+            description:
+                "輸入貸款金額、年利率與還款期限，即時比較本息平均攤還與本金平均攤還的每月月付金、總還款額、總利息及逐年剩餘本金明細。",
+            keywords: ["房貸試算", "貸款計算機", "本息平均攤還"],
+        },
+        ru: {
+            title: "Калькулятор кредита и платежей",
+            description:
+                "Рассчитайте ежемесячный платёж, общую переплату и график остатка долга для аннуитетных и дифференцированных кредитов онлайн.",
+            keywords: ["кредитный калькулятор", "калькулятор ипотеки", "расчет платежа"],
+        },
+    },
 };
 export function getLocalizedRouteMeta(
     path: string,

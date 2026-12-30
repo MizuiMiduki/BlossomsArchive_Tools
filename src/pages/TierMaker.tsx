@@ -1,4 +1,4 @@
-import { createSignal, createMemo, onSettled, For, Show } from "solid-js";
+import { createSignal, createMemo, createEffect, onSettled, For, Show } from "solid-js";
 import AdSense from "../components/AdSense";
 import { SnsShareIconBar } from "../components/SimpleToolLayout";
 import { playPageEntrance } from "../utils/animations";
@@ -109,6 +109,9 @@ export default function TierMaker() {
     const [notification, setNotification] = createSignal<string | null>(null);
 
     let notificationTimer: number | null = null;
+    const AUTOSAVE_KEY = "ba_tier_maker_autosave_v1";
+    let hasRestoredOrMounted = false;
+
     const showNotification = (msg: string) => {
         if (notificationTimer !== null) clearTimeout(notificationTimer);
         setNotification(msg);
@@ -116,11 +119,68 @@ export default function TierMaker() {
     };
 
     onSettled(() => {
+        try {
+            const raw = window.localStorage.getItem(AUTOSAVE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw) as {
+                    title?: unknown;
+                    tiers?: Array<{ id?: unknown; label?: unknown; color?: unknown }>;
+                    items?: TierItem[];
+                };
+                if (typeof parsed.title === "string" && parsed.title.trim()) {
+                    setTitle(parsed.title);
+                }
+                if (Array.isArray(parsed.tiers) && parsed.tiers.length > 0) {
+                    setTiers(
+                        parsed.tiers
+                            .filter((t) => typeof t.id === "string" && typeof t.label === "string")
+                            .map((t) =>
+                                createTierModel(
+                                    String(t.id),
+                                    String(t.label),
+                                    typeof t.color === "string" ? t.color : "#374151",
+                                ),
+                            ),
+                    );
+                }
+                if (Array.isArray(parsed.items)) {
+                    setItems(parsed.items);
+                }
+            }
+        } catch {
+            // ignore corrupted storage
+        }
+        hasRestoredOrMounted = true;
+
         if (containerRef) playPageEntrance(containerRef, ".ba-card");
         return () => {
             if (notificationTimer !== null) clearTimeout(notificationTimer);
         };
     });
+
+    createEffect(
+        () => ({
+            title: title(),
+            tiers: tiers().map((t) => ({ id: t.id, label: t.label(), color: t.color() })),
+            items: items(),
+        }),
+        (snapshot) => {
+            if (!hasRestoredOrMounted || typeof window === "undefined") return;
+            try {
+                window.localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(snapshot));
+            } catch {
+                try {
+                    const textOnly = {
+                        ...snapshot,
+                        items: snapshot.items.filter((it) => it.type !== "image"),
+                    };
+                    window.localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(textOnly));
+                } catch {
+                    // ignore storage quota errors
+                }
+            }
+        },
+    );
 
     // 選択中アイテム
     const selectedItem = createMemo(() => {
