@@ -165,28 +165,41 @@ export default function SvgConverter() {
                                 void handleFileSelected(e.dataTransfer?.files?.[0]);
                             }}
                         >
-                            <Show
-                                when={previewSvgUrl()}
-                                fallback={
-                                    <p class="ba-text-xs ba-text-muted" style={{ margin: 0 }}>
-                                        有効なSVGコードを入力またはファイルをドロップしてください
-                                    </p>
-                                }
+                            <div
+                                style={{
+                                    height: "220px",
+                                    display: "flex",
+                                    "align-items": "center",
+                                    "justify-content": "center",
+                                }}
                             >
-                                {(url) => (
-                                    <img
-                                        src={url()}
-                                        alt="SVG変換プレビュー"
-                                        style={{
-                                            "max-height": "220px",
-                                            "max-width": "100%",
-                                            margin: "0 auto",
-                                            background: transparentBg() ? "transparent" : bgColor(),
-                                            "border-radius": "var(--ba-radius-sm)",
-                                        }}
-                                    />
-                                )}
-                            </Show>
+                                <Show
+                                    when={previewSvgUrl()}
+                                    fallback={
+                                        <p class="ba-text-xs ba-text-muted" style={{ margin: 0 }}>
+                                            有効なSVGコードを入力またはファイルをドロップしてください
+                                        </p>
+                                    }
+                                >
+                                    {(url) => (
+                                        <img
+                                            src={url()}
+                                            alt="SVG変換プレビュー"
+                                            width={baseDims().width}
+                                            height={baseDims().height}
+                                            style={{
+                                                "max-height": "220px",
+                                                "max-width": "100%",
+                                                width: "auto",
+                                                height: "auto",
+                                                margin: "0 auto",
+                                                background: transparentBg() ? "transparent" : bgColor(),
+                                                "border-radius": "var(--ba-radius-sm)",
+                                            }}
+                                        />
+                                    )}
+                                </Show>
+                            </div>
                             <div class="ba-text-xs ba-text-muted ba-mono">
                                 出力サイズ: {outputWidth()} × {outputHeight()} px ({scale()}x)
                             </div>
