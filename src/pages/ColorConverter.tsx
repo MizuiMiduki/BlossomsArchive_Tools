@@ -74,6 +74,7 @@ export default function ColorConverter() {
                 <section class="ba-card" aria-label="カラー変換結果とプレビュー">
                     <div class="ba-card-body ba-stack-4">
                         <div
+                            role="img"
                             style={{
                                 height: "90px",
                                 "border-radius": "var(--ba-radius-sm)",

@@ -6,6 +6,7 @@ describe("ColorConverter Page", () => {
     it("初期描画で見出し・HEX/RGB/HSL/CMYK出力が表示されること", () => {
         render(() => <ColorConverter />);
         expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("カラーコード変換");
+        expect(screen.getByRole("img", { name: "選択中の単色プレビュー" })).toBeInTheDocument();
         expect(screen.getByTestId("color-hex")).toHaveTextContent("#4f46e5");
         expect(screen.getByTestId("color-rgb")).toHaveTextContent("rgb(79, 70, 229)");
     });
