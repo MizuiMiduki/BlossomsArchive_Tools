@@ -60,8 +60,32 @@ export default function ImageResize() {
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef);
-        return () => revokeAll(items());
+        const handlePaste = (e: ClipboardEvent) => {
+            const clipItems = e.clipboardData?.items;
+            if (!clipItems) return;
+            const pasted: File[] = [];
+            for (const it of clipItems) {
+                if (it.type.startsWith("image/")) {
+                    const f = it.getAsFile();
+                    if (f) pasted.push(f);
+                }
+            }
+            if (pasted.length > 0) void handleFilesSelected(pasted);
+        };
+        window.addEventListener("paste", handlePaste);
+        return () => {
+            window.removeEventListener("paste", handlePaste);
+            revokeAll(items());
+        };
     });
+
+    const removeItem = (id: string) => {
+        setItems((prev) => {
+            const target = prev.find((it) => it.id === id);
+            if (target) URL.revokeObjectURL(target.previewUrl);
+            return prev.filter((it) => it.id !== id);
+        });
+    };
 
     const handleFilesSelected = async (fileList: FileList | File[] | null | undefined) => {
         if (!fileList || fileList.length === 0) return;
@@ -249,10 +273,29 @@ export default function ImageResize() {
                                                 class="ba-surface-muted ba-flex ba-items-center ba-justify-between ba-gap-2"
                                                 style={{ padding: "0.45rem 0.65rem", "border-radius": "var(--ba-radius-sm)" }}
                                             >
-                                                <span class="ba-text-xs ba-font-semibold">{item.file.name}</span>
-                                                <span class="ba-text-xs ba-text-muted ba-mono">
-                                                    {item.width}×{item.height} → {dims().width}×{dims().height}px
-                                                </span>
+                                                <div class="ba-flex ba-items-center ba-gap-2 ba-min-w-0">
+                                                    <img
+                                                        src={item.previewUrl}
+                                                        alt={item.file.name}
+                                                        width={36}
+                                                        height={36}
+                                                        style={{ width: "36px", height: "36px", "object-fit": "cover", "border-radius": "4px", "flex-shrink": 0 }}
+                                                    />
+                                                    <div class="ba-min-w-0">
+                                                        <div class="ba-text-xs ba-font-semibold">{item.file.name}</div>
+                                                        <div class="ba-text-xs ba-text-muted ba-mono">
+                                                            {item.width}×{item.height} → {dims().width}×{dims().height}px
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    class="ba-btn ba-btn--ghost ba-btn--xs"
+                                                    aria-label={`${item.file.name} を削除`}
+                                                    onClick={() => removeItem(item.id)}
+                                                >
+                                                    削除
+                                                </button>
                                             </div>
                                         );
                                     }}

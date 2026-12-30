@@ -359,6 +359,32 @@ export default function ImageBlur() {
                             </button>
                         </div>
 
+                        <Show when={regions().length > 0}>
+                            <div class="ba-stack-1" role="list" aria-label="追加済みモザイク範囲一覧" style={{ "max-height": "140px", overflow: "auto" }}>
+                                <For each={regions()}>
+                                    {(reg, idx) => (
+                                        <div
+                                            role="listitem"
+                                            class="ba-surface-muted ba-flex ba-items-center ba-justify-between"
+                                            style={{ padding: "0.35rem 0.6rem", "border-radius": "var(--ba-radius-sm)" }}
+                                        >
+                                            <span class="ba-text-xs">
+                                                #{idx() + 1} ({reg.mode === "mosaic" ? "モザイク" : reg.mode === "blur" ? "ぼかし" : "黒塗り"})
+                                            </span>
+                                            <button
+                                                type="button"
+                                                class="ba-btn ba-btn--ghost ba-btn--xs"
+                                                aria-label={`範囲 ${idx() + 1} を削除`}
+                                                onClick={() => setRegions((prev) => prev.filter((r) => r.id !== reg.id))}
+                                            >
+                                                削除
+                                            </button>
+                                        </div>
+                                    )}
+                                </For>
+                            </div>
+                        </Show>
+
                         <details class="ba-details">
                             <summary class="ba-text-xs ba-font-bold">保存形式 ({outputExt().toUpperCase()})</summary>
                             <div class="ba-flex ba-gap-2" style={{ "margin-top": "0.6rem" }}>

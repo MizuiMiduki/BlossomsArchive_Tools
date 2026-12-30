@@ -19,5 +19,6 @@ describe("LoanCalculator Page", () => {
 
         fireEvent.click(screen.getByRole("button", { name: "元金均等" }));
         expect(screen.getByText(/最終回月額:/)).toBeInTheDocument();
+        expect(screen.getByText(/元金 \d+%/)).toBeInTheDocument();
     });
 });

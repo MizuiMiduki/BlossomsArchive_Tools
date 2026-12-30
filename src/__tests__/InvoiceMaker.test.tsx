@@ -18,4 +18,15 @@ describe("InvoiceMaker Page", () => {
         fireEvent.click(screen.getByRole("button", { name: "+ 行を追加" }));
         expect(screen.getByTestId("invoice-grand-total")).toHaveTextContent("¥115,500");
     });
+
+    it("発行者情報がlocalStorageへ自動保存され再マウント時に復元されること", () => {
+        window.localStorage.clear();
+        const first = render(() => <InvoiceMaker />);
+        const issuerInput = first.getByLabelText("発行者名") as HTMLInputElement;
+        fireEvent.input(issuerInput, { target: { value: "テストデザイン株式会社" } });
+        first.unmount();
+
+        const second = render(() => <InvoiceMaker />);
+        expect((second.getByLabelText("発行者名") as HTMLInputElement).value).toBe("テストデザイン株式会社");
+    });
 });

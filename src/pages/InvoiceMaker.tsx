@@ -1,4 +1,4 @@
-import { createMemo, createSignal, For, onSettled } from "solid-js";
+import { createEffect, createMemo, createSignal, For, onSettled } from "solid-js";
 import { SimpleToolLayout, SnsShareIconBar } from "../components/SimpleToolLayout";
 import { usePageI18n } from "../i18n/index";
 import { trackEvent } from "../utils/analytics";
@@ -36,9 +36,47 @@ export default function InvoiceMaker() {
         { id: "2", name: "サーバー・ドメイン初期設定", qty: 1, unitPrice: 15000, taxRate: 10 },
     ]);
 
+    const ISSUER_PREF_KEY = "ba_invoice_issuer_v1";
+    let issuerLoaded = false;
+
     onSettled(() => {
+        try {
+            const raw = window.localStorage.getItem(ISSUER_PREF_KEY);
+            if (raw) {
+                const p = JSON.parse(raw) as {
+                    issuerName?: string;
+                    issuerRegNo?: string;
+                    issuerAddress?: string;
+                    notes?: string;
+                };
+                if (typeof p.issuerName === "string") setIssuerName(p.issuerName);
+                if (typeof p.issuerRegNo === "string") setIssuerRegNo(p.issuerRegNo);
+                if (typeof p.issuerAddress === "string") setIssuerAddress(p.issuerAddress);
+                if (typeof p.notes === "string") setNotes(p.notes);
+            }
+        } catch {
+            // ignore storage errors
+        }
+        issuerLoaded = true;
         if (containerRef) playPageEntrance(containerRef);
     });
+
+    createEffect(
+        () => ({
+            issuerName: issuerName(),
+            issuerRegNo: issuerRegNo(),
+            issuerAddress: issuerAddress(),
+            notes: notes(),
+        }),
+        (snap) => {
+            if (!issuerLoaded || typeof window === "undefined") return;
+            try {
+                window.localStorage.setItem(ISSUER_PREF_KEY, JSON.stringify(snap));
+            } catch {
+                // ignore quota errors
+            }
+        },
+    );
 
     const totals = createMemo(() => calculateInvoiceTotals(items()));
     const shareLinks = createMemo(() =>

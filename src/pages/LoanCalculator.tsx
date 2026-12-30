@@ -100,6 +100,40 @@ export default function LoanCalculator() {
                             </div>
                         </div>
 
+                        <div class="ba-stack-1">
+                            <div class="ba-flex ba-justify-between ba-text-xs ba-text-muted">
+                                <span>
+                                    元金 {Math.round((summary().principalYen / Math.max(1, summary().totalPaymentYen)) * 100)}%
+                                </span>
+                                <span>
+                                    利息 {Math.round((summary().totalInterestYen / Math.max(1, summary().totalPaymentYen)) * 100)}%
+                                </span>
+                            </div>
+                            <div
+                                style={{
+                                    height: "8px",
+                                    "border-radius": "999px",
+                                    overflow: "hidden",
+                                    display: "flex",
+                                    background: "var(--ba-surface-muted)",
+                                }}
+                                aria-hidden="true"
+                            >
+                                <div
+                                    style={{
+                                        width: `${Math.round((summary().principalYen / Math.max(1, summary().totalPaymentYen)) * 100)}%`,
+                                        background: "var(--ba-primary)",
+                                    }}
+                                />
+                                <div
+                                    style={{
+                                        width: `${Math.round((summary().totalInterestYen / Math.max(1, summary().totalPaymentYen)) * 100)}%`,
+                                        background: "#f59e0b",
+                                    }}
+                                />
+                            </div>
+                        </div>
+
                         <button
                             type="button"
                             class="ba-btn ba-btn--outline ba-btn--sm ba-w-full"

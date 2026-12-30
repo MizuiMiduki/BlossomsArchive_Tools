@@ -92,6 +92,20 @@ export default function ExifEditor() {
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef);
+        const handlePaste = (e: ClipboardEvent) => {
+            const clipItems = e.clipboardData?.items;
+            if (!clipItems) return;
+            const pasted: File[] = [];
+            for (const it of clipItems) {
+                if (it.type.startsWith("image/")) {
+                    const f = it.getAsFile();
+                    if (f) pasted.push(f);
+                }
+            }
+            if (pasted.length > 0) void handleFilesSelected(pasted);
+        };
+        window.addEventListener("paste", handlePaste);
+        return () => window.removeEventListener("paste", handlePaste);
     });
 
     const summaryText = createMemo(() => {
