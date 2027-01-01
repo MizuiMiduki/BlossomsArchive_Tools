@@ -59,7 +59,7 @@ export default function WorkHoursCalculator() {
             nextActions={[
                 { label: "時給・月給・年収換算", href: "/wage-converter/" },
                 { label: "時間計算・〇〇分後／時間後", href: "/time-calculator/" },
-                { label: "リアルタイム時計", href: "/clock/" },
+                { label: "タイマー・ストップウォッチ", href: "/timer/" },
             ]}
             title={title()}
             description={description()}

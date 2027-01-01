@@ -83,7 +83,7 @@ export default function TimeCalculator() {
             }}
             toolPath="/time-calculator"
             nextActions={[
-                { label: "リアルタイム時計", href: "/clock/" },
+                { label: "経過時間・勤務時間計算機", href: "/work-hours-calculator/" },
                 { label: "タイマー・ストップウォッチ", href: "/timer/" },
                 { label: "日数・タイムゾーン計算", href: "/date-timezone-calculator/" },
             ]}

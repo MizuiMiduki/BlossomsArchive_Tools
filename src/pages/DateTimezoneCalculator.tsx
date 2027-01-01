@@ -270,7 +270,7 @@ export default function DateTimezoneCalculator() {
             toolPath="/date-timezone-calculator"
             nextActions={[
                 { label: "年号・西暦・年齢早見表", href: "/age-era-table/" },
-                { label: "世界の現在時刻・時計", href: "/clock/" },
+                { label: "時間計算・〇〇分後／時間後", href: "/time-calculator/" },
                 { label: "タイマー・ストップウォッチ", href: "/timer/" },
             ]}
             preview={

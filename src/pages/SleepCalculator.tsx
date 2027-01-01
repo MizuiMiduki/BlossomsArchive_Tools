@@ -76,7 +76,7 @@ export default function SleepCalculator() {
             nextActions={[
                 { label: "時間計算・〇〇分後／時間後", href: "/time-calculator/" },
                 { label: "経過時間・勤務時間計算機", href: "/work-hours-calculator/" },
-                { label: "リアルタイム時計", href: "/clock/" },
+                { label: "タイマー・ストップウォッチ", href: "/timer/" },
             ]}
             title={title()}
             description={description()}

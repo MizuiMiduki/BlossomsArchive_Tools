@@ -73,8 +73,9 @@ ErrorDocument 404 /404.html
     RewriteRule ^((?:en|ko|zh-hans|zh-hant|ru)/)?image_conversion/?$ https://tools.blossomsarchive.com/$1image-compressor/ [R=301,L]
     RewriteRule ^((?:en|ko|zh-hans|zh-hant|ru)/)?clock/?$ https://tools.blossomsarchive.com/$1timer/ [R=301,L]
 
-    # HTTPアクセスを正規HTTPS URLへ恒久リダイレクト (301)
-    RewriteCond %{HTTPS} !=on
+    # HTTPまたはwww付きアクセスを正規HTTPS URLへ恒久リダイレクト (301)
+    RewriteCond %{HTTPS} !=on [OR]
+    RewriteCond %{HTTP_HOST} ^www\. [NC]
     RewriteRule ^ https://tools.blossomsarchive.com%{REQUEST_URI} [R=301,L]
 
     # ARD (Agentic Resource Discovery) マニフェストの確実な配信
@@ -83,6 +84,7 @@ ErrorDocument 404 /404.html
     # 隠しファイル(.env/.git等・.well-known除く)や静的サイトに不要な探索パスは即404を返す（多層防御・ボット対策）
     RewriteRule (?:^|/)\.(?!well-known(?:/|$)) - [R=404,L]
     RewriteRule ^(?:wp-admin|wp-content|wp-includes|wp-login\.php|wp-config|phpinfo) - [R=404,NC,L]
+    RewriteCond %{REQUEST_URI} !^/rss-proxy\.php$ [NC]
     RewriteRule \.(?:php|sql|bak|old|log|ya?ml|ini|env)$ - [R=404,NC,L]
 
     # ルートアクセスはindex.htmlを直接配信

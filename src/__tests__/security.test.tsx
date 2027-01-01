@@ -252,7 +252,9 @@ describe("Security Tests (XSS, Sanitization, Code Injection, CSPRNG & Headers)",
         expect(htaccess).toContain("RewriteRule ^(.+)/$ $1/index.html [L]");
         expect(htaccess).toContain("ErrorDocument 404 /404.html");
         expect(htaccess).toContain("RewriteCond %{HTTPS} !=on");
+        expect(htaccess).toContain("RewriteCond %{HTTP_HOST} ^www\\. [NC]");
         expect(htaccess).toContain("RewriteRule (?:^|/)\\.(?!well-known(?:/|$)) - [R=404,L]");
+        expect(htaccess).toContain("RewriteCond %{REQUEST_URI} !^/rss-proxy\\.php$ [NC]");
         expect(htaccess).toContain("RewriteRule \\.(?:php|sql|bak|old|log|ya?ml|ini|env)$ - [R=404,NC,L]");
     });
 

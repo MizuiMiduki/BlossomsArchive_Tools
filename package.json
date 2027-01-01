@@ -13,7 +13,7 @@
         "submit:indexnow": "npx tsx scripts/submit-indexnow.ts",
         "test": "vitest run"
     },
-    "license": "MIT",
+    "license": "AGPL-3.0-or-later",
     "devDependencies": {
         "@solidjs/testing-library": "1.0.0-rc.2",
         "@solidjs/vite-plugin": "^3.0.1",
