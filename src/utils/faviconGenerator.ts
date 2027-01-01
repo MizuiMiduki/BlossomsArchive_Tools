@@ -1,7 +1,18 @@
 export const FAVICON_SIZES = [16, 32, 48, 64, 180, 192, 512] as const;
 export const ICO_SIZES = [16, 32, 48] as const;
+export const ICO_GENERAL_SIZES = [16, 32, 48, 64, 128, 256] as const;
 
+export type IcoSizePreset = "web" | "general";
 export type FaviconBgMode = "transparent" | "solid";
+
+export function sanitizeIcoBaseName(raw: string): string {
+    const cleaned = raw
+        .trim()
+        .replace(/\.ico$/i, "")
+        .replace(/[\\/:*?"<>|]/g, "_")
+        .replace(/\s+/g, "-");
+    return cleaned || "favicon";
+}
 
 export interface FaviconRenderOptions {
     size: number;

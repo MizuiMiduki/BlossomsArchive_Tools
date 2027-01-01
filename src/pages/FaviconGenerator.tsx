@@ -7,14 +7,18 @@ import { downloadBlobAsFile } from "../utils/snsShare";
 import { trackEvent } from "../utils/analytics";
 import {
     FAVICON_SIZES,
+    ICO_GENERAL_SIZES,
     ICO_SIZES,
     buildFaviconHtmlSnippet,
     buildIcoBlob,
     buildWebManifestJson,
     clampFaviconNumber,
     renderFaviconCanvas,
+    sanitizeIcoBaseName,
     type FaviconBgMode,
+    type IcoSizePreset,
 } from "../utils/faviconGenerator";
+import { buildStoreZip } from "../utils/imageCompressor";
 
 async function canvasToPngBlob(canvas: HTMLCanvasElement): Promise<Blob> {
     return new Promise((resolve, reject) => {
@@ -45,6 +49,8 @@ export default function FaviconGenerator() {
     const [cornerRadiusPercent, setCornerRadiusPercent] = createSignal(18);
     const [paddingPercent, setPaddingPercent] = createSignal(0);
     const [appName, setAppName] = createSignal("My Web App");
+    const [icoPreset, setIcoPreset] = createSignal<IcoSizePreset>("web");
+    const [icoFileName, setIcoFileName] = createSignal("favicon");
     const [isDragging, setIsDragging] = createSignal(false);
     const [isExporting, setIsExporting] = createSignal(false);
     const [statusMessage, setStatusMessage] = createSignal("");
@@ -112,13 +118,68 @@ export default function FaviconGenerator() {
         },
     );
 
+    const activeIcoSizes = createMemo(() =>
+        icoPreset() === "general" ? ICO_GENERAL_SIZES : ICO_SIZES,
+    );
+
+    const buildCurrentIcoBlob = async () => {
+        if (!loadedImg) throw new Error("画像が読み込まれていません。");
+        const entries = [];
+        for (const sz of activeIcoSizes()) {
+            const canvas = document.createElement("canvas");
+            renderFaviconCanvas(
+                canvas,
+                loadedImg,
+                loadedImg.naturalWidth || 256,
+                loadedImg.naturalHeight || 256,
+                {
+                    size: sz,
+                    bgMode: bgMode(),
+                    backgroundColor: backgroundColor(),
+                    cornerRadiusPercent: cornerRadiusPercent(),
+                    paddingPercent: paddingPercent(),
+                },
+            );
+            const blob = await canvasToPngBlob(canvas);
+            const bytes = new Uint8Array(await blob.arrayBuffer());
+            entries.push({ size: sz, pngBytes: bytes });
+        }
+        return buildIcoBlob(entries);
+    };
+
     const handleDownloadIco = async () => {
         if (!loadedImg || isExporting()) return;
         setIsExporting(true);
         setErrorMessage("");
         try {
-            const entries = [];
-            for (const sz of ICO_SIZES) {
+            const icoBlob = await buildCurrentIcoBlob();
+            const outName = `${sanitizeIcoBaseName(icoFileName())}.ico`;
+            downloadBlobAsFile(icoBlob, outName);
+            trackEvent("tool_download", { tool: "/favicon-generator", format: "ico" });
+            setStatusMessage(
+                `${outName}（${activeIcoSizes().join("/")}px マルチサイズ）を保存しました。`,
+            );
+        } catch (err) {
+            setErrorMessage(err instanceof Error ? err.message : "ICO生成に失敗しました。");
+        } finally {
+            setIsExporting(false);
+        }
+    };
+
+    const handleDownloadAllZip = async () => {
+        if (!loadedImg || isExporting()) return;
+        setIsExporting(true);
+        setErrorMessage("");
+        try {
+            const zipEntries: { name: string; data: Uint8Array }[] = [];
+            const icoBlob = await buildCurrentIcoBlob();
+            const icoName = `${sanitizeIcoBaseName(icoFileName())}.ico`;
+            zipEntries.push({
+                name: icoName,
+                data: new Uint8Array(await icoBlob.arrayBuffer()),
+            });
+
+            for (const sz of FAVICON_SIZES) {
                 const canvas = document.createElement("canvas");
                 renderFaviconCanvas(
                     canvas,
@@ -134,15 +195,31 @@ export default function FaviconGenerator() {
                     },
                 );
                 const blob = await canvasToPngBlob(canvas);
-                const bytes = new Uint8Array(await blob.arrayBuffer());
-                entries.push({ size: sz, pngBytes: bytes });
+                const fileName = sz === 180 ? "apple-touch-icon.png" : `icon-${sz}.png`;
+                zipEntries.push({
+                    name: fileName,
+                    data: new Uint8Array(await blob.arrayBuffer()),
+                });
             }
-            const icoBlob = buildIcoBlob(entries);
-            downloadBlobAsFile(icoBlob, "favicon.ico");
-            trackEvent("tool_download", { tool: "/favicon-generator", format: "ico" });
-            setStatusMessage("favicon.ico（16/32/48px マルチサイズ）を保存しました。");
+
+            const encoder = new TextEncoder();
+            zipEntries.push({
+                name: "site.webmanifest",
+                data: encoder.encode(manifestJson()),
+            });
+            zipEntries.push({
+                name: "favicon-head.html",
+                data: encoder.encode(htmlSnippet()),
+            });
+
+            const zipBlob = buildStoreZip(zipEntries);
+            downloadBlobAsFile(zipBlob, "favicon-bundle.zip");
+            trackEvent("tool_download", { tool: "/favicon-generator", format: "zip" });
+            setStatusMessage(
+                `favicon一式（${icoName}・全PNGサイズ・webmanifest・HTMLスニペット）をZIP保存しました。`,
+            );
         } catch (err) {
-            setErrorMessage(err instanceof Error ? err.message : "ICO生成に失敗しました。");
+            setErrorMessage(err instanceof Error ? err.message : "ZIP生成に失敗しました。");
         } finally {
             setIsExporting(false);
         }
@@ -270,15 +347,26 @@ export default function FaviconGenerator() {
                                 <div role="status" class="ba-alert ba-alert--info">{statusMessage()}</div>
                             </Show>
 
-                            <button
-                                type="button"
-                                class="ba-btn ba-btn--primary ba-btn--lg ba-w-full"
-                                disabled={isExporting()}
-                                onClick={() => void handleDownloadIco()}
-                            >
-                                <ToolIcon name="download" class="w-4 h-4" />
-                                favicon.ico をダウンロード
-                            </button>
+                            <div class="ba-stack-2">
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn--primary ba-btn--lg ba-w-full"
+                                    disabled={isExporting()}
+                                    onClick={() => void handleDownloadAllZip()}
+                                >
+                                    <ToolIcon name="download" class="w-4 h-4" />
+                                    必要な全サイズを一括ZIPダウンロード
+                                </button>
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn--outline ba-btn--md ba-w-full"
+                                    disabled={isExporting()}
+                                    onClick={() => void handleDownloadIco()}
+                                >
+                                    <ToolIcon name="download" class="w-4 h-4" />
+                                    {sanitizeIcoBaseName(icoFileName())}.ico のみ保存（{icoPreset() === "general" ? "16〜256px" : "16/32/48px"}）
+                                </button>
+                            </div>
 
                             <div class="ba-stack-1.5">
                                 <div class="ba-text-xs ba-font-bold">個別 PNG / Manifest 保存</div>
@@ -404,11 +492,44 @@ export default function FaviconGenerator() {
                             </div>
                         </div>
 
+                        <div class="ba-stack-1.5">
+                            <div class="ba-text-xs ba-font-bold">ICOサイズ構成</div>
+                            <div class="ba-flex ba-flex-wrap ba-gap-1.5" role="group" aria-label="ICOサイズ構成">
+                                <button
+                                    type="button"
+                                    class={`ba-btn ba-btn--sm ${icoPreset() === "web" ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                    onClick={() => setIcoPreset("web")}
+                                >
+                                    Web標準 (16/32/48px)
+                                </button>
+                                <button
+                                    type="button"
+                                    class={`ba-btn ba-btn--sm ${icoPreset() === "general" ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                    onClick={() => setIcoPreset("general")}
+                                >
+                                    汎用・Windows用 (16〜256px)
+                                </button>
+                            </div>
+                        </div>
+
                         <details class="ba-details">
                             <summary class="ba-details-summary ba-text-xs ba-font-bold ba-cursor-pointer">
-                                詳細設定（余白・アプリ名・HTMLタグ）
+                                詳細設定（ICOファイル名・余白・アプリ名・HTMLタグ）
                             </summary>
                             <div class="ba-pt-3" style={{ display: "flex", "flex-direction": "column", gap: "0.85rem" }}>
+                                <div class="ba-field">
+                                    <label class="ba-label" for="favicon-ico-name">
+                                        <span>出力ICOファイル名（拡張子不要）</span>
+                                    </label>
+                                    <input
+                                        id="favicon-ico-name"
+                                        type="text"
+                                        class="ba-input"
+                                        value={icoFileName()}
+                                        placeholder="favicon"
+                                        onInput={(e) => setIcoFileName(e.currentTarget.value)}
+                                    />
+                                </div>
                                 <label class="ba-flex ba-flex-col ba-gap-1 ba-text-xs">
                                     <span>内側余白 ({paddingPercent()}%)</span>
                                     <input

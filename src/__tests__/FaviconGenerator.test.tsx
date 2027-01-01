@@ -42,4 +42,15 @@ describe("FaviconGenerator Page", () => {
         expect(solidBtn).toHaveClass("ba-btn--primary");
         expect(screen.getByLabelText("ファビコン背景色")).toBeInTheDocument();
     });
+
+    it("汎用256px ICO切替と任意ファイル名設定が動作すること", () => {
+        render(() => <FaviconGenerator />);
+        const generalBtn = screen.getByRole("button", { name: "汎用・Windows用 (16〜256px)" });
+        fireEvent.click(generalBtn);
+        expect(generalBtn).toHaveClass("ba-btn--primary");
+
+        const nameInput = screen.getByLabelText("出力ICOファイル名（拡張子不要）") as HTMLInputElement;
+        fireEvent.input(nameInput, { target: { value: "my-app" } });
+        expect(nameInput.value).toBe("my-app");
+    });
 });
