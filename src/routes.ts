@@ -948,6 +948,38 @@ export const routes: Route[] = [
         keywords: ["ダウンロード時間 計算", "転送時間 計算", "Mbps 計算", "回線速度 時間"],
     },
     {
+        path: "/revolving-calculator",
+        title: "リボ払い・分割払い 利息シミュレーター",
+        description:
+            "リボ払いの利用残高・実質年率・毎月の支払額から、完済まで何ヶ月かかるか、総支払額と支払利息がいくらになるかを即座に試算できる無料シミュレーターです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["リボ払い シミュレーション", "リボ払い 利息 計算", "リボ いつ終わる"],
+    },
+    {
+        path: "/dividend-calculator",
+        title: "配当金・目標利回り 必要資金シミュレーター",
+        description:
+            "「毎月〇万円の配当金を得るために必要な投資元本」や「保有資産からの年間・月間配当額」を想定利回りと税率設定から即座に計算できる無料シミュレーターです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["配当金 シミュレーション", "高配当株 必要資金", "配当利回り 計算"],
+    },
+    {
+        path: "/electricity-calculator",
+        title: "電気代・消費電力コスト計算機",
+        description:
+            "家電の消費電力（W）と1日の使用時間・電気料金単価（円/kWh）から、1時間・1日・1ヶ月・1年間の電気代を即座に計算できる無料電気代シミュレーターです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["電気代 計算", "ワット数 電気代", "消費電力 計算", "家電 電気代"],
+    },
+    {
+        path: "/split-bill-calculator",
+        title: "割り勘・傾斜配分 精算計算機",
+        description:
+            "飲み会や旅行の合計金額を均等割り・傾斜配分（多め/普通/少なめ）で即座に計算できる無料割り勘ツールです。100円・500円単位の切り上げや精算メッセージコピーにも対応。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["割り勘 計算", "傾斜 割り勘", "飲み会 精算", "幹事 割り勘"],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

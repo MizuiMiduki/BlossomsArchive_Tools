@@ -203,9 +203,11 @@ export default function Layout(props: LayoutProps) {
         const sidebarNavTimer = !shouldRenderSidebarNav()
             ? window.setTimeout(() => setShouldRenderSidebarNav(true), 4000)
             : undefined;
+        const tagFallbackTimer = window.setTimeout(triggerLoad, 5000);
 
         return () => {
             if (sidebarNavTimer !== undefined) window.clearTimeout(sidebarNavTimer);
+            window.clearTimeout(tagFallbackTimer);
             if (hoverTween !== undefined) window.clearTimeout(hoverTween);
             window.removeEventListener("pointerdown", triggerLoad);
             window.removeEventListener("pointermove", triggerLoad);

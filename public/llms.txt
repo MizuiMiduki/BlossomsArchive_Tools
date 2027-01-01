@@ -104,6 +104,10 @@
 - [パーセント・割合計算機](https://tools.blossomsarchive.com/percentage-calculator/): 「AはBの何%？」「AのB%は？」「増減率・割引・割増」「変化率」の4種類の割合・パーセント計算をワンタップで切り替えられる無料計算ツールです。
 - [睡眠時間・起床時刻シミュレーター](https://tools.blossomsarchive.com/sleep-calculator/): 90分の睡眠サイクルと入眠時間をもとに、すっきり起きられる就寝時刻・起床時刻を逆算・シミュレーションできる無料睡眠計算ツールです。
 - [ダウンロード時間・転送時間計算機](https://tools.blossomsarchive.com/download-time-calculator/): ファイルサイズ（GB/MB）と回線速度（Mbps/Gbps/MB/s）からダウンロード・ファイル転送の所要時間を即座に計算できる無料ツールです。
+- [リボ払い・分割払い 利息シミュレーター](https://tools.blossomsarchive.com/revolving-calculator/): リボ払いの利用残高・実質年率・毎月の支払額から、完済まで何ヶ月かかるか、総支払額と支払利息がいくらになるかを即座に試算できる無料シミュレーターです。
+- [配当金・目標利回り 必要資金シミュレーター](https://tools.blossomsarchive.com/dividend-calculator/): 「毎月〇万円の配当金を得るために必要な投資元本」や「保有資産からの年間・月間配当額」を想定利回りと税率設定から即座に計算できる無料シミュレーターです。
+- [電気代・消費電力コスト計算機](https://tools.blossomsarchive.com/electricity-calculator/): 家電の消費電力（W）と1日の使用時間・電気料金単価（円/kWh）から、1時間・1日・1ヶ月・1年間の電気代を即座に計算できる無料電気代シミュレーターです。
+- [割り勘・傾斜配分 精算計算機](https://tools.blossomsarchive.com/split-bill-calculator/): 飲み会や旅行の合計金額を均等割り・傾斜配分（多め/普通/少なめ）で即座に計算できる無料割り勘ツールです。100円・500円単位の切り上げや精算メッセージコピーにも対応。
 
 ## 開発・運営情報
 - 運営元: BlossomsArchive (https://blossomsarchive.com)

@@ -97,6 +97,10 @@ import WorkHoursCalculator from "../pages/WorkHoursCalculator";
 import PercentageCalculator from "../pages/PercentageCalculator";
 import SleepCalculator from "../pages/SleepCalculator";
 import DownloadTimeCalculator from "../pages/DownloadTimeCalculator";
+import RevolvingCalculator from "../pages/RevolvingCalculator";
+import DividendCalculator from "../pages/DividendCalculator";
+import ElectricityCalculator from "../pages/ElectricityCalculator";
+import SplitBillCalculator from "../pages/SplitBillCalculator";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -530,6 +534,26 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/download-time-calculator",
         name: "DownloadTimeCalculator",
         component: DownloadTimeCalculator,
+    },
+    {
+        path: "/revolving-calculator",
+        name: "RevolvingCalculator",
+        component: RevolvingCalculator,
+    },
+    {
+        path: "/dividend-calculator",
+        name: "DividendCalculator",
+        component: DividendCalculator,
+    },
+    {
+        path: "/electricity-calculator",
+        name: "ElectricityCalculator",
+        component: ElectricityCalculator,
+    },
+    {
+        path: "/split-bill-calculator",
+        name: "SplitBillCalculator",
+        component: SplitBillCalculator,
     },
     { path: "/privacy", name: "PrivacyPolicy", component: PrivacyPolicy },
     { path: "/credits", name: "Credits", component: Credits },

@@ -1948,6 +1948,54 @@
       "version": "1.0.0",
       "updatedAt": "2027-01-01T00:00:00Z",
       "representativeQueries": ["50GBのファイルを100Mbpsの回線でダウンロードするのに何分かかるか知りたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:revolving-calculator",
+      "displayName": "リボ払い・分割払い 利息シミュレーター | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/revolving-calculator/",
+      "description": "リボ払いの利用残高・実質年率・毎月の支払額から、完済まで何ヶ月かかるか、総支払額と支払利息がいくらになるかを即座に試算できる無料シミュレーターです。",
+      "capabilities": ["SimulateRevolvingPayoff"],
+      "tags": ["リボ払い シミュレーション", "利息 計算", "完済期間"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["30万円のリボ払いを月1万円返済すると完済まで何ヶ月で利息はいくらか知りたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:dividend-calculator",
+      "displayName": "配当金・目標利回り 必要資金シミュレーター | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/dividend-calculator/",
+      "description": "「毎月〇万円の配当金を得るために必要な投資元本」や「保有資産からの年間・月間配当額」を想定利回りと税率設定から即座に計算できる無料シミュレーターです。",
+      "capabilities": ["CalculateDividendPlan"],
+      "tags": ["配当金 シミュレーション", "必要資金", "配当利回り"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["毎月5万円の配当金を利回り4%で得るために必要な投資元本を知りたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:electricity-calculator",
+      "displayName": "電気代・消費電力コスト計算機 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/electricity-calculator/",
+      "description": "家電の消費電力（W）と1日の使用時間・電気料金単価（円/kWh）から、1時間・1日・1ヶ月・1年間の電気代を即座に計算できる無料電気代シミュレーターです。",
+      "capabilities": ["CalculateElectricityCost"],
+      "tags": ["電気代 計算", "消費電力", "ワット数 電気代"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["500Wのエアコンを1日8時間使ったときの1ヶ月の電気代を知りたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:split-bill-calculator",
+      "displayName": "割り勘・傾斜配分 精算計算機 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/split-bill-calculator/",
+      "description": "飲み会や旅行の合計金額を均等割り・傾斜配分（多め/普通/少なめ）で即座に計算できる無料割り勘ツールです。100円・500円単位の切り上げや精算メッセージコピーにも対応。",
+      "capabilities": ["CalculateSplitBill"],
+      "tags": ["割り勘 計算", "傾斜配分", "精算計算"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["24000円の飲み会を多め1人・普通3人・少なめ1人で100円単位で割り勘したい"]
     }
   ]
 }

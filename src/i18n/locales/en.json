@@ -973,5 +973,41 @@
       "transfer time",
       "bandwidth calculator"
     ]
+  },
+  "/revolving-calculator": {
+    "title": "Revolving & Installment Simulator",
+    "description": "Calculate payoff months, total payment, and total interest for revolving credit balances from APR and monthly payments.",
+    "keywords": [
+      "revolving credit calculator",
+      "interest simulator",
+      "payoff calculator"
+    ]
+  },
+  "/dividend-calculator": {
+    "title": "Dividend & Yield Capital Calculator",
+    "description": "Calculate the investment capital needed for your target monthly dividend or estimate annual and monthly dividends from portfolio yield.",
+    "keywords": [
+      "dividend calculator",
+      "yield capital calculator",
+      "passive income"
+    ]
+  },
+  "/electricity-calculator": {
+    "title": "Electricity Cost & Watt Calculator",
+    "description": "Estimate hourly, daily, monthly, and yearly electricity costs from appliance wattage (W), daily usage hours, and rate per kWh.",
+    "keywords": [
+      "electricity cost calculator",
+      "watt cost",
+      "power consumption"
+    ]
+  },
+  "/split-bill-calculator": {
+    "title": "Split Bill & Weighted Share Tool",
+    "description": "Split group bills evenly or with weighted tiers (higher, standard, lower) and custom rounding units, with instant summary copy.",
+    "keywords": [
+      "split bill calculator",
+      "weighted bill split",
+      "group expense"
+    ]
   }
 }

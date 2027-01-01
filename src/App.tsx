@@ -106,6 +106,10 @@ const WorkHoursCalculator = lazy(() => import("./pages/WorkHoursCalculator"));
 const PercentageCalculator = lazy(() => import("./pages/PercentageCalculator"));
 const SleepCalculator = lazy(() => import("./pages/SleepCalculator"));
 const DownloadTimeCalculator = lazy(() => import("./pages/DownloadTimeCalculator"));
+const RevolvingCalculator = lazy(() => import("./pages/RevolvingCalculator"));
+const DividendCalculator = lazy(() => import("./pages/DividendCalculator"));
+const ElectricityCalculator = lazy(() => import("./pages/ElectricityCalculator"));
+const SplitBillCalculator = lazy(() => import("./pages/SplitBillCalculator"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -207,6 +211,10 @@ const baseRoutes = [
     { path: "/percentage-calculator", component: PercentageCalculator },
     { path: "/sleep-calculator", component: SleepCalculator },
     { path: "/download-time-calculator", component: DownloadTimeCalculator },
+    { path: "/revolving-calculator", component: RevolvingCalculator },
+    { path: "/dividend-calculator", component: DividendCalculator },
+    { path: "/electricity-calculator", component: ElectricityCalculator },
+    { path: "/split-bill-calculator", component: SplitBillCalculator },
 ];
 
 const allRoutes = [...baseRoutes];

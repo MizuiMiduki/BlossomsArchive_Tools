@@ -93,4 +93,8 @@ export const ROUTE_CHUNK_PREFIX: Record<string, string> = {
     "/percentage-calculator": "PercentageCalculator",
     "/sleep-calculator": "SleepCalculator",
     "/download-time-calculator": "DownloadTimeCalculator",
+    "/revolving-calculator": "RevolvingCalculator",
+    "/dividend-calculator": "DividendCalculator",
+    "/electricity-calculator": "ElectricityCalculator",
+    "/split-bill-calculator": "SplitBillCalculator",
 };

@@ -3780,6 +3780,158 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["калькулятор времени загрузки", "время скачивания", "скорость интернета"],
         },
     },
+    "/revolving-calculator": {
+        ja: {
+            title: "リボ払い・分割払い 利息シミュレーター",
+            description:
+                "リボ払いの利用残高・実質年率・毎月の支払額から、完済まで何ヶ月かかるか、総支払額と支払利息がいくらになるかを即座に試算できる無料シミュレーターです。",
+            keywords: ["リボ払い シミュレーション", "リボ払い 利息 計算", "リボ いつ終わる"],
+        },
+        en: {
+            title: "Revolving & Installment Simulator",
+            description:
+                "Calculate payoff months, total payment, and total interest for revolving credit balances from APR and monthly payments.",
+            keywords: ["revolving credit calculator", "interest simulator", "payoff calculator"],
+        },
+        ko: {
+            title: "리볼빙·할부 이자 시뮬레이터",
+            description:
+                "리볼빙 이용 잔액, 연이율, 월 납입금을 입력해 완납까지 걸리는 개월 수와 총 이자를 즉시 계산하는 무료 시뮬레이터입니다.",
+            keywords: ["리볼빙 계산기", "할부 이자 계산", "상환 시뮬레이터"],
+        },
+        "zh-hans": {
+            title: "循环信用与分期利息计算器",
+            description:
+                "根据循环信用余额、年利率和每月还款额，即时估算还清所需月数、总还款额以及总利息支出的免费在线模拟计算工具。",
+            keywords: ["循环利息计算器", "分期还款计算", "利息模拟器"],
+        },
+        "zh-hant": {
+            title: "循環信用與分期利息計算器",
+            description:
+                "根據循環信用餘額、年利率與每月還款額，即時估算還清所需月數、總還款額以及總利息支出的免費線上模擬計算工具。",
+            keywords: ["循環利息計算器", "分期還款計算", "利息模擬器"],
+        },
+        ru: {
+            title: "Калькулятор рассрочки и револьвинга",
+            description:
+                "Рассчитайте срок полного погашения, общую сумму выплат и переплату по процентам при револьверном кредите.",
+            keywords: ["калькулятор процентов", "расчет погашения", "кредитный симулятор"],
+        },
+    },
+    "/dividend-calculator": {
+        ja: {
+            title: "配当金・目標利回り 必要資金シミュレーター",
+            description:
+                "「毎月〇万円の配当金を得るために必要な投資元本」や「保有資産からの年間・月間配当額」を想定利回りと税率設定から即座に計算できる無料シミュレーターです。",
+            keywords: ["配当金 シミュレーション", "高配当株 必要資金", "配当利回り 計算"],
+        },
+        en: {
+            title: "Dividend & Yield Capital Calculator",
+            description:
+                "Calculate the investment capital needed for your target monthly dividend or estimate annual and monthly dividends from portfolio yield.",
+            keywords: ["dividend calculator", "yield capital calculator", "passive income"],
+        },
+        ko: {
+            title: "배당금·목표 수익률 자금 계산기",
+            description:
+                "목표 월 배당금을 받기 위해 필요한 투자 원금과 보유 자산 기준 연간·월간 배당 수익을 세율 설정과 함께 즉시 계산하는 무료 도구입니다.",
+            keywords: ["배당금 계산기", "배당 수익률", "목표 배당 원금"],
+        },
+        "zh-hans": {
+            title: "股息与目标收益率资金计算器",
+            description:
+                "根据目标每月股息收入和预期股息率反推所需投资本金，或根据当前本金即时计算年度及月度股息收入的免费工具。",
+            keywords: ["股息计算器", "股息率计算", "被动收入计算"],
+        },
+        "zh-hant": {
+            title: "股息與目標殖利率資金計算器",
+            description:
+                "根據目標每月股息收入與預期殖利率反推所需投資本金，或根據目前本金即時計算年度及月度股息收入的免費工具。",
+            keywords: ["股息計算器", "殖利率計算", "被動收入計算"],
+        },
+        ru: {
+            title: "Калькулятор дивидендов и капитала",
+            description:
+                "Рассчитайте необходимый капитал для желаемого ежемесячного дивидендного дохода или оцените выплаты по доходности.",
+            keywords: ["калькулятор дивидендов", "дивидендная доходность", "пассивный доход"],
+        },
+    },
+    "/electricity-calculator": {
+        ja: {
+            title: "電気代・消費電力コスト計算機",
+            description:
+                "家電の消費電力（W）と1日の使用時間・電気料金単価（円/kWh）から、1時間・1日・1ヶ月・1年間の電気代を即座に計算できる無料電気代シミュレーターです。",
+            keywords: ["電気代 計算", "ワット数 電気代", "消費電力 計算", "家電 電気代"],
+        },
+        en: {
+            title: "Electricity Cost & Watt Calculator",
+            description:
+                "Estimate hourly, daily, monthly, and yearly electricity costs from appliance wattage (W), daily usage hours, and rate per kWh.",
+            keywords: ["electricity cost calculator", "watt cost", "power consumption"],
+        },
+        ko: {
+            title: "전기요금·소비전력 비용 계산기",
+            description:
+                "가전제품의 소비전력(W), 하루 사용 시간, 전력량 단가를 입력해 시간당·일별·월별·연간 전기요금을 즉시 계산하는 무료 도구입니다.",
+            keywords: ["전기요금 계산기", "소비전력 계산", "와트 전기세"],
+        },
+        "zh-hans": {
+            title: "电费与功耗成本计算器",
+            description:
+                "根据电器功率（W）、每日使用时长和电价单价，即时估算每小时、每天、每月及每年的电费开支与耗电量的免费在线工具。",
+            keywords: ["电费计算器", "功耗计算", "电器电费"],
+        },
+        "zh-hant": {
+            title: "電費與功耗成本計算器",
+            description:
+                "根據電器功率（W）、每日使用時長與電價單價，即時估算每小時、每天、每月及每年的電費開支與耗電量的免費線上工具。",
+            keywords: ["電費計算器", "功耗計算", "電器電費"],
+        },
+        ru: {
+            title: "Калькулятор стоимости электричества",
+            description:
+                "Рассчитайте почасовую, дневную, месячную и годовую стоимость электроэнергии по мощности прибора (Вт) и тарифу за кВт·ч.",
+            keywords: ["калькулятор электроэнергии", "расчет стоимости света", "потребление ватт"],
+        },
+    },
+    "/split-bill-calculator": {
+        ja: {
+            title: "割り勘・傾斜配分 精算計算機",
+            description:
+                "飲み会や旅行の合計金額を均等割り・傾斜配分（多め/普通/少なめ）で即座に計算できる無料割り勘ツールです。100円・500円単位の切り上げや精算メッセージコピーにも対応。",
+            keywords: ["割り勘 計算", "傾斜 割り勘", "飲み会 精算", "幹事 割り勘"],
+        },
+        en: {
+            title: "Split Bill & Weighted Share Tool",
+            description:
+                "Split group bills evenly or with weighted tiers (higher, standard, lower) and custom rounding units, with instant summary copy.",
+            keywords: ["split bill calculator", "weighted bill split", "group expense"],
+        },
+        ko: {
+            title: "더치페이·차등 정산 계산기",
+            description:
+                "모임이나 여행 총액을 균등 분할 또는 차등 배분(많이/보통/적게)으로 즉시 계산하고 단수 올림과 정산 메모 복사까지 지원하는 무료 도구입니다.",
+            keywords: ["더치페이 계산기", "차등 정산", "회식 정산"],
+        },
+        "zh-hans": {
+            title: "AA制与阶梯分摊聚餐计算器",
+            description:
+                "支持聚餐或旅行总金额的均摊与阶梯分摊（多付/标准/少付），可按指定金额单位向上取整并一键复制结算明细的免费计算器。",
+            keywords: ["AA制计算器", "聚餐分摊", "阶梯分账"],
+        },
+        "zh-hant": {
+            title: "AA制與階梯分攤聚餐計算器",
+            description:
+                "支援聚餐或旅行總金額的均攤與階梯分攤（多付/標準/少付），可按指定金額單位無條件進位並一鍵複製結算明細的免費計算器。",
+            keywords: ["AA制計算器", "聚餐分攤", "階梯分帳"],
+        },
+        ru: {
+            title: "Калькулятор разделения счёта",
+            description:
+                "Разделите общий счёт поровну или с весовыми долями (больше/обычно/меньше) и удобным округлением для быстрого расчёта.",
+            keywords: ["разделить счет", "калькулятор чаевых и счета", "общий счет"],
+        },
+    },
 };
 export function getLocalizedRouteMeta(
     path: string,
