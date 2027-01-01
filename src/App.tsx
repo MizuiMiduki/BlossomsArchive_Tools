@@ -101,6 +101,7 @@ const ColorConverter = lazy(() => import("./pages/ColorConverter"));
 const SqlFormatter = lazy(() => import("./pages/SqlFormatter"));
 const BmiCalculator = lazy(() => import("./pages/BmiCalculator"));
 const TextListTools = lazy(() => import("./pages/TextListTools"));
+const TimeCalculator = lazy(() => import("./pages/TimeCalculator"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -197,6 +198,7 @@ const baseRoutes = [
     { path: "/sql-formatter", component: SqlFormatter },
     { path: "/bmi-calculator", component: BmiCalculator },
     { path: "/text-list-tools", component: TextListTools },
+    { path: "/time-calculator", component: TimeCalculator },
 ];
 
 const allRoutes = [...baseRoutes];

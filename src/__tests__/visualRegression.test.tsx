@@ -92,6 +92,7 @@ import ColorConverter from "../pages/ColorConverter";
 import SqlFormatter from "../pages/SqlFormatter";
 import BmiCalculator from "../pages/BmiCalculator";
 import TextListTools from "../pages/TextListTools";
+import TimeCalculator from "../pages/TimeCalculator";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -500,6 +501,11 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/text-list-tools",
         name: "TextListTools",
         component: TextListTools,
+    },
+    {
+        path: "/time-calculator",
+        name: "TimeCalculator",
+        component: TimeCalculator,
     },
     { path: "/privacy", name: "PrivacyPolicy", component: PrivacyPolicy },
     { path: "/credits", name: "Credits", component: Credits },

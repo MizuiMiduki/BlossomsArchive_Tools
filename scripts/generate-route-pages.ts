@@ -251,6 +251,7 @@ const ROUTE_CHUNK_PREFIX: Record<string, string> = {
     "/sql-formatter": "SqlFormatter",
     "/bmi-calculator": "BmiCalculator",
     "/text-list-tools": "TextListTools",
+    "/time-calculator": "TimeCalculator",
 };
 
 function findRouteChunk(routePath: string): string | undefined {

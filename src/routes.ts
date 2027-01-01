@@ -908,6 +908,14 @@ export const routes: Route[] = [
         keywords: ["重複行 削除", "テキスト ソート", "改行 整理", "一括置換 ツール"],
     },
     {
+        path: "/time-calculator",
+        title: "時間計算・〇〇分後／時間後",
+        description:
+            "現在時刻や指定した時刻から〇〇分後・〇〇時間後（または前）が何時何分か、翌日・前日の日付またぎも含めて即座に計算できる無料時間計算ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["何分後 計算", "何時間後 何時", "時間計算 ツール", "時刻 足し算 引き算"],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

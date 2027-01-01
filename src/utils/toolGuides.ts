@@ -807,6 +807,15 @@ export const TOOL_GUIDES: Record<string, ToolGuideSection> = {
             "CSVの1列整理やタグ・キーワード一覧のクリーンアップに便利です。",
         ],
     },
+    "/time-calculator": {
+        steps: [
+            "「現在時刻（自動更新）」または「時刻を指定する」を選びます。",
+            "ワンタッププリセット（+15分/+30分/+1時間等）や時間・分の入力欄で加算・減算すると結果時刻と日付ズレが表示されます。",
+        ],
+        tips: [
+            "料理の待ち時間、休憩明けの時刻、深夜作業の終了時刻確認などに便利です。",
+        ],
+    },
 };
 
 export function getToolGuide(pathname: string): ToolGuideSection | null {

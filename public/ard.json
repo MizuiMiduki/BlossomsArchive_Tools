@@ -1888,6 +1888,18 @@
       "version": "1.0.0",
       "updatedAt": "2026-12-30T00:00:00Z",
       "representativeQueries": ["複数行テキストの重複行と空行を削除して五十音順に並び替えたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:time-calculator",
+      "displayName": "時間計算・〇〇分後／時間後 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/time-calculator/",
+      "description": "現在時刻や指定した時刻から〇〇分後・〇〇時間後（または前）が何時何分か、翌日・前日の日付またぎも含めて即座に計算できる無料時間計算ツールです。",
+      "capabilities": ["CalculateTimeOffset"],
+      "tags": ["何分後 計算", "何時間後 何時", "時間計算"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-01T00:00:00Z",
+      "representativeQueries": ["現在時刻の45分後や2時間半後が何時何分かすぐ知りたい"]
     }
   ]
 }

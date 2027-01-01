@@ -64,6 +64,7 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/loan-calculator": { category: "utility", icon: "calculator" },
     "/bmi-calculator": { category: "utility", icon: "calculator" },
     "/text-list-tools": { category: "utility", icon: "file-text" },
+    "/time-calculator": { category: "utility", icon: "clock" },
     "/pdf-compressor": { category: "document", icon: "file-text" },
     "/compound-calculator": { category: "utility", icon: "calculator" },
     "/resume-builder": { category: "document", icon: "file-text" },

@@ -3590,6 +3590,44 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["удалить дубликаты строк", "сортировка строк онлайн", "очистка списка"],
         },
     },
+    "/time-calculator": {
+        ja: {
+            title: "時間計算・〇〇分後／時間後",
+            description:
+                "現在時刻や指定した時刻から〇〇分後・〇〇時間後（または前）が何時何分か、翌日・前日の日付またぎも含めて即座に計算できる無料時間計算ツールです。",
+            keywords: ["何分後 計算", "何時間後 何時", "時間計算 ツール", "時刻 足し算 引き算"],
+        },
+        en: {
+            title: "Time Adder & Minutes Later Calc",
+            description:
+                "Find out what time it will be X minutes or hours from now or any custom time, including next-day or previous-day rollover calculation.",
+            keywords: ["what time will it be", "minutes from now", "hours from now calculator"],
+        },
+        ko: {
+            title: "시간 계산기·몇 분 후/몇 시간 후",
+            description:
+                "현재 시각 또는 지정한 시각에서 몇 분 후·몇 시간 후(또는 전)가 몇 시 몇 분인지 다음 날·전날 날짜 변경까지 포함해 즉시 계산합니다.",
+            keywords: ["시간 계산기", "몇 분 후 시간", "몇 시간 후 계산"],
+        },
+        "zh-hans": {
+            title: "时间加减计算器 (几分钟/几小时后)",
+            description:
+                "根据当前时间或指定时间，快速计算几分钟后、几小时后（或之前）的具体时刻，并自动显示跨天（次日/前日）与星期信息。",
+            keywords: ["时间计算器", "几分钟后是几点", "几小时后时间"],
+        },
+        "zh-hant": {
+            title: "時間加減計算機 (幾分鐘/幾小時後)",
+            description:
+                "根據目前時間或指定時間，快速計算幾分鐘後、幾小時後（或之前）的具體時刻，並自動顯示跨日（隔天/前一天）與星期資訊。",
+            keywords: ["時間計算機", "幾分鐘後是幾點", "幾小時後時間"],
+        },
+        ru: {
+            title: "Калькулятор времени (через N мин)",
+            description:
+                "Узнайте, сколько времени будет через заданное количество минут или часов от текущего или указанного времени с учётом перехода суток.",
+            keywords: ["калькулятор времени", "сколько времени через", "прибавить минуты к времени"],
+        },
+    },
 };
 export function getLocalizedRouteMeta(
     path: string,

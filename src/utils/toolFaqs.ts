@@ -1144,6 +1144,18 @@ export const TOOL_FAQS: Record<string, ReadonlyArray<ToolFaqItem>> = {
                 "はい。ブラウザ完結で外部送信を行わないため安全にご利用いただけます。",
         },
     ],
+    "/time-calculator": [
+        {
+            question: "現在時刻から〇〇分後・〇〇時間後をリアルタイムで確認できますか？",
+            answer:
+                "はい。「現在時刻（自動更新）」モードでは現在時刻と〇〇分後・〇〇時間後の時刻が毎秒自動更新され、ワンタッププリセット（+15分/+30分/+1時間等）ですぐ確認できます。",
+        },
+        {
+            question: "日付をまたぐ場合（23:30の1時間後など）も正しく計算されますか？",
+            answer:
+                "はい。翌日（+1日）や前日（-1日）などの日付ズレと曜日もあわせて自動表示します。",
+        },
+    ],
 };
 
 export function getToolFaqs(path: string): ReadonlyArray<ToolFaqItem> {
