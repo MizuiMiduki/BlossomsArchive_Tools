@@ -916,6 +916,38 @@ export const routes: Route[] = [
         keywords: ["何分後 計算", "何時間後 何時", "時間計算 ツール", "時刻 足し算 引き算"],
     },
     {
+        path: "/work-hours-calculator",
+        title: "経過時間・勤務時間計算機",
+        description:
+            "開始時刻と終了時刻・休憩時間から実働時間（〇〇時間〇〇分・小数時間）を即座に計算できる無料ツールです。日またぎの夜勤シフトにも対応しています。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["勤務時間 計算", "経過時間 計算", "実働時間 計算", "シフト 時間計算"],
+    },
+    {
+        path: "/percentage-calculator",
+        title: "パーセント・割合計算機",
+        description:
+            "「AはBの何%？」「AのB%は？」「増減率・割引・割増」「変化率」の4種類の割合・パーセント計算をワンタップで切り替えられる無料計算ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["パーセント 計算", "割合 計算", "増減率 計算", "割引 計算"],
+    },
+    {
+        path: "/sleep-calculator",
+        title: "睡眠時間・起床時刻シミュレーター",
+        description:
+            "90分の睡眠サイクルと入眠時間をもとに、すっきり起きられる就寝時刻・起床時刻を逆算・シミュレーションできる無料睡眠計算ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["睡眠時間 計算", "睡眠サイクル 計算", "寝る時間 起きる時間", "起床時刻"],
+    },
+    {
+        path: "/download-time-calculator",
+        title: "ダウンロード時間・転送時間計算機",
+        description:
+            "ファイルサイズ（GB/MB）と回線速度（Mbps/Gbps/MB/s）からダウンロード・ファイル転送の所要時間を即座に計算できる無料ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["ダウンロード時間 計算", "転送時間 計算", "Mbps 計算", "回線速度 時間"],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

@@ -102,6 +102,10 @@ const SqlFormatter = lazy(() => import("./pages/SqlFormatter"));
 const BmiCalculator = lazy(() => import("./pages/BmiCalculator"));
 const TextListTools = lazy(() => import("./pages/TextListTools"));
 const TimeCalculator = lazy(() => import("./pages/TimeCalculator"));
+const WorkHoursCalculator = lazy(() => import("./pages/WorkHoursCalculator"));
+const PercentageCalculator = lazy(() => import("./pages/PercentageCalculator"));
+const SleepCalculator = lazy(() => import("./pages/SleepCalculator"));
+const DownloadTimeCalculator = lazy(() => import("./pages/DownloadTimeCalculator"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -199,6 +203,10 @@ const baseRoutes = [
     { path: "/bmi-calculator", component: BmiCalculator },
     { path: "/text-list-tools", component: TextListTools },
     { path: "/time-calculator", component: TimeCalculator },
+    { path: "/work-hours-calculator", component: WorkHoursCalculator },
+    { path: "/percentage-calculator", component: PercentageCalculator },
+    { path: "/sleep-calculator", component: SleepCalculator },
+    { path: "/download-time-calculator", component: DownloadTimeCalculator },
 ];
 
 const allRoutes = [...baseRoutes];

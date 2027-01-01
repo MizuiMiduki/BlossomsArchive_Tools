@@ -89,4 +89,8 @@ export const ROUTE_CHUNK_PREFIX: Record<string, string> = {
     "/bmi-calculator": "BmiCalculator",
     "/text-list-tools": "TextListTools",
     "/time-calculator": "TimeCalculator",
+    "/work-hours-calculator": "WorkHoursCalculator",
+    "/percentage-calculator": "PercentageCalculator",
+    "/sleep-calculator": "SleepCalculator",
+    "/download-time-calculator": "DownloadTimeCalculator",
 };

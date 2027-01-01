@@ -93,6 +93,10 @@ import SqlFormatter from "../pages/SqlFormatter";
 import BmiCalculator from "../pages/BmiCalculator";
 import TextListTools from "../pages/TextListTools";
 import TimeCalculator from "../pages/TimeCalculator";
+import WorkHoursCalculator from "../pages/WorkHoursCalculator";
+import PercentageCalculator from "../pages/PercentageCalculator";
+import SleepCalculator from "../pages/SleepCalculator";
+import DownloadTimeCalculator from "../pages/DownloadTimeCalculator";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -506,6 +510,26 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/time-calculator",
         name: "TimeCalculator",
         component: TimeCalculator,
+    },
+    {
+        path: "/work-hours-calculator",
+        name: "WorkHoursCalculator",
+        component: WorkHoursCalculator,
+    },
+    {
+        path: "/percentage-calculator",
+        name: "PercentageCalculator",
+        component: PercentageCalculator,
+    },
+    {
+        path: "/sleep-calculator",
+        name: "SleepCalculator",
+        component: SleepCalculator,
+    },
+    {
+        path: "/download-time-calculator",
+        name: "DownloadTimeCalculator",
+        component: DownloadTimeCalculator,
     },
     { path: "/privacy", name: "PrivacyPolicy", component: PrivacyPolicy },
     { path: "/credits", name: "Credits", component: Credits },

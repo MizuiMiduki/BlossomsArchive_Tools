@@ -3628,6 +3628,158 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["калькулятор времени", "сколько времени через", "прибавить минуты к времени"],
         },
     },
+    "/work-hours-calculator": {
+        ja: {
+            title: "経過時間・勤務時間計算機",
+            description:
+                "開始時刻と終了時刻・休憩時間から実働時間（〇〇時間〇〇分・小数時間）を即座に計算できる無料ツールです。日またぎの夜勤シフトにも対応しています。",
+            keywords: ["勤務時間 計算", "経過時間 計算", "実働時間 計算", "シフト 時間計算"],
+        },
+        en: {
+            title: "Work Hours & Duration Calculator",
+            description:
+                "Calculate net working hours and decimal duration from start time, end time, and break minutes, including overnight shifts.",
+            keywords: ["work hours calculator", "duration calculator", "shift hours"],
+        },
+        ko: {
+            title: "근무 시간·경과 시간 계산기",
+            description:
+                "시작 시각, 종료 시각, 휴게 시간을 입력해 실근무 시간(시간·분 및 소수 시간)을 즉시 계산하는 무료 도구입니다.",
+            keywords: ["근무시간 계산기", "경과시간 계산", "시급 시간 계산"],
+        },
+        "zh-hans": {
+            title: "工作时间与经过时间计算器",
+            description:
+                "根据开始时间、结束时间和休息时间即时计算实际工时（小时分钟与小数工时）及总工作时长，支持跨天夜班班次与一键复制结果。",
+            keywords: ["工时计算器", "工作时间计算", "经过时间计算"],
+        },
+        "zh-hant": {
+            title: "工作時間與經過時間計算器",
+            description:
+                "根據開始時間、結束時間與休息時間即時計算實際工時（小時分鐘與小數工時）及總工作時長，支援跨日夜班班次與一鍵複製結果。",
+            keywords: ["工時計算器", "工作時間計算", "經過時間計算"],
+        },
+        ru: {
+            title: "Калькулятор рабочего времени",
+            description:
+                "Мгновенный расчёт отработанного времени в часах, минутах и десятичном формате с учётом перерыва и ночных смен.",
+            keywords: ["калькулятор рабочего времени", "расчет отработанных часов"],
+        },
+    },
+    "/percentage-calculator": {
+        ja: {
+            title: "パーセント・割合計算機",
+            description:
+                "「AはBの何%？」「AのB%は？」「増減率・割引・割増」「変化率」の4種類の割合・パーセント計算をワンタップで切り替えられる無料計算ツールです。",
+            keywords: ["パーセント 計算", "割合 計算", "増減率 計算", "割引 計算"],
+        },
+        en: {
+            title: "Percentage & Ratio Calculator",
+            description:
+                "Free percentage calculator supporting four modes: percentage of total, ratio, percentage increase/discount, and change rate.",
+            keywords: ["percentage calculator", "percent change", "discount calculator"],
+        },
+        ko: {
+            title: "퍼센트·비율 계산기",
+            description:
+                "비율 계산, 특정 퍼센트 값, 할인 및 할증, 증감률 등 4가지 퍼센트 계산 모드를 원탭으로 전환해 계산하는 무료 도구입니다.",
+            keywords: ["퍼센트 계산기", "비율 계산", "할인율 계산"],
+        },
+        "zh-hans": {
+            title: "百分比与比例计算器",
+            description:
+                "支持占总数百分比、数值的百分比、折扣与加价、变化率四种常用百分比计算模式的免费在线计算工具，一键切换预设比例。",
+            keywords: ["百分比计算器", "比例计算", "折扣计算"],
+        },
+        "zh-hant": {
+            title: "百分比與比例計算器",
+            description:
+                "支援佔總數百分比、數值的百分比、折扣與加價、變化率四種常用百分比計算模式的免費線上計算工具，一鍵切換預設比例。",
+            keywords: ["百分比計算器", "比例計算", "折扣計算"],
+        },
+        ru: {
+            title: "Калькулятор процентов",
+            description:
+                "Бесплатный онлайн-калькулятор процентов: доля от числа, процент от значения, скидка или наценка и темп изменения.",
+            keywords: ["калькулятор процентов", "процент от числа", "расчет скидки"],
+        },
+    },
+    "/sleep-calculator": {
+        ja: {
+            title: "睡眠時間・起床時刻シミュレーター",
+            description:
+                "90分の睡眠サイクルと入眠時間をもとに、すっきり起きられる就寝時刻・起床時刻を逆算・シミュレーションできる無料睡眠計算ツールです。",
+            keywords: ["睡眠時間 計算", "睡眠サイクル 計算", "寝る時間 起きる時間", "起床時刻"],
+        },
+        en: {
+            title: "Sleep Cycle & Wake Calculator",
+            description:
+                "Calculate optimal bedtimes and wake-up times based on 90-minute sleep cycles and fall-asleep latency.",
+            keywords: ["sleep calculator", "sleep cycle calculator", "bedtime calculator"],
+        },
+        ko: {
+            title: "수면 시간·기상 시각 계산기",
+            description:
+                "90분 수면 사이클과 입면 시간을 바탕으로 개운하게 일어날 수 있는 취침·기상 시각을 계산하는 무료 수면 시뮬레이터입니다.",
+            keywords: ["수면 계산기", "수면 사이클", "기상 시간 계산"],
+        },
+        "zh-hans": {
+            title: "睡眠周期与起床时间计算器",
+            description:
+                "基于90分钟睡眠周期与入睡时间，反推最佳入睡时间或起床时间的免费在线睡眠计算工具，帮助您每天神清气爽地醒来。",
+            keywords: ["睡眠计算器", "睡眠周期", "起床时间计算"],
+        },
+        "zh-hant": {
+            title: "睡眠週期與起床時間計算器",
+            description:
+                "基於90分鐘睡眠週期與入睡時間，反推最佳入睡時間或起床時間的免費線上睡眠計算工具，幫助您每天神清氣爽地醒來。",
+            keywords: ["睡眠計算器", "睡眠週期", "起床時間計算"],
+        },
+        ru: {
+            title: "Калькулятор циклов сна",
+            description:
+                "Рассчитайте оптимальное время отхода ко сну и пробуждения на основе 90-минутных циклов сна и времени засыпания.",
+            keywords: ["калькулятор сна", "циклы сна", "время пробуждения"],
+        },
+    },
+    "/download-time-calculator": {
+        ja: {
+            title: "ダウンロード時間・転送時間計算機",
+            description:
+                "ファイルサイズ（GB/MB）と回線速度（Mbps/Gbps/MB/s）からダウンロード・ファイル転送の所要時間を即座に計算できる無料ツールです。",
+            keywords: ["ダウンロード時間 計算", "転送時間 計算", "Mbps 計算", "回線速度 時間"],
+        },
+        en: {
+            title: "Download Time Calculator",
+            description:
+                "Estimate file download and transfer duration from file size (MB/GB/TB) and internet speed (Mbps/Gbps/MB/s) with speed comparison.",
+            keywords: ["download time calculator", "transfer time", "bandwidth calculator"],
+        },
+        ko: {
+            title: "다운로드·전송 시간 계산기",
+            description:
+                "파일 크기(MB/GB/TB)와 인터넷 속도(Mbps/Gbps/MB/s)로 다운로드 및 파일 전송 소요 시간을 즉시 계산하는 무료 도구입니다.",
+            keywords: ["다운로드 시간 계산기", "전송 시간 계산", "회선 속도 계산"],
+        },
+        "zh-hans": {
+            title: "下载时间与传输时间计算器",
+            description:
+                "根据文件大小（MB/GB/TB）和网络速度（Mbps/Gbps/MB/s）即时估算下载和文件传输所需时间的免费工具，附带速度对比表。",
+            keywords: ["下载时间计算器", "传输时间计算", "网速计算"],
+        },
+        "zh-hant": {
+            title: "下載時間與傳輸時間計算器",
+            description:
+                "根據檔案大小（MB/GB/TB）與網路速度（Mbps/Gbps/MB/s）即時估算下載與檔案傳輸所需時間的免費工具，附帶速度對比表。",
+            keywords: ["下載時間計算器", "傳輸時間計算", "網速計算"],
+        },
+        ru: {
+            title: "Калькулятор времени загрузки",
+            description:
+                "Рассчитайте время скачивания и передачи файлов по размеру (MB/GB/TB) и скорости соединения (Mbps/Gbps/MB/s).",
+            keywords: ["калькулятор времени загрузки", "время скачивания", "скорость интернета"],
+        },
+    },
 };
 export function getLocalizedRouteMeta(
     path: string,

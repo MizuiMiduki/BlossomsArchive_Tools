@@ -100,6 +100,10 @@
 - [BMI・適正体重・基礎代謝計算](https://tools.blossomsarchive.com/bmi-calculator/): 身長と体重・年齢を入力するだけでBMI値、肥満度判定（日本肥満学会基準）、標準体重・美容体重、基礎代謝量・消費カロリー目安を即座に計算できる無料ツールです。
 - [テキスト行操作・重複削除・ソート](https://tools.blossomsarchive.com/text-list-tools/): 複数行テキストの重複行削除、空行削除、五十音/ABC順ソート、連番付与、一括置換をブラウザ完結で瞬時に処理してコピーできる無料リスト整形ツールです。
 - [時間計算・〇〇分後／時間後](https://tools.blossomsarchive.com/time-calculator/): 現在時刻や指定した時刻から〇〇分後・〇〇時間後（または前）が何時何分か、翌日・前日の日付またぎも含めて即座に計算できる無料時間計算ツールです。
+- [経過時間・勤務時間計算機](https://tools.blossomsarchive.com/work-hours-calculator/): 開始時刻と終了時刻・休憩時間から実働時間（〇〇時間〇〇分・小数時間）を即座に計算できる無料ツールです。日またぎの夜勤シフトにも対応しています。
+- [パーセント・割合計算機](https://tools.blossomsarchive.com/percentage-calculator/): 「AはBの何%？」「AのB%は？」「増減率・割引・割増」「変化率」の4種類の割合・パーセント計算をワンタップで切り替えられる無料計算ツールです。
+- [睡眠時間・起床時刻シミュレーター](https://tools.blossomsarchive.com/sleep-calculator/): 90分の睡眠サイクルと入眠時間をもとに、すっきり起きられる就寝時刻・起床時刻を逆算・シミュレーションできる無料睡眠計算ツールです。
+- [ダウンロード時間・転送時間計算機](https://tools.blossomsarchive.com/download-time-calculator/): ファイルサイズ（GB/MB）と回線速度（Mbps/Gbps/MB/s）からダウンロード・ファイル転送の所要時間を即座に計算できる無料ツールです。
 
 ## 開発・運営情報
 - 運営元: BlossomsArchive (https://blossomsarchive.com)

@@ -1900,6 +1900,54 @@
       "version": "1.0.0",
       "updatedAt": "2027-01-01T00:00:00Z",
       "representativeQueries": ["現在時刻の45分後や2時間半後が何時何分かすぐ知りたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:work-hours-calculator",
+      "displayName": "経過時間・勤務時間計算機 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/work-hours-calculator/",
+      "description": "開始時刻と終了時刻・休憩時間から実働時間（〇〇時間〇〇分・小数時間）を即座に計算できる無料ツールです。日またぎの夜勤シフトにも対応しています。",
+      "capabilities": ["CalculateWorkHours"],
+      "tags": ["勤務時間 計算", "経過時間 計算", "実働時間 計算"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-01T00:00:00Z",
+      "representativeQueries": ["9:00から18:15まで休憩45分で働いた実働時間を知りたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:percentage-calculator",
+      "displayName": "パーセント・割合計算機 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/percentage-calculator/",
+      "description": "「AはBの何%？」「AのB%は？」「増減率・割引・割増」「変化率」の4種類の割合・パーセント計算をワンタップで切り替えられる無料計算ツールです。",
+      "capabilities": ["CalculatePercentage"],
+      "tags": ["パーセント 計算", "割合 計算", "割引 計算"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-01T00:00:00Z",
+      "representativeQueries": ["2500円の20%オフや120から150への増加率を計算したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:sleep-calculator",
+      "displayName": "睡眠時間・起床時刻シミュレーター | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/sleep-calculator/",
+      "description": "90分の睡眠サイクルと入眠時間をもとに、すっきり起きられる就寝時刻・起床時刻を逆算・シミュレーションできる無料睡眠計算ツールです。",
+      "capabilities": ["CalculateSleepCycles"],
+      "tags": ["睡眠時間 計算", "睡眠サイクル 計算", "起床時刻"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-01T00:00:00Z",
+      "representativeQueries": ["朝7時に起きるなら何時に寝れば睡眠サイクル的にちょうど良いか知りたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:download-time-calculator",
+      "displayName": "ダウンロード時間・転送時間計算機 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/download-time-calculator/",
+      "description": "ファイルサイズ（GB/MB）と回線速度（Mbps/Gbps/MB/s）からダウンロード・ファイル転送の所要時間を即座に計算できる無料ツールです。",
+      "capabilities": ["CalculateDownloadTime"],
+      "tags": ["ダウンロード時間 計算", "転送時間 計算", "Mbps 計算"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-01T00:00:00Z",
+      "representativeQueries": ["50GBのファイルを100Mbpsの回線でダウンロードするのに何分かかるか知りたい"]
     }
   ]
 }
