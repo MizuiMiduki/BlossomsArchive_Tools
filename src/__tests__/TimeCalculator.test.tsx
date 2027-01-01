@@ -21,4 +21,18 @@ describe("TimeCalculator Page", () => {
         fireEvent.click(screen.getByRole("button", { name: "前（引く）" }));
         expect(screen.getByTestId("time-result")).toHaveTextContent("08:15");
     });
+
+    it("時間・分の入力欄を空欄にしても0分扱いで安全に計算され、再入力できること", () => {
+        render(() => <TimeCalculator />);
+        fireEvent.click(screen.getByRole("button", { name: "時刻を指定する" }));
+        fireEvent.input(screen.getByLabelText("指定時刻:"), { target: { value: "10:00" } });
+
+        const minInput = screen.getByLabelText("分 (分)") as HTMLInputElement;
+        fireEvent.input(minInput, { target: { value: "" } });
+        expect(minInput.value).toBe("");
+        expect(screen.getByTestId("time-result")).toHaveTextContent("10:00");
+
+        fireEvent.input(minInput, { target: { value: "45" } });
+        expect(screen.getByTestId("time-result")).toHaveTextContent("10:45");
+    });
 });

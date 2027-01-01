@@ -28,9 +28,18 @@ export default function TimeCalculator() {
     const [nowDate, setNowDate] = createSignal(new Date());
     const [customTimeStr, setCustomTimeStr] = createSignal(formatTimeHm(new Date()));
     const [direction, setDirection] = createSignal<TimeDirection>("after");
-    const [offsetHours, setOffsetHours] = createSignal(0);
-    const [offsetMinutes, setOffsetMinutes] = createSignal(30);
+    const [hoursInput, setHoursInput] = createSignal("0");
+    const [minutesInput, setMinutesInput] = createSignal("30");
     const [copied, setCopied] = createSignal(false);
+
+    const offsetHours = createMemo(() => {
+        const raw = hoursInput().trim();
+        return raw === "" ? 0 : clampOffsetHours(Number(raw));
+    });
+    const offsetMinutes = createMemo(() => {
+        const raw = minutesInput().trim();
+        return raw === "" ? 0 : clampOffsetMinutes(Number(raw));
+    });
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef);
@@ -173,8 +182,8 @@ export default function TimeCalculator() {
                                                     : "ba-btn--outline"
                                             }`}
                                             onClick={() => {
-                                                setOffsetHours(preset.hours);
-                                                setOffsetMinutes(preset.minutes);
+                                                setHoursInput(String(preset.hours));
+                                                setMinutesInput(String(preset.minutes));
                                                 setDirection(preset.direction);
                                             }}
                                         >
@@ -194,10 +203,17 @@ export default function TimeCalculator() {
                                     min={0}
                                     max={999}
                                     class="ba-input ba-input--sm"
-                                    value={offsetHours()}
+                                    value={hoursInput()}
                                     onInput={(e) => {
-                                        const v = Number(e.currentTarget.value);
-                                        if (Number.isFinite(v) && v >= 0) setOffsetHours(clampOffsetHours(v));
+                                        const raw = e.currentTarget.value;
+                                        if (raw.trim() === "") {
+                                            setHoursInput("");
+                                            return;
+                                        }
+                                        const v = Number(raw);
+                                        if (Number.isFinite(v) && v >= 0) {
+                                            setHoursInput(String(clampOffsetHours(v)));
+                                        }
                                     }}
                                 />
                             </div>
@@ -209,10 +225,17 @@ export default function TimeCalculator() {
                                     min={0}
                                     max={9999}
                                     class="ba-input ba-input--sm"
-                                    value={offsetMinutes()}
+                                    value={minutesInput()}
                                     onInput={(e) => {
-                                        const v = Number(e.currentTarget.value);
-                                        if (Number.isFinite(v) && v >= 0) setOffsetMinutes(clampOffsetMinutes(v));
+                                        const raw = e.currentTarget.value;
+                                        if (raw.trim() === "") {
+                                            setMinutesInput("");
+                                            return;
+                                        }
+                                        const v = Number(raw);
+                                        if (Number.isFinite(v) && v >= 0) {
+                                            setMinutesInput(String(clampOffsetMinutes(v)));
+                                        }
                                     }}
                                 />
                             </div>
