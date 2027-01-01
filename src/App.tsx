@@ -110,6 +110,10 @@ const RevolvingCalculator = lazy(() => import("./pages/RevolvingCalculator"));
 const DividendCalculator = lazy(() => import("./pages/DividendCalculator"));
 const ElectricityCalculator = lazy(() => import("./pages/ElectricityCalculator"));
 const SplitBillCalculator = lazy(() => import("./pages/SplitBillCalculator"));
+const ImageCropper = lazy(() => import("./pages/ImageCropper"));
+const AudioCutter = lazy(() => import("./pages/AudioCutter"));
+const FuelCalculator = lazy(() => import("./pages/FuelCalculator"));
+const UuidGenerator = lazy(() => import("./pages/UuidGenerator"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -215,6 +219,10 @@ const baseRoutes = [
     { path: "/dividend-calculator", component: DividendCalculator },
     { path: "/electricity-calculator", component: ElectricityCalculator },
     { path: "/split-bill-calculator", component: SplitBillCalculator },
+    { path: "/image-cropper", component: ImageCropper },
+    { path: "/audio-cutter", component: AudioCutter },
+    { path: "/fuel-calculator", component: FuelCalculator },
+    { path: "/uuid-generator", component: UuidGenerator },
 ];
 
 const allRoutes = [...baseRoutes];

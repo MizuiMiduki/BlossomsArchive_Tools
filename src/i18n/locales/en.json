@@ -1009,5 +1009,42 @@
       "weighted bill split",
       "group expense"
     ]
+  },
+  "/image-cropper": {
+    "title": "Image Cropper & Aspect Ratio Tool",
+    "description": "Crop PNG, JPEG, and WebP images locally in your browser using 1:1, 16:9, 1.91:1, 9:16 presets or exact pixel coordinates.",
+    "keywords": [
+      "image cropper",
+      "crop image online",
+      "aspect ratio crop"
+    ]
+  },
+  "/audio-cutter": {
+    "title": "Audio Cutter & Trimmer (WAV/MP3)",
+    "description": "Trim MP3, WAV, and M4A audio files directly in your browser and export the selected range as clean WAV without uploading.",
+    "keywords": [
+      "audio cutter",
+      "mp3 trimmer",
+      "cut audio online"
+    ]
+  },
+  "/fuel-calculator": {
+    "title": "Fuel Cost & Road Trip Calculator",
+    "description": "Calculate fuel needed, total gas cost, highway tolls, and per-person split cost from trip distance, fuel efficiency, and gas price.",
+    "keywords": [
+      "fuel cost calculator",
+      "gas trip calculator",
+      "mileage cost"
+    ]
+  },
+  "/uuid-generator": {
+    "title": "UUID v4/v7, ULID & Token Generator",
+    "description": "Batch-generate 1 to 100 cryptographically secure UUID v4, sortable UUID v7, ULID, and random API tokens directly in your browser.",
+    "keywords": [
+      "uuid generator",
+      "uuid v7",
+      "ulid generator",
+      "random token"
+    ]
   }
 }

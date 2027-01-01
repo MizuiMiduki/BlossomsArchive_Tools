@@ -101,6 +101,10 @@ import RevolvingCalculator from "../pages/RevolvingCalculator";
 import DividendCalculator from "../pages/DividendCalculator";
 import ElectricityCalculator from "../pages/ElectricityCalculator";
 import SplitBillCalculator from "../pages/SplitBillCalculator";
+import ImageCropper from "../pages/ImageCropper";
+import AudioCutter from "../pages/AudioCutter";
+import FuelCalculator from "../pages/FuelCalculator";
+import UuidGenerator from "../pages/UuidGenerator";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -554,6 +558,26 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/split-bill-calculator",
         name: "SplitBillCalculator",
         component: SplitBillCalculator,
+    },
+    {
+        path: "/image-cropper",
+        name: "ImageCropper",
+        component: ImageCropper,
+    },
+    {
+        path: "/audio-cutter",
+        name: "AudioCutter",
+        component: AudioCutter,
+    },
+    {
+        path: "/fuel-calculator",
+        name: "FuelCalculator",
+        component: FuelCalculator,
+    },
+    {
+        path: "/uuid-generator",
+        name: "UuidGenerator",
+        component: UuidGenerator,
     },
     { path: "/privacy", name: "PrivacyPolicy", component: PrivacyPolicy },
     { path: "/credits", name: "Credits", component: Credits },

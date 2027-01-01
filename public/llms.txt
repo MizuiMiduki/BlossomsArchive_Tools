@@ -108,6 +108,10 @@
 - [配当金・目標利回り 必要資金シミュレーター](https://tools.blossomsarchive.com/dividend-calculator/): 「毎月〇万円の配当金を得るために必要な投資元本」や「保有資産からの年間・月間配当額」を想定利回りと税率設定から即座に計算できる無料シミュレーターです。
 - [電気代・消費電力コスト計算機](https://tools.blossomsarchive.com/electricity-calculator/): 家電の消費電力（W）と1日の使用時間・電気料金単価（円/kWh）から、1時間・1日・1ヶ月・1年間の電気代を即座に計算できる無料電気代シミュレーターです。
 - [割り勘・傾斜配分 精算計算機](https://tools.blossomsarchive.com/split-bill-calculator/): 飲み会や旅行の合計金額を均等割り・傾斜配分（多め/普通/少なめ）で即座に計算できる無料割り勘ツールです。100円・500円単位の切り上げや精算メッセージコピーにも対応。
+- [画像切り抜き・アスペクト比クロップ](https://tools.blossomsarchive.com/image-cropper/): PNG・JPEG・WebP画像をSNSアイコン(1:1)・YouTube(16:9)・OGP(1.91:1)などの比率プリセットや自由サイズでブラウザ完結で切り抜き保存できる無料ツールです。
+- [音声カット・トリミング（MP3/WAV切り出し）](https://tools.blossomsarchive.com/audio-cutter/): MP3・WAV・M4Aなどの音声ファイルの開始位置と終了位置を指定して、必要な区間だけをサーバー送信なしで切り出してWAV保存できる無料音声トリミングツールです。
+- [ガソリン代・燃費・ドライブ費用計算機](https://tools.blossomsarchive.com/fuel-calculator/): 走行距離(km)・車の燃費(km/L)・ガソリン単価(円/L)と高速道路料金から、ガソリン代・必要給油量・ドライブ総額・1人あたり割り勘額を即座に計算できる無料ツールです。
+- [UUID・ULID・ランダムトークン一括生成](https://tools.blossomsarchive.com/uuid-generator/): 暗号学的乱数(CSPRNG)を使用してUUID v4・時系列ソート可能なUUID v7・ULID・ランダムAPIトークンを1〜100件まとめてブラウザ完結で生成できる無料開発ツールです。
 
 ## 開発・運営情報
 - 運営元: BlossomsArchive (https://blossomsarchive.com)

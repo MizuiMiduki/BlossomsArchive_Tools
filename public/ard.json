@@ -1996,6 +1996,54 @@
       "version": "1.0.0",
       "updatedAt": "2027-01-02T00:00:00Z",
       "representativeQueries": ["24000円の飲み会を多め1人・普通3人・少なめ1人で100円単位で割り勘したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:image-cropper",
+      "displayName": "画像切り抜き・アスペクト比クロップ | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/image-cropper/",
+      "description": "PNG・JPEG・WebP画像をSNSアイコン(1:1)・YouTube(16:9)・OGP(1.91:1)などの比率プリセットや自由サイズでブラウザ完結で切り抜き保存できる無料ツールです。",
+      "capabilities": ["CropImageByAspectRatio"],
+      "tags": ["画像 切り抜き", "トリミング", "アスペクト比"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["画像を1:1の正方形や16:9のYouTube比率で切り抜きたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:audio-cutter",
+      "displayName": "音声カット・トリミング（MP3/WAV切り出し） | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/audio-cutter/",
+      "description": "MP3・WAV・M4Aなどの音声ファイルの開始位置と終了位置を指定して、必要な区間だけをサーバー送信なしで切り出してWAV保存できる無料音声トリミングツールです。",
+      "capabilities": ["TrimAudioToWav"],
+      "tags": ["音声 カット", "mp3 トリミング", "wav 切り出し"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["MP3ファイルの10秒から30秒までをブラウザだけで切り出したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:fuel-calculator",
+      "displayName": "ガソリン代・燃費・ドライブ費用計算機 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/fuel-calculator/",
+      "description": "走行距離(km)・車の燃費(km/L)・ガソリン単価(円/L)と高速道路料金から、ガソリン代・必要給油量・ドライブ総額・1人あたり割り勘額を即座に計算できる無料ツールです。",
+      "capabilities": ["CalculateDriveFuelCost"],
+      "tags": ["ガソリン代 計算", "燃費 計算", "ドライブ 割り勘"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["200km走ったときのガソリン代と高速代を2人で割り勘すると1人いくらか知りたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:uuid-generator",
+      "displayName": "UUID・ULID・ランダムトークン一括生成 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/uuid-generator/",
+      "description": "暗号学的乱数(CSPRNG)を使用してUUID v4・時系列ソート可能なUUID v7・ULID・ランダムAPIトークンを1〜100件まとめてブラウザ完結で生成できる無料開発ツールです。",
+      "capabilities": ["GenerateUuidUlidBatch"],
+      "tags": ["uuid 生成", "ulid 生成", "uuid v7"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["UUID v4やUUID v7、ULIDをまとめて10個生成してコピーしたい"]
     }
   ]
 }

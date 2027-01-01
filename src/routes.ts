@@ -980,6 +980,38 @@ export const routes: Route[] = [
         keywords: ["割り勘 計算", "傾斜 割り勘", "飲み会 精算", "幹事 割り勘"],
     },
     {
+        path: "/image-cropper",
+        title: "画像切り抜き・アスペクト比クロップ",
+        description:
+            "PNG・JPEG・WebP画像をSNSアイコン(1:1)・YouTube(16:9)・OGP(1.91:1)などの比率プリセットや自由サイズでブラウザ完結で切り抜き保存できる無料ツールです。",
+        applicationCategory: "DesignApplication",
+        keywords: ["画像 切り抜き", "画像 トリミング", "アスペクト比 切り抜き"],
+    },
+    {
+        path: "/audio-cutter",
+        title: "音声カット・トリミング（MP3/WAV切り出し）",
+        description:
+            "MP3・WAV・M4Aなどの音声ファイルの開始位置と終了位置を指定して、必要な区間だけをサーバー送信なしで切り出してWAV保存できる無料音声トリミングツールです。",
+        applicationCategory: "MultimediaApplication",
+        keywords: ["音声 カット", "mp3 トリミング", "音声 切り出し", "wav 編集"],
+    },
+    {
+        path: "/fuel-calculator",
+        title: "ガソリン代・燃費・ドライブ費用計算機",
+        description:
+            "走行距離(km)・車の燃費(km/L)・ガソリン単価(円/L)と高速道路料金から、ガソリン代・必要給油量・ドライブ総額・1人あたり割り勘額を即座に計算できる無料ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["ガソリン代 計算", "燃費 計算", "ドライブ 費用 割り勘"],
+    },
+    {
+        path: "/uuid-generator",
+        title: "UUID・ULID・ランダムトークン一括生成",
+        description:
+            "暗号学的乱数(CSPRNG)を使用してUUID v4・時系列ソート可能なUUID v7・ULID・ランダムAPIトークンを1〜100件まとめてブラウザ完結で生成できる無料開発ツールです。",
+        applicationCategory: "DeveloperApplication",
+        keywords: ["uuid 生成", "ulid 生成", "uuid v7", "ランダムトークン 生成"],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

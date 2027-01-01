@@ -3932,6 +3932,158 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["разделить счет", "калькулятор чаевых и счета", "общий счет"],
         },
     },
+    "/image-cropper": {
+        ja: {
+            title: "画像切り抜き・アスペクト比クロップ",
+            description:
+                "PNG・JPEG・WebP画像をSNSアイコン(1:1)・YouTube(16:9)・OGP(1.91:1)などの比率プリセットや自由サイズでブラウザ完結で切り抜き保存できる無料ツールです。",
+            keywords: ["画像 切り抜き", "画像 トリミング", "アスペクト比 切り抜き"],
+        },
+        en: {
+            title: "Image Cropper & Aspect Ratio Tool",
+            description:
+                "Crop PNG, JPEG, and WebP images locally in your browser using 1:1, 16:9, 1.91:1, 9:16 presets or exact pixel coordinates.",
+            keywords: ["image cropper", "crop image online", "aspect ratio crop"],
+        },
+        ko: {
+            title: "이미지 자르기·비율 크롭 도구",
+            description:
+                "PNG, JPEG, WebP 이미지를 1:1, 16:9, 9:16 등 다양한 비율 프리셋이나 직접 픽셀 지정으로 브라우저에서 안전하게 자를 수 있는 무료 도구입니다.",
+            keywords: ["이미지 자르기", "사진 크롭", "비율 자르기"],
+        },
+        "zh-hans": {
+            title: "图片裁剪与比例裁切工具",
+            description:
+                "在浏览器本地将 PNG、JPEG 和 WebP 图片按 1:1、16:9、1.91:1、9:16 等预设比例或自定义像素尺寸快速裁剪并保存。",
+            keywords: ["图片裁剪", "在线裁切", "比例裁剪"],
+        },
+        "zh-hant": {
+            title: "圖片裁剪與比例裁切工具",
+            description:
+                "在瀏覽器本地將 PNG、JPEG 與 WebP 圖片依 1:1、16:9、1.91:1、9:16 等預設比例或自訂像素尺寸快速裁剪並儲存。",
+            keywords: ["圖片裁剪", "線上裁切", "比例裁剪"],
+        },
+        ru: {
+            title: "Обрезка изображений и пропорции",
+            description:
+                "Бесплатно обрезайте изображения PNG, JPEG и WebP в браузере по пресетам 1:1, 16:9, 9:16 или точным пиксельным координатам.",
+            keywords: ["обрезка фото", "кадрирование изображения", "кроп онлайн"],
+        },
+    },
+    "/audio-cutter": {
+        ja: {
+            title: "音声カット・トリミング（MP3/WAV切り出し）",
+            description:
+                "MP3・WAV・M4Aなどの音声ファイルの開始位置と終了位置を指定して、必要な区間だけをサーバー送信なしで切り出してWAV保存できる無料音声トリミングツールです。",
+            keywords: ["音声 カット", "mp3 トリミング", "音声 切り出し"],
+        },
+        en: {
+            title: "Audio Cutter & Trimmer (WAV/MP3)",
+            description:
+                "Trim MP3, WAV, and M4A audio files directly in your browser and export the selected range as clean WAV without uploading.",
+            keywords: ["audio cutter", "mp3 trimmer", "cut audio online"],
+        },
+        ko: {
+            title: "오디오 자르기·트리밍 (MP3/WAV)",
+            description:
+                "MP3, WAV, M4A 오디오 파일의 시작과 끝 지점을 지정해 원하는 구간만 서버 업로드 없이 브라우저에서 WAV로 잘라 저장하는 무료 도구입니다.",
+            keywords: ["오디오 자르기", "mp3 자르기", "음성 트리밍"],
+        },
+        "zh-hans": {
+            title: "音频剪辑与片段裁剪 (MP3/WAV)",
+            description:
+                "无需上传服务器，在浏览器本地指定 MP3、WAV、M4A 音频的起止时间，快速截取所需片段并导出为无损 WAV 文件。",
+            keywords: ["音频剪辑", "MP3裁剪", "在线切歌"],
+        },
+        "zh-hant": {
+            title: "音訊剪輯與片段裁剪 (MP3/WAV)",
+            description:
+                "無需上傳伺服器，在瀏覽器本地指定 MP3、WAV、M4A 音訊的起訖時間，快速截取所需片段並匯出為無損 WAV 檔案。",
+            keywords: ["音訊剪輯", "MP3裁剪", "線上剪輯"],
+        },
+        ru: {
+            title: "Обрезка аудио (MP3 / WAV)",
+            description:
+                "Вырезайте нужные фрагменты из аудиофайлов MP3, WAV и M4A прямо в браузере и сохраняйте в WAV без загрузки на сервер.",
+            keywords: ["обрезка аудио", "вырезать mp3", "аудио триммер"],
+        },
+    },
+    "/fuel-calculator": {
+        ja: {
+            title: "ガソリン代・燃費・ドライブ費用計算機",
+            description:
+                "走行距離(km)・車の燃費(km/L)・ガソリン単価(円/L)と高速道路料金から、ガソリン代・必要給油量・ドライブ総額・1人あたり割り勘額を即座に計算できる無料ツールです。",
+            keywords: ["ガソリン代 計算", "燃費 計算", "ドライブ 費用 割り勘"],
+        },
+        en: {
+            title: "Fuel Cost & Road Trip Calculator",
+            description:
+                "Calculate fuel needed, total gas cost, highway tolls, and per-person split cost from trip distance, fuel efficiency, and gas price.",
+            keywords: ["fuel cost calculator", "gas trip calculator", "mileage cost"],
+        },
+        ko: {
+            title: "주유비·연비·드라이브 비용 계산기",
+            description:
+                "주행 거리, 차량 연비, 유가 및 통행료를 입력해 필요한 주유량, 총 주유비, 1인당 정산 금액을 즉시 계산하는 무료 도구입니다.",
+            keywords: ["주유비 계산기", "연비 계산", "드라이브 비용 정산"],
+        },
+        "zh-hans": {
+            title: "油费与油耗自驾费用计算器",
+            description:
+                "根据行驶里程、车辆油耗、油价及高速通行费，即时计算所需油量、油费总额以及每位同行者的分摊费用，支持一键复制结算明细。",
+            keywords: ["油费计算器", "油耗计算", "自驾费用分摊"],
+        },
+        "zh-hant": {
+            title: "油費與油耗自駕費用計算器",
+            description:
+                "根據行駛里程、車輛油耗、油價與高速通行費，即時計算所需油量、油費總額以及每位同行者的分攤費用，支援一鍵複製結算明細。",
+            keywords: ["油費計算器", "油耗計算", "自駕費用分攤"],
+        },
+        ru: {
+            title: "Калькулятор расхода топлива",
+            description:
+                "Рассчитайте необходимый объём топлива, стоимость бензина, платные дороги и долю на каждого пассажира по расстоянию и расходу.",
+            keywords: ["калькулятор топлива", "расчет бензина", "стоимость поездки"],
+        },
+    },
+    "/uuid-generator": {
+        ja: {
+            title: "UUID・ULID・ランダムトークン一括生成",
+            description:
+                "暗号学的乱数(CSPRNG)を使用してUUID v4・時系列ソート可能なUUID v7・ULID・ランダムAPIトークンを1〜100件まとめてブラウザ完結で生成できる無料開発ツールです。",
+            keywords: ["uuid 生成", "ulid 生成", "uuid v7", "ランダムトークン 生成"],
+        },
+        en: {
+            title: "UUID v4/v7, ULID & Token Generator",
+            description:
+                "Batch-generate 1 to 100 cryptographically secure UUID v4, sortable UUID v7, ULID, and random API tokens directly in your browser.",
+            keywords: ["uuid generator", "uuid v7", "ulid generator", "random token"],
+        },
+        ko: {
+            title: "UUID·ULID·랜덤 토큰 일괄 생성기",
+            description:
+                "암호학적 난수(CSPRNG)를 사용해 UUID v4, 시간순 정렬 가능한 UUID v7, ULID, API 토큰을 최대 100개까지 즉시 생성하는 무료 개발 도구입니다.",
+            keywords: ["uuid 생성기", "ulid 생성", "랜덤 토큰 생성"],
+        },
+        "zh-hans": {
+            title: "UUID、ULID 与随机令牌批量生成器",
+            description:
+                "使用加密安全随机数生成器在浏览器本地批量生成 1 到 100 个 UUID v4、可排序 UUID v7、ULID 及随机 API 令牌，支持一键复制。",
+            keywords: ["UUID生成器", "ULID生成", "随机令牌"],
+        },
+        "zh-hant": {
+            title: "UUID、ULID 與隨機權杖批次產生器",
+            description:
+                "使用加密安全隨機數產生器在瀏覽器本地批次產生 1 到 100 個 UUID v4、可排序 UUID v7、ULID 與隨機 API 權杖，支援一鍵複製。",
+            keywords: ["UUID產生器", "ULID產生", "隨機權杖"],
+        },
+        ru: {
+            title: "Генератор UUID v4/v7, ULID и токенов",
+            description:
+                "Пакетная генерация от 1 до 100 криптографически стойких UUID v4, сортируемых UUID v7, ULID и случайных API-токенов в браузере.",
+            keywords: ["генератор uuid", "ulid онлайн", "генератор токенов"],
+        },
+    },
 };
 export function getLocalizedRouteMeta(
     path: string,
