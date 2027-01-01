@@ -1084,6 +1084,30 @@ export const routes: Route[] = [
         keywords: ["畳 平米 換算", "坪 平米 計算", "間取り 広さ 計算"],
     },
     {
+        path: "/moving-cost-calculator",
+        title: "引っ越し初期費用・適正家賃計算機",
+        description:
+            "家賃・敷金・礼金・仲介手数料・引越し業者費用・家具家電費から新生活の初期費用総額を一括試算し、手取り月収に対する適正家賃の目安もチェックできる無料シミュレーターです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["引っ越し 初期費用 計算", "適正家賃", "賃貸 初期費用 シミュレーション"],
+    },
+    {
+        path: "/sns-post-checker",
+        title: "SNS投稿文字数・ハッシュタグ整理ツール",
+        description:
+            "X (Twitter)・Threads・Instagram・TikTok・YouTube概要欄の文字数上限や全角半角ウェイト、ハッシュタグの重複・個数をリアルタイムで確認・整理できる無料ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["X 文字数 カウント", "SNS 文字数", "ハッシュタグ 重複 削除"],
+    },
+    {
+        path: "/thumbnail-maker",
+        title: "立ち絵サムネイル作成ツール",
+        description:
+            "透過PNGの立ち絵と背景・任意のフォント・袋文字タイトル・集中線を組み合わせて、YouTube・配信・SNS用のサムネイル画像をブラウザ完結で作成・PNG保存できる無料ツールです。",
+        applicationCategory: "DesignApplication",
+        keywords: ["サムネイル 作成", "立ち絵 サムネ", "YouTube サムネイル メーカー"],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

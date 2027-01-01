@@ -1115,5 +1115,32 @@
       "平方公尺轉坪",
       "房間面積計算"
     ]
+  },
+  "/moving-cost-calculator": {
+    "title": "搬家初期費用與合理房租計算機",
+    "description": "根據房租、押金、禮金、仲介費、搬家及家具家電預算一鍵估算搬家總費用，並檢查房租佔實領月薪的比例是否合理。",
+    "keywords": [
+      "搬家費用計算",
+      "合理房租",
+      "租屋初期費用"
+    ]
+  },
+  "/sns-post-checker": {
+    "title": "SNS發文字數與標籤整理工具",
+    "description": "即時檢查 X (Twitter)、Threads、Instagram、TikTok、YouTube 簡介的字數上限與全半形權重，並一鍵擷取與去除重複標籤。",
+    "keywords": [
+      "SNS字數統計",
+      "X字數限制",
+      "標籤去重"
+    ]
+  },
+  "/thumbnail-maker": {
+    "title": "立繪縮圖製作工具",
+    "description": "將透明PNG角色立繪與背景、自訂字體、描邊標題與集中線自由組合，在瀏覽器中免費製作並匯出高畫質 YouTube 與直播封面縮圖。",
+    "keywords": [
+      "縮圖製作",
+      "立繪封面",
+      "YouTube封面"
+    ]
   }
 }

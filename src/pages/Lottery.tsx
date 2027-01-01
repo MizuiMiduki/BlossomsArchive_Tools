@@ -972,19 +972,19 @@ export default function Lottery() {
                         </label>
 
                         <Show when={amidaData()}>
-                            {(data) => {
+                            {(() => {
                                 const svgW = 560;
                                 const svgH = 260;
-                                const n = () => data().participants.length;
+                                const n = () => (amidaData()?.participants ?? []).length;
                                 const colX = (c: number) =>
                                     n() > 1 ? 36 + (c * (svgW - 72)) / (n() - 1) : svgW / 2;
                                 const rowY = (r: number) =>
-                                    34 + ((r + 1) * (svgH - 68)) / (data().rows + 1);
+                                    34 + ((r + 1) * (svgH - 68)) / ((amidaData()?.rows ?? 1) + 1);
 
                                 return (
                                     <div class="ba-stack-3">
                                         <div class="ba-flex ba-flex-wrap ba-gap-2">
-                                            <For each={data().participants}>
+                                            <For each={amidaData()?.participants ?? []}>
                                                 {(name, idx) => (
                                                     <button
                                                         type="button"
@@ -1007,7 +1007,7 @@ export default function Lottery() {
                                                 style={{ width: "100%", "max-width": "640px", height: "auto" }}
                                                 aria-label="あみだくじ盤面"
                                             >
-                                                <For each={data().participants}>
+                                                <For each={amidaData()?.participants ?? []}>
                                                     {(name, idx) => (
                                                         <g>
                                                             <text
@@ -1032,7 +1032,7 @@ export default function Lottery() {
                                                         </g>
                                                     )}
                                                 </For>
-                                                <For each={data().rungs}>
+                                                <For each={amidaData()?.rungs ?? []}>
                                                     {(rg) => (
                                                         <line
                                                             x1={colX(rg.col)}
@@ -1045,11 +1045,11 @@ export default function Lottery() {
                                                         />
                                                     )}
                                                 </For>
-                                                <Show when={activeAmidaCol() !== null}>
+                                                <Show when={activeAmidaCol() !== null && amidaData()}>
                                                     <polyline
                                                         points={traceAmidakujiPolyline(
                                                             activeAmidaCol()!,
-                                                            data(),
+                                                            amidaData()!,
                                                             svgW,
                                                             svgH,
                                                         )}
@@ -1060,7 +1060,7 @@ export default function Lottery() {
                                                         stroke-linejoin="round"
                                                     />
                                                 </Show>
-                                                <For each={data().goals}>
+                                                <For each={amidaData()?.goals ?? []}>
                                                     {(goal, idx) => (
                                                         <text
                                                             x={colX(idx())}
@@ -1077,19 +1077,19 @@ export default function Lottery() {
                                             </svg>
                                         </div>
 
-                                        <Show when={activeAmidaCol() !== null}>
+                                        <Show when={activeAmidaCol() !== null && amidaData()}>
                                             <p class="ba-text-sm ba-font-bold">
-                                                {data().participants[activeAmidaCol()!]} →{" "}
-                                                {data().goals[data().mapping[activeAmidaCol()!]]}
+                                                {amidaData()?.participants[activeAmidaCol()!]} →{" "}
+                                                {amidaData()?.goals[amidaData()!.mapping[activeAmidaCol()!]]}
                                             </p>
                                         </Show>
 
-                                        <Show when={revealAllAmida()}>
+                                        <Show when={revealAllAmida() && amidaData()}>
                                             <div class="ba-grid ba-grid--cols-2 ba-grid--sm-3 ba-gap-2">
-                                                <For each={data().participants}>
+                                                <For each={amidaData()?.participants ?? []}>
                                                     {(name, idx) => (
                                                         <div class="ba-badge ba-badge--neutral">
-                                                            {name} → {data().goals[data().mapping[idx()]]}
+                                                            {name} → {amidaData()?.goals[amidaData()!.mapping[idx()]]}
                                                         </div>
                                                     )}
                                                 </For>
@@ -1097,7 +1097,7 @@ export default function Lottery() {
                                         </Show>
                                     </div>
                                 );
-                            }}
+                            })()}
                         </Show>
                     </section>
                 </Show>

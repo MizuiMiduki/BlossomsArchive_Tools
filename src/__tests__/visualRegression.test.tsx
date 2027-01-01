@@ -114,6 +114,9 @@ import ResignationCalculator from "../pages/ResignationCalculator";
 import PointCalculator from "../pages/PointCalculator";
 import SubscriptionCalculator from "../pages/SubscriptionCalculator";
 import RoomSizeCalculator from "../pages/RoomSizeCalculator";
+import MovingCostCalculator from "../pages/MovingCostCalculator";
+import SnsPostChecker from "../pages/SnsPostChecker";
+import ThumbnailMaker from "../pages/ThumbnailMaker";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -632,6 +635,21 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/room-size-calculator",
         name: "RoomSizeCalculator",
         component: RoomSizeCalculator,
+    },
+    {
+        path: "/moving-cost-calculator",
+        name: "MovingCostCalculator",
+        component: MovingCostCalculator,
+    },
+    {
+        path: "/sns-post-checker",
+        name: "SnsPostChecker",
+        component: SnsPostChecker,
+    },
+    {
+        path: "/thumbnail-maker",
+        name: "ThumbnailMaker",
+        component: ThumbnailMaker,
     },
     { path: "/privacy", name: "PrivacyPolicy", component: PrivacyPolicy },
     { path: "/credits", name: "Credits", component: Credits },

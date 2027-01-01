@@ -2,6 +2,7 @@ import { createSignal, Switch, Match, For, Show, createEffect, onSettled } from 
 import { animatePop, playPageEntrance } from "../utils/animations";
 import { initAudio, closeAudio, playNotificationSound } from "../utils/sound";
 import { usePageI18n } from "../i18n/index";
+import AdSense from "../components/AdSense";
 import Clock from "./Clock";
 
 export default function TimerStopwatch() {
@@ -582,6 +583,7 @@ export default function TimerStopwatch() {
                 </div>
             </Show>
             </Show>
+            <AdSense />
         </div>
     );
 }

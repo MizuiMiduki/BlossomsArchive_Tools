@@ -2152,6 +2152,42 @@
       "version": "1.0.0",
       "updatedAt": "2027-01-02T00:00:00Z",
       "representativeQueries": ["8畳の部屋は何平米でベッドと机を置くと残り何畳になるか知りたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:moving-cost-calculator",
+      "displayName": "引っ越し初期費用・適正家賃計算機 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/moving-cost-calculator/",
+      "description": "家賃・敷金・礼金・仲介手数料・引越し業者費用・家具家電費から新生活の初期費用総額を一括試算し、手取り月収に対する適正家賃の目安もチェックできる無料シミュレーターです。",
+      "capabilities": ["CalculateMovingCost"],
+      "tags": ["引っ越し 初期費用", "適正家賃", "賃貸 見積り"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["家賃8万円で敷金礼金1ヶ月ずつの場合の引っ越し初期費用総額を知りたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:sns-post-checker",
+      "displayName": "SNS投稿文字数・ハッシュタグ整理ツール | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/sns-post-checker/",
+      "description": "X (Twitter)・Threads・Instagram・TikTok・YouTube概要欄の文字数上限や全角半角ウェイト、ハッシュタグの重複・個数をリアルタイムで確認・整理できる無料ツールです。",
+      "capabilities": ["AnalyzeSnsPost"],
+      "tags": ["X 文字数", "SNS 投稿", "ハッシュタグ 整理"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["Xの投稿文が140字に収まっているかと重複ハッシュタグを確認したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:thumbnail-maker",
+      "displayName": "立ち絵サムネイル作成ツール | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/thumbnail-maker/",
+      "description": "透過PNGの立ち絵と背景・任意のフォント・袋文字タイトル・集中線を組み合わせて、YouTube・配信・SNS用のサムネイル画像をブラウザ完結で作成・PNG保存できる無料ツールです。",
+      "capabilities": ["ComposeThumbnail"],
+      "tags": ["サムネイル作成", "立ち絵合成", "YouTubeサムネ"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["透過立ち絵と好きなフォントを使ってYouTube用サムネイルをブラウザで作りたい"]
     }
   ]
 }

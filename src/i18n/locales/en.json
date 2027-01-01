@@ -1127,5 +1127,32 @@
       "tsubo converter",
       "room size calculator"
     ]
+  },
+  "/moving-cost-calculator": {
+    "title": "Moving Cost & Rent Calculator",
+    "description": "Estimate total upfront rental moving costs including deposit, key money, brokerage fee, movers, and furniture, plus check rent-to-income ratio.",
+    "keywords": [
+      "moving cost calculator",
+      "rent affordability",
+      "rental initial cost"
+    ]
+  },
+  "/sns-post-checker": {
+    "title": "SNS Post Character & Hashtag Checker",
+    "description": "Check remaining character limits for X (Twitter), Threads, Instagram, TikTok, and YouTube, extract hashtags, and remove duplicates in one click.",
+    "keywords": [
+      "x character counter",
+      "sns post checker",
+      "hashtag deduplicator"
+    ]
+  },
+  "/thumbnail-maker": {
+    "title": "Character Thumbnail Maker",
+    "description": "Create YouTube and stream thumbnails in your browser by combining transparent character sprites, backgrounds, custom fonts, outlined text, and speed lines.",
+    "keywords": [
+      "thumbnail maker",
+      "character thumbnail",
+      "youtube thumbnail creator"
+    ]
   }
 }

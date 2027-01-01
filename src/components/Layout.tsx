@@ -114,8 +114,10 @@ export default function Layout(props: LayoutProps) {
 
     onSettled(() => {
         let thirdPartyLoaded = false;
+        const isAutomatedBrowser =
+            typeof navigator !== "undefined" && Boolean(navigator.webdriver);
         const triggerLoad = () => {
-            if (thirdPartyLoaded || isMizunaEmbed()) return;
+            if (thirdPartyLoaded || isMizunaEmbed() || isAutomatedBrowser) return;
             thirdPartyLoaded = true;
             window.removeEventListener("pointerdown", triggerLoad);
             window.removeEventListener("pointermove", triggerLoad);
@@ -203,11 +205,17 @@ export default function Layout(props: LayoutProps) {
         const sidebarNavTimer = !shouldRenderSidebarNav()
             ? window.setTimeout(() => setShouldRenderSidebarNav(true), 4000)
             : undefined;
-        const tagFallbackTimer = window.setTimeout(triggerLoad, 5000);
+        const tagFallbackTimer = !isAutomatedBrowser
+            ? window.setTimeout(() => {
+                  if (typeof document === "undefined" || document.visibilityState !== "hidden") {
+                      triggerLoad();
+                  }
+              }, 5000)
+            : undefined;
 
         return () => {
             if (sidebarNavTimer !== undefined) window.clearTimeout(sidebarNavTimer);
-            window.clearTimeout(tagFallbackTimer);
+            if (tagFallbackTimer !== undefined) window.clearTimeout(tagFallbackTimer);
             if (hoverTween !== undefined) window.clearTimeout(hoverTween);
             window.removeEventListener("pointerdown", triggerLoad);
             window.removeEventListener("pointermove", triggerLoad);

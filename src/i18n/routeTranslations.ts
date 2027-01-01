@@ -4426,6 +4426,120 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["конвертер площади", "татами в м2", "цубо в м2"],
         },
     },
+    "/moving-cost-calculator": {
+        ja: {
+            title: "引っ越し初期費用・適正家賃計算機",
+            description:
+                "家賃・敷金・礼金・仲介手数料・引越し業者費用・家具家電費から新生活の初期費用総額を一括試算し、手取り月収に対する適正家賃の目安もチェックできる無料シミュレーターです。",
+            keywords: ["引っ越し 初期費用 計算", "適正家賃", "賃貸 初期費用 シミュレーション"],
+        },
+        en: {
+            title: "Moving Cost & Rent Calculator",
+            description:
+                "Estimate total upfront rental moving costs including deposit, key money, brokerage fee, movers, and furniture, plus check rent-to-income ratio.",
+            keywords: ["moving cost calculator", "rent affordability", "rental initial cost"],
+        },
+        ko: {
+            title: "이사 초기 비용 및 적정 월세 계산기",
+            description:
+                "월세, 보증금, 사례금, 중개수수료, 이사 및 가구 비용을 합산해 이사 초기 총비용과 실수령액 대비 적정 주거비 비율을 계산합니다.",
+            keywords: ["이사 비용 계산기", "적정 월세", "초기 주거비"],
+        },
+        "zh-hans": {
+            title: "搬家初期费用与合理房租计算器",
+            description:
+                "根据房租、押金、礼金、中介费、搬家及家具家电预算一键估算搬家总费用，并检查房租占税后月收入的比例是否合理。",
+            keywords: ["搬家费用计算", "合理房租", "租房初期费用"],
+        },
+        "zh-hant": {
+            title: "搬家初期費用與合理房租計算機",
+            description:
+                "根據房租、押金、禮金、仲介費、搬家及家具家電預算一鍵估算搬家總費用，並檢查房租佔實領月薪的比例是否合理。",
+            keywords: ["搬家費用計算", "合理房租", "租屋初期費用"],
+        },
+        ru: {
+            title: "Калькулятор переезда и аренды",
+            description:
+                "Рассчитайте общие стартовые затраты на аренду, депозит, комиссию, переезд и мебель, а также проверьте долю аренды от дохода.",
+            keywords: ["калькулятор переезда", "стоимость аренды", "бюджет переезда"],
+        },
+    },
+    "/sns-post-checker": {
+        ja: {
+            title: "SNS投稿文字数・ハッシュタグ整理ツール",
+            description:
+                "X (Twitter)・Threads・Instagram・TikTok・YouTube概要欄の文字数上限や全角半角ウェイト、ハッシュタグの重複・個数をリアルタイムで確認・整理できる無料ツールです。",
+            keywords: ["X 文字数 カウント", "SNS 文字数", "ハッシュタグ 重複 削除"],
+        },
+        en: {
+            title: "SNS Post Character & Hashtag Checker",
+            description:
+                "Check remaining character limits for X (Twitter), Threads, Instagram, TikTok, and YouTube, extract hashtags, and remove duplicates in one click.",
+            keywords: ["x character counter", "sns post checker", "hashtag deduplicator"],
+        },
+        ko: {
+            title: "SNS 게시물 글자 수 및 해시태그 정리기",
+            description:
+                "X(트위터), Threads, Instagram, TikTok, YouTube 설명란의 글자 수 제한과 해시태그 중복 여부를 실시간으로 확인하고 정리합니다.",
+            keywords: ["SNS 글자수", "X 글자수", "해시태그 중복 제거"],
+        },
+        "zh-hans": {
+            title: "SNS发帖字数与标签整理工具",
+            description:
+                "实时检查 X (Twitter)、Threads、Instagram、TikTok、YouTube 简介的字数上限与全半角权重，并一键提取和去重话题标签。",
+            keywords: ["SNS字数统计", "X字数限制", "标签去重"],
+        },
+        "zh-hant": {
+            title: "SNS發文字數與標籤整理工具",
+            description:
+                "即時檢查 X (Twitter)、Threads、Instagram、TikTok、YouTube 簡介的字數上限與全半形權重，並一鍵擷取與去除重複標籤。",
+            keywords: ["SNS字數統計", "X字數限制", "標籤去重"],
+        },
+        ru: {
+            title: "Счётчик символов для соцсетей",
+            description:
+                "Проверяйте лимиты символов для X (Twitter), Threads, Instagram, TikTok и YouTube, извлекайте хэштеги и удаляйте дубликаты.",
+            keywords: ["счетчик символов", "лимит X", "хэштеги"],
+        },
+    },
+    "/thumbnail-maker": {
+        ja: {
+            title: "立ち絵サムネイル作成ツール",
+            description:
+                "透過PNGの立ち絵と背景・任意のフォント・袋文字タイトル・集中線を組み合わせて、YouTube・配信・SNS用のサムネイル画像をブラウザ完結で作成・PNG保存できる無料ツールです。",
+            keywords: ["サムネイル 作成", "立ち絵 サムネ", "YouTube サムネイル メーカー"],
+        },
+        en: {
+            title: "Character Thumbnail Maker",
+            description:
+                "Create YouTube and stream thumbnails in your browser by combining transparent character sprites, backgrounds, custom fonts, outlined text, and speed lines.",
+            keywords: ["thumbnail maker", "character thumbnail", "youtube thumbnail creator"],
+        },
+        ko: {
+            title: "캐릭터 썸네일 제작 도구",
+            description:
+                "투명 PNG 캐릭터 스탠딩 일러스트와 배경, 사용자 지정 폰트, 테두리 제목, 집중선을 조합해 YouTube 및 방송용 썸네일을 무료로 제작합니다.",
+            keywords: ["썸네일 제작", "캐릭터 썸네일", "유튜브 썸네일"],
+        },
+        "zh-hans": {
+            title: "立绘缩略图制作工具",
+            description:
+                "将透明PNG角色立绘与背景、自定义字体、描边标题和集中线自由组合，在浏览器中免费制作并导出高清 YouTube 与直播封面缩略图。",
+            keywords: ["缩略图制作", "立绘封面", "YouTube封面"],
+        },
+        "zh-hant": {
+            title: "立繪縮圖製作工具",
+            description:
+                "將透明PNG角色立繪與背景、自訂字體、描邊標題與集中線自由組合，在瀏覽器中免費製作並匯出高畫質 YouTube 與直播封面縮圖。",
+            keywords: ["縮圖製作", "立繪封面", "YouTube封面"],
+        },
+        ru: {
+            title: "Конструктор превью с персонажем",
+            description:
+                "Создавайте обложки для YouTube и стримов в браузере, объединяя спрайты персонажей, фоны, свои шрифты, контурный текст и линии скорости.",
+            keywords: ["конструктор превью", "обложка youtube", "персонаж"],
+        },
+    },
 };
 export function getLocalizedRouteMeta(
     path: string,

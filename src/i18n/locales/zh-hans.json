@@ -1115,5 +1115,32 @@
       "平方米转坪",
       "房间面积计算"
     ]
+  },
+  "/moving-cost-calculator": {
+    "title": "搬家初期费用与合理房租计算器",
+    "description": "根据房租、押金、礼金、中介费、搬家及家具家电预算一键估算搬家总费用，并检查房租占税后月收入的比例是否合理。",
+    "keywords": [
+      "搬家费用计算",
+      "合理房租",
+      "租房初期费用"
+    ]
+  },
+  "/sns-post-checker": {
+    "title": "SNS发帖字数与标签整理工具",
+    "description": "实时检查 X (Twitter)、Threads、Instagram、TikTok、YouTube 简介的字数上限与全半角权重，并一键提取和去重话题标签。",
+    "keywords": [
+      "SNS字数统计",
+      "X字数限制",
+      "标签去重"
+    ]
+  },
+  "/thumbnail-maker": {
+    "title": "立绘缩略图制作工具",
+    "description": "将透明PNG角色立绘与背景、自定义字体、描边标题和集中线自由组合，在浏览器中免费制作并导出高清 YouTube 与直播封面缩略图。",
+    "keywords": [
+      "缩略图制作",
+      "立绘封面",
+      "YouTube封面"
+    ]
   }
 }

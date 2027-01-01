@@ -110,4 +110,7 @@ export const ROUTE_CHUNK_PREFIX: Record<string, string> = {
     "/point-calculator": "PointCalculator",
     "/subscription-calculator": "SubscriptionCalculator",
     "/room-size-calculator": "RoomSizeCalculator",
+    "/moving-cost-calculator": "MovingCostCalculator",
+    "/sns-post-checker": "SnsPostChecker",
+    "/thumbnail-maker": "ThumbnailMaker",
 };

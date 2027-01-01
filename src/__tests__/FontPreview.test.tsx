@@ -1,6 +1,7 @@
 import { render, screen, fireEvent } from "@solidjs/testing-library";
 import { describe, it, expect } from "vitest";
 import FontPreview from "../pages/FontPreview";
+import { formatCustomFontFamily, sanitizeFontFamilyInput } from "../utils/fontPreview";
 
 describe("FontPreview Page", () => {
     it("初期描画で見出し・フォント比較一覧・サンプル文章ボタンが表示されること", () => {
@@ -23,5 +24,22 @@ describe("FontPreview Page", () => {
             "href",
             "/contrast-checker/",
         );
+    });
+
+    it("任意のフォント名を追加・削除でき、危険文字がサニタイズされること", () => {
+        expect(sanitizeFontFamilyInput("Noto Sans JP; <script>")).toBe("Noto Sans JP script");
+        expect(formatCustomFontFamily("Noto Sans JP")).toBe('"Noto Sans JP"');
+        expect(formatCustomFontFamily("Roboto")).toBe("Roboto");
+
+        render(() => <FontPreview />);
+        const input = screen.getByLabelText("任意のフォント名");
+        fireEvent.input(input, { target: { value: "BIZ UDPGothic" } });
+        fireEvent.click(screen.getByRole("button", { name: "追加" }));
+
+        expect(screen.getByText("BIZ UDPGothic")).toBeInTheDocument();
+        expect(screen.getByText("指定フォント")).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: "BIZ UDPGothic を一覧から削除" }));
+        expect(screen.queryByText("BIZ UDPGothic")).not.toBeInTheDocument();
     });
 });

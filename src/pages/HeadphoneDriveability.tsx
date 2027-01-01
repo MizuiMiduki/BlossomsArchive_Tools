@@ -262,59 +262,55 @@ export default function HeadphoneDriveability() {
                                 </p>
                             }
                         >
-                            {(calculation) => (
-                                <>
-                                    <div class="ba-stack-1">
-                                        <p class="ba-text-sm ba-font-bold ba-text-muted" style={{ margin: 0 }}>
-                                            鳴らしやすさスコア
-                                        </p>
-                                        <div class="ba-flex ba-gap-2" style={{ "align-items": "baseline" }}>
-                                            <output
-                                                class="ba-font-black ba-text-primary"
-                                                style={{ "font-size": "3.5rem", "line-height": 1.1, "font-variant-numeric": "tabular-nums" }}
-                                            >
-                                                {calculation().score.toFixed(0)}
-                                            </output>
-                                            <span class="ba-text-lg ba-font-bold ba-text-muted">
-                                                / 10,000
-                                            </span>
-                                        </div>
-                                        <p class="ba-text-lg ba-font-bold" style={{ margin: 0 }}>
-                                            {calculation().difficulty}
-                                        </p>
-                                    </div>
-                                    <dl
-                                        style={{
-                                            display: "grid",
-                                            "grid-template-columns": "repeat(2, minmax(0, 1fr))",
-                                            gap: "0.75rem 1rem",
-                                            "padding-top": "1rem",
-                                            margin: 0,
-                                            "border-top": "1px solid var(--ba-border)",
-                                        }}
+                            <div class="ba-stack-1">
+                                <p class="ba-text-sm ba-font-bold ba-text-muted" style={{ margin: 0 }}>
+                                    鳴らしやすさスコア
+                                </p>
+                                <div class="ba-flex ba-gap-2" style={{ "align-items": "baseline" }}>
+                                    <output
+                                        class="ba-font-black ba-text-primary"
+                                        style={{ "font-size": "3.5rem", "line-height": 1.1, "font-variant-numeric": "tabular-nums" }}
                                     >
-                                        <dt class="ba-text-sm ba-text-muted">インピーダンス範囲</dt>
-                                        <dd class="ba-text-right ba-font-bold" style={{ margin: 0, "font-variant-numeric": "tabular-nums" }}>
-                                            {formatRange(calculation().minOhms, calculation().maxOhms, 2, "Ω")}
-                                        </dd>
-                                        <dt class="ba-text-sm ba-text-muted">必要電圧</dt>
-                                        <dd class="ba-text-right ba-font-bold" style={{ margin: 0, "font-variant-numeric": "tabular-nums" }}>
-                                            {formatRange(calculation().minVoltage, calculation().maxVoltage, 3, "Vrms")}
-                                        </dd>
-                                        <dt class="ba-text-sm ba-text-muted">必要電力</dt>
-                                        <dd class="ba-text-right ba-font-bold" style={{ margin: 0, "font-variant-numeric": "tabular-nums" }}>
-                                            {formatRange(calculation().minPowerMw, calculation().maxPowerMw, 2, "mW")}
-                                        </dd>
-                                        <dt class="ba-text-sm ba-text-muted">必要電流</dt>
-                                        <dd class="ba-text-right ba-font-bold" style={{ margin: 0, "font-variant-numeric": "tabular-nums" }}>
-                                            {formatRange(calculation().minCurrentMa, calculation().maxCurrentMa, 1, "mA")}
-                                        </dd>
-                                    </dl>
-                                    <p class="ba-text-xs ba-text-muted" style={{ margin: 0 }}>
-                                        測定条件: インピーダンス @{calculation().impedanceHz.toLocaleString()} Hz / 感度 @{calculation().sensitivityHz.toLocaleString()} Hz
-                                    </p>
-                                </>
-                            )}
+                                        {result()?.score.toFixed(0) ?? "0"}
+                                    </output>
+                                    <span class="ba-text-lg ba-font-bold ba-text-muted">
+                                        / 10,000
+                                    </span>
+                                </div>
+                                <p class="ba-text-lg ba-font-bold" style={{ margin: 0 }}>
+                                    {result()?.difficulty ?? ""}
+                                </p>
+                            </div>
+                            <dl
+                                style={{
+                                    display: "grid",
+                                    "grid-template-columns": "repeat(2, minmax(0, 1fr))",
+                                    gap: "0.75rem 1rem",
+                                    "padding-top": "1rem",
+                                    margin: 0,
+                                    "border-top": "1px solid var(--ba-border)",
+                                }}
+                            >
+                                <dt class="ba-text-sm ba-text-muted">インピーダンス範囲</dt>
+                                <dd class="ba-text-right ba-font-bold" style={{ margin: 0, "font-variant-numeric": "tabular-nums" }}>
+                                    {result() ? formatRange(result()!.minOhms, result()!.maxOhms, 2, "Ω") : ""}
+                                </dd>
+                                <dt class="ba-text-sm ba-text-muted">必要電圧</dt>
+                                <dd class="ba-text-right ba-font-bold" style={{ margin: 0, "font-variant-numeric": "tabular-nums" }}>
+                                    {result() ? formatRange(result()!.minVoltage, result()!.maxVoltage, 3, "Vrms") : ""}
+                                </dd>
+                                <dt class="ba-text-sm ba-text-muted">必要電力</dt>
+                                <dd class="ba-text-right ba-font-bold" style={{ margin: 0, "font-variant-numeric": "tabular-nums" }}>
+                                    {result() ? formatRange(result()!.minPowerMw, result()!.maxPowerMw, 2, "mW") : ""}
+                                </dd>
+                                <dt class="ba-text-sm ba-text-muted">必要電流</dt>
+                                <dd class="ba-text-right ba-font-bold" style={{ margin: 0, "font-variant-numeric": "tabular-nums" }}>
+                                    {result() ? formatRange(result()!.minCurrentMa, result()!.maxCurrentMa, 1, "mA") : ""}
+                                </dd>
+                            </dl>
+                            <p class="ba-text-xs ba-text-muted" style={{ margin: 0 }}>
+                                測定条件: インピーダンス @{result()?.impedanceHz.toLocaleString() ?? ""} Hz / 感度 @{result()?.sensitivityHz.toLocaleString() ?? ""} Hz
+                            </p>
                         </Show>
                         <p class="ba-text-xs ba-text-muted" style={{ margin: 0, "line-height": 1.65 }}>
                             スコアは2 Vrms・100 mA出力に対する負荷率から算出する比較用の目安です。5,000点がいずれかの基準値相当です。実際の音量は再生機器の性能、出力インピーダンス、音源の録音レベルなどでも変わります。公差がある場合、インピーダンスが低い側では必要電流が増えます。高音量での長時間再生は聴覚に影響するおそれがあります。

@@ -77,3 +77,22 @@ export function clampFontNumber(
     if (!Number.isFinite(val)) return fallback;
     return Math.max(min, Math.min(max, val));
 }
+
+/**
+ * ユーザー入力のフォント名から CSS インジェクションに繋がる記号を除去し、安全に正規化する
+ */
+export function sanitizeFontFamilyInput(raw: string): string {
+    return raw.replace(/[;{}<>\\]/g, "").trim();
+}
+
+/**
+ * 単一フォント名に空白が含まれる場合は引用符で囲む
+ */
+export function formatCustomFontFamily(name: string): string {
+    const clean = sanitizeFontFamilyInput(name);
+    if (!clean) return "";
+    if (clean.includes(",") || /^["'].*["']$/.test(clean)) {
+        return clean;
+    }
+    return /\s/.test(clean) ? `"${clean}"` : clean;
+}

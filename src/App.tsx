@@ -123,6 +123,9 @@ const ResignationCalculator = lazy(() => import("./pages/ResignationCalculator")
 const PointCalculator = lazy(() => import("./pages/PointCalculator"));
 const SubscriptionCalculator = lazy(() => import("./pages/SubscriptionCalculator"));
 const RoomSizeCalculator = lazy(() => import("./pages/RoomSizeCalculator"));
+const MovingCostCalculator = lazy(() => import("./pages/MovingCostCalculator"));
+const SnsPostChecker = lazy(() => import("./pages/SnsPostChecker"));
+const ThumbnailMaker = lazy(() => import("./pages/ThumbnailMaker"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -241,6 +244,9 @@ const baseRoutes = [
     { path: "/point-calculator", component: PointCalculator },
     { path: "/subscription-calculator", component: SubscriptionCalculator },
     { path: "/room-size-calculator", component: RoomSizeCalculator },
+    { path: "/moving-cost-calculator", component: MovingCostCalculator },
+    { path: "/sns-post-checker", component: SnsPostChecker },
+    { path: "/thumbnail-maker", component: ThumbnailMaker },
 ];
 
 const allRoutes = [...baseRoutes];

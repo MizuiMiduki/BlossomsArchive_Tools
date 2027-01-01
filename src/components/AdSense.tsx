@@ -78,7 +78,10 @@ function mountAd(
         window.removeEventListener("click", startMount);
     };
 
-    const fallbackTimer = window.setTimeout(startMount, 5000);
+    const fallbackTimer =
+        typeof navigator !== "undefined" && navigator.webdriver
+            ? undefined
+            : window.setTimeout(startMount, 5000);
     window.addEventListener("pointerdown", startMount, { passive: true, once: true });
     window.addEventListener("pointermove", startMount, { passive: true, once: true });
     window.addEventListener("touchstart", startMount, { passive: true, once: true });

@@ -1,6 +1,7 @@
 import { createSignal, For, Show, onSettled } from "solid-js";
 import { animatePop, playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
+import AdSense from "../components/AdSense";
 
 function safeCalculate(expression: string): number {
     const sanitized = expression
@@ -456,6 +457,7 @@ export default function Calculator() {
                     </div>
                 </div>
             </div>
+            <AdSense />
         </div>
     );
 }
