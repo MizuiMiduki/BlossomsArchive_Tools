@@ -112,6 +112,15 @@
 - [音声カット・トリミング（MP3/WAV切り出し）](https://tools.blossomsarchive.com/audio-cutter/): MP3・WAV・M4Aなどの音声ファイルの開始位置と終了位置を指定して、必要な区間だけをサーバー送信なしで切り出してWAV保存できる無料音声トリミングツールです。
 - [ガソリン代・燃費・ドライブ費用計算機](https://tools.blossomsarchive.com/fuel-calculator/): 走行距離(km)・車の燃費(km/L)・ガソリン単価(円/L)と高速道路料金から、ガソリン代・必要給油量・ドライブ総額・1人あたり割り勘額を即座に計算できる無料ツールです。
 - [UUID・ULID・ランダムトークン一括生成](https://tools.blossomsarchive.com/uuid-generator/): 暗号学的乱数(CSPRNG)を使用してUUID v4・時系列ソート可能なUUID v7・ULID・ランダムAPIトークンを1〜100件まとめてブラウザ完結で生成できる無料開発ツールです。
+- [ガチャ・抽選確率シミュレーター](https://tools.blossomsarchive.com/gacha-probability/): 排出率(%)と試行回数（10連・100連など）から、1回以上当たる確率・0回（爆死）確率・90%/99%当たる必要回数を即座に計算できる無料確率シミュレーターです。
+- [写真 EXIF・位置情報一括削除ツール](https://tools.blossomsarchive.com/exif-remover/): SNS投稿前に写真(JPEG/PNG/WebP)に含まれるGPS位置情報・撮影日時・カメラ機材などのExifメタデータをブラウザ完結で一括削除し、個別またはZIPで保存できる無料ツールです。
+- [UTMパラメータ生成・URL解析ビルダー](https://tools.blossomsarchive.com/utm-builder/): Google Analytics (GA4) の計測用UTMパラメータ（utm_source / utm_medium / utm_campaign 等）付きURLをワンタッププリセットで生成・分解できる無料ツールです。
+- [CSS グラデーション・Box-Shadow 生成](https://tools.blossomsarchive.com/css-generator/): Web制作でよく使う美しいCSS linear-gradientとbox-shadowをリアルタイムプレビューしながら調整し、そのまま使えるCSSコードをワンタップコピーできる無料ツールです。
+- [ランダムグッズ コンプ期待値計算機](https://tools.blossomsarchive.com/complete-calculator/): 全何種類のランダムグッズ・ブラインド商品をコンプリートするのに必要な購入数の期待値と50%/80%/90%確率ラインを計算。1パック2個以上入りにも対応した無料ツールです。
+- [退職日・有給消化カレンダー逆算ツール](https://tools.blossomsarchive.com/resignation-calculator/): 希望する退職日と有給休暇の残日数から、有給消化開始日・最終出社日・退職届提出の目安日（14日前）を土日祝日ルールに合わせて逆算できる無料ツールです。
+- [ポイント還元 vs 現金値引き 比較計算機](https://tools.blossomsarchive.com/point-calculator/): 「20%ポイント還元」と「18%現金値引き」のどちらがお得かを実質負担額で比較し、ポイント付与上限にぴったり到達する購入金額も即座に計算できる無料ツールです。
+- [サブスク・固定費 年間コスト計算機](https://tools.blossomsarchive.com/subscription-calculator/): 月額サブスクや固定費を登録して1年間・3年間・5年間の総額を可視化し、月額払いと年額プランの割引率・損益分岐月数も比較できる無料節約シミュレーターです。
+- [畳・平米(㎡)・坪 換算＆間取り計算機](https://tools.blossomsarchive.com/room-size-calculator/): 部屋の広さ（畳・平米㎡・坪）を江戸間・京間・不動産標準ごとに相互換算し、ベッドやデスクを置いた後の有効スペースも即座に計算できる無料引っ越しツールです。
 
 ## 開発・運営情報
 - 運営元: BlossomsArchive (https://blossomsarchive.com)

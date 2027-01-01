@@ -1046,5 +1046,86 @@
       "ulid generator",
       "random token"
     ]
+  },
+  "/gacha-probability": {
+    "title": "Gacha & Drop Rate Calculator",
+    "description": "Calculate the probability of hitting at least once, zero-hit odds, and draws needed for 50%/90%/99% confidence from drop rate.",
+    "keywords": [
+      "gacha probability calculator",
+      "drop rate odds",
+      "pull simulator"
+    ]
+  },
+  "/exif-remover": {
+    "title": "Batch EXIF & GPS Metadata Remover",
+    "description": "Strip GPS location, camera model, and EXIF metadata from multiple photos locally in your browser and download individually or as ZIP.",
+    "keywords": [
+      "exif remover",
+      "remove gps from photo",
+      "strip metadata"
+    ]
+  },
+  "/utm-builder": {
+    "title": "UTM Parameter Builder & Parser",
+    "description": "Build and parse Google Analytics (GA4) tracking URLs with utm_source, utm_medium, and utm_campaign presets in one click.",
+    "keywords": [
+      "utm builder",
+      "utm parameter generator",
+      "ga4 campaign url"
+    ]
+  },
+  "/css-generator": {
+    "title": "CSS Gradient & Box-Shadow Maker",
+    "description": "Visually design CSS linear-gradient backgrounds and box-shadow effects with live preview and one-click code copy.",
+    "keywords": [
+      "css gradient generator",
+      "box-shadow generator",
+      "css tool"
+    ]
+  },
+  "/complete-calculator": {
+    "title": "Blind-Box Complete Odds Calculator",
+    "description": "Calculate expected purchases and 50%/80%/90% completion thresholds for blind-box collectibles, including multi-item packs.",
+    "keywords": [
+      "coupon collector calculator",
+      "blind box completion",
+      "gacha complete odds"
+    ]
+  },
+  "/resignation-calculator": {
+    "title": "Resignation & Paid Leave Calculator",
+    "description": "Calculate your last working day, paid leave start date, and 14-day notice deadline backward from your target resignation date.",
+    "keywords": [
+      "resignation date calculator",
+      "paid leave calculator",
+      "last working day"
+    ]
+  },
+  "/point-calculator": {
+    "title": "Cashback Points vs Discount Tool",
+    "description": "Compare reward points percentage against direct cash discount to see which saves more, including maximum spend for point caps.",
+    "keywords": [
+      "points vs discount",
+      "cashback calculator",
+      "reward cap calculator"
+    ]
+  },
+  "/subscription-calculator": {
+    "title": "Subscription & Annual Cost Tracker",
+    "description": "Sum up monthly subscriptions over 1, 3, and 5 years and compare monthly billing against annual plans with break-even months.",
+    "keywords": [
+      "subscription calculator",
+      "annual plan savings",
+      "fixed cost tracker"
+    ]
+  },
+  "/room-size-calculator": {
+    "title": "Tatami, Sqm & Tsubo Room Converter",
+    "description": "Convert Japanese room sizes between tatami mats (Edoma/Kyoma/Standard), square meters, and tsubo, with remaining space after furniture.",
+    "keywords": [
+      "tatami to sqm",
+      "tsubo converter",
+      "room size calculator"
+    ]
   }
 }

@@ -4084,6 +4084,348 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["генератор uuid", "ulid онлайн", "генератор токенов"],
         },
     },
+    "/gacha-probability": {
+        ja: {
+            title: "ガチャ・抽選確率シミュレーター",
+            description:
+                "排出率(%)と試行回数（10連・100連など）から、1回以上当たる確率・0回（爆死）確率・90%/99%当たる必要回数を即座に計算できる無料確率シミュレーターです。",
+            keywords: ["ガチャ 確率 計算", "抽選 確率", "n回 当たる確率"],
+        },
+        en: {
+            title: "Gacha & Drop Rate Calculator",
+            description:
+                "Calculate the probability of hitting at least once, zero-hit odds, and draws needed for 50%/90%/99% confidence from drop rate.",
+            keywords: ["gacha probability calculator", "drop rate odds", "pull simulator"],
+        },
+        ko: {
+            title: "가챠·뽑기 확률 시뮬레이터",
+            description:
+                "배출 확률(%)과 뽑기 횟수를 입력해 1회 이상 당첨 확률, 0회 확률, 90%·99% 도달에 필요한 횟수를 즉시 계산하는 무료 도구입니다.",
+            keywords: ["가챠 확률 계산기", "뽑기 확률", "시행 횟수 확률"],
+        },
+        "zh-hans": {
+            title: "抽卡与掉率概率模拟器",
+            description:
+                "根据单次出货率（%）与抽取次数，即时计算至少命中一次的概率、零命中概率以及达到 50%/90%/99% 概率所需的抽数。",
+            keywords: ["抽卡概率计算", "掉率计算器", "保底概率"],
+        },
+        "zh-hant": {
+            title: "抽卡與掉率機率模擬器",
+            description:
+                "根據單次出貨率（%）與抽取次數，即時計算至少命中一次的機率、零命中機率以及達到 50%/90%/99% 機率所需的抽數。",
+            keywords: ["抽卡機率計算", "掉率計算器", "保底機率"],
+        },
+        ru: {
+            title: "Калькулятор шанса выпадения",
+            description:
+                "Рассчитайте вероятность хотя бы одного успеха, шанс провала и число попыток для 50%/90%/99% уверенности по шансу дропа.",
+            keywords: ["калькулятор вероятности", "шанс выпадения", "симулятор гачи"],
+        },
+    },
+    "/exif-remover": {
+        ja: {
+            title: "写真 EXIF・位置情報一括削除ツール",
+            description:
+                "SNS投稿前に写真(JPEG/PNG/WebP)に含まれるGPS位置情報・撮影日時・カメラ機材などのExifメタデータをブラウザ完結で一括削除し、個別またはZIPで保存できる無料ツールです。",
+            keywords: ["exif 削除", "写真 位置情報 削除", "exif 一括削除"],
+        },
+        en: {
+            title: "Batch EXIF & GPS Metadata Remover",
+            description:
+                "Strip GPS location, camera model, and EXIF metadata from multiple photos locally in your browser and download individually or as ZIP.",
+            keywords: ["exif remover", "remove gps from photo", "strip metadata"],
+        },
+        ko: {
+            title: "사진 EXIF·위치정보 일괄 삭제 도구",
+            description:
+                "SNS 업로드 전 사진의 GPS 위치 정보와 카메라 기종 등 EXIF 메타데이터를 서버 전송 없이 브라우저에서 일괄 삭제하는 무료 도구입니다.",
+            keywords: ["exif 삭제", "사진 위치정보 삭제", "메타데이터 제거"],
+        },
+        "zh-hans": {
+            title: "照片 EXIF 与位置信息批量清除工具",
+            description:
+                "在上传社交平台前，于浏览器本地无损批量移除照片中的 GPS 位置、拍摄时间与相机型号等 EXIF 元数据并支持打包下载。",
+            keywords: ["EXIF清除", "删除照片位置", "隐私去元数据"],
+        },
+        "zh-hant": {
+            title: "照片 EXIF 與位置資訊批次清除工具",
+            description:
+                "在上傳社群平台前，於瀏覽器本地無損批次移除照片中的 GPS 位置、拍攝時間與相機型號等 EXIF 中繼資料並支援打包下載。",
+            keywords: ["EXIF清除", "刪除照片位置", "隱私去中繼資料"],
+        },
+        ru: {
+            title: "Удаление EXIF и GPS-данных с фото",
+            description:
+                "Удалите GPS-координаты, модель камеры и метаданные EXIF сразу с нескольких фотографий в браузере без загрузки на сервер.",
+            keywords: ["удалить exif", "стереть геолокацию с фото", "очистить метаданные"],
+        },
+    },
+    "/utm-builder": {
+        ja: {
+            title: "UTMパラメータ生成・URL解析ビルダー",
+            description:
+                "Google Analytics (GA4) の計測用UTMパラメータ（utm_source / utm_medium / utm_campaign 等）付きURLをワンタッププリセットで生成・分解できる無料ツールです。",
+            keywords: ["utm パラメータ 生成", "utm ビルダー", "ga4 パラメータ"],
+        },
+        en: {
+            title: "UTM Parameter Builder & Parser",
+            description:
+                "Build and parse Google Analytics (GA4) tracking URLs with utm_source, utm_medium, and utm_campaign presets in one click.",
+            keywords: ["utm builder", "utm parameter generator", "ga4 campaign url"],
+        },
+        ko: {
+            title: "UTM 파라미터 생성·URL 분석 빌더",
+            description:
+                "GA4 추적용 UTM 파라미터(utm_source, utm_medium, utm_campaign 등)가 포함된 URL을 프리셋으로 생성하고 기존 URL을 분해하는 무료 도구입니다.",
+            keywords: ["utm 빌더", "utm 파라미터 생성기", "ga4 추적 url"],
+        },
+        "zh-hans": {
+            title: "UTM 参数生成与 URL 解析工具",
+            description:
+                "使用一键预设快速生成用于 Google Analytics (GA4) 的 utm_source、utm_medium 与 utm_campaign 追踪链接，并支持反向解析。",
+            keywords: ["UTM生成器", "GA4追踪链接", "URL参数生成"],
+        },
+        "zh-hant": {
+            title: "UTM 參數產生與 URL 解析工具",
+            description:
+                "使用一鍵預設快速產生用於 Google Analytics (GA4) 的 utm_source、utm_medium 與 utm_campaign 追蹤連結，並支援反向解析。",
+            keywords: ["UTM產生器", "GA4追蹤連結", "URL參數產生"],
+        },
+        ru: {
+            title: "Генератор и парсер UTM-меток",
+            description:
+                "Создавайте и разбирайте ссылки с UTM-метками (utm_source, utm_medium, utm_campaign) для аналитики GA4 в один клик.",
+            keywords: ["генератор utm меток", "utm билдер", "параметры ссылки"],
+        },
+    },
+    "/css-generator": {
+        ja: {
+            title: "CSS グラデーション・Box-Shadow 生成",
+            description:
+                "Web制作でよく使う美しいCSS linear-gradientとbox-shadowをリアルタイムプレビューしながら調整し、そのまま使えるCSSコードをワンタップコピーできる無料ツールです。",
+            keywords: ["css グラデーション ジェネレーター", "box-shadow 生成", "css 生成"],
+        },
+        en: {
+            title: "CSS Gradient & Box-Shadow Maker",
+            description:
+                "Visually design CSS linear-gradient backgrounds and box-shadow effects with live preview and one-click code copy.",
+            keywords: ["css gradient generator", "box-shadow generator", "css tool"],
+        },
+        ko: {
+            title: "CSS 그라데이션·Box-Shadow 생성기",
+            description:
+                "CSS linear-gradient와 box-shadow 효과를 실시간 미리보기로 조절하고 바로 복사해 쓸 수 있는 웹 제작용 무료 CSS 생성기입니다.",
+            keywords: ["css 그라데이션 생성기", "box-shadow 생성", "css 도구"],
+        },
+        "zh-hans": {
+            title: "CSS 渐变与阴影代码生成器",
+            description:
+                "通过实时预览可视化调整 CSS linear-gradient 线性渐变与 box-shadow 阴影参数，并一键复制可用 CSS 样式代码的免费工具。",
+            keywords: ["CSS渐变生成器", "box-shadow生成", "CSS在线工具"],
+        },
+        "zh-hant": {
+            title: "CSS 漸層與陰影程式碼產生器",
+            description:
+                "透過即時預覽視覺化調整 CSS linear-gradient 線性漸層與 box-shadow 陰影參數，並一鍵複製可用 CSS 樣式碼的免費工具。",
+            keywords: ["CSS漸層產生器", "box-shadow產生", "CSS線上工具"],
+        },
+        ru: {
+            title: "Генератор CSS-градиентов и теней",
+            description:
+                "Настраивайте CSS linear-gradient и box-shadow с живым предпросмотром и копируйте готовый CSS-код в один клик.",
+            keywords: ["генератор css градиента", "генератор box-shadow", "css инструмент"],
+        },
+    },
+    "/complete-calculator": {
+        ja: {
+            title: "ランダムグッズ コンプ期待値計算機",
+            description:
+                "全何種類のランダムグッズ・ブラインド商品をコンプリートするのに必要な購入数の期待値と50%/80%/90%確率ラインを計算。1パック2個以上入りにも対応した無料ツールです。",
+            keywords: ["ランダムグッズ コンプ 期待値", "コンプリート 確率 計算", "ブラインドグッズ 期待値"],
+        },
+        en: {
+            title: "Blind-Box Complete Odds Calculator",
+            description:
+                "Calculate expected purchases and 50%/80%/90% completion thresholds for blind-box collectibles, including multi-item packs.",
+            keywords: ["coupon collector calculator", "blind box completion", "gacha complete odds"],
+        },
+        ko: {
+            title: "랜덤 굿즈 컴플리트 기댓값 계산기",
+            description:
+                "전체 종류 수와 1팩당 봉입 개수를 입력해 랜덤 굿즈를 모두 모으는 데 필요한 구매 횟수 기댓값과 90% 달성 기준을 계산하는 무료 도구입니다.",
+            keywords: ["랜덤 굿즈 컴플리트", "수집 기댓값 계산기", "중복 포함 뽑기"],
+        },
+        "zh-hans": {
+            title: "盲盒全套集齐期望购买数计算器",
+            description:
+                "根据总款式数与每盒内含数量（支持每包2个及以上），精确计算集齐全套随机周边所需的期望购买次数及 90% 集齐门槛。",
+            keywords: ["盲盒集齐期望", "全套概率计算", "集换期望计算器"],
+        },
+        "zh-hant": {
+            title: "盲盒全套集齊期望購買數計算器",
+            description:
+                "根據總款式數與每盒內含數量（支援每包2個及以上），精確計算集齊全套隨機周邊所需的期望購買次數及 90% 集齊門檻。",
+            keywords: ["盲盒集齊期望", "全套機率計算", "集換期望計算器"],
+        },
+        ru: {
+            title: "Калькулятор сбора полной коллекции",
+            description:
+                "Рассчитайте ожидаемое число покупок и пороги 50%/80%/90% для сбора полной коллекции случайных товаров, включая наборы по 2+ шт.",
+            keywords: ["собрать коллекцию", "задача о собирателе купонов", "шанс полного набора"],
+        },
+    },
+    "/resignation-calculator": {
+        ja: {
+            title: "退職日・有給消化カレンダー逆算ツール",
+            description:
+                "希望する退職日と有給休暇の残日数から、有給消化開始日・最終出社日・退職届提出の目安日（14日前）を土日祝日ルールに合わせて逆算できる無料ツールです。",
+            keywords: ["退職日 計算", "有給消化 逆算", "最終出社日 計算"],
+        },
+        en: {
+            title: "Resignation & Paid Leave Calculator",
+            description:
+                "Calculate your last working day, paid leave start date, and 14-day notice deadline backward from your target resignation date.",
+            keywords: ["resignation date calculator", "paid leave calculator", "last working day"],
+        },
+        ko: {
+            title: "퇴사일·연차 소진 역산 계산기",
+            description:
+                "희망 퇴사일과 남은 연차 일수를 입력해 연차 시작일, 마지막 출근일, 퇴사 통보 기준일(14일 전)을 역산해 주는 무료 도구입니다.",
+            keywords: ["퇴사일 계산기", "연차 소진 계산", "마지막 출근일"],
+        },
+        "zh-hans": {
+            title: "离职日期与年假倒推计算器",
+            description:
+                "根据期望离职日期与剩余年假天数，按工作日或日历日自动倒推年假开始日、最后工作日以及提前14天提交离职申请的日期。",
+            keywords: ["离职日期计算", "年假倒推", "最后工作日"],
+        },
+        "zh-hant": {
+            title: "離職日期與特休倒推計算器",
+            description:
+                "根據期望離職日期與剩餘特休天數，依工作日或日曆日自動倒推特休開始日、最後工作日以及提前14天提出離職申請的日期。",
+            keywords: ["離職日期計算", "特休倒推", "最後工作日"],
+        },
+        ru: {
+            title: "Калькулятор даты увольнения",
+            description:
+                "Рассчитайте последний рабочий день, дату начала отпуска перед увольнением и срок уведомления за 14 дней по желаемой дате ухода.",
+            keywords: ["калькулятор увольнения", "расчет отпуска перед увольнением"],
+        },
+    },
+    "/point-calculator": {
+        ja: {
+            title: "ポイント還元 vs 現金値引き 比較計算機",
+            description:
+                "「20%ポイント還元」と「18%現金値引き」のどちらがお得かを実質負担額で比較し、ポイント付与上限にぴったり到達する購入金額も即座に計算できる無料ツールです。",
+            keywords: ["ポイント還元 値引き 比較", "ポイント上限 計算", "キャッシュレス 還元"],
+        },
+        en: {
+            title: "Cashback Points vs Discount Tool",
+            description:
+                "Compare reward points percentage against direct cash discount to see which saves more, including maximum spend for point caps.",
+            keywords: ["points vs discount", "cashback calculator", "reward cap calculator"],
+        },
+        ko: {
+            title: "포인트 적립 vs 현금 할인 비교 계산기",
+            description:
+                "포인트 적립률과 즉시 현금 할인율 중 어느 쪽이 더 유리한지 실질 부담액으로 비교하고 적립 한도 도달 구매액도 계산하는 무료 도구입니다.",
+            keywords: ["포인트 적립 비교", "할인 vs 적립", "적립 한도 계산"],
+        },
+        "zh-hans": {
+            title: "积分返现与直接折扣对比计算器",
+            description:
+                "对比百分比积分返现与现金直接折扣的实际到手价格，并可计算刚好达到积分返现上限的最佳消费金额的免费实用工具。",
+            keywords: ["积分返现对比", "折扣与返现", "返现上限计算"],
+        },
+        "zh-hant": {
+            title: "點數回饋與現金折扣對比計算器",
+            description:
+                "對比百分比點數回饋與現金直接折扣的實際負擔價格，並可計算剛好達到點數回饋上限的最佳消費金額的免費實用工具。",
+            keywords: ["點數回饋對比", "折扣與回饋", "回饋上限計算"],
+        },
+        ru: {
+            title: "Сравнение кэшбэка и прямой скидки",
+            description:
+                "Сравните процент кэшбэка баллами с прямой денежной скидкой и узнайте максимальную сумму покупки под лимит начисления.",
+            keywords: ["кэшбэк или скидка", "калькулятор кэшбэка", "сравнение скидок"],
+        },
+    },
+    "/subscription-calculator": {
+        ja: {
+            title: "サブスク・固定費 年間コスト計算機",
+            description:
+                "月額サブスクや固定費を登録して1年間・3年間・5年間の総額を可視化し、月額払いと年額プランの割引率・損益分岐月数も比較できる無料節約シミュレーターです。",
+            keywords: ["サブスク 計算", "固定費 年間", "年払い 比較"],
+        },
+        en: {
+            title: "Subscription & Annual Cost Tracker",
+            description:
+                "Sum up monthly subscriptions over 1, 3, and 5 years and compare monthly billing against annual plans with break-even months.",
+            keywords: ["subscription calculator", "annual plan savings", "fixed cost tracker"],
+        },
+        ko: {
+            title: "구독료·고정비 연간 비용 계산기",
+            description:
+                "월간 구독 서비스와 고정 지출을 합산해 1년·3년·5년 총액을 확인하고 월간 결제 대비 연간 플랜의 할인율을 비교하는 무료 도구입니다.",
+            keywords: ["구독료 계산기", "고정비 계산", "연간 결제 비교"],
+        },
+        "zh-hans": {
+            title: "订阅与固定支出年度成本计算器",
+            description:
+                "汇总每月订阅服务与固定开支的 1 年、3 年与 5 年累计总额，并对比按月付费与年付方案的折扣率及回本月数。",
+            keywords: ["订阅费用计算", "固定支出统计", "年付优惠对比"],
+        },
+        "zh-hant": {
+            title: "訂閱與固定支出年度成本計算器",
+            description:
+                "彙總每月訂閱服務與固定開支的 1 年、3 年與 5 年累計總額，並對比按月付費與年付方案的折扣率及回本月數。",
+            keywords: ["訂閱費用計算", "固定支出統計", "年付優惠對比"],
+        },
+        ru: {
+            title: "Калькулятор подписок и трат за год",
+            description:
+                "Подсчитайте общую стоимость ежемесячных подписок за 1, 3 и 5 лет и сравните помесячную оплату с годовым тарифом.",
+            keywords: ["калькулятор подписок", "стоимость подписок за год", "годовой тариф"],
+        },
+    },
+    "/room-size-calculator": {
+        ja: {
+            title: "畳・平米(㎡)・坪 換算＆間取り計算機",
+            description:
+                "部屋の広さ（畳・平米㎡・坪）を江戸間・京間・不動産標準ごとに相互換算し、ベッドやデスクを置いた後の有効スペースも即座に計算できる無料引っ越しツールです。",
+            keywords: ["畳 平米 換算", "坪 平米 計算", "間取り 広さ 計算"],
+        },
+        en: {
+            title: "Tatami, Sqm & Tsubo Room Converter",
+            description:
+                "Convert Japanese room sizes between tatami mats (Edoma/Kyoma/Standard), square meters, and tsubo, with remaining space after furniture.",
+            keywords: ["tatami to sqm", "tsubo converter", "room size calculator"],
+        },
+        ko: {
+            title: "다다미·제곱미터(㎡)·평수 환산 계산기",
+            description:
+                "방 넓이(다다미·㎡·평)를 규격별로 상호 환산하고 침대나 책상 등 가구를 배치한 뒤 남는 유효 공간을 즉시 계산하는 무료 이사 도구입니다.",
+            keywords: ["평수 계산기", "제곱미터 평 환산", "다다미 넓이"],
+        },
+        "zh-hans": {
+            title: "榻榻米、平方米与坪数换算计算器",
+            description:
+                "支持江户间、京间与日本不动产标准下的榻榻米、平方米（㎡）及坪数互转，并可扣除床铺书桌面积估算剩余可用空间。",
+            keywords: ["榻榻米换算", "平方米转坪", "房间面积计算"],
+        },
+        "zh-hant": {
+            title: "榻榻米、平方公尺與坪數換算計算器",
+            description:
+                "支援江戶間、京間與日本不動產標準下的榻榻米、平方公尺（㎡）及坪數互轉，並可扣除床鋪書桌面積估算剩餘可用空間。",
+            keywords: ["榻榻米換算", "平方公尺轉坪", "房間面積計算"],
+        },
+        ru: {
+            title: "Конвертер площади: татами, м² и цубо",
+            description:
+                "Переводите площадь комнаты между татами, квадратными метрами и цубо с учётом свободного места после расстановки мебели.",
+            keywords: ["конвертер площади", "татами в м2", "цубо в м2"],
+        },
+    },
 };
 export function getLocalizedRouteMeta(
     path: string,

@@ -114,6 +114,15 @@ const ImageCropper = lazy(() => import("./pages/ImageCropper"));
 const AudioCutter = lazy(() => import("./pages/AudioCutter"));
 const FuelCalculator = lazy(() => import("./pages/FuelCalculator"));
 const UuidGenerator = lazy(() => import("./pages/UuidGenerator"));
+const GachaProbability = lazy(() => import("./pages/GachaProbability"));
+const ExifRemover = lazy(() => import("./pages/ExifRemover"));
+const UtmBuilder = lazy(() => import("./pages/UtmBuilder"));
+const CssGenerator = lazy(() => import("./pages/CssGenerator"));
+const CompCompleteCalculator = lazy(() => import("./pages/CompCompleteCalculator"));
+const ResignationCalculator = lazy(() => import("./pages/ResignationCalculator"));
+const PointCalculator = lazy(() => import("./pages/PointCalculator"));
+const SubscriptionCalculator = lazy(() => import("./pages/SubscriptionCalculator"));
+const RoomSizeCalculator = lazy(() => import("./pages/RoomSizeCalculator"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -223,6 +232,15 @@ const baseRoutes = [
     { path: "/audio-cutter", component: AudioCutter },
     { path: "/fuel-calculator", component: FuelCalculator },
     { path: "/uuid-generator", component: UuidGenerator },
+    { path: "/gacha-probability", component: GachaProbability },
+    { path: "/exif-remover", component: ExifRemover },
+    { path: "/utm-builder", component: UtmBuilder },
+    { path: "/css-generator", component: CssGenerator },
+    { path: "/complete-calculator", component: CompCompleteCalculator },
+    { path: "/resignation-calculator", component: ResignationCalculator },
+    { path: "/point-calculator", component: PointCalculator },
+    { path: "/subscription-calculator", component: SubscriptionCalculator },
+    { path: "/room-size-calculator", component: RoomSizeCalculator },
 ];
 
 const allRoutes = [...baseRoutes];

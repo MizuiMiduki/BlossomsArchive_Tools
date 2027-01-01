@@ -105,6 +105,15 @@ import ImageCropper from "../pages/ImageCropper";
 import AudioCutter from "../pages/AudioCutter";
 import FuelCalculator from "../pages/FuelCalculator";
 import UuidGenerator from "../pages/UuidGenerator";
+import GachaProbability from "../pages/GachaProbability";
+import ExifRemover from "../pages/ExifRemover";
+import UtmBuilder from "../pages/UtmBuilder";
+import CssGenerator from "../pages/CssGenerator";
+import CompCompleteCalculator from "../pages/CompCompleteCalculator";
+import ResignationCalculator from "../pages/ResignationCalculator";
+import PointCalculator from "../pages/PointCalculator";
+import SubscriptionCalculator from "../pages/SubscriptionCalculator";
+import RoomSizeCalculator from "../pages/RoomSizeCalculator";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -578,6 +587,51 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/uuid-generator",
         name: "UuidGenerator",
         component: UuidGenerator,
+    },
+    {
+        path: "/gacha-probability",
+        name: "GachaProbability",
+        component: GachaProbability,
+    },
+    {
+        path: "/exif-remover",
+        name: "ExifRemover",
+        component: ExifRemover,
+    },
+    {
+        path: "/utm-builder",
+        name: "UtmBuilder",
+        component: UtmBuilder,
+    },
+    {
+        path: "/css-generator",
+        name: "CssGenerator",
+        component: CssGenerator,
+    },
+    {
+        path: "/complete-calculator",
+        name: "CompCompleteCalculator",
+        component: CompCompleteCalculator,
+    },
+    {
+        path: "/resignation-calculator",
+        name: "ResignationCalculator",
+        component: ResignationCalculator,
+    },
+    {
+        path: "/point-calculator",
+        name: "PointCalculator",
+        component: PointCalculator,
+    },
+    {
+        path: "/subscription-calculator",
+        name: "SubscriptionCalculator",
+        component: SubscriptionCalculator,
+    },
+    {
+        path: "/room-size-calculator",
+        name: "RoomSizeCalculator",
+        component: RoomSizeCalculator,
     },
     { path: "/privacy", name: "PrivacyPolicy", component: PrivacyPolicy },
     { path: "/credits", name: "Credits", component: Credits },

@@ -1034,5 +1034,86 @@
       "ULID生成",
       "随机令牌"
     ]
+  },
+  "/gacha-probability": {
+    "title": "抽卡与掉率概率模拟器",
+    "description": "根据单次出货率（%）与抽取次数，即时计算至少命中一次的概率、零命中概率以及达到 50%/90%/99% 概率所需的抽数。",
+    "keywords": [
+      "抽卡概率计算",
+      "掉率计算器",
+      "保底概率"
+    ]
+  },
+  "/exif-remover": {
+    "title": "照片 EXIF 与位置信息批量清除工具",
+    "description": "在上传社交平台前，于浏览器本地无损批量移除照片中的 GPS 位置、拍摄时间与相机型号等 EXIF 元数据并支持打包下载。",
+    "keywords": [
+      "EXIF清除",
+      "删除照片位置",
+      "隐私去元数据"
+    ]
+  },
+  "/utm-builder": {
+    "title": "UTM 参数生成与 URL 解析工具",
+    "description": "使用一键预设快速生成用于 Google Analytics (GA4) 的 utm_source、utm_medium 与 utm_campaign 追踪链接，并支持反向解析。",
+    "keywords": [
+      "UTM生成器",
+      "GA4追踪链接",
+      "URL参数生成"
+    ]
+  },
+  "/css-generator": {
+    "title": "CSS 渐变与阴影代码生成器",
+    "description": "通过实时预览可视化调整 CSS linear-gradient 线性渐变与 box-shadow 阴影参数，并一键复制可用 CSS 样式代码的免费工具。",
+    "keywords": [
+      "CSS渐变生成器",
+      "box-shadow生成",
+      "CSS在线工具"
+    ]
+  },
+  "/complete-calculator": {
+    "title": "盲盒全套集齐期望购买数计算器",
+    "description": "根据总款式数与每盒内含数量（支持每包2个及以上），精确计算集齐全套随机周边所需的期望购买次数及 90% 集齐门槛。",
+    "keywords": [
+      "盲盒集齐期望",
+      "全套概率计算",
+      "集换期望计算器"
+    ]
+  },
+  "/resignation-calculator": {
+    "title": "离职日期与年假倒推计算器",
+    "description": "根据期望离职日期与剩余年假天数，按工作日或日历日自动倒推年假开始日、最后工作日以及提前14天提交离职申请的日期。",
+    "keywords": [
+      "离职日期计算",
+      "年假倒推",
+      "最后工作日"
+    ]
+  },
+  "/point-calculator": {
+    "title": "积分返现与直接折扣对比计算器",
+    "description": "对比百分比积分返现与现金直接折扣的实际到手价格，并可计算刚好达到积分返现上限的最佳消费金额的免费实用工具。",
+    "keywords": [
+      "积分返现对比",
+      "折扣与返现",
+      "返现上限计算"
+    ]
+  },
+  "/subscription-calculator": {
+    "title": "订阅与固定支出年度成本计算器",
+    "description": "汇总每月订阅服务与固定开支的 1 年、3 年与 5 年累计总额，并对比按月付费与年付方案的折扣率及回本月数。",
+    "keywords": [
+      "订阅费用计算",
+      "固定支出统计",
+      "年付优惠对比"
+    ]
+  },
+  "/room-size-calculator": {
+    "title": "榻榻米、平方米与坪数换算计算器",
+    "description": "支持江户间、京间与日本不动产标准下的榻榻米、平方米（㎡）及坪数互转，并可扣除床铺书桌面积估算剩余可用空间。",
+    "keywords": [
+      "榻榻米换算",
+      "平方米转坪",
+      "房间面积计算"
+    ]
   }
 }

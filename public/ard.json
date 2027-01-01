@@ -2044,6 +2044,114 @@
       "version": "1.0.0",
       "updatedAt": "2027-01-02T00:00:00Z",
       "representativeQueries": ["UUID v4やUUID v7、ULIDをまとめて10個生成してコピーしたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:gacha-probability",
+      "displayName": "ガチャ・抽選確率シミュレーター | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/gacha-probability/",
+      "description": "排出率(%)と試行回数（10連・100連など）から、1回以上当たる確率・0回（爆死）確率・90%/99%当たる必要回数を即座に計算できる無料確率シミュレーターです。",
+      "capabilities": ["CalculateGachaProbability"],
+      "tags": ["ガチャ 確率", "抽選 確率", "二項分布"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["1%のガチャを100連して1回以上当たる確率を知りたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:exif-remover",
+      "displayName": "写真 EXIF・位置情報一括削除ツール | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/exif-remover/",
+      "description": "SNS投稿前に写真(JPEG/PNG/WebP)に含まれるGPS位置情報・撮影日時・カメラ機材などのExifメタデータをブラウザ完結で一括削除し、個別またはZIPで保存できる無料ツールです。",
+      "capabilities": ["RemovePhotoExifBatch"],
+      "tags": ["exif 削除", "位置情報 削除", "プライバシー"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["複数の写真からGPS位置情報とExifをまとめて消したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:utm-builder",
+      "displayName": "UTMパラメータ生成・URL解析ビルダー | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/utm-builder/",
+      "description": "Google Analytics (GA4) の計測用UTMパラメータ（utm_source / utm_medium / utm_campaign 等）付きURLをワンタッププリセットで生成・分解できる無料ツールです。",
+      "capabilities": ["BuildAndParseUtmUrl"],
+      "tags": ["utm パラメータ", "ga4", "計測url"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["SNS投稿用のutm_sourceとutm_medium付きURLを作りたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:css-generator",
+      "displayName": "CSS グラデーション・Box-Shadow 生成 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/css-generator/",
+      "description": "Web制作でよく使う美しいCSS linear-gradientとbox-shadowをリアルタイムプレビューしながら調整し、そのまま使えるCSSコードをワンタップコピーできる無料ツールです。",
+      "capabilities": ["GenerateCssGradientAndShadow"],
+      "tags": ["css グラデーション", "box-shadow", "css 生成"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["きれいなCSSグラデーションとbox-shadowのコードを作りたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:complete-calculator",
+      "displayName": "ランダムグッズ コンプ期待値計算機 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/complete-calculator/",
+      "description": "全何種類のランダムグッズ・ブラインド商品をコンプリートするのに必要な購入数の期待値と50%/80%/90%確率ラインを計算。1パック2個以上入りにも対応した無料ツールです。",
+      "capabilities": ["CalculateBlindBoxCompletion"],
+      "tags": ["コンプ 期待値", "ランダムグッズ", "クーポンコレクター"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["全10種で1パック2個入りのランダムグッズをコンプする期待購入数を知りたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:resignation-calculator",
+      "displayName": "退職日・有給消化カレンダー逆算ツール | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/resignation-calculator/",
+      "description": "希望する退職日と有給休暇の残日数から、有給消化開始日・最終出社日・退職届提出の目安日（14日前）を土日祝日ルールに合わせて逆算できる無料ツールです。",
+      "capabilities": ["CalculateResignationSchedule"],
+      "tags": ["退職日 計算", "有給消化", "最終出社日"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["3月31日退職で有給20日を全部消化する場合の最終出社日を知りたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:point-calculator",
+      "displayName": "ポイント還元 vs 現金値引き 比較計算機 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/point-calculator/",
+      "description": "「20%ポイント還元」と「18%現金値引き」のどちらがお得かを実質負担額で比較し、ポイント付与上限にぴったり到達する購入金額も即座に計算できる無料ツールです。",
+      "capabilities": ["ComparePointsVsDiscount"],
+      "tags": ["ポイント還元", "値引き比較", "上限計算"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["20%ポイント還元と18%値引きはどちらが得か計算したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:subscription-calculator",
+      "displayName": "サブスク・固定費 年間コスト計算機 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/subscription-calculator/",
+      "description": "月額サブスクや固定費を登録して1年間・3年間・5年間の総額を可視化し、月額払いと年額プランの割引率・損益分岐月数も比較できる無料節約シミュレーターです。",
+      "capabilities": ["CalculateSubscriptionCost"],
+      "tags": ["サブスク 計算", "固定費", "年払い比較"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["毎月のサブスク合計が5年間でいくらになるか計算したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:room-size-calculator",
+      "displayName": "畳・平米(㎡)・坪 換算＆間取り計算機 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/room-size-calculator/",
+      "description": "部屋の広さ（畳・平米㎡・坪）を江戸間・京間・不動産標準ごとに相互換算し、ベッドやデスクを置いた後の有効スペースも即座に計算できる無料引っ越しツールです。",
+      "capabilities": ["ConvertRoomArea"],
+      "tags": ["畳 平米", "坪 換算", "間取り計算"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["8畳の部屋は何平米でベッドと机を置くと残り何畳になるか知りたい"]
     }
   ]
 }

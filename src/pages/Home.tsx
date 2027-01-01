@@ -135,13 +135,18 @@ export default function Home() {
         const loc = currentLocale();
 
         localeMetaVersion();
+        const tokens = q.split(/[\s\u3000]+/).filter(Boolean);
         return base.filter((r) => {
             const localized = getRuntimeRouteMeta(r.path, loc);
-            const titleMatch = (localized?.title || r.title || "").toLowerCase().includes(q);
-            const descMatch = (localized?.description || r.description || "").toLowerCase().includes(q);
-            const pathMatch = r.path.toLowerCase().includes(q);
-            const kwMatch = (localized?.keywords ?? r.keywords)?.some((k) => k.toLowerCase().includes(q));
-            return titleMatch || descMatch || pathMatch || kwMatch;
+            const haystack = [
+                localized?.title || r.title || "",
+                localized?.description || r.description || "",
+                r.path,
+                ...(localized?.keywords ?? r.keywords ?? []),
+            ]
+                .join(" ")
+                .toLowerCase();
+            return tokens.every((token) => haystack.includes(token));
         });
     });
 
@@ -261,6 +266,43 @@ export default function Home() {
                             >
                                 ×
                             </button>
+                        </Show>
+                    </div>
+                    <div
+                        class="ba-flex ba-flex-wrap ba-items-center ba-gap-1.5"
+                        style={{ "margin-top": "0.55rem" }}
+                        role="group"
+                        aria-label="よく探されるキーワード"
+                    >
+                        <For
+                            each={
+                                currentLocale() === "ja"
+                                    ? ["画像", "PDF", "計算", "時間", "動画", "Exif", "CSS", "SNS"]
+                                    : ["Image", "PDF", "Calculator", "Time", "Video", "Exif", "CSS", "SNS"]
+                            }
+                        >
+                            {(chip) => (
+                                <button
+                                    type="button"
+                                    class={`ba-btn ba-btn--xs ${
+                                        searchQuery().trim().toLowerCase() === chip.toLowerCase()
+                                            ? "ba-btn--primary"
+                                            : "ba-btn--outline"
+                                    }`}
+                                    onClick={() =>
+                                        setSearchQuery((prev) =>
+                                            prev.trim().toLowerCase() === chip.toLowerCase() ? "" : chip,
+                                        )
+                                    }
+                                >
+                                    {chip}
+                                </button>
+                            )}
+                        </For>
+                        <Show when={searchQuery().trim() || selectedCategory() !== "all" || onlyFavorites()}>
+                            <span class="ba-text-xs ba-text-muted ba-mono" style={{ "margin-left": "auto" }}>
+                                {filteredRoutes().length} / {availableRoutes().length}
+                            </span>
                         </Show>
                     </div>
                 </div>

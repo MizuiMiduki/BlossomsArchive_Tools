@@ -1012,6 +1012,78 @@ export const routes: Route[] = [
         keywords: ["uuid 生成", "ulid 生成", "uuid v7", "ランダムトークン 生成"],
     },
     {
+        path: "/gacha-probability",
+        title: "ガチャ・抽選確率シミュレーター",
+        description:
+            "排出率(%)と試行回数（10連・100連など）から、1回以上当たる確率・0回（爆死）確率・90%/99%当たる必要回数を即座に計算できる無料確率シミュレーターです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["ガチャ 確率 計算", "抽選 確率", "n回 当たる確率"],
+    },
+    {
+        path: "/exif-remover",
+        title: "写真 EXIF・位置情報一括削除ツール",
+        description:
+            "SNS投稿前に写真(JPEG/PNG/WebP)に含まれるGPS位置情報・撮影日時・カメラ機材などのExifメタデータをブラウザ完結で一括削除し、個別またはZIPで保存できる無料ツールです。",
+        applicationCategory: "DesignApplication",
+        keywords: ["exif 削除", "写真 位置情報 削除", "exif 一括削除"],
+    },
+    {
+        path: "/utm-builder",
+        title: "UTMパラメータ生成・URL解析ビルダー",
+        description:
+            "Google Analytics (GA4) の計測用UTMパラメータ（utm_source / utm_medium / utm_campaign 等）付きURLをワンタッププリセットで生成・分解できる無料ツールです。",
+        applicationCategory: "DeveloperApplication",
+        keywords: ["utm パラメータ 生成", "utm ビルダー", "ga4 パラメータ"],
+    },
+    {
+        path: "/css-generator",
+        title: "CSS グラデーション・Box-Shadow 生成",
+        description:
+            "Web制作でよく使う美しいCSS linear-gradientとbox-shadowをリアルタイムプレビューしながら調整し、そのまま使えるCSSコードをワンタップコピーできる無料ツールです。",
+        applicationCategory: "DeveloperApplication",
+        keywords: ["css グラデーション ジェネレーター", "box-shadow 生成", "css 生成"],
+    },
+    {
+        path: "/complete-calculator",
+        title: "ランダムグッズ コンプ期待値計算機",
+        description:
+            "全何種類のランダムグッズ・ブラインド商品をコンプリートするのに必要な購入数の期待値と50%/80%/90%確率ラインを計算。1パック2個以上入りにも対応した無料ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["ランダムグッズ コンプ 期待値", "コンプリート 確率 計算", "ブラインドグッズ 期待値"],
+    },
+    {
+        path: "/resignation-calculator",
+        title: "退職日・有給消化カレンダー逆算ツール",
+        description:
+            "希望する退職日と有給休暇の残日数から、有給消化開始日・最終出社日・退職届提出の目安日（14日前）を土日祝日ルールに合わせて逆算できる無料ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["退職日 計算", "有給消化 逆算", "最終出社日 計算"],
+    },
+    {
+        path: "/point-calculator",
+        title: "ポイント還元 vs 現金値引き 比較計算機",
+        description:
+            "「20%ポイント還元」と「18%現金値引き」のどちらがお得かを実質負担額で比較し、ポイント付与上限にぴったり到達する購入金額も即座に計算できる無料ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["ポイント還元 値引き 比較", "ポイント上限 計算", "キャッシュレス 還元"],
+    },
+    {
+        path: "/subscription-calculator",
+        title: "サブスク・固定費 年間コスト計算機",
+        description:
+            "月額サブスクや固定費を登録して1年間・3年間・5年間の総額を可視化し、月額払いと年額プランの割引率・損益分岐月数も比較できる無料節約シミュレーターです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["サブスク 計算", "固定費 年間", "年払い 比較"],
+    },
+    {
+        path: "/room-size-calculator",
+        title: "畳・平米(㎡)・坪 換算＆間取り計算機",
+        description:
+            "部屋の広さ（畳・平米㎡・坪）を江戸間・京間・不動産標準ごとに相互換算し、ベッドやデスクを置いた後の有効スペースも即座に計算できる無料引っ越しツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["畳 平米 換算", "坪 平米 計算", "間取り 広さ 計算"],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

@@ -1034,5 +1034,86 @@
       "ULID產生",
       "隨機權杖"
     ]
+  },
+  "/gacha-probability": {
+    "title": "抽卡與掉率機率模擬器",
+    "description": "根據單次出貨率（%）與抽取次數，即時計算至少命中一次的機率、零命中機率以及達到 50%/90%/99% 機率所需的抽數。",
+    "keywords": [
+      "抽卡機率計算",
+      "掉率計算器",
+      "保底機率"
+    ]
+  },
+  "/exif-remover": {
+    "title": "照片 EXIF 與位置資訊批次清除工具",
+    "description": "在上傳社群平台前，於瀏覽器本地無損批次移除照片中的 GPS 位置、拍攝時間與相機型號等 EXIF 中繼資料並支援打包下載。",
+    "keywords": [
+      "EXIF清除",
+      "刪除照片位置",
+      "隱私去中繼資料"
+    ]
+  },
+  "/utm-builder": {
+    "title": "UTM 參數產生與 URL 解析工具",
+    "description": "使用一鍵預設快速產生用於 Google Analytics (GA4) 的 utm_source、utm_medium 與 utm_campaign 追蹤連結，並支援反向解析。",
+    "keywords": [
+      "UTM產生器",
+      "GA4追蹤連結",
+      "URL參數產生"
+    ]
+  },
+  "/css-generator": {
+    "title": "CSS 漸層與陰影程式碼產生器",
+    "description": "透過即時預覽視覺化調整 CSS linear-gradient 線性漸層與 box-shadow 陰影參數，並一鍵複製可用 CSS 樣式碼的免費工具。",
+    "keywords": [
+      "CSS漸層產生器",
+      "box-shadow產生",
+      "CSS線上工具"
+    ]
+  },
+  "/complete-calculator": {
+    "title": "盲盒全套集齊期望購買數計算器",
+    "description": "根據總款式數與每盒內含數量（支援每包2個及以上），精確計算集齊全套隨機周邊所需的期望購買次數及 90% 集齊門檻。",
+    "keywords": [
+      "盲盒集齊期望",
+      "全套機率計算",
+      "集換期望計算器"
+    ]
+  },
+  "/resignation-calculator": {
+    "title": "離職日期與特休倒推計算器",
+    "description": "根據期望離職日期與剩餘特休天數，依工作日或日曆日自動倒推特休開始日、最後工作日以及提前14天提出離職申請的日期。",
+    "keywords": [
+      "離職日期計算",
+      "特休倒推",
+      "最後工作日"
+    ]
+  },
+  "/point-calculator": {
+    "title": "點數回饋與現金折扣對比計算器",
+    "description": "對比百分比點數回饋與現金直接折扣的實際負擔價格，並可計算剛好達到點數回饋上限的最佳消費金額的免費實用工具。",
+    "keywords": [
+      "點數回饋對比",
+      "折扣與回饋",
+      "回饋上限計算"
+    ]
+  },
+  "/subscription-calculator": {
+    "title": "訂閱與固定支出年度成本計算器",
+    "description": "彙總每月訂閱服務與固定開支的 1 年、3 年與 5 年累計總額，並對比按月付費與年付方案的折扣率及回本月數。",
+    "keywords": [
+      "訂閱費用計算",
+      "固定支出統計",
+      "年付優惠對比"
+    ]
+  },
+  "/room-size-calculator": {
+    "title": "榻榻米、平方公尺與坪數換算計算器",
+    "description": "支援江戶間、京間與日本不動產標準下的榻榻米、平方公尺（㎡）及坪數互轉，並可扣除床鋪書桌面積估算剩餘可用空間。",
+    "keywords": [
+      "榻榻米換算",
+      "平方公尺轉坪",
+      "房間面積計算"
+    ]
   }
 }
