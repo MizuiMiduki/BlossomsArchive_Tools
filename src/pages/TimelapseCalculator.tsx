@@ -1,7 +1,8 @@
 import { createSignal, createMemo, onSettled, For } from "solid-js";
-import AdSense from "../components/AdSense";
+import { SimpleToolLayout, SnsShareIconBar } from "../components/SimpleToolLayout";
 import { playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
+import { buildSnsShareLinks } from "../utils/snsShare";
 
 export default function TimelapseCalculator() {
     const { title, description } = usePageI18n("/timelapse-calculator", {
@@ -160,23 +161,26 @@ export default function TimelapseCalculator() {
         { name: "植物の開花・成長", interval: 300, note: "数分〜数時間ごとのインターバル" },
     ];
 
-    return (
-        <div ref={containerRef} class="ba-page ba-page--wide">
-            <div class="ba-stack-6 ba-w-full ba-min-w-0">
-                <div class="ba-card ba-stack-6 ba-w-full">
-                    {/* ヘッダー */}
-                    <div style={{ "border-bottom": "1px solid var(--ba-border)", "padding-bottom": "1rem" }}>
-                        <h1 class="ba-title">
-                            {title()}
-                        </h1>
-                        <p
-                            class="ba-text-xs ba-text-muted ba-font-bold"
-                            style={{ "margin-top": "0.375rem", "margin-bottom": 0, "line-height": 1.65 }}
-                        >
-                            {description()}
-                        </p>
-                    </div>
+    const shareLinks = createMemo(() =>
+        buildSnsShareLinks(`${title()} | BlossomsArchive Tools`, "/timelapse-calculator/"),
+    );
 
+    return (
+        <SimpleToolLayout
+            containerRef={(el) => {
+                containerRef = el;
+            }}
+            toolPath="/timelapse-calculator"
+            title={title()}
+            description={description()}
+            mobileOrder="controls-first"
+            nextActions={[
+                { label: "露光時間・ND計算機", href: "/exposure-calculator/" },
+                { label: "過焦点距離・被写界深度", href: "/hyperfocal/" },
+                { label: "Exifフレームジェネレーター", href: "/exif-frame/" },
+            ]}
+            controls={
+                <div class="ba-card ba-stack-4 ba-w-full">
                     {/* モード切替タブ */}
                     <div class="ba-tabs ba-w-full">
                         <button
@@ -195,10 +199,8 @@ export default function TimelapseCalculator() {
                         </button>
                     </div>
 
-                    {/* メインレイアウト */}
-                    <div class="ba-grid-2" style={{ gap: "1.5rem", "align-items": "start" }}>
-                        {/* 設定コントロール */}
-                        <div class="ba-stack-4 ba-min-w-0">
+                    {/* 設定コントロール */}
+                    <div class="ba-stack-4 ba-min-w-0">
                             {/* モード別入力 */}
                             {calcMode() === "fromClip" ? (
                                 <div class="ba-panel ba-field">
@@ -521,11 +523,11 @@ export default function TimelapseCalculator() {
                                 </div>
                             </div>
                         </div>
-
-                        {/* 計算結果ダッシュボード */}
+                </div>
+            }
+            preview={
                         <div
-                            class="ba-panel ba-stack-4 ba-min-w-0"
-                            style={{ padding: "1.25rem", "border-radius": "var(--ba-radius-lg)" }}
+                            class="ba-card ba-stack-4 ba-min-w-0"
                         >
                             <h2
                                 class="ba-section-title ba-flex ba-items-center ba-justify-between"
@@ -618,13 +620,14 @@ export default function TimelapseCalculator() {
                                         ※{recommendedSdCard().note}
                                     </span>
                                 </div>
+
+                                <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
+                                    <span class="ba-text-xs ba-text-muted">結果をシェア</span>
+                                    <SnsShareIconBar links={shareLinks()} />
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </div>
-
-                <AdSense />
-            </div>
-        </div>
+            }
+        />
     );
 }
