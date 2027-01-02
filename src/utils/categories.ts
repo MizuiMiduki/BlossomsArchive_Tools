@@ -89,6 +89,8 @@ export const TOOL_CATEGORIES_CONFIG: Record<string, { category: ToolCategoryId; 
     "/moving-cost-calculator": { category: "utility", icon: "calculator" },
     "/sns-post-checker": { category: "sns", icon: "file-text" },
     "/thumbnail-maker": { category: "sns", icon: "image" },
+    "/wareki-converter": { category: "utility", icon: "clock" },
+    "/schedule-text": { category: "utility", icon: "clock" },
     "/pdf-compressor": { category: "document", icon: "file-text" },
     "/compound-calculator": { category: "utility", icon: "calculator" },
     "/resume-builder": { category: "document", icon: "file-text" },

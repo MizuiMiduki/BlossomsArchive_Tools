@@ -126,6 +126,8 @@ const RoomSizeCalculator = lazy(() => import("./pages/RoomSizeCalculator"));
 const MovingCostCalculator = lazy(() => import("./pages/MovingCostCalculator"));
 const SnsPostChecker = lazy(() => import("./pages/SnsPostChecker"));
 const ThumbnailMaker = lazy(() => import("./pages/ThumbnailMaker"));
+const WarekiConverter = lazy(() => import("./pages/WarekiConverter"));
+const ScheduleText = lazy(() => import("./pages/ScheduleText"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -247,6 +249,8 @@ const baseRoutes = [
     { path: "/moving-cost-calculator", component: MovingCostCalculator },
     { path: "/sns-post-checker", component: SnsPostChecker },
     { path: "/thumbnail-maker", component: ThumbnailMaker },
+    { path: "/wareki-converter", component: WarekiConverter },
+    { path: "/schedule-text", component: ScheduleText },
 ];
 
 const allRoutes = [...baseRoutes];

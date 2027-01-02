@@ -1,4 +1,4 @@
-import { createSignal, onSettled, For, Show } from "solid-js";
+import { createEffect, createSignal, onSettled, For, Show } from "solid-js";
 import AdSense from "../components/AdSense";
 import BudouX from "../components/BudouX";
 import ToolIcon from "../components/ToolIcon";
@@ -6,19 +6,62 @@ import { delayedCall, playPageEntrance } from "../utils/animations";
 import { computePasswordStrength } from "../utils/passwordStrength";
 import { usePageI18n } from "../i18n/index";
 
+const PW_PREFS_KEY = "ba_password_gen_prefs_v1";
+
+function loadPwPrefs(): Partial<{
+    length: number;
+    count: number;
+    useLowercase: boolean;
+    useUppercase: boolean;
+    useNumbers: boolean;
+    useSymbols: boolean;
+    excludeAmbiguous: boolean;
+}> {
+    try {
+        const raw = localStorage.getItem(PW_PREFS_KEY);
+        return raw ? JSON.parse(raw) : {};
+    } catch {
+        return {};
+    }
+}
+
 export default function PasswordGenerator() {
     const { title, description } = usePageI18n("/password-generator", {
         defaultTitle: "パスワード生成ツール",
         defaultDescription:
             "指定されたパラメータ（文字種・長さ）に基づき、ランダムな文字列をローカル環境で作成します。ブラウザの標準 API である Crypto API を利用してシード値を生成します。",
     });
-    const [length, setLength] = createSignal(16);
-    const [count, setCount] = createSignal(5);
-    const [useLowercase, setUseLowercase] = createSignal(true);
-    const [useUppercase, setUseUppercase] = createSignal(true);
-    const [useNumbers, setUseNumbers] = createSignal(true);
-    const [useSymbols, setUseSymbols] = createSignal(true);
-    const [excludeAmbiguous, setExcludeAmbiguous] = createSignal(false);
+    const savedPwPrefs = loadPwPrefs();
+    const [length, setLength] = createSignal(
+        Number.isFinite(Number(savedPwPrefs.length)) ? Math.max(4, Math.min(100, Math.floor(Number(savedPwPrefs.length)))) : 16,
+    );
+    const [count, setCount] = createSignal(
+        Number.isFinite(Number(savedPwPrefs.count)) ? Math.max(1, Math.min(50, Math.floor(Number(savedPwPrefs.count)))) : 5,
+    );
+    const [useLowercase, setUseLowercase] = createSignal(savedPwPrefs.useLowercase ?? true);
+    const [useUppercase, setUseUppercase] = createSignal(savedPwPrefs.useUppercase ?? true);
+    const [useNumbers, setUseNumbers] = createSignal(savedPwPrefs.useNumbers ?? true);
+    const [useSymbols, setUseSymbols] = createSignal(savedPwPrefs.useSymbols ?? true);
+    const [excludeAmbiguous, setExcludeAmbiguous] = createSignal(savedPwPrefs.excludeAmbiguous ?? false);
+
+    createEffect(
+        () => ({
+            length: length(),
+            count: count(),
+            useLowercase: useLowercase(),
+            useUppercase: useUppercase(),
+            useNumbers: useNumbers(),
+            useSymbols: useSymbols(),
+            excludeAmbiguous: excludeAmbiguous(),
+        }),
+        (prefs) => {
+            try {
+                localStorage.setItem(PW_PREFS_KEY, JSON.stringify(prefs));
+            } catch {
+                // ignore storage error
+            }
+        },
+    );
     const [results, setResults] = createSignal<string[]>([]);
     const [copiedIndex, setCopiedIndex] = createSignal<number | null>(null);
     const [allCopied, setAllCopied] = createSignal(false);

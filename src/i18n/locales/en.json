@@ -1147,12 +1147,30 @@
     ]
   },
   "/thumbnail-maker": {
-    "title": "Character Thumbnail Maker",
-    "description": "Create YouTube and stream thumbnails in your browser by combining transparent character sprites, backgrounds, custom fonts, outlined text, and speed lines.",
+    "title": "Text Behind Subject Thumbnail Maker",
+    "description": "Detect people or objects in photos locally with AI and place custom-font titles behind the subject to create 3D YouTube and social thumbnails.",
     "keywords": [
+      "text behind subject",
       "thumbnail maker",
-      "character thumbnail",
-      "youtube thumbnail creator"
+      "ai depth thumbnail"
+    ]
+  },
+  "/wareki-converter": {
+    "title": "Japanese Era & Graduation Converter",
+    "description": "Convert Western years and Japanese eras (Reiwa, Heisei, Showa, Taisho, Meiji) with age, zodiac, and school graduation year timeline.",
+    "keywords": [
+      "japanese era converter",
+      "wareki to seireki",
+      "graduation year"
+    ]
+  },
+  "/schedule-text": {
+    "title": "Schedule Candidate Text Generator",
+    "description": "Tap upcoming dates and time slots to instantly generate and copy polite or casual meeting scheduling messages with weekdays.",
+    "keywords": [
+      "schedule text generator",
+      "meeting dates",
+      "availability message"
     ]
   }
 }

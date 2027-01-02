@@ -83,6 +83,7 @@ export default function SalaryCalculator() {
             toolPath="/salary-calculator"
             nextActionsLabel="関連計算ツール:"
             nextActions={[
+                { label: "引っ越し初期費用・適正家賃", href: "/moving-cost-calculator/" },
                 { label: "複利・積立・ローン返済計算機", href: "/compound-calculator/" },
                 { label: "割引・ポイント・単価比較計算機", href: "/price-compare/" },
                 { label: "割り勘・イベント精算ツール", href: "/split-bill/" },

@@ -5,6 +5,7 @@ import PasswordGenerator from "../pages/PasswordGenerator";
 describe("PasswordGenerator", () => {
     beforeEach(() => {
         vi.restoreAllMocks();
+        localStorage.clear();
         // clipboard mock
         Object.assign(navigator, {
             clipboard: {

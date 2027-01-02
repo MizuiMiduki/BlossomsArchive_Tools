@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
     clampThumbnailNumber,
-    hitTestThumbnailCharacter,
-    type ThumbnailCharacterLayer,
+    computeCoverDrawRect,
+    computeMaskAlpha,
 } from "../utils/thumbnailMaker";
 
 describe("thumbnailMaker", () => {
@@ -12,44 +12,18 @@ describe("thumbnailMaker", () => {
         expect(clampThumbnailNumber(99, 0, 10, 5)).toBe(10);
     });
 
-    it("立ち絵レイヤーのヒットテストが前面レイヤーを優先して返すこと", () => {
-        const fakeImg = {} as HTMLImageElement;
-        const layers: ThumbnailCharacterLayer[] = [
-            {
-                id: "back",
-                name: "back.png",
-                imgElement: fakeImg,
-                width: 400,
-                height: 600,
-                normX: 0.5,
-                normY: 0.5,
-                scale: 0.8,
-                rotationDeg: 0,
-                flipX: false,
-                opacity: 1,
-                outlinePx: 0,
-                outlineColor: "#ffffff",
-                shadowAlpha: 0,
-            },
-            {
-                id: "front",
-                name: "front.png",
-                imgElement: fakeImg,
-                width: 400,
-                height: 600,
-                normX: 0.5,
-                normY: 0.5,
-                scale: 0.8,
-                rotationDeg: 0,
-                flipX: false,
-                opacity: 1,
-                outlinePx: 0,
-                outlineColor: "#ffffff",
-                shadowAlpha: 0,
-            },
-        ];
+    it("深度マスクのアルファ計算が手前(>=threshold+feather)で255、奥(<=threshold-feather)で0になること", () => {
+        expect(computeMaskAlpha(0.2, 0.55, 0.05)).toBe(0);
+        expect(computeMaskAlpha(0.8, 0.55, 0.05)).toBe(255);
+        const mid = computeMaskAlpha(0.55, 0.55, 0.05);
+        expect(mid).toBeGreaterThan(100);
+        expect(mid).toBeLessThan(160);
+    });
 
-        expect(hitTestThumbnailCharacter(layers, 1280, 720, 640, 360)).toBe("front");
-        expect(hitTestThumbnailCharacter(layers, 1280, 720, 20, 20)).toBeNull();
+    it("カバーフィットの描画矩形がアスペクト比に応じて中央配置されること", () => {
+        const wide = computeCoverDrawRect(1600, 900, 1000, 1000);
+        expect(wide.dh).toBe(1000);
+        expect(wide.dw).toBeCloseTo(1777.78, 1);
+        expect(wide.dx).toBeLessThan(0);
     });
 });

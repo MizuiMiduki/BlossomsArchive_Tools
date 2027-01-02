@@ -366,6 +366,7 @@ export default function ImageCompressor() {
             description={description()}
             toolPath="/image-compressor"
             nextActions={[
+                { label: "Exif情報一括削除", href: "/exif-remover/" },
                 { label: "余白・比率を調整する", href: "/image-padding/" },
                 { label: "アニメーションGIFにする", href: "/gif-maker/" },
             ]}

@@ -117,6 +117,8 @@ import RoomSizeCalculator from "../pages/RoomSizeCalculator";
 import MovingCostCalculator from "../pages/MovingCostCalculator";
 import SnsPostChecker from "../pages/SnsPostChecker";
 import ThumbnailMaker from "../pages/ThumbnailMaker";
+import WarekiConverter from "../pages/WarekiConverter";
+import ScheduleText from "../pages/ScheduleText";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -650,6 +652,16 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/thumbnail-maker",
         name: "ThumbnailMaker",
         component: ThumbnailMaker,
+    },
+    {
+        path: "/wareki-converter",
+        name: "WarekiConverter",
+        component: WarekiConverter,
+    },
+    {
+        path: "/schedule-text",
+        name: "ScheduleText",
+        component: ScheduleText,
     },
     { path: "/privacy", name: "PrivacyPolicy", component: PrivacyPolicy },
     { path: "/credits", name: "Credits", component: Credits },

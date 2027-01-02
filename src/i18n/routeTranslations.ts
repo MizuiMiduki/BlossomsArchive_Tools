@@ -4504,40 +4504,116 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
     },
     "/thumbnail-maker": {
         ja: {
-            title: "立ち絵サムネイル作成ツール",
+            title: "被写体検出サムネイル作成ツール",
             description:
-                "透過PNGの立ち絵と背景・任意のフォント・袋文字タイトル・集中線を組み合わせて、YouTube・配信・SNS用のサムネイル画像をブラウザ完結で作成・PNG保存できる無料ツールです。",
-            keywords: ["サムネイル 作成", "立ち絵 サムネ", "YouTube サムネイル メーカー"],
+                "写真内の人物やモノをブラウザ内AIで自動検出し、文字を被写体の裏面に回り込ませて立体的なYouTube・SNSサムネイルを作成・PNG保存できる無料ツールです。",
+            keywords: ["サムネイル 作成", "文字 裏 回り込み", "YouTube サムネイル メーカー"],
         },
         en: {
-            title: "Character Thumbnail Maker",
+            title: "Text Behind Subject Thumbnail Maker",
             description:
-                "Create YouTube and stream thumbnails in your browser by combining transparent character sprites, backgrounds, custom fonts, outlined text, and speed lines.",
-            keywords: ["thumbnail maker", "character thumbnail", "youtube thumbnail creator"],
+                "Detect people or objects in photos locally with AI and place custom-font titles behind the subject to create 3D YouTube and social thumbnails.",
+            keywords: ["text behind subject", "thumbnail maker", "ai depth thumbnail"],
         },
         ko: {
-            title: "캐릭터 썸네일 제작 도구",
+            title: "피사체 뒤 텍스트 썸네일 제작기",
             description:
-                "투명 PNG 캐릭터 스탠딩 일러스트와 배경, 사용자 지정 폰트, 테두리 제목, 집중선을 조합해 YouTube 및 방송용 썸네일을 무료로 제작합니다.",
-            keywords: ["썸네일 제작", "캐릭터 썸네일", "유튜브 썸네일"],
+                "사진 속 인물과 사물을 브라우저 AI로 자동 감지해 텍스트를 피사체 뒤로 배치하는 입체 썸네일 제작 도구입니다.",
+            keywords: ["피사체 뒤 텍스트", "썸네일 제작", "유튜브 썸네일"],
         },
         "zh-hans": {
-            title: "立绘缩略图制作工具",
+            title: "主体后置文字缩略图制作工具",
             description:
-                "将透明PNG角色立绘与背景、自定义字体、描边标题和集中线自由组合，在浏览器中免费制作并导出高清 YouTube 与直播封面缩略图。",
-            keywords: ["缩略图制作", "立绘封面", "YouTube封面"],
+                "使用浏览器本地AI自动识别照片中的人物或物体，将自定义字体标题置于主体背后，轻松制作立体封面缩略图。",
+            keywords: ["主体后置文字", "缩略图制作", "YouTube封面"],
         },
         "zh-hant": {
-            title: "立繪縮圖製作工具",
+            title: "主體後置文字縮圖製作工具",
             description:
-                "將透明PNG角色立繪與背景、自訂字體、描邊標題與集中線自由組合，在瀏覽器中免費製作並匯出高畫質 YouTube 與直播封面縮圖。",
-            keywords: ["縮圖製作", "立繪封面", "YouTube封面"],
+                "使用瀏覽器本地AI自動偵測照片中的人物或物體，將自訂字體標題置於主體背後，輕鬆製作高畫質立體YouTube與SNS封面縮圖。",
+            keywords: ["主體後置文字", "縮圖製作", "YouTube封面"],
         },
         ru: {
-            title: "Конструктор превью с персонажем",
+            title: "Текст за объектом: конструктор",
             description:
-                "Создавайте обложки для YouTube и стримов в браузере, объединяя спрайты персонажей, фоны, свои шрифты, контурный текст и линии скорости.",
-            keywords: ["конструктор превью", "обложка youtube", "персонаж"],
+                "Определяйте людей и объекты на фото с помощью локального ИИ и размещайте текст за ними для объемных обложек YouTube.",
+            keywords: ["текст за объектом", "обложка youtube", "конструктор"],
+        },
+    },
+    "/wareki-converter": {
+        ja: {
+            title: "和暦・西暦・年齢・卒業年 変換ツール",
+            description:
+                "西暦と和暦（令和・平成・昭和・大正・明治）を相互変換し、今年の年齢・干支・小学校から大学までの入学・卒業年度一覧を履歴書作成向けに一括計算できる無料ツールです。",
+            keywords: ["和暦 西暦 変換", "入学 卒業年 早見表", "履歴書 年号 計算"],
+        },
+        en: {
+            title: "Japanese Era & Graduation Converter",
+            description:
+                "Convert Western years and Japanese eras (Reiwa, Heisei, Showa, Taisho, Meiji) with age, zodiac, and school graduation year timeline.",
+            keywords: ["japanese era converter", "wareki to seireki", "graduation year"],
+        },
+        ko: {
+            title: "일본 연호·서기·졸업 연도 변환기",
+            description:
+                "서기와 일본 연호(레이와·헤이세이·쇼와·다이쇼·메이지)를 상호 변환하고 나이·띠·학력 연표를 한 번에 계산합니다.",
+            keywords: ["일본 연호 변환", "서기 연호", "졸업 연도"],
+        },
+        "zh-hans": {
+            title: "日本年号·公历·毕业年份转换器",
+            description:
+                "互转公历与日本年号（令和、平成、昭和、大正、明治），并一键计算年龄、生肖与小学至大学入学毕业年份表。",
+            keywords: ["日本年号转换", "公历转和历", "毕业年份"],
+        },
+        "zh-hant": {
+            title: "日本年號·西元·畢業年份轉換器",
+            description:
+                "互轉西元與日本年號（令和、平成、昭和、大正、明治），並一鍵計算年齡、生肖與小學至大學入學畢業年份表。",
+            keywords: ["日本年號轉換", "西元轉和曆", "畢業年份"],
+        },
+        ru: {
+            title: "Конвертер японских эр и лет",
+            description:
+                "Конвертируйте григорианский год и японские эры (Рэйва, Хэйсэй, Сёва) с расчётом возраста, знака зодиака и годов выпуска.",
+            keywords: ["японские эры", "конвертер лет", "возраст"],
+        },
+    },
+    "/schedule-text": {
+        ja: {
+            title: "日程調整テキスト一括生成ツール",
+            description:
+                "直近のカレンダー日付と時間帯をタップするだけで、ビジネス敬語・カジュアル・配信コラボ向けの「◯月◯日(火) 19:00〜21:00」候補リストを一括生成・コピーできる無料ツールです。",
+            keywords: ["日程調整 テンプレート", "候補日 作成", "スケジュール 調整 文面"],
+        },
+        en: {
+            title: "Schedule Candidate Text Generator",
+            description:
+                "Tap upcoming dates and time slots to instantly generate and copy polite or casual meeting scheduling messages with weekdays.",
+            keywords: ["schedule text generator", "meeting dates", "availability message"],
+        },
+        ko: {
+            title: "일정 조율 메시지 일괄 생성기",
+            description:
+                "달력에서 날짜와 시간대를 탭해 비즈니스·캐주얼·방송 일정 조율용 후보 날짜 메시지를 즉시 생성하고 복사합니다.",
+            keywords: ["일정 조율", "후보 날짜 생성", "미팅 메시지"],
+        },
+        "zh-hans": {
+            title: "日程协调文本一键生成工具",
+            description:
+                "只需点击近期日历日期与时间段，即可一键生成带星期的商务敬语、休闲对话或直播联动日程协调候选文本并免费复制使用。",
+            keywords: ["日程协调", "候选日期", "预约文本"],
+        },
+        "zh-hant": {
+            title: "行程協調文字一鍵產生工具",
+            description:
+                "只需點擊近期日曆日期與時段，即可一鍵產生附帶星期的商務敬語、輕鬆對話或直播連動行程協調候選文字並免費複製使用。",
+            keywords: ["行程協調", "候選日期", "預約文字"],
+        },
+        ru: {
+            title: "Генератор текста для выбора даты",
+            description:
+                "Выбирайте ближайшие даты и время в один клик, чтобы быстро сформировать и скопировать сообщение для согласования встречи.",
+            keywords: ["согласование даты", "шаблон встречи", "расписание"],
         },
     },
 };

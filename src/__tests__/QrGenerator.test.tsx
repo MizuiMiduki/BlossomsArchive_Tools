@@ -5,6 +5,7 @@ import QrGenerator from "../pages/QrGenerator";
 describe("QrGenerator", () => {
     beforeEach(() => {
         vi.restoreAllMocks();
+        localStorage.clear();
     });
 
     it("初期状態で入力エリアとフォーマット選択ボタンが表示され、高視認性クラスが付与されていること", () => {

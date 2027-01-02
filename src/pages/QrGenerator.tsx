@@ -1,4 +1,4 @@
-import { createSignal, onSettled, Show, For } from "solid-js";
+import { createEffect, createSignal, onSettled, Show, For } from "solid-js";
 import AdSense from "../components/AdSense";
 import BudouX from "../components/BudouX";
 import ToolIcon from "../components/ToolIcon";
@@ -12,6 +12,17 @@ interface FormatOption {
     value: string;
     label: string;
     desc: string;
+}
+
+const QR_PREFS_KEY = "ba_qr_gen_prefs_v1";
+
+function loadQrPrefs(): Partial<{ isLarge: boolean; fileFormat: string }> {
+    try {
+        const raw = localStorage.getItem(QR_PREFS_KEY);
+        return raw ? JSON.parse(raw) : {};
+    } catch {
+        return {};
+    }
 }
 
 export default function QrGenerator() {
@@ -32,10 +43,24 @@ export default function QrGenerator() {
     const [wifiHidden, setWifiHidden] = createSignal(false);
     const [showPassword, setShowPassword] = createSignal(false);
 
+    const savedQrPrefs = loadQrPrefs();
     const [qrData, setQrData] = createSignal("");
-    const [isLarge, setIsLarge] = createSignal(false);
-    const [fileFormat, setFileFormat] = createSignal("png");
+    const [isLarge, setIsLarge] = createSignal(savedQrPrefs.isLarge ?? false);
+    const [fileFormat, setFileFormat] = createSignal(
+        savedQrPrefs.fileFormat === "svg" ? "svg" : "png",
+    );
     const [logoDataUrl, setLogoDataUrl] = createSignal("");
+
+    createEffect(
+        () => ({ isLarge: isLarge(), fileFormat: fileFormat() }),
+        (prefs) => {
+            try {
+                localStorage.setItem(QR_PREFS_KEY, JSON.stringify(prefs));
+            } catch {
+                // ignore storage error
+            }
+        },
+    );
 
     let containerRef: HTMLDivElement | undefined;
     let generateButtonRef: HTMLButtonElement | undefined;

@@ -2179,15 +2179,39 @@
     },
     {
       "identifier": "urn:air:tools.blossomsarchive.com:webtools:thumbnail-maker",
-      "displayName": "立ち絵サムネイル作成ツール | BlossomsArchive Tools",
+      "displayName": "被写体検出サムネイル作成ツール | BlossomsArchive Tools",
       "type": "application/agent-skills+md",
       "url": "https://tools.blossomsarchive.com/thumbnail-maker/",
-      "description": "透過PNGの立ち絵と背景・任意のフォント・袋文字タイトル・集中線を組み合わせて、YouTube・配信・SNS用のサムネイル画像をブラウザ完結で作成・PNG保存できる無料ツールです。",
-      "capabilities": ["ComposeThumbnail"],
-      "tags": ["サムネイル作成", "立ち絵合成", "YouTubeサムネ"],
+      "description": "写真内の人物やモノをブラウザ内AIで自動検出し、文字を被写体の裏面に回り込ませて立体的なYouTube・SNSサムネイルを作成・PNG保存できる無料ツールです。",
+      "capabilities": ["TextBehindSubjectThumbnail"],
+      "tags": ["サムネイル作成", "文字回り込み", "被写体検出"],
       "version": "1.0.0",
       "updatedAt": "2027-01-02T00:00:00Z",
-      "representativeQueries": ["透過立ち絵と好きなフォントを使ってYouTube用サムネイルをブラウザで作りたい"]
+      "representativeQueries": ["写真の中の人物の後ろに文字を回り込ませたサムネイルを作りたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:wareki-converter",
+      "displayName": "和暦・西暦・年齢・卒業年 変換ツール | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/wareki-converter/",
+      "description": "西暦と和暦（令和・平成・昭和・大正・明治）を相互変換し、今年の年齢・干支・小学校から大学までの入学・卒業年度一覧を履歴書作成向けに一括計算できる無料ツールです。",
+      "capabilities": ["ConvertWarekiAndTimeline"],
+      "tags": ["和暦 西暦", "卒業年 早見表", "履歴書"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["2000年生まれの和暦と高校・大学の卒業年を早生まれ対応で確認したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:schedule-text",
+      "displayName": "日程調整テキスト一括生成ツール | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/schedule-text/",
+      "description": "直近のカレンダー日付と時間帯をタップするだけで、ビジネス敬語・カジュアル・配信コラボ向けの「◯月◯日(火) 19:00〜21:00」候補リストを一括生成・コピーできる無料ツールです。",
+      "capabilities": ["GenerateScheduleText"],
+      "tags": ["日程調整", "候補日テキスト", "ビジネス敬語"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["来週の候補日を曜日付きでビジネスメール用の日程調整文面にしたい"]
     }
   ]
 }

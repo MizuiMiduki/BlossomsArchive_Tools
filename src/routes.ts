@@ -1101,11 +1101,27 @@ export const routes: Route[] = [
     },
     {
         path: "/thumbnail-maker",
-        title: "立ち絵サムネイル作成ツール",
+        title: "被写体検出サムネイル作成ツール",
         description:
-            "透過PNGの立ち絵と背景・任意のフォント・袋文字タイトル・集中線を組み合わせて、YouTube・配信・SNS用のサムネイル画像をブラウザ完結で作成・PNG保存できる無料ツールです。",
+            "写真内の人物やモノをブラウザ内AIで自動検出し、文字を被写体の裏面に回り込ませて立体的なYouTube・SNSサムネイルを作成・PNG保存できる無料ツールです。",
         applicationCategory: "DesignApplication",
-        keywords: ["サムネイル 作成", "立ち絵 サムネ", "YouTube サムネイル メーカー"],
+        keywords: ["サムネイル 作成", "文字 裏 回り込み", "YouTube サムネイル メーカー"],
+    },
+    {
+        path: "/wareki-converter",
+        title: "和暦・西暦・年齢・卒業年 変換ツール",
+        description:
+            "西暦と和暦（令和・平成・昭和・大正・明治）を相互変換し、今年の年齢・干支・小学校から大学までの入学・卒業年度一覧を履歴書作成向けに一括計算できる無料ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["和暦 西暦 変換", "入学 卒業年 早見表", "履歴書 年号 計算"],
+    },
+    {
+        path: "/schedule-text",
+        title: "日程調整テキスト一括生成ツール",
+        description:
+            "直近のカレンダー日付と時間帯をタップするだけで、ビジネス敬語・カジュアル・配信コラボ向けの「◯月◯日(火) 19:00〜21:00」候補リストを一括生成・コピーできる無料ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["日程調整 テンプレート", "候補日 作成", "スケジュール 調整 文面"],
     },
     {
         path: "/privacy",

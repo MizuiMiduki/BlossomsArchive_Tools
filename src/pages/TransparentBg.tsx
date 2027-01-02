@@ -485,6 +485,7 @@ export default function TransparentBg() {
                 </div>
             }
             nextActions={[
+                { label: "立ち絵サムネイル作成", href: "/thumbnail-maker/" },
                 { label: "画像圧縮 (KB/MB)", href: "/image-compressor/" },
                 { label: "EXIFフレーム生成", href: "/exif-frame/" },
             ]}
