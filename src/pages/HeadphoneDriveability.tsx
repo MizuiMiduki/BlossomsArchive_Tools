@@ -1,8 +1,8 @@
 import { createMemo, createSignal, onSettled, Show } from "solid-js";
-import AdSense from "../components/AdSense";
-import BudouX from "../components/BudouX";
+import { SimpleToolLayout, SnsShareIconBar } from "../components/SimpleToolLayout";
 import { playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
+import { buildSnsShareLinks } from "../utils/snsShare";
 
 function formatRange(min: number, max: number, digits: number, unit: string) {
     const minText = min.toFixed(digits);
@@ -126,29 +126,27 @@ export default function HeadphoneDriveability() {
         };
     });
 
-    return (
-        <div ref={containerRef} class="ba-page ba-page--wide">
-            <section class="ba-card ba-stack-6">
-                <header style={{ "padding-bottom": "0.75rem", "border-bottom": "1px solid var(--ba-border)" }}>
-                    <p
-                        class="ba-text-sm ba-font-bold ba-text-primary"
-                        style={{ margin: 0, "text-transform": "uppercase", "letter-spacing": "0.05em" }}
-                    >
-                        Audio utility
-                    </p>
-                    <h1 class="ba-title" style={{ "margin-top": "0.25rem" }}>
-                        <BudouX text={title()} />
-                    </h1>
-                    <BudouX
-                        as="p"
-                        class="ba-text-sm ba-text-muted"
-                        style={{ "margin-top": "0.75rem", "margin-bottom": 0, "max-width": "48rem", "line-height": 1.65 }}
-                        text={description()}
-                    />
-                </header>
+    const shareLinks = createMemo(() =>
+        buildSnsShareLinks(`${title()} | BlossomsArchive Tools`, "/headphone-driveability/"),
+    );
 
-                <div class="ba-flex ba-flex-wrap ba-gap-6 ba-items-start">
-                    <div class="ba-stack-4 ba-min-w-0" style={{ flex: "1.2 1 24rem" }}>
+    return (
+        <SimpleToolLayout
+            containerRef={(el) => {
+                containerRef = el;
+            }}
+            toolPath="/headphone-driveability"
+            title={title()}
+            description={description()}
+            mobileOrder="controls-first"
+            nextActions={[
+                { label: "音声カット・トリミング", href: "/audio-cutter/" },
+                { label: "BPM・ディレイタイム換算", href: "/bpm-calculator/" },
+                { label: "環境音・ホワイトノイズ", href: "/healing-sound/" },
+            ]}
+            controls={
+                <section class="ba-card" aria-label="イヤホン・ヘッドホン仕様入力">
+                    <div class="ba-card-body ba-stack-4">
                         <div class="ba-grid-3">
                             <label class="ba-field">
                                 <span class="ba-label">インピーダンス (Ω)</span>
@@ -248,12 +246,15 @@ export default function HeadphoneDriveability() {
                             </span>
                         </label>
                     </div>
-
-                    <section
-                        class="ba-panel ba-flex-col ba-justify-between ba-gap-6 ba-min-w-0"
-                        style={{ flex: "1 1 18rem", padding: "1.25rem" }}
-                        aria-live="polite"
-                    >
+                </section>
+            }
+            preview={
+                <section
+                    class="ba-card"
+                    aria-live="polite"
+                    aria-label="鳴らしやすさ診断結果"
+                >
+                    <div class="ba-card-body ba-stack-5">
                         <Show
                             when={result()}
                             fallback={
@@ -315,10 +316,13 @@ export default function HeadphoneDriveability() {
                         <p class="ba-text-xs ba-text-muted" style={{ margin: 0, "line-height": 1.65 }}>
                             スコアは2 Vrms・100 mA出力に対する負荷率から算出する比較用の目安です。5,000点がいずれかの基準値相当です。実際の音量は再生機器の性能、出力インピーダンス、音源の録音レベルなどでも変わります。公差がある場合、インピーダンスが低い側では必要電流が増えます。高音量での長時間再生は聴覚に影響するおそれがあります。
                         </p>
-                    </section>
-                </div>
-            </section>
-            <AdSense />
-        </div>
+                        <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
+                            <span class="ba-text-xs ba-text-muted">結果をシェア</span>
+                            <SnsShareIconBar links={shareLinks()} />
+                        </div>
+                    </div>
+                </section>
+            }
+        />
     );
 }

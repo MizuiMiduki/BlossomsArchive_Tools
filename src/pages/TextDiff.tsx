@@ -1,9 +1,8 @@
 import { createSignal, createMemo, onSettled, For, Show } from "solid-js";
-import AdSense from "../components/AdSense";
-import BudouX from "../components/BudouX";
-import ToolIcon from "../components/ToolIcon";
+import { SimpleToolLayout, SnsShareIconBar } from "../components/SimpleToolLayout";
 import { playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
+import { buildSnsShareLinks } from "../utils/snsShare";
 import {
     computeLineDiff,
     buildSideBySideRows,
@@ -104,179 +103,186 @@ export default function TextDiff() {
         setStatusMessage("diffファイルをダウンロードしました。");
     };
 
+    const shareLinks = createMemo(() =>
+        buildSnsShareLinks(`${pageTitle()} | BlossomsArchive Tools`, "/text-diff/"),
+    );
+
     return (
-        <div ref={containerRef} class="ba-container ba-stack-6">
-            <header class="ba-card ba-stack-2">
-                <div class="ba-flex ba-items-center ba-gap-3">
-                    <div class="ba-icon-box ba-icon-box--primary">
-                        <ToolIcon name="file-text" class="ba-icon-md" />
-                    </div>
-                    <div>
-                        <h1 class="ba-title-xl">{pageTitle()}</h1>
-                        <p class="ba-text-muted ba-text-sm">
-                            <BudouX text={description()} />
-                        </p>
-                    </div>
-                </div>
-            </header>
+        <SimpleToolLayout
+            containerRef={(el) => {
+                containerRef = el;
+            }}
+            toolPath="/text-diff"
+            title={pageTitle()}
+            description={description()}
+            mobileOrder="controls-first"
+            widePreview={true}
+            nextActions={[
+                { label: "文字数カウント・校正", href: "/word-counter/" },
+                { label: "テキスト変換・整形", href: "/text-converter/" },
+                { label: "JSON整形・検証", href: "/json-formatter/" },
+            ]}
+            controls={
+                <section class="ba-card" aria-label="比較テキスト入力と設定">
+                    <div class="ba-card-body ba-stack-4">
+                        <div class="ba-stack-2">
+                            <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
+                                <h2 class="ba-title-md">変更前テキスト (Before)</h2>
+                                <input
+                                    type="file"
+                                    class="ba-input ba-input--sm"
+                                    style={{ "max-width": "180px" }}
+                                    onChange={(e) => void handleFileLoad("left", e)}
+                                    aria-label="変更前ファイルを読み込む"
+                                />
+                            </div>
+                            <textarea
+                                class="ba-textarea ba-mono"
+                                rows={6}
+                                value={leftText()}
+                                onInput={(e) => setLeftText(e.currentTarget.value)}
+                                aria-label="変更前テキスト"
+                            />
+                        </div>
 
-            {/* 入力エリア */}
-            <div class="ba-grid ba-grid--cols-1 ba-grid--lg-2 ba-gap-6">
-                <section class="ba-card ba-stack-3">
-                    <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
-                        <h2 class="ba-title-md">変更前テキスト (Before)</h2>
-                        <input
-                            type="file"
-                            class="ba-input ba-input--sm"
-                            style={{ "max-width": "210px" }}
-                            onChange={(e) => void handleFileLoad("left", e)}
-                            aria-label="変更前ファイルを読み込む"
-                        />
+                        <div class="ba-stack-2">
+                            <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
+                                <h2 class="ba-title-md">変更後テキスト (After)</h2>
+                                <input
+                                    type="file"
+                                    class="ba-input ba-input--sm"
+                                    style={{ "max-width": "180px" }}
+                                    onChange={(e) => void handleFileLoad("right", e)}
+                                    aria-label="変更後ファイルを読み込む"
+                                />
+                            </div>
+                            <textarea
+                                class="ba-textarea ba-mono"
+                                rows={6}
+                                value={rightText()}
+                                onInput={(e) => setRightText(e.currentTarget.value)}
+                                aria-label="変更後テキスト"
+                            />
+                        </div>
+
+                        <div class="ba-flex ba-flex-wrap ba-gap-2">
+                            <button
+                                type="button"
+                                class={`ba-btn ba-btn--sm ${
+                                    viewMode() === "split" ? "ba-btn--primary" : "ba-btn--outline"
+                                }`}
+                                onClick={() => setViewMode("split")}
+                                aria-pressed={viewMode() === "split" ? "true" : "false"}
+                            >
+                                並べて比較
+                            </button>
+                            <button
+                                type="button"
+                                class={`ba-btn ba-btn--sm ${
+                                    viewMode() === "unified" ? "ba-btn--primary" : "ba-btn--outline"
+                                }`}
+                                onClick={() => setViewMode("unified")}
+                                aria-pressed={viewMode() === "unified" ? "true" : "false"}
+                            >
+                                統合表示
+                            </button>
+                            <button
+                                type="button"
+                                class={`ba-btn ba-btn--sm ${
+                                    viewMode() === "patch" ? "ba-btn--primary" : "ba-btn--outline"
+                                }`}
+                                onClick={() => setViewMode("patch")}
+                                aria-pressed={viewMode() === "patch" ? "true" : "false"}
+                            >
+                                Unified Diff
+                            </button>
+                        </div>
+
+                        <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-3">
+                            <label class="ba-flex ba-items-center ba-gap-2">
+                                <input
+                                    type="checkbox"
+                                    class="ba-toggle ba-toggle--sm"
+                                    checked={ignoreWhitespace()}
+                                    onChange={(e) => setIgnoreWhitespace(e.currentTarget.checked)}
+                                />
+                                <span class="ba-text-xs">空白を無視</span>
+                            </label>
+                            <label class="ba-flex ba-items-center ba-gap-2">
+                                <input
+                                    type="checkbox"
+                                    class="ba-toggle ba-toggle--sm"
+                                    checked={ignoreCase()}
+                                    onChange={(e) => setIgnoreCase(e.currentTarget.checked)}
+                                />
+                                <span class="ba-text-xs">大文字・小文字を無視</span>
+                            </label>
+                            <label class="ba-flex ba-items-center ba-gap-2">
+                                <input
+                                    type="checkbox"
+                                    class="ba-toggle ba-toggle--sm"
+                                    checked={onlyChanges()}
+                                    onChange={(e) => setOnlyChanges(e.currentTarget.checked)}
+                                />
+                                <span class="ba-text-xs">変更行のみ表示</span>
+                            </label>
+                        </div>
+
+                        <div class="ba-flex ba-flex-wrap ba-gap-2">
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn--sm ba-btn--outline"
+                                onClick={handleSwapTexts}
+                            >
+                                左右入替
+                            </button>
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn--sm ba-btn--outline"
+                                onClick={() => {
+                                    setLeftText("");
+                                    setRightText("");
+                                }}
+                            >
+                                クリア
+                            </button>
+                        </div>
                     </div>
-                    <textarea
-                        class="ba-textarea ba-mono"
-                        rows={8}
-                        value={leftText()}
-                        onInput={(e) => setLeftText(e.currentTarget.value)}
-                        aria-label="変更前テキスト"
-                    />
                 </section>
+            }
+            preview={
+                <section class="ba-card" aria-label="差分比較結果">
+                    <div class="ba-card-body ba-stack-4">
+                        <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2">
+                            <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                                <span class="ba-badge ba-badge--success">+{stats().added} 追加</span>
+                                <span class="ba-badge ba-badge--danger">-{stats().removed} 削除</span>
+                                <span class="ba-badge ba-badge--neutral">{stats().unchanged} 一致</span>
+                            </div>
+                            <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn--xs ba-btn--primary"
+                                    onClick={() => void handleCopyPatch()}
+                                >
+                                    Diffコピー
+                                </button>
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn--xs ba-btn--outline"
+                                    onClick={handleDownloadPatch}
+                                >
+                                    .diff保存
+                                </button>
+                                <SnsShareIconBar links={shareLinks()} />
+                            </div>
+                        </div>
 
-                <section class="ba-card ba-stack-3">
-                    <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
-                        <h2 class="ba-title-md">変更後テキスト (After)</h2>
-                        <input
-                            type="file"
-                            class="ba-input ba-input--sm"
-                            style={{ "max-width": "210px" }}
-                            onChange={(e) => void handleFileLoad("right", e)}
-                            aria-label="変更後ファイルを読み込む"
-                        />
-                    </div>
-                    <textarea
-                        class="ba-textarea ba-mono"
-                        rows={8}
-                        value={rightText()}
-                        onInput={(e) => setRightText(e.currentTarget.value)}
-                        aria-label="変更後テキスト"
-                    />
-                </section>
-            </div>
-
-            {/* コントロール＆サマリー */}
-            <section class="ba-card ba-stack-4">
-                <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-3">
-                    <div class="ba-flex ba-flex-wrap ba-gap-2">
-                        <button
-                            type="button"
-                            class={`ba-btn ba-btn--sm ${
-                                viewMode() === "split" ? "ba-btn--primary" : "ba-btn--outline"
-                            }`}
-                            onClick={() => setViewMode("split")}
-                            aria-pressed={viewMode() === "split" ? "true" : "false"}
-                        >
-                            並べて比較
-                        </button>
-                        <button
-                            type="button"
-                            class={`ba-btn ba-btn--sm ${
-                                viewMode() === "unified" ? "ba-btn--primary" : "ba-btn--outline"
-                            }`}
-                            onClick={() => setViewMode("unified")}
-                            aria-pressed={viewMode() === "unified" ? "true" : "false"}
-                        >
-                            統合表示
-                        </button>
-                        <button
-                            type="button"
-                            class={`ba-btn ba-btn--sm ${
-                                viewMode() === "patch" ? "ba-btn--primary" : "ba-btn--outline"
-                            }`}
-                            onClick={() => setViewMode("patch")}
-                            aria-pressed={viewMode() === "patch" ? "true" : "false"}
-                        >
-                            Unified Diff
-                        </button>
-                    </div>
-
-                    <div class="ba-flex ba-flex-wrap ba-gap-2">
-                        <button
-                            type="button"
-                            class="ba-btn ba-btn--sm ba-btn--outline"
-                            onClick={handleSwapTexts}
-                        >
-                            左右入替
-                        </button>
-                        <button
-                            type="button"
-                            class="ba-btn ba-btn--sm ba-btn--outline"
-                            onClick={() => {
-                                setLeftText("");
-                                setRightText("");
-                            }}
-                        >
-                            クリア
-                        </button>
-                    </div>
-                </div>
-
-                <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-3">
-                    <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-4">
-                        <label class="ba-flex ba-items-center ba-gap-2">
-                            <input
-                                type="checkbox"
-                                class="ba-toggle ba-toggle--sm"
-                                checked={ignoreWhitespace()}
-                                onChange={(e) => setIgnoreWhitespace(e.currentTarget.checked)}
-                            />
-                            <span class="ba-text-xs">空白を無視</span>
-                        </label>
-                        <label class="ba-flex ba-items-center ba-gap-2">
-                            <input
-                                type="checkbox"
-                                class="ba-toggle ba-toggle--sm"
-                                checked={ignoreCase()}
-                                onChange={(e) => setIgnoreCase(e.currentTarget.checked)}
-                            />
-                            <span class="ba-text-xs">大文字・小文字を無視</span>
-                        </label>
-                        <label class="ba-flex ba-items-center ba-gap-2">
-                            <input
-                                type="checkbox"
-                                class="ba-toggle ba-toggle--sm"
-                                checked={onlyChanges()}
-                                onChange={(e) => setOnlyChanges(e.currentTarget.checked)}
-                            />
-                            <span class="ba-text-xs">変更行のみ表示</span>
-                        </label>
-                    </div>
-
-                    <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
-                        <span class="ba-badge ba-badge--success">+{stats().added} 追加</span>
-                        <span class="ba-badge ba-badge--danger">-{stats().removed} 削除</span>
-                        <span class="ba-badge ba-badge--neutral">{stats().unchanged} 一致</span>
-                        <button
-                            type="button"
-                            class="ba-btn ba-btn--xs ba-btn--secondary"
-                            onClick={() => void handleCopyPatch()}
-                        >
-                            Diffコピー
-                        </button>
-                        <button
-                            type="button"
-                            class="ba-btn ba-btn--xs ba-btn--success"
-                            onClick={handleDownloadPatch}
-                        >
-                            .diff保存
-                        </button>
-                    </div>
-                </div>
-
-                <Show when={statusMessage()}>
-                    <p class="ba-text-xs ba-font-semibold" role="status">
-                        {statusMessage()}
-                    </p>
-                </Show>
+                        <Show when={statusMessage()}>
+                            <p class="ba-text-xs ba-font-semibold" role="status" style={{ margin: 0 }}>
+                                {statusMessage()}
+                            </p>
+                        </Show>
 
                 {/* Diff表示 */}
                 <Show when={viewMode() === "split"}>
@@ -400,9 +406,9 @@ export default function TextDiff() {
                         aria-label="Unified Diff出力"
                     />
                 </Show>
-            </section>
-
-            <AdSense />
-        </div>
+                    </div>
+                </section>
+            }
+        />
     );
 }

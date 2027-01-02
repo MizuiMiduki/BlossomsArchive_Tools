@@ -1,9 +1,8 @@
 import { createSignal, createMemo, onSettled, Show } from "solid-js";
-import AdSense from "../components/AdSense";
-import BudouX from "../components/BudouX";
+import { SimpleToolLayout, SnsShareIconBar } from "../components/SimpleToolLayout";
 import { playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
-import { downloadBlobAsFile } from "../utils/snsShare";
+import { buildSnsShareLinks, downloadBlobAsFile } from "../utils/snsShare";
 import { trackEvent } from "../utils/analytics";
 
 export default function JsonFormatter() {
@@ -144,90 +143,58 @@ export default function JsonFormatter() {
         }
     };
 
+    const shareLinks = createMemo(() =>
+        buildSnsShareLinks(`${title()} | BlossomsArchive Tools`, "/json-formatter/"),
+    );
+
     return (
-        <div ref={containerRef} class="ba-page ba-page--wide">
-            <div class="ba-card ba-stack-4">
-                {/* ヘッダー */}
-                <div style={{ "border-bottom": "1px solid var(--ba-border)", "padding-bottom": "1rem" }}>
-                    <h1 class="ba-title">
-                        <BudouX text={title()} />
-                    </h1>
-                    <p
-                        class="ba-text-xs ba-text-muted"
-                        style={{ "margin-top": "0.375rem", "margin-bottom": 0, "line-height": 1.6, "font-weight": 600 }}
-                    >
-                        {description()}
-                    </p>
-                </div>
-
-                {/* コントロールツールバー */}
-                <div
-                    class="ba-panel ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-3"
-                    style={{ padding: "0.75rem" }}
-                >
-                    <div class="ba-flex ba-items-center ba-gap-2 ba-flex-wrap">
-                        <span class="ba-text-xs ba-font-bold ba-text-muted">インデント:</span>
-                        <div class="ba-tabs" style={{ padding: "0.2rem" }}>
-                            <button
-                                type="button"
-                                class={`ba-tab ${indentSize() === 2 ? "is-active" : ""}`}
-                                style={{ padding: "0.25rem 0.6rem", "font-size": "0.75rem" }}
-                                onClick={() => setIndentSize(2)}
-                            >
-                                2スペース
-                            </button>
-                            <button
-                                type="button"
-                                class={`ba-tab ${indentSize() === 4 ? "is-active" : ""}`}
-                                style={{ padding: "0.25rem 0.6rem", "font-size": "0.75rem" }}
-                                onClick={() => setIndentSize(4)}
-                            >
-                                4スペース
-                            </button>
-                            <button
-                                type="button"
-                                class={`ba-tab ${indentSize() === "tab" ? "is-active" : ""}`}
-                                style={{ padding: "0.25rem 0.6rem", "font-size": "0.75rem" }}
-                                onClick={() => setIndentSize("tab")}
-                            >
-                                Tab
-                            </button>
+        <SimpleToolLayout
+            containerRef={(el) => {
+                containerRef = el;
+            }}
+            toolPath="/json-formatter"
+            title={title()}
+            description={description()}
+            mobileOrder="controls-first"
+            nextActions={[
+                { label: "CSV/JSON/Markdownテーブル変換", href: "/table-converter/" },
+                { label: "テキスト比較 (Diff)", href: "/text-diff/" },
+                { label: "Base64・URL・JWTエンコード", href: "/encoder-decoder/" },
+            ]}
+            controls={
+                <section class="ba-card" aria-label="JSON入力と整形設定">
+                    <div class="ba-card-body ba-stack-3">
+                        <div class="ba-flex ba-items-center ba-justify-between ba-gap-2 ba-flex-wrap">
+                            <span class="ba-text-xs ba-font-bold ba-text-muted">インデント:</span>
+                            <div class="ba-tabs" style={{ padding: "0.2rem" }}>
+                                <button
+                                    type="button"
+                                    class={`ba-tab ${indentSize() === 2 ? "is-active" : ""}`}
+                                    style={{ padding: "0.25rem 0.6rem", "font-size": "0.75rem" }}
+                                    onClick={() => setIndentSize(2)}
+                                >
+                                    2スペース
+                                </button>
+                                <button
+                                    type="button"
+                                    class={`ba-tab ${indentSize() === 4 ? "is-active" : ""}`}
+                                    style={{ padding: "0.25rem 0.6rem", "font-size": "0.75rem" }}
+                                    onClick={() => setIndentSize(4)}
+                                >
+                                    4スペース
+                                </button>
+                                <button
+                                    type="button"
+                                    class={`ba-tab ${indentSize() === "tab" ? "is-active" : ""}`}
+                                    style={{ padding: "0.25rem 0.6rem", "font-size": "0.75rem" }}
+                                    onClick={() => setIndentSize("tab")}
+                                >
+                                    Tab
+                                </button>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="ba-flex ba-items-center ba-gap-2 ba-flex-wrap">
-                        <button
-                            type="button"
-                            class="ba-btn ba-btn--xs ba-btn--primary"
-                            onClick={handleFormatInPlace}
-                            disabled={!parseResult().isValid}
-                        >
-                            整形 (Beautify)
-                        </button>
-                        <button
-                            type="button"
-                            class="ba-btn ba-btn--xs ba-btn--secondary"
-                            onClick={handleMinifyInPlace}
-                            disabled={!parseResult().isValid}
-                        >
-                            圧縮 (Minify)
-                        </button>
-                        <button
-                            type="button"
-                            class={`ba-btn ba-btn--xs ${rawJson() ? "ba-btn--danger" : "ba-btn--outline"}`}
-                            onClick={() => setRawJson("")}
-                            disabled={!rawJson()}
-                        >
-                            クリア
-                        </button>
-                    </div>
-                </div>
-
-                {/* 入力エディタ領域 */}
-                <div class="ba-grid-2">
-                    {/* 左：入力 */}
-                    <div class="ba-stack-2 ba-min-w-0">
-                        <div class="ba-flex ba-items-center ba-justify-between" style={{ "padding-inline": "0.25rem" }}>
+                        <div class="ba-flex ba-items-center ba-justify-between">
                             <label class="ba-label" style={{ "font-size": "0.75rem" }} for="json-input-textarea">
                                 JSON入力
                             </label>
@@ -244,11 +211,40 @@ export default function JsonFormatter() {
                             placeholder='{"example": "ここにJSONを貼り付けてください"}'
                             aria-label="JSON入力欄"
                         />
-                    </div>
 
-                    {/* 右：プレビュー・検証結果 */}
-                    <div class="ba-stack-2 ba-min-w-0">
-                        <div class="ba-flex ba-items-center ba-justify-between" style={{ "padding-inline": "0.25rem" }}>
+                        <div class="ba-flex ba-items-center ba-gap-2 ba-flex-wrap">
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn--xs ba-btn--primary"
+                                onClick={handleFormatInPlace}
+                                disabled={!parseResult().isValid}
+                            >
+                                整形 (Beautify)
+                            </button>
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn--xs ba-btn--secondary"
+                                onClick={handleMinifyInPlace}
+                                disabled={!parseResult().isValid}
+                            >
+                                圧縮 (Minify)
+                            </button>
+                            <button
+                                type="button"
+                                class={`ba-btn ba-btn--xs ${rawJson() ? "ba-btn--danger" : "ba-btn--outline"}`}
+                                onClick={() => setRawJson("")}
+                                disabled={!rawJson()}
+                            >
+                                クリア
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            }
+            preview={
+                <section class="ba-card" aria-label="JSONプレビューと検証結果">
+                    <div class="ba-card-body ba-stack-3">
+                        <div class="ba-flex ba-items-center ba-justify-between ba-gap-2 ba-flex-wrap">
                             <div class="ba-flex ba-items-center ba-gap-2">
                                 <span class="ba-text-xs ba-font-bold ba-text-muted">プレビュー / 出力</span>
                                 <Show when={parseResult().isValid === true}>
@@ -266,7 +262,7 @@ export default function JsonFormatter() {
                                 </Show>
                                 <button
                                     type="button"
-                                    class="ba-btn ba-btn--ghost ba-btn--xs"
+                                    class="ba-btn ba-btn--outline ba-btn--xs"
                                     onClick={downloadJson}
                                     disabled={!rawJson().trim() || parseResult().isValid === false}
                                     aria-label="JSONファイルとして保存"
@@ -275,13 +271,14 @@ export default function JsonFormatter() {
                                 </button>
                                 <button
                                     type="button"
-                                    class="ba-btn ba-btn--ghost ba-btn--xs ba-text-primary"
+                                    class="ba-btn ba-btn--primary ba-btn--xs"
                                     onClick={() => copyToClipboard(formattedJson() || rawJson(), "結果")}
                                     disabled={!rawJson().trim()}
                                     aria-label="結果をコピー"
                                 >
                                     コピー
                                 </button>
+                                <SnsShareIconBar links={shareLinks()} />
                             </div>
                         </div>
 
@@ -339,9 +336,6 @@ export default function JsonFormatter() {
                                 </p>
                             </div>
                         </Show>
-                    </div>
-                </div>
-
                 {/* 統計情報カード */}
                 <Show when={jsonStats()}>
                     {(stats) => (
@@ -398,9 +392,9 @@ export default function JsonFormatter() {
                         </div>
                     )}
                 </Show>
-            </div>
-
-            <AdSense />
-        </div>
+                    </div>
+                </section>
+            }
+        />
     );
 }

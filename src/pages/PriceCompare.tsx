@@ -1,9 +1,8 @@
 import { createSignal, createMemo, onSettled, For, Show } from "solid-js";
-import AdSense from "../components/AdSense";
-import BudouX from "../components/BudouX";
-import ToolIcon from "../components/ToolIcon";
+import { SimpleToolLayout, SnsShareIconBar } from "../components/SimpleToolLayout";
 import { playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
+import { buildSnsShareLinks } from "../utils/snsShare";
 import {
     type CompareProductInput,
     type QuantityUnit,
@@ -106,22 +105,87 @@ export default function PriceCompare() {
         );
     };
 
-    return (
-        <div ref={containerRef} class="ba-container ba-stack-6">
-            <header class="ba-card ba-stack-2">
-                <div class="ba-flex ba-items-center ba-gap-3">
-                    <div class="ba-icon-box ba-icon-box--primary">
-                        <ToolIcon name="calculator" class="ba-icon-md" />
-                    </div>
-                    <div>
-                        <h1 class="ba-title-xl">{pageTitle()}</h1>
-                        <p class="ba-text-muted ba-text-sm">
-                            <BudouX text={description()} />
-                        </p>
-                    </div>
-                </div>
-            </header>
+    const cheapestResult = createMemo(
+        () => comparisonResults().find((r) => r.isCheapest) ?? comparisonResults()[0],
+    );
 
+    const shareLinks = createMemo(() =>
+        buildSnsShareLinks(`${pageTitle()} | BlossomsArchive Tools`, "/price-compare/"),
+    );
+
+    return (
+        <SimpleToolLayout
+            containerRef={(el) => {
+                containerRef = el;
+            }}
+            toolPath="/price-compare"
+            title={pageTitle()}
+            description={description()}
+            mobileOrder="controls-first"
+            nextActions={[
+                { label: "ポイント還元 vs 現金値引き比較", href: "/point-calculator/" },
+                { label: "パーセント・割引計算機", href: "/percentage-calculator/" },
+                { label: "割り勘・傾斜配分 精算計算機", href: "/split-bill-calculator/" },
+            ]}
+            preview={
+                <section class="ba-card" aria-label="比較結果サマリー">
+                    <div class="ba-card-body ba-stack-4">
+                        <Show when={cheapestResult()}>
+                            {(best) => (
+                                <div class="ba-surface-muted ba-stack-1" style={{ padding: "1rem", "border-radius": "var(--ba-radius-sm)" }}>
+                                    <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
+                                        <span class="ba-text-xs ba-text-muted">一番お得な商品</span>
+                                        <span class="ba-badge ba-badge--success">最安</span>
+                                    </div>
+                                    <div class="ba-font-black ba-text-primary ba-text-lg">
+                                        {products().find((p) => p.id === best().id)?.name ?? "商品"}
+                                    </div>
+                                    <div class="ba-mono ba-font-bold ba-text-sm">
+                                        単価 {best().unitPrice.toFixed(2)}円 / {best().baseUnitLabel}（実質 {best().effectivePrice.toLocaleString()}円）
+                                    </div>
+                                </div>
+                            )}
+                        </Show>
+
+                        <div class="ba-stack-2">
+                            <div class="ba-text-xs ba-font-bold ba-text-muted">クイック割引・ポイント計算結果</div>
+                            <div class="ba-grid ba-grid--cols-2 ba-gap-2">
+                                <div class="ba-panel ba-stack-1" style={{ padding: "0.7rem" }}>
+                                    <span class="ba-text-xs ba-text-muted">お支払い金額</span>
+                                    <span class="ba-text-lg ba-font-black ba-mono">
+                                        {quickResult().afterDiscountPrice.toLocaleString()}円
+                                    </span>
+                                </div>
+                                <div class="ba-panel ba-stack-1" style={{ padding: "0.7rem" }}>
+                                    <span class="ba-text-xs ba-text-muted">獲得ポイント</span>
+                                    <span class="ba-text-lg ba-font-black ba-text-primary ba-mono">
+                                        {quickResult().earnedPoints.toLocaleString()} P
+                                    </span>
+                                </div>
+                                <div class="ba-panel ba-stack-1" style={{ padding: "0.7rem" }}>
+                                    <span class="ba-text-xs ba-text-muted">実質負担額</span>
+                                    <span class="ba-text-lg ba-font-black ba-text-success ba-mono">
+                                        {quickResult().effectivePrice.toLocaleString()}円
+                                    </span>
+                                </div>
+                                <div class="ba-panel ba-stack-1" style={{ padding: "0.7rem" }}>
+                                    <span class="ba-text-xs ba-text-muted">実質トータルお得率</span>
+                                    <span class="ba-text-lg ba-font-black ba-mono">
+                                        {quickResult().effectiveSavePercent.toFixed(1)}% OFF
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
+                            <span class="ba-text-xs ba-text-muted">結果をシェア</span>
+                            <SnsShareIconBar links={shareLinks()} />
+                        </div>
+                    </div>
+                </section>
+            }
+            controls={
+                <div class="ba-stack-4">
             {/* セクション1: 実質単価（1gあたり）比較 */}
             <section class="ba-card ba-stack-4">
                 <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-3">
@@ -393,21 +457,26 @@ export default function PriceCompare() {
                         />
                     </label>
 
-                    <label class="ba-field">
+                    <div class="ba-field">
                         <span class="ba-label">消費税</span>
-                        <select
-                            class="ba-select ba-select--sm"
-                            value={String(quickTax())}
-                            onChange={(e) =>
-                                setQuickTax(Number.parseInt(e.currentTarget.value, 10) as 0 | 8 | 10)
-                            }
-                            aria-label="消費税率"
-                        >
-                            <option value="0">税込価格として計算</option>
-                            <option value="8">税抜 + 8% (軽減税率)</option>
-                            <option value="10">税抜 + 10% (標準税率)</option>
-                        </select>
-                    </label>
+                        <div class="ba-flex ba-flex-wrap ba-gap-1" role="group" aria-label="消費税率">
+                            <For each={[
+                                { val: 0 as const, label: "税込" },
+                                { val: 8 as const, label: "税抜+8%" },
+                                { val: 10 as const, label: "税抜+10%" },
+                            ]}>
+                                {(opt) => (
+                                    <button
+                                        type="button"
+                                        class={`ba-btn ba-btn--xs ${quickTax() === opt.val ? "ba-btn--primary" : "ba-btn--outline"}`}
+                                        onClick={() => setQuickTax(opt.val)}
+                                    >
+                                        {opt.label}
+                                    </button>
+                                )}
+                            </For>
+                        </div>
+                    </div>
 
                     <label class="ba-field">
                         <span class="ba-label">割引率（%）</span>
@@ -482,36 +551,9 @@ export default function PriceCompare() {
                         )}
                     </For>
                 </div>
-
-                <div class="ba-grid ba-grid--cols-2 ba-grid--lg-4 ba-gap-3">
-                    <div class="ba-panel ba-stack-1">
-                        <span class="ba-text-xs ba-text-muted">お支払い金額</span>
-                        <span class="ba-text-xl ba-font-black">
-                            {quickResult().afterDiscountPrice.toLocaleString()}円
-                        </span>
-                    </div>
-                    <div class="ba-panel ba-stack-1">
-                        <span class="ba-text-xs ba-text-muted">獲得ポイント</span>
-                        <span class="ba-text-xl ba-font-black ba-text-primary">
-                            {quickResult().earnedPoints.toLocaleString()} P
-                        </span>
-                    </div>
-                    <div class="ba-panel ba-stack-1">
-                        <span class="ba-text-xs ba-text-muted">実質負担額</span>
-                        <span class="ba-text-xl ba-font-black ba-text-success">
-                            {quickResult().effectivePrice.toLocaleString()}円
-                        </span>
-                    </div>
-                    <div class="ba-panel ba-stack-1">
-                        <span class="ba-text-xs ba-text-muted">実質トータルお得率</span>
-                        <span class="ba-text-xl ba-font-black">
-                            {quickResult().effectiveSavePercent.toFixed(1)}% OFF
-                        </span>
-                    </div>
-                </div>
             </section>
-
-            <AdSense />
-        </div>
+                </div>
+            }
+        />
     );
 }

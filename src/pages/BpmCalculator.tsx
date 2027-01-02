@@ -1,8 +1,8 @@
 import { createSignal, createMemo, onSettled, For, Show } from "solid-js";
-import AdSense from "../components/AdSense";
-import BudouX from "../components/BudouX";
+import { SimpleToolLayout, SnsShareIconBar } from "../components/SimpleToolLayout";
 import { playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
+import { buildSnsShareLinks } from "../utils/snsShare";
 
 interface NoteTiming {
     name: string;
@@ -103,22 +103,26 @@ export default function BpmCalculator() {
         setTapFeedback("");
     };
 
-    return (
-        <div ref={containerRef} class="ba-page ba-page--wide">
-            <div class="ba-card ba-stack-6">
-                {/* ヘッダー */}
-                <div style={{ "padding-bottom": "1rem", "border-bottom": "1px solid var(--ba-border)" }}>
-                    <h1 class="ba-title">
-                        <BudouX text={title()} />
-                    </h1>
-                    <p class="ba-text-xs ba-text-muted" style={{ "margin-top": "0.375rem", "margin-bottom": 0, "font-weight": 600, "line-height": 1.6 }}>
-                        {description()}
-                    </p>
-                </div>
+    const shareLinks = createMemo(() =>
+        buildSnsShareLinks(`${title()} | BlossomsArchive Tools`, "/bpm-calculator/"),
+    );
 
-                <div class="ba-flex ba-flex-wrap ba-gap-6 ba-items-start">
-                    {/* 左側：BPM入力・タップテンポ */}
-                    <div class="ba-stack-4 ba-min-w-0" style={{ flex: "5 1 18rem" }}>
+    return (
+        <SimpleToolLayout
+            containerRef={(el) => {
+                containerRef = el;
+            }}
+            toolPath="/bpm-calculator"
+            title={title()}
+            description={description()}
+            mobileOrder="controls-first"
+            nextActions={[
+                { label: "音声カット・トリミング", href: "/audio-cutter/" },
+                { label: "環境音・ホワイトノイズ", href: "/healing-sound/" },
+                { label: "タイマー・ストップウォッチ", href: "/timer/" },
+            ]}
+            controls={
+                <div class="ba-stack-4">
                         <div class="ba-panel ba-stack-4" style={{ padding: "1.25rem" }}>
                             <div class="ba-field">
                                 <div class="ba-label">
@@ -219,9 +223,10 @@ export default function BpmCalculator() {
                             </div>
                         </div>
                     </div>
-
-                    {/* 右側：音符ごとのディレイタイム＆周波数一覧 */}
-                    <div class="ba-panel ba-stack-3 ba-min-w-0" style={{ flex: "7 1 22rem", padding: "1.25rem" }}>
+            }
+            preview={
+                <section class="ba-card" aria-label="音符別ディレイタイムと周波数">
+                    <div class="ba-card-body ba-stack-3">
                         <div
                             class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2"
                             style={{ "padding-bottom": "0.5rem", "border-bottom": "1px solid var(--ba-border)" }}
@@ -229,9 +234,12 @@ export default function BpmCalculator() {
                             <h2 class="ba-section-title ba-text-sm">
                                 音符別ディレイタイム (ms) & LFOレート (Hz)
                             </h2>
-                            <span class="ba-badge ba-badge--outline ba-mono">
-                                1拍 = {Math.round(quarterNoteMs() * 10) / 10} ms ({baseHz()} Hz)
-                            </span>
+                            <div class="ba-flex ba-items-center ba-gap-2">
+                                <span class="ba-badge ba-badge--outline ba-mono">
+                                    1拍 = {Math.round(quarterNoteMs() * 10) / 10} ms ({baseHz()} Hz)
+                                </span>
+                                <SnsShareIconBar links={shareLinks()} />
+                            </div>
                         </div>
 
                         <div class="ba-table-wrap">
@@ -279,10 +287,8 @@ export default function BpmCalculator() {
                             </table>
                         </div>
                     </div>
-                </div>
-            </div>
-
-            <AdSense />
-        </div>
+                </section>
+            }
+        />
     );
 }

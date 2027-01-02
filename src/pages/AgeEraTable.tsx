@@ -1,9 +1,8 @@
 import { createSignal, createMemo, onSettled, For, Show } from "solid-js";
-import AdSense from "../components/AdSense";
-import BudouX from "../components/BudouX";
-import ToolIcon from "../components/ToolIcon";
+import { SimpleToolLayout, SnsShareIconBar } from "../components/SimpleToolLayout";
 import { playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
+import { buildSnsShareLinks } from "../utils/snsShare";
 import {
     type EraId,
     JAPANESE_ERAS,
@@ -113,25 +112,27 @@ export default function AgeEraTable() {
         }
     };
 
-    return (
-        <div ref={containerRef} class="ba-container ba-stack-6">
-            <header class="ba-card ba-stack-2">
-                <div class="ba-flex ba-items-center ba-gap-3">
-                    <div class="ba-icon-box ba-icon-box--primary">
-                        <ToolIcon name="clock" class="ba-icon-md" />
-                    </div>
-                    <div>
-                        <h1 class="ba-title-xl">{pageTitle()}</h1>
-                        <p class="ba-text-muted ba-text-sm">
-                            <BudouX text={description()} />
-                        </p>
-                    </div>
-                </div>
-            </header>
+    const shareLinks = createMemo(() =>
+        buildSnsShareLinks(`${pageTitle()} | BlossomsArchive Tools`, "/age-era-table/"),
+    );
 
-            {/* 計算機 */}
-            <div class="ba-grid ba-grid--cols-1 ba-grid--lg-12 ba-gap-6">
-                <section class="ba-card ba-lg-col-span-5 ba-stack-4">
+    return (
+        <SimpleToolLayout
+            containerRef={(el) => {
+                containerRef = el;
+            }}
+            toolPath="/age-era-table"
+            title={pageTitle()}
+            description={description()}
+            mobileOrder="controls-first"
+            widePreview={true}
+            nextActions={[
+                { label: "西暦・和暦・卒業年変換", href: "/wareki-converter/" },
+                { label: "履歴書・職務経歴書作成", href: "/resume-builder/" },
+                { label: "日時・タイムゾーン変換", href: "/date-timezone/" },
+            ]}
+            controls={
+                <section class="ba-card ba-stack-4">
                     <h2 class="ba-title-md">1. 生年月日・和暦・基準日を入力</h2>
 
                     <label class="ba-field">
@@ -232,18 +233,21 @@ export default function AgeEraTable() {
                                 {statusMessage()}
                             </p>
                         </Show>
-                        <button
-                            type="button"
-                            class="ba-btn ba-btn--sm ba-btn--primary"
-                            onClick={() => void handleCopySummary()}
-                        >
-                            結果をコピー
-                        </button>
+                        <div class="ba-flex ba-items-center ba-gap-2">
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn--sm ba-btn--primary"
+                                onClick={() => void handleCopySummary()}
+                            >
+                                結果をコピー
+                            </button>
+                            <SnsShareIconBar links={shareLinks()} />
+                        </div>
                     </div>
                 </section>
-
-                {/* 早見表 */}
-                <section class="ba-card ba-lg-col-span-7 ba-stack-4">
+            }
+            preview={
+                <section class="ba-card ba-stack-4">
                     <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-3">
                         <h2 class="ba-title-md">
                             2. 年齢・和暦・西暦・干支 早見表（{refYear()}年基準）
@@ -311,9 +315,7 @@ export default function AgeEraTable() {
                     </table>
                 </div>
                 </section>
-            </div>
-
-            <AdSense />
-        </div>
+            }
+        />
     );
 }

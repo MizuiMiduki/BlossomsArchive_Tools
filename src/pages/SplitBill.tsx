@@ -1,9 +1,8 @@
 import { createSignal, createMemo, createEffect, onSettled, For, Show } from "solid-js";
-import AdSense from "../components/AdSense";
-import BudouX from "../components/BudouX";
-import ToolIcon from "../components/ToolIcon";
+import { SimpleToolLayout, SnsShareIconBar } from "../components/SimpleToolLayout";
 import { playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
+import { buildSnsShareLinks } from "../utils/snsShare";
 import {
     type SplitMember,
     type SplitExpense,
@@ -214,25 +213,26 @@ export default function SplitBill() {
     const getMemberName = (id: string) =>
         members().find((m) => m.id === id)?.name || "不明";
 
-    return (
-        <div ref={containerRef} class="ba-container ba-stack-6">
-            <header class="ba-card ba-stack-2">
-                <div class="ba-flex ba-items-center ba-gap-3">
-                    <div class="ba-icon-box ba-icon-box--primary">
-                        <ToolIcon name="calculator" class="ba-icon-md" />
-                    </div>
-                    <div>
-                        <h1 class="ba-title-xl">{pageTitle()}</h1>
-                        <p class="ba-text-muted ba-text-sm">
-                            <BudouX text={description()} />
-                        </p>
-                    </div>
-                </div>
-            </header>
+    const shareLinks = createMemo(() =>
+        buildSnsShareLinks(`${pageTitle()} | BlossomsArchive Tools`, "/split-bill/"),
+    );
 
-            <div class="ba-grid ba-grid--cols-1 ba-grid--lg-12 ba-gap-6">
-                {/* 左側：イベント・メンバー・立て替え入力 */}
-                <div class="ba-lg-col-span-7 ba-stack-5">
+    return (
+        <SimpleToolLayout
+            containerRef={(el) => {
+                containerRef = el;
+            }}
+            toolPath="/split-bill"
+            title={pageTitle()}
+            description={description()}
+            mobileOrder="controls-first"
+            nextActions={[
+                { label: "割り勘・傾斜配分 精算計算機", href: "/split-bill-calculator/" },
+                { label: "ガソリン代・燃費計算", href: "/fuel-calculator/" },
+                { label: "パーセント・割引計算機", href: "/percentage-calculator/" },
+            ]}
+            controls={
+                <div class="ba-stack-5">
                     <section class="ba-card ba-stack-4">
                         <h2 class="ba-title-md">1. イベント名・メンバー設定</h2>
                         <label class="ba-field">
@@ -418,9 +418,9 @@ export default function SplitBill() {
                         </Show>
                     </section>
                 </div>
-
-                {/* 右側：精算結果 & 共有 */}
-                <div class="ba-lg-col-span-5 ba-stack-5">
+            }
+            preview={
+                <div class="ba-stack-5">
                     <section class="ba-card ba-stack-4">
                         <div class="ba-flex ba-items-center ba-justify-between">
                             <h2 class="ba-title-md">3. 精算結果（最小送金回数）</h2>
@@ -515,6 +515,7 @@ export default function SplitBill() {
                             >
                                 LINEで共有する
                             </a>
+                            <SnsShareIconBar links={shareLinks()} />
                         </div>
                         <Show when={statusMessage()}>
                             <p class="ba-text-xs ba-font-semibold" role="status">
@@ -523,9 +524,7 @@ export default function SplitBill() {
                         </Show>
                     </section>
                 </div>
-            </div>
-
-            <AdSense />
-        </div>
+            }
+        />
     );
 }

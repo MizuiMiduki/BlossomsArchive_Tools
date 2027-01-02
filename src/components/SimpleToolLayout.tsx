@@ -1,4 +1,4 @@
-import { For, Show, createMemo, createSignal } from "solid-js";
+import { For, Show, createMemo, createSignal, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import AdSense from "./AdSense";
 import BudouX from "./BudouX";
@@ -52,7 +52,7 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
         return getToolFaqs(path);
     });
     const [favState, setFavState] = createSignal(
-        props.toolPath ? isFavorite(props.toolPath) : false,
+        props.toolPath ? untrack(() => isFavorite(props.toolPath!)) : false,
     );
     const handleToggleFav = () => {
         if (!props.toolPath) return;

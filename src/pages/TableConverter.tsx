@@ -1,9 +1,8 @@
 import { createSignal, createMemo, onSettled, For, Show } from "solid-js";
-import AdSense from "../components/AdSense";
-import BudouX from "../components/BudouX";
-import ToolIcon from "../components/ToolIcon";
+import { SimpleToolLayout, SnsShareIconBar } from "../components/SimpleToolLayout";
 import { playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
+import { buildSnsShareLinks } from "../utils/snsShare";
 import {
     type TableFormat,
     type MarkdownAlignment,
@@ -121,22 +120,27 @@ export default function TableConverter() {
         setStatusMessage(`table-converted.${ext} をダウンロードしました。`);
     };
 
-    return (
-        <div ref={containerRef} class="ba-container ba-stack-6">
-            <header class="ba-card ba-stack-2">
-                <div class="ba-flex ba-items-center ba-gap-3">
-                    <div class="ba-icon-box ba-icon-box--primary">
-                        <ToolIcon name="code" class="ba-icon-md" />
-                    </div>
-                    <div>
-                        <h1 class="ba-title-xl">{pageTitle()}</h1>
-                        <p class="ba-text-muted ba-text-sm">
-                            <BudouX text={description()} />
-                        </p>
-                    </div>
-                </div>
-            </header>
+    const shareLinks = createMemo(() =>
+        buildSnsShareLinks(`${pageTitle()} | BlossomsArchive Tools`, "/table-converter/"),
+    );
 
+    return (
+        <SimpleToolLayout
+            containerRef={(el) => {
+                containerRef = el;
+            }}
+            toolPath="/table-converter"
+            title={pageTitle()}
+            description={description()}
+            mobileOrder="controls-first"
+            widePreview={true}
+            nextActions={[
+                { label: "JSON整形・検証", href: "/json-formatter/" },
+                { label: "Markdownエディタ", href: "/markdown-editor/" },
+                { label: "テキスト比較 (Diff)", href: "/text-diff/" },
+            ]}
+            controls={
+                <div class="ba-stack-4">
             {/* 設定バー */}
             <section class="ba-card ba-stack-4">
                 <div class="ba-flex ba-flex-wrap ba-items-end ba-gap-3">
@@ -250,8 +254,7 @@ export default function TableConverter() {
                 </div>
             </section>
 
-            {/* 入出力エディタ */}
-            <div class="ba-grid ba-grid--cols-1 ba-grid--lg-2 ba-gap-6">
+            {/* 入力エディタ */}
                 <section class="ba-card ba-stack-3">
                     <div class="ba-flex ba-items-center ba-justify-between ba-gap-2">
                         <h2 class="ba-title-md">入力テキスト</h2>
@@ -260,24 +263,27 @@ export default function TableConverter() {
                             type="file"
                             accept=".csv,.tsv,.json,.md,.txt"
                             class="ba-input ba-input--sm"
-                            style={{ "max-width": "220px" }}
+                            style={{ "max-width": "200px" }}
                             onChange={(e) => void handleFileUpload(e)}
                             aria-label="表ファイルを読み込む"
                         />
                     </div>
                     <textarea
                         class="ba-textarea ba-mono"
-                        rows={11}
+                        rows={10}
                         value={inputText()}
                         onInput={(e) => setInputText(e.currentTarget.value)}
                         aria-label="変換元テキスト入力"
                     />
                 </section>
-
+                </div>
+            }
+            preview={
+                <div class="ba-stack-4">
                 <section class="ba-card ba-stack-3">
                     <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2">
                         <h2 class="ba-title-md">変換・整形結果</h2>
-                        <div class="ba-flex ba-gap-2">
+                        <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
                             <button
                                 type="button"
                                 class="ba-btn ba-btn--sm ba-btn--primary"
@@ -294,6 +300,7 @@ export default function TableConverter() {
                             >
                                 ファイル保存
                             </button>
+                            <SnsShareIconBar links={shareLinks()} />
                         </div>
                     </div>
 
@@ -317,7 +324,6 @@ export default function TableConverter() {
                         </p>
                     </Show>
                 </section>
-            </div>
 
             {/* テーブルプレビュー */}
             <Show when={converted().table.headers.length > 0}>
@@ -348,8 +354,8 @@ export default function TableConverter() {
                     </div>
                 </section>
             </Show>
-
-            <AdSense />
-        </div>
+                </div>
+            }
+        />
     );
 }

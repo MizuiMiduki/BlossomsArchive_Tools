@@ -1,10 +1,10 @@
 import { createSignal, createMemo, onSettled, Show, For } from "solid-js";
-import AdSense from "../components/AdSense";
-import BudouX from "../components/BudouX";
+import { SimpleToolLayout, SnsShareIconBar } from "../components/SimpleToolLayout";
 import { playPageEntrance } from "../utils/animations";
 import { usePageI18n } from "../i18n/index";
 import { analyzeJapaneseWriting } from "../utils/writingChecker";
 import { computeSnsCharLimits } from "../utils/snsCharLimits";
+import { buildSnsShareLinks } from "../utils/snsShare";
 
 export default function WordCounter() {
     const { title, description } = usePageI18n("/word-counter", {
@@ -139,23 +139,28 @@ export default function WordCounter() {
         }
     };
 
-    return (
-        <div ref={containerRef} class="ba-page ba-page--wide">
-            <div class="ba-card ba-stack-6">
-                {/* ヘッダー */}
-                <div style={{ "padding-bottom": "1rem", "border-bottom": "1px solid var(--ba-border)" }}>
-                    <h1 class="ba-title">
-                        <BudouX text={title()} />
-                    </h1>
-                    <p class="ba-text-xs ba-text-muted" style={{ "margin-top": "0.375rem", "margin-bottom": 0, "font-weight": 600, "line-height": 1.6 }}>
-                        {description()}
-                    </p>
-                </div>
+    const shareLinks = createMemo(() =>
+        buildSnsShareLinks(`${title()} | BlossomsArchive Tools`, "/word-counter/"),
+    );
 
-                {/* メインレイアウト */}
-                <div class="ba-flex ba-flex-wrap ba-gap-6 ba-items-start">
-                    {/* テキスト入力エリア */}
-                    <div class="ba-stack-3 ba-min-w-0" style={{ flex: "7 1 20rem" }}>
+    return (
+        <SimpleToolLayout
+            containerRef={(el) => {
+                containerRef = el;
+            }}
+            toolPath="/word-counter"
+            title={title()}
+            description={description()}
+            mobileOrder="controls-first"
+            nextActionsLabel="関連文章ツール:"
+            nextActions={[
+                { label: "テキスト比較 (Diff)", href: "/text-diff/" },
+                { label: "テキスト変換・整形", href: "/text-converter/" },
+                { label: "正規表現テスター", href: "/regex-tester/" },
+            ]}
+            controls={
+                <section class="ba-card" aria-label="テキスト入力と設定">
+                    <div class="ba-card-body ba-stack-3">
                         <div class="ba-flex ba-items-center ba-justify-between">
                             <label class="ba-label" for="counter-text-input">
                                 テキスト入力
@@ -174,7 +179,7 @@ export default function WordCounter() {
                             value={text()}
                             onInput={(e) => setText(e.currentTarget.value)}
                             class="ba-textarea"
-                            style={{ height: "14rem", "line-height": 1.65 }}
+                            style={{ height: "16rem", "line-height": 1.65 }}
                             placeholder="文字数をカウントしたい文章を入力または貼り付けてください..."
                             aria-label="文字数カウント対象テキスト"
                         />
@@ -197,19 +202,24 @@ export default function WordCounter() {
                             </div>
                         </div>
                     </div>
-
-                    {/* 集計結果ダッシュボード */}
-                    <div class="ba-stack-4 ba-min-w-0" style={{ flex: "5 1 16rem" }}>
-                        <div class="ba-flex ba-items-center ba-justify-between">
+                </section>
+            }
+            preview={
+                <section class="ba-card" aria-label="集計結果">
+                    <div class="ba-card-body ba-stack-4">
+                        <div class="ba-flex ba-items-center ba-justify-between ba-gap-2 ba-flex-wrap">
                             <span class="ba-text-xs ba-font-bold ba-text-muted">集計結果</span>
-                            <button
-                                type="button"
-                                class="ba-btn ba-btn--outline ba-btn--xs"
-                                onClick={() => void copySummary()}
-                                aria-label="集計をコピー"
-                            >
-                                {copiedSummary() ? "コピーしました" : "集計をコピー"}
-                            </button>
+                            <div class="ba-flex ba-items-center ba-gap-2">
+                                <button
+                                    type="button"
+                                    class="ba-btn ba-btn--primary ba-btn--xs"
+                                    onClick={() => void copySummary()}
+                                    aria-label="集計をコピー"
+                                >
+                                    {copiedSummary() ? "コピーしました" : "集計をコピー"}
+                                </button>
+                                <SnsShareIconBar links={shareLinks()} />
+                            </div>
                         </div>
                         {/* 主要メトリクス */}
                         <div style={{ display: "grid", "grid-template-columns": "repeat(2, minmax(0, 1fr))", gap: "0.75rem" }}>
@@ -390,25 +400,8 @@ export default function WordCounter() {
                             </div>
                         </details>
                     </div>
-                </div>
-
-                <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2" style={{ "padding-top": "0.5rem", "border-top": "1px solid var(--ba-border)" }}>
-                    <span class="ba-text-xs ba-font-semibold" style={{ color: "var(--ba-text-muted)" }}>
-                        関連文章ツール:
-                    </span>
-                    <a href="/text-diff/" class="ba-btn ba-btn--xs ba-btn--outline">
-                        テキスト比較 (Diff) →
-                    </a>
-                    <a href="/text-converter/" class="ba-btn ba-btn--xs ba-btn--outline">
-                        テキスト変換・整形 →
-                    </a>
-                    <a href="/regex-tester/" class="ba-btn ba-btn--xs ba-btn--outline">
-                        正規表現テスター →
-                    </a>
-                </div>
-            </div>
-
-            <AdSense />
-        </div>
+                </section>
+            }
+        />
     );
 }
