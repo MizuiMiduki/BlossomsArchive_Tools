@@ -24,5 +24,8 @@ describe("ThumbnailMaker Page", () => {
 
         fireEvent.click(screen.getByRole("button", { name: "縦型ショート (1080×1920)" }));
         expect(screen.getByRole("button", { name: /PNGで保存 \(1080×1920\)/ })).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: "ゲーム配信" }));
+        expect(screen.getByLabelText("上部バッジ")).toHaveValue("【参加型】");
     });
 });

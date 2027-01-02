@@ -12,12 +12,30 @@ import {
     THUMBNAIL_BG_PRESETS,
     THUMBNAIL_FONT_PRESETS,
     THUMBNAIL_SIZE_PRESETS,
+    THUMBNAIL_TEMPLATES,
     type ThumbnailCharacterLayer,
     type ThumbnailFontPreset,
     type ThumbnailSizeId,
+    type ThumbnailTemplatePreset,
     type ThumbnailTextAlign,
     type ThumbnailTextVertical,
 } from "../utils/thumbnailMaker";
+
+const THUMB_STORAGE_KEY = "ba_thumbnail_maker_prefs_v1";
+
+function loadThumbPrefs(): Partial<{
+    sizeId: ThumbnailSizeId;
+    bgPresetId: string;
+    selectedFontId: string;
+    showSpeedLines: boolean;
+}> {
+    try {
+        const raw = localStorage.getItem(THUMB_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+    } catch {
+        return {};
+    }
+}
 
 interface LoadedFontItem extends ThumbnailFontPreset {
     fontFace?: FontFace;
@@ -38,23 +56,26 @@ export default function ThumbnailMaker() {
             "透過PNGの立ち絵と背景・任意のフォント・袋文字タイトル・集中線を組み合わせて、YouTube・配信・SNS用のサムネイル画像をブラウザ完結で作成・PNG保存できる無料ツールです。",
     });
 
-    const [sizeId, setSizeId] = createSignal<ThumbnailSizeId>("yt-hd");
-    const [bgPresetId, setBgPresetId] = createSignal("sakura");
-    const [bgColorA, setBgColorA] = createSignal(THUMBNAIL_BG_PRESETS[0].colorA);
-    const [bgColorB, setBgColorB] = createSignal(THUMBNAIL_BG_PRESETS[0].colorB);
-    const [accentColor, setAccentColor] = createSignal(THUMBNAIL_BG_PRESETS[0].accent);
+    const savedPrefs = loadThumbPrefs();
+    const initialBg = THUMBNAIL_BG_PRESETS.find((b) => b.id === savedPrefs.bgPresetId) ?? THUMBNAIL_BG_PRESETS[0];
+
+    const [sizeId, setSizeId] = createSignal<ThumbnailSizeId>(savedPrefs.sizeId ?? "yt-hd");
+    const [bgPresetId, setBgPresetId] = createSignal(initialBg.id);
+    const [bgColorA, setBgColorA] = createSignal(initialBg.colorA);
+    const [bgColorB, setBgColorB] = createSignal(initialBg.colorB);
+    const [accentColor, setAccentColor] = createSignal(initialBg.accent);
     const [bgImage, setBgImage] = createSignal<HTMLImageElement | null>(null);
     const [bgBlurPx, setBgBlurPx] = createSignal(0);
     const [bgDimAlpha, setBgDimAlpha] = createSignal(0.15);
     const [vignetteAlpha, setVignetteAlpha] = createSignal(0.2);
-    const [showSpeedLines, setShowSpeedLines] = createSignal(true);
+    const [showSpeedLines, setShowSpeedLines] = createSignal(savedPrefs.showSpeedLines ?? true);
     const [speedLineAlpha, setSpeedLineAlpha] = createSignal(0.18);
 
     const [characters, setCharacters] = createSignal<ThumbnailCharacterLayer[]>([]);
     const [selectedCharId, setSelectedCharId] = createSignal<string | null>(null);
 
     const [customFonts, setCustomFonts] = createSignal<LoadedFontItem[]>([]);
-    const [selectedFontId, setSelectedFontId] = createSignal(THUMBNAIL_FONT_PRESETS[0].id);
+    const [selectedFontId, setSelectedFontId] = createSignal(savedPrefs.selectedFontId ?? THUMBNAIL_FONT_PRESETS[0].id);
     const [customFontInput, setCustomFontInput] = createSignal("");
 
     const [badgeText, setBadgeText] = createSignal("【初見歓迎】");
@@ -119,6 +140,45 @@ export default function ThumbnailMaker() {
         setAccentColor(preset.accent);
         setBadgeBgColor(preset.accent);
     };
+
+    const applyTemplate = (tpl: ThumbnailTemplatePreset) => {
+        applyBgPreset(tpl.bgPresetId);
+        setSelectedFontId(tpl.fontId);
+        setShowSpeedLines(tpl.showSpeedLines);
+        setBadgeText(tpl.badgeText);
+        setTitleText(tpl.titleText);
+        setSubtitleText(tpl.subtitleText);
+        setTitleColor(tpl.titleColor);
+        setTitleUseGradient(tpl.titleUseGradient);
+        setTitleGradientEnd(tpl.titleGradientEnd);
+        setTitleOutlineColor(tpl.titleOutlineColor);
+        setTitleSkewDeg(tpl.titleSkewDeg);
+        setStatusMsg(`テンプレート「${tpl.label}」を適用しました。`);
+    };
+
+    createEffect(
+        () => ({
+            s: sizeId(),
+            b: bgPresetId(),
+            f: selectedFontId(),
+            sp: showSpeedLines(),
+        }),
+        (prefs) => {
+            try {
+                localStorage.setItem(
+                    THUMB_STORAGE_KEY,
+                    JSON.stringify({
+                        sizeId: prefs.s,
+                        bgPresetId: prefs.b,
+                        selectedFontId: prefs.f,
+                        showSpeedLines: prefs.sp,
+                    }),
+                );
+            } catch {
+                // ignore storage error
+            }
+        },
+    );
 
     createEffect(
         () => ({
@@ -448,6 +508,23 @@ export default function ThumbnailMaker() {
             controls={
                 <section class="ba-card" aria-label="サムネイル設定">
                     <div class="ba-card-body ba-stack-4">
+                        <div class="ba-stack-2">
+                            <div class="ba-text-xs ba-font-bold">ワンタップ用途別テンプレート</div>
+                            <div class="ba-flex ba-flex-wrap ba-gap-1.5" role="group" aria-label="用途別テンプレート">
+                                <For each={THUMBNAIL_TEMPLATES}>
+                                    {(tpl) => (
+                                        <button
+                                            type="button"
+                                            class="ba-btn ba-btn--xs ba-btn--outline"
+                                            onClick={() => applyTemplate(tpl)}
+                                        >
+                                            {tpl.label}
+                                        </button>
+                                    )}
+                                </For>
+                            </div>
+                        </div>
+
                         <div class="ba-stack-2">
                             <div class="ba-text-xs ba-font-bold">立ち絵・背景を追加</div>
                             <div class="ba-flex ba-flex-wrap ba-gap-2">

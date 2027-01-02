@@ -164,11 +164,22 @@ export default function Home() {
         () => !searchQuery().trim() && selectedCategory() === "all" && !onlyFavorites(),
     );
 
+    const POPULAR_PATHS = [
+        "/tier-maker",
+        "/exif-frame",
+        "/thumbnail-maker",
+        "/image-compressor",
+        "/calculator",
+        "/qr_code",
+    ];
+
     const browseSections = createMemo(() => {
         const all = availableRoutes();
         const used = new Set<string>();
 
-        const popular = all.slice(0, 6);
+        const popular = POPULAR_PATHS
+            .map((p) => all.find((r) => r.path === p))
+            .filter((r): r is Route => Boolean(r));
         for (const r of popular) used.add(r.path);
 
         const newest = routes
@@ -586,15 +597,41 @@ export default function Home() {
             {filteredRoutes().length > 0 && (
                 isBrowseSectionsMode() ? (
                     <div class="ba-stack-5" data-testid="home-sections">
+                        <nav aria-label="セクション移動" class="ba-flex ba-flex-wrap ba-gap-1.5">
+                            <For each={visibleBrowseSections()}>
+                                {(sec) => (
+                                    <a
+                                        href={`#home-${sec.id}`}
+                                        class="ba-btn ba-btn--xs ba-btn--outline ba-btn--pill"
+                                        style={{ "text-decoration": "none" }}
+                                    >
+                                        {sec.catId ? getLocalizedCategoryName(sec.catId) : sec.title}
+                                    </a>
+                                )}
+                            </For>
+                        </nav>
                         <For each={visibleBrowseSections()}>
                             {(sec, idx) => (
                                 <div class="ba-stack-5">
                                     <section
+                                        id={`home-${sec.id}`}
                                         aria-label={sec.catId ? getLocalizedCategoryName(sec.catId) : sec.title}
-                                        class="ba-stack-2"
+                                        class="ba-stack-3"
+                                        style={{
+                                            padding: "1rem",
+                                            "border-radius": "var(--ba-radius-md)",
+                                            "background-color": sec.id === "popular" || sec.id === "newest" ? "var(--ba-surface-2)" : "transparent",
+                                            border: sec.id === "popular" || sec.id === "newest" ? "1px solid var(--ba-border)" : "none",
+                                        }}
                                     >
-                                        <div class="ba-flex ba-items-center ba-justify-between">
-                                            <h2 class="ba-section-title ba-flex ba-items-center ba-gap-2" style={{ "font-size": "1.05rem" }}>
+                                        <div
+                                            class="ba-flex ba-items-center ba-justify-between ba-gap-2"
+                                            style={{
+                                                "padding-left": "0.65rem",
+                                                "border-left": "3px solid var(--ba-primary)",
+                                            }}
+                                        >
+                                            <h2 class="ba-section-title ba-flex ba-items-center ba-gap-2" style={{ "font-size": "1.05rem", margin: 0 }}>
                                                 {sec.catId && (
                                                     <ToolIcon
                                                         name={CATEGORIES.find((c) => c.id === sec.catId)?.icon ?? "grid"}
@@ -602,6 +639,9 @@ export default function Home() {
                                                     />
                                                 )}
                                                 <span>{sec.catId ? getLocalizedCategoryName(sec.catId) : sec.title}</span>
+                                                {sec.id === "newest" && (
+                                                    <span class="ba-badge ba-badge--primary" style={{ "font-size": "0.65rem" }}>NEW</span>
+                                                )}
                                             </h2>
                                             {sec.catId && (
                                                 <button

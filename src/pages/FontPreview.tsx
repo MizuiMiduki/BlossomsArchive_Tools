@@ -1,4 +1,4 @@
-import { For, Show, createSignal, onSettled } from "solid-js";
+import { For, Show, createEffect, createSignal, onSettled } from "solid-js";
 import { SimpleToolLayout } from "../components/SimpleToolLayout";
 import { usePageI18n } from "../i18n/index";
 import { playPageEntrance } from "../utils/animations";
@@ -15,6 +15,22 @@ interface CustomFontItem extends FontComparePreset {
     fontFace?: FontFace;
 }
 
+const FONT_PREVIEW_STORAGE_KEY = "ba_font_preview_prefs_v1";
+
+function loadFontPreviewPrefs(): Partial<{
+    sampleText: string;
+    fontSizePx: number;
+    fontWeight: number;
+    letterSpacingEm: number;
+}> {
+    try {
+        const raw = localStorage.getItem(FONT_PREVIEW_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+    } catch {
+        return {};
+    }
+}
+
 export default function FontPreview() {
     const { title, description } = usePageI18n("/font-preview", {
         defaultTitle: "フォント見比べ・文字サイズ確認",
@@ -25,13 +41,44 @@ export default function FontPreview() {
     let containerRef: HTMLDivElement | undefined;
     let fileInputRef: HTMLInputElement | undefined;
     let nextCustomId = 0;
-    const [sampleText, setSampleText] = createSignal(FONT_SAMPLE_TEXTS[0].text);
-    const [fontSizePx, setFontSizePx] = createSignal(24);
-    const [fontWeight, setFontWeight] = createSignal(500);
-    const [letterSpacingEm, setLetterSpacingEm] = createSignal(0);
+    const savedFontPrefs = loadFontPreviewPrefs();
+    const [sampleText, setSampleText] = createSignal(savedFontPrefs.sampleText ?? FONT_SAMPLE_TEXTS[0].text);
+    const [fontSizePx, setFontSizePx] = createSignal(
+        clampFontNumber(Number(savedFontPrefs.fontSizePx ?? 24), 12, 56, 24),
+    );
+    const [fontWeight, setFontWeight] = createSignal(
+        [400, 500, 700, 900].includes(Number(savedFontPrefs.fontWeight)) ? Number(savedFontPrefs.fontWeight) : 500,
+    );
+    const [letterSpacingEm, setLetterSpacingEm] = createSignal(
+        clampFontNumber(Number(savedFontPrefs.letterSpacingEm ?? 0), -0.05, 0.3, 0),
+    );
     const [customFontInput, setCustomFontInput] = createSignal("");
     const [customFonts, setCustomFonts] = createSignal<CustomFontItem[]>([]);
     const [fontStatus, setFontStatus] = createSignal("");
+
+    createEffect(
+        () => ({
+            t: sampleText(),
+            s: fontSizePx(),
+            w: fontWeight(),
+            l: letterSpacingEm(),
+        }),
+        (prefs) => {
+            try {
+                localStorage.setItem(
+                    FONT_PREVIEW_STORAGE_KEY,
+                    JSON.stringify({
+                        sampleText: prefs.t,
+                        fontSizePx: prefs.s,
+                        fontWeight: prefs.w,
+                        letterSpacingEm: prefs.l,
+                    }),
+                );
+            } catch {
+                // ignore storage error
+            }
+        },
+    );
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef, ".ba-card");

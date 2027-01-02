@@ -17,6 +17,9 @@ describe("Home page", () => {
         // ツールカードが複数表示されていること
         const cards = container.querySelectorAll(".ba-card");
         expect(cards.length).toBeGreaterThanOrEqual(10);
+        // セクション移動ナビと人気・新着セクションが表示されること
+        expect(screen.getByRole("navigation", { name: "セクション移動" })).toBeInTheDocument();
+        expect(screen.getByText("NEW")).toBeInTheDocument();
     });
 
     it("ツールカードの合間にデザインの揃ったインフィード広告カード（スポンサーバッジ付き）が挿入されていること", () => {

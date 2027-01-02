@@ -61,6 +61,70 @@ export const THUMBNAIL_FONT_PRESETS: ThumbnailFontPreset[] = [
     },
 ];
 
+export interface ThumbnailTemplatePreset {
+    id: string;
+    label: string;
+    bgPresetId: string;
+    fontId: string;
+    showSpeedLines: boolean;
+    badgeText: string;
+    titleText: string;
+    subtitleText: string;
+    titleColor: string;
+    titleUseGradient: boolean;
+    titleGradientEnd: string;
+    titleOutlineColor: string;
+    titleSkewDeg: number;
+}
+
+export const THUMBNAIL_TEMPLATES: ThumbnailTemplatePreset[] = [
+    {
+        id: "chat-sing",
+        label: "雑談・歌枠",
+        bgPresetId: "sakura",
+        fontId: "rounded",
+        showSpeedLines: true,
+        badgeText: "【初見歓迎】",
+        titleText: "まったり雑談＆\nリクエスト歌枠！",
+        subtitleText: "コメント大歓迎・作業用にもどうぞ",
+        titleColor: "#ffffff",
+        titleUseGradient: false,
+        titleGradientEnd: "#fbcfe8",
+        titleOutlineColor: "#be185d",
+        titleSkewDeg: -4,
+    },
+    {
+        id: "gaming",
+        label: "ゲーム配信",
+        bgPresetId: "cyber",
+        fontId: "gothic",
+        showSpeedLines: true,
+        badgeText: "【参加型】",
+        titleText: "深夜のガチ対戦\n連勝チャレンジ！",
+        subtitleText: "初見さん・フレンド申請歓迎",
+        titleColor: "#ffffff",
+        titleUseGradient: true,
+        titleGradientEnd: "#38bdf8",
+        titleOutlineColor: "#0f172a",
+        titleSkewDeg: -8,
+    },
+    {
+        id: "guide",
+        label: "解説・レビュー",
+        bgPresetId: "dark",
+        fontId: "gothic",
+        showSpeedLines: false,
+        badgeText: "【保存版】",
+        titleText: "失敗しない選び方\n3つのポイント",
+        subtitleText: "初心者向けにわかりやすく徹底解説",
+        titleColor: "#fde047",
+        titleUseGradient: false,
+        titleGradientEnd: "#fde047",
+        titleOutlineColor: "#111827",
+        titleSkewDeg: 0,
+    },
+];
+
 export interface ThumbnailCharacterLayer {
     id: string;
     name: string;
