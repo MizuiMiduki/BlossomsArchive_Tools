@@ -476,10 +476,10 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["EXIF", "写真フレーム", "カメラ情報", "額縁加工", "写真枠作成"],
         },
         en: {
-            title: "EXIF Photo Frame Generator",
+            title: "Free EXIF Photo Frame Generator",
             description:
-                "Extract EXIF metadata (camera, lens, focal length, aperture, shutter speed, ISO) and create elegant, framed photos with camera shot details for sharing.",
-            keywords: ["exif frame", "photo border", "camera metadata frame", "shot on frame", "photography tool"],
+                "Free browser-based EXIF frame maker: extract camera, lens, aperture, shutter speed & ISO metadata and export clean framed photos with no upload.",
+            keywords: ["exif frame", "free photo border", "camera metadata frame", "shot on frame"],
         },
         ko: {
             title: "EXIF 사진 프레임 생성기",
@@ -552,10 +552,10 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["ミリ秒時計", "アナログ時計", "タイマー", "ストップウォッチ", "ポモドーロ"],
         },
         en: {
-            title: "Timer & Stopwatch",
+            title: "Free Online Timer & Stopwatch",
             description:
-                "Online stopwatch with lap recording and countdown timer with audible alarms and full-screen view. Perfect for study, work sprints, workouts, and presentations.",
-            keywords: ["online timer", "stopwatch", "countdown timer", "lap timer", "pomodoro sprint"],
+                "Free online stopwatch with lap times, countdown timer, Pomodoro, and full-screen digital/analog clock with alarms—works instantly in your browser.",
+            keywords: ["free online timer", "stopwatch", "countdown timer", "pomodoro clock"],
         },
         ko: {
             title: "정밀시계(밀리초)·아날로그·타이머·스톱워치",
@@ -894,10 +894,10 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["Tier表作成ツール", "ティア表メーカー", "tier表 テンプレ", "ティアリスト", "ランキング作成"],
         },
         en: {
-            title: "Custom Tier List Maker",
+            title: "Free Tier List Maker (No Login)",
             description:
-                "Create custom tier lists by dragging and dropping images or labels into tiers (S, A, B, C, D). Export clean, high-resolution ranking cards to share.",
-            keywords: ["tier list maker", "ranking maker", "custom tier list", "tier ranking creator"],
+                "Free online tier list maker—no signup required! Drag & drop images or labels into S/A/B/C/D tiers and export crisp HD PNG rankings right in your browser.",
+            keywords: ["tier list maker", "free tier list", "no login tier maker", "ranking creator"],
         },
         ko: {
             title: "티어표 제작기 (Tier List)",
@@ -1084,10 +1084,10 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["モザイクアート", "フォトモザイク", "モザイク写真", "モザイクアート作成", "画像生成"],
         },
         en: {
-            title: "Mosaic Art Generator",
+            title: "Free Photo Mosaic Art Generator",
             description:
-                "Create stunning photomosaics from your target image and multiple photo tiles without any color modification or tinting, entirely in your browser.",
-            keywords: ["mosaic art", "photomosaic", "mosaic generator", "photo tile", "image tool"],
+                "Free online photomosaic generator—no signup! Combine a target photo with your tile images without color tinting, processed 100% locally in your browser.",
+            keywords: ["mosaic art", "free photomosaic", "mosaic generator", "photo tile"],
         },
         ko: {
             title: "모자이크 아트 생성기",

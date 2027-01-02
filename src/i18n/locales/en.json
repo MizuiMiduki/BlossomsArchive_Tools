@@ -131,14 +131,13 @@
     ]
   },
   "/exif-frame": {
-    "title": "EXIF Photo Frame Generator",
-    "description": "Extract EXIF metadata (camera, lens, focal length, aperture, shutter speed, ISO) and create elegant, framed photos with camera shot details for sharing.",
+    "title": "Free EXIF Photo Frame Generator",
+    "description": "Free browser-based EXIF frame maker: extract camera, lens, aperture, shutter speed & ISO metadata and export clean framed photos with no upload.",
     "keywords": [
       "exif frame",
-      "photo border",
+      "free photo border",
       "camera metadata frame",
-      "shot on frame",
-      "photography tool"
+      "shot on frame"
     ]
   },
   "/clock": {
@@ -153,14 +152,13 @@
     ]
   },
   "/timer": {
-    "title": "Timer & Stopwatch",
-    "description": "Online stopwatch with lap recording and countdown timer with audible alarms and full-screen view. Perfect for study, work sprints, workouts, and presentations.",
+    "title": "Free Online Timer & Stopwatch",
+    "description": "Free online stopwatch with lap times, countdown timer, Pomodoro, and full-screen digital/analog clock with alarms—works instantly in your browser.",
     "keywords": [
-      "online timer",
+      "free online timer",
       "stopwatch",
       "countdown timer",
-      "lap timer",
-      "pomodoro sprint"
+      "pomodoro clock"
     ]
   },
   "/hyperfocal": {
@@ -246,13 +244,13 @@
     ]
   },
   "/tier-maker": {
-    "title": "Custom Tier List Maker",
-    "description": "Create custom tier lists by dragging and dropping images or labels into tiers (S, A, B, C, D). Export clean, high-resolution ranking cards to share.",
+    "title": "Free Tier List Maker (No Login)",
+    "description": "Free online tier list maker—no signup required! Drag & drop images or labels into S/A/B/C/D tiers and export crisp HD PNG rankings right in your browser.",
     "keywords": [
       "tier list maker",
-      "ranking maker",
-      "custom tier list",
-      "tier ranking creator"
+      "free tier list",
+      "no login tier maker",
+      "ranking creator"
     ]
   },
   "/json-ld-viewer": {
@@ -295,14 +293,13 @@
     ]
   },
   "/mosaic-art": {
-    "title": "Mosaic Art Generator",
-    "description": "Create stunning photomosaics from your target image and multiple photo tiles without any color modification or tinting, entirely in your browser.",
+    "title": "Free Photo Mosaic Art Generator",
+    "description": "Free online photomosaic generator—no signup! Combine a target photo with your tile images without color tinting, processed 100% locally in your browser.",
     "keywords": [
       "mosaic art",
-      "photomosaic",
+      "free photomosaic",
       "mosaic generator",
-      "photo tile",
-      "image tool"
+      "photo tile"
     ]
   },
   "/ar-camera": {
