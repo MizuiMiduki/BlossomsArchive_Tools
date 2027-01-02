@@ -77,13 +77,13 @@
     ]
   },
   "/video-compressor": {
-    "title": "Video Compressor",
-    "description": "Compress MP4 videos in your browser. Adjust resolution, bitrate, and frame rate safely without uploading large videos to external servers.",
+    "title": "Free Video Compressor (No Upload)",
+    "description": "Compress MP4 videos locally in your browser with zero server uploads. Adjust resolution, bitrate, and FPS privately and download instantly.",
     "keywords": [
-      "video compressor",
-      "compress mp4",
-      "reduce video size",
-      "client video compression"
+      "free video compressor",
+      "compress mp4 no upload",
+      "reduce video file size",
+      "private video compression"
     ]
   },
   "/charset-converter": {
@@ -724,12 +724,13 @@
     ]
   },
   "/image-compressor": {
-    "title": "Image Compressor (Target KB/MB)",
-    "description": "Compress images to an exact target file size (KB or MB) locally in your browser. Supports WebP, JPEG, PNG, batch compression, and ZIP download.",
+    "title": "Image Compressor to Target KB/MB",
+    "description": "Compress PNG, JPEG, and WebP images to an exact KB or MB target size locally in your browser. Batch compress and download as ZIP with no uploads.",
     "keywords": [
       "image compressor",
       "compress image to kb",
-      "reduce image size"
+      "reduce image size online",
+      "private image compressor"
     ]
   },
   "/id-photo-maker": {
@@ -1008,21 +1009,23 @@
     ]
   },
   "/image-cropper": {
-    "title": "Image Cropper & Aspect Ratio Tool",
-    "description": "Crop PNG, JPEG, and WebP images locally in your browser using 1:1, 16:9, 1.91:1, 9:16 presets or exact pixel coordinates.",
+    "title": "Free Online Image Cropper",
+    "description": "Crop PNG, JPEG, and WebP images online with no server uploads. Presets for 1:1, 16:9, 9:16, and exact pixel dimensions right in your browser.",
     "keywords": [
-      "image cropper",
+      "free image cropper",
       "crop image online",
-      "aspect ratio crop"
+      "aspect ratio cropper",
+      "no upload image crop"
     ]
   },
   "/audio-cutter": {
-    "title": "Audio Cutter & Trimmer (WAV/MP3)",
-    "description": "Trim MP3, WAV, and M4A audio files directly in your browser and export the selected range as clean WAV without uploading.",
+    "title": "Free Audio Cutter & MP3 Trimmer",
+    "description": "Cut and trim MP3, WAV, and M4A audio files directly in your browser with fade-in/out and clean WAV export. 100% private with no server uploads.",
     "keywords": [
-      "audio cutter",
-      "mp3 trimmer",
-      "cut audio online"
+      "free audio cutter",
+      "mp3 trimmer online",
+      "cut audio no upload",
+      "browser audio trimmer"
     ]
   },
   "/fuel-calculator": {
@@ -1036,12 +1039,12 @@
   },
   "/uuid-generator": {
     "title": "UUID v4/v7, ULID & Token Generator",
-    "description": "Batch-generate 1 to 100 cryptographically secure UUID v4, sortable UUID v7, ULID, and random API tokens directly in your browser.",
+    "description": "Generate 1 to 100 cryptographically secure UUID v4, sortable UUID v7, ULID, and random API tokens offline in your browser with one-click copy.",
     "keywords": [
-      "uuid generator",
-      "uuid v7",
+      "uuid v4 generator",
+      "uuid v7 generator",
       "ulid generator",
-      "random token"
+      "bulk token generator"
     ]
   },
   "/gacha-probability": {
@@ -1072,12 +1075,12 @@
     ]
   },
   "/css-generator": {
-    "title": "CSS Gradient & Box-Shadow Maker",
-    "description": "Visually design CSS linear-gradient backgrounds and box-shadow effects with live preview and one-click code copy.",
+    "title": "CSS Gradient & Box-Shadow Generator",
+    "description": "Create CSS linear-gradient backgrounds and box-shadow effects visually with live preview, curated presets, and instant one-click CSS code copy.",
     "keywords": [
       "css gradient generator",
-      "box-shadow generator",
-      "css tool"
+      "css box-shadow generator",
+      "css background maker"
     ]
   },
   "/complete-calculator": {
@@ -1145,10 +1148,10 @@
   },
   "/thumbnail-maker": {
     "title": "Text Behind Subject Thumbnail Maker",
-    "description": "Detect people or objects in photos locally with AI and place custom-font titles behind the subject to create 3D YouTube and social thumbnails.",
+    "description": "Place custom-font text behind people or objects using local AI depth detection. Create 3D YouTube and social thumbnails privately in your browser.",
     "keywords": [
       "text behind subject",
-      "thumbnail maker",
+      "youtube thumbnail maker",
       "ai depth thumbnail"
     ]
   },

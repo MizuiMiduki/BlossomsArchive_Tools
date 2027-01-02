@@ -11,6 +11,12 @@ import {
     type PackMode,
 } from "../utils/compCompleteCalculator";
 import { buildSnsShareLinks } from "../utils/snsShare";
+import {
+    buildToolShareUrl,
+    getCurrentSearchParams,
+    readQueryEnum,
+    readQueryNumberString,
+} from "../utils/urlState";
 
 export default function CompCompleteCalculator() {
     let containerRef: HTMLDivElement | undefined;
@@ -21,11 +27,26 @@ export default function CompCompleteCalculator() {
             "全何種類のランダムグッズ・ブラインド商品をコンプリートするのに必要な購入数の期待値と50%/80%/90%確率ラインを計算。1パック2個以上入りにも対応した無料ツールです。",
     });
 
-    const [typesInput, setTypesInput] = createSignal("10");
-    const [perPackInput, setPerPackInput] = createSignal("1");
-    const [priceInput, setPriceInput] = createSignal("500");
-    const [packMode, setPackMode] = createSignal<PackMode>("distinct-in-pack");
+    const initialParams = getCurrentSearchParams();
+    const [typesInput, setTypesInput] = createSignal(
+        readQueryNumberString(initialParams, "types", "10", 1, 200),
+    );
+    const [perPackInput, setPerPackInput] = createSignal(
+        readQueryNumberString(initialParams, "pack", "1", 1, 50),
+    );
+    const [priceInput, setPriceInput] = createSignal(
+        readQueryNumberString(initialParams, "price", "500", 0, 1000000),
+    );
+    const [packMode, setPackMode] = createSignal<PackMode>(
+        readQueryEnum(
+            initialParams,
+            "mode",
+            ["distinct-in-pack", "independent"] as const,
+            "distinct-in-pack",
+        ),
+    );
     const [copied, setCopied] = createSignal(false);
+    const [urlCopied, setUrlCopied] = createSignal(false);
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef);
@@ -64,6 +85,23 @@ export default function CompCompleteCalculator() {
             setCopied(true);
             trackEvent("tool_copy", { tool: "complete-calculator" });
             window.setTimeout(() => setCopied(false), 1800);
+        } catch {
+            // ignore clipboard errors
+        }
+    };
+
+    const handleCopyShareUrl = async () => {
+        const shareUrl = buildToolShareUrl("/complete-calculator/", {
+            types: totalTypes(),
+            pack: perPack(),
+            price: unitPrice(),
+            mode: packMode(),
+        });
+        try {
+            await navigator.clipboard.writeText(shareUrl);
+            setUrlCopied(true);
+            trackEvent("tool_share_url_copy", { tool: "complete-calculator" });
+            window.setTimeout(() => setUrlCopied(false), 1800);
         } catch {
             // ignore clipboard errors
         }
@@ -119,6 +157,13 @@ export default function CompCompleteCalculator() {
                                 onClick={handleCopy}
                             >
                                 {copied() ? "コピーしました" : "結果をコピー"}
+                            </button>
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn--outline ba-btn--sm"
+                                onClick={handleCopyShareUrl}
+                            >
+                                {urlCopied() ? "URLコピー済" : "条件URLをコピー"}
                             </button>
                             <SnsShareIconBar links={shareLinks()} />
                         </div>

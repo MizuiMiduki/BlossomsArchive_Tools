@@ -10,6 +10,11 @@ import {
     clampRatePercent,
 } from "../utils/gachaProbability";
 import { buildSnsShareLinks } from "../utils/snsShare";
+import {
+    buildToolShareUrl,
+    getCurrentSearchParams,
+    readQueryNumberString,
+} from "../utils/urlState";
 
 export default function GachaProbability() {
     let containerRef: HTMLDivElement | undefined;
@@ -20,10 +25,18 @@ export default function GachaProbability() {
             "排出率(%)と試行回数（10連・100連など）から、1回以上当たる確率・0回（爆死）確率・90%/99%当たる必要回数を即座に計算できる無料確率シミュレーターです。",
     });
 
-    const [rateInput, setRateInput] = createSignal("1");
-    const [drawsInput, setDrawsInput] = createSignal("100");
-    const [copiesInput, setCopiesInput] = createSignal("1");
+    const initialParams = getCurrentSearchParams();
+    const [rateInput, setRateInput] = createSignal(
+        readQueryNumberString(initialParams, "rate", "1", 0, 100),
+    );
+    const [drawsInput, setDrawsInput] = createSignal(
+        readQueryNumberString(initialParams, "draws", "100", 1, 100000),
+    );
+    const [copiesInput, setCopiesInput] = createSignal(
+        readQueryNumberString(initialParams, "copies", "1", 1, 1000),
+    );
     const [copied, setCopied] = createSignal(false);
+    const [urlCopied, setUrlCopied] = createSignal(false);
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef);
@@ -62,6 +75,22 @@ export default function GachaProbability() {
             setCopied(true);
             trackEvent("tool_copy", { tool: "gacha-probability" });
             window.setTimeout(() => setCopied(false), 1800);
+        } catch {
+            // ignore clipboard errors
+        }
+    };
+
+    const handleCopyShareUrl = async () => {
+        const shareUrl = buildToolShareUrl("/gacha-probability/", {
+            rate: rate(),
+            draws: draws(),
+            copies: copies(),
+        });
+        try {
+            await navigator.clipboard.writeText(shareUrl);
+            setUrlCopied(true);
+            trackEvent("tool_share_url_copy", { tool: "gacha-probability" });
+            window.setTimeout(() => setUrlCopied(false), 1800);
         } catch {
             // ignore clipboard errors
         }
@@ -115,6 +144,13 @@ export default function GachaProbability() {
                                 onClick={handleCopy}
                             >
                                 {copied() ? "コピーしました" : "結果をコピー"}
+                            </button>
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn--outline ba-btn--sm"
+                                onClick={handleCopyShareUrl}
+                            >
+                                {urlCopied() ? "URLコピー済" : "条件URLをコピー"}
                             </button>
                             <SnsShareIconBar links={shareLinks()} />
                         </div>

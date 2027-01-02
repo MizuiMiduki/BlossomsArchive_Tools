@@ -11,6 +11,12 @@ import {
     type DividendMode,
 } from "../utils/dividendCalculator";
 import { buildSnsShareLinks } from "../utils/snsShare";
+import {
+    buildToolShareUrl,
+    getCurrentSearchParams,
+    readQueryEnum,
+    readQueryNumberString,
+} from "../utils/urlState";
 
 export default function DividendCalculator() {
     let containerRef: HTMLDivElement | undefined;
@@ -21,11 +27,21 @@ export default function DividendCalculator() {
             "「毎月〇万円の配当金を得るために必要な投資元本」や「保有資産からの年間・月間配当額」を想定利回りと税率設定から即座に計算できる無料シミュレーターです。",
     });
 
-    const [mode, setMode] = createSignal<DividendMode>("from-goal");
-    const [amountInput, setAmountInput] = createSignal("50000");
-    const [yieldInput, setYieldInput] = createSignal("4");
-    const [taxInput, setTaxInput] = createSignal("0");
+    const initialParams = getCurrentSearchParams();
+    const [mode, setMode] = createSignal<DividendMode>(
+        readQueryEnum(initialParams, "mode", ["from-goal", "from-capital"] as const, "from-goal"),
+    );
+    const [amountInput, setAmountInput] = createSignal(
+        readQueryNumberString(initialParams, "amount", "50000", 0, 1000000000),
+    );
+    const [yieldInput, setYieldInput] = createSignal(
+        readQueryNumberString(initialParams, "yield", "4", 0, 100),
+    );
+    const [taxInput, setTaxInput] = createSignal(
+        readQueryNumberString(initialParams, "tax", "0", 0, 100),
+    );
     const [copied, setCopied] = createSignal(false);
+    const [urlCopied, setUrlCopied] = createSignal(false);
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef);
@@ -60,6 +76,23 @@ export default function DividendCalculator() {
             setCopied(true);
             trackEvent("tool_copy", { tool: "dividend-calculator" });
             window.setTimeout(() => setCopied(false), 1800);
+        } catch {
+            // ignore clipboard errors
+        }
+    };
+
+    const handleCopyShareUrl = async () => {
+        const shareUrl = buildToolShareUrl("/dividend-calculator/", {
+            mode: mode(),
+            amount: amountYen(),
+            yield: yieldPercent(),
+            tax: taxPercent(),
+        });
+        try {
+            await navigator.clipboard.writeText(shareUrl);
+            setUrlCopied(true);
+            trackEvent("tool_share_url_copy", { tool: "dividend-calculator" });
+            window.setTimeout(() => setUrlCopied(false), 1800);
         } catch {
             // ignore clipboard errors
         }
@@ -115,6 +148,13 @@ export default function DividendCalculator() {
                                 onClick={handleCopy}
                             >
                                 {copied() ? "コピーしました" : "結果をコピー"}
+                            </button>
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn--outline ba-btn--sm"
+                                onClick={handleCopyShareUrl}
+                            >
+                                {urlCopied() ? "URLコピー済" : "条件URLをコピー"}
                             </button>
                             <SnsShareIconBar links={shareLinks()} />
                         </div>

@@ -258,9 +258,6 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
                             )}
                         </For>
                     </div>
-                    <p class="ba-text-xs" style={{ margin: 0, color: "var(--ba-text-muted)" }}>
-                        Amazonのアソシエイトとして、BlossomsArchiveは適格販売により収入を得ています。
-                    </p>
                 </aside>
             </Show>
 

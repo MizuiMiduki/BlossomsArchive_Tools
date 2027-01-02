@@ -286,10 +286,10 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["動画圧縮", "動画軽量化", "MP4圧縮", "ブラウザ動画圧縮", "ファイル軽量化"],
         },
         en: {
-            title: "Video Compressor",
+            title: "Free Video Compressor (No Upload)",
             description:
-                "Compress MP4 videos in your browser. Adjust resolution, bitrate, and frame rate safely without uploading large videos to external servers.",
-            keywords: ["video compressor", "compress mp4", "reduce video size", "client video compression"],
+                "Compress MP4 videos locally in your browser with zero server uploads. Adjust resolution, bitrate, and FPS privately and download instantly.",
+            keywords: ["free video compressor", "compress mp4 no upload", "reduce video file size", "private video compression"],
         },
         ko: {
             title: "동영상 압축기",
@@ -2762,10 +2762,10 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["画像圧縮", "容量指定", "KB指定", "画像軽量化"],
         },
         en: {
-            title: "Image Compressor (Target KB/MB)",
+            title: "Image Compressor to Target KB/MB",
             description:
-                "Compress images to an exact target file size (KB or MB) locally in your browser. Supports WebP, JPEG, PNG, batch compression, and ZIP download.",
-            keywords: ["image compressor", "compress image to kb", "reduce image size"],
+                "Compress PNG, JPEG, and WebP images to an exact KB or MB target size locally in your browser. Batch compress and download as ZIP with no uploads.",
+            keywords: ["image compressor", "compress image to kb", "reduce image size online", "private image compressor"],
         },
         ko: {
             title: "용량 지정 이미지 압축 (KB/MB)",
@@ -3940,10 +3940,10 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["画像 切り抜き", "画像 トリミング", "アスペクト比 切り抜き"],
         },
         en: {
-            title: "Image Cropper & Aspect Ratio Tool",
+            title: "Free Online Image Cropper",
             description:
-                "Crop PNG, JPEG, and WebP images locally in your browser using 1:1, 16:9, 1.91:1, 9:16 presets or exact pixel coordinates.",
-            keywords: ["image cropper", "crop image online", "aspect ratio crop"],
+                "Crop PNG, JPEG, and WebP images online with no server uploads. Presets for 1:1, 16:9, 9:16, and exact pixel dimensions right in your browser.",
+            keywords: ["free image cropper", "crop image online", "aspect ratio cropper", "no upload image crop"],
         },
         ko: {
             title: "이미지 자르기·비율 크롭 도구",
@@ -3978,10 +3978,10 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["音声 カット", "mp3 トリミング", "音声 切り出し"],
         },
         en: {
-            title: "Audio Cutter & Trimmer (WAV/MP3)",
+            title: "Free Audio Cutter & MP3 Trimmer",
             description:
-                "Trim MP3, WAV, and M4A audio files directly in your browser and export the selected range as clean WAV without uploading.",
-            keywords: ["audio cutter", "mp3 trimmer", "cut audio online"],
+                "Cut and trim MP3, WAV, and M4A audio files directly in your browser with fade-in/out and clean WAV export. 100% private with no server uploads.",
+            keywords: ["free audio cutter", "mp3 trimmer online", "cut audio no upload", "browser audio trimmer"],
         },
         ko: {
             title: "오디오 자르기·트리밍 (MP3/WAV)",
@@ -4056,8 +4056,8 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
         en: {
             title: "UUID v4/v7, ULID & Token Generator",
             description:
-                "Batch-generate 1 to 100 cryptographically secure UUID v4, sortable UUID v7, ULID, and random API tokens directly in your browser.",
-            keywords: ["uuid generator", "uuid v7", "ulid generator", "random token"],
+                "Generate 1 to 100 cryptographically secure UUID v4, sortable UUID v7, ULID, and random API tokens offline in your browser with one-click copy.",
+            keywords: ["uuid v4 generator", "uuid v7 generator", "ulid generator", "bulk token generator"],
         },
         ko: {
             title: "UUID·ULID·랜덤 토큰 일괄 생성기",
@@ -4206,10 +4206,10 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["css グラデーション ジェネレーター", "box-shadow 生成", "css 生成"],
         },
         en: {
-            title: "CSS Gradient & Box-Shadow Maker",
+            title: "CSS Gradient & Box-Shadow Generator",
             description:
-                "Visually design CSS linear-gradient backgrounds and box-shadow effects with live preview and one-click code copy.",
-            keywords: ["css gradient generator", "box-shadow generator", "css tool"],
+                "Create CSS linear-gradient backgrounds and box-shadow effects visually with live preview, curated presets, and instant one-click CSS code copy.",
+            keywords: ["css gradient generator", "css box-shadow generator", "css background maker"],
         },
         ko: {
             title: "CSS 그라데이션·Box-Shadow 생성기",
@@ -4512,8 +4512,8 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
         en: {
             title: "Text Behind Subject Thumbnail Maker",
             description:
-                "Detect people or objects in photos locally with AI and place custom-font titles behind the subject to create 3D YouTube and social thumbnails.",
-            keywords: ["text behind subject", "thumbnail maker", "ai depth thumbnail"],
+                "Place custom-font text behind people or objects using local AI depth detection. Create 3D YouTube and social thumbnails privately in your browser.",
+            keywords: ["text behind subject", "youtube thumbnail maker", "ai depth thumbnail"],
         },
         ko: {
             title: "피사체 뒤 텍스트 썸네일 제작기",

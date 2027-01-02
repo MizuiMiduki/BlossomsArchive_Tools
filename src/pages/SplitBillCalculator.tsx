@@ -5,6 +5,12 @@ import { trackEvent } from "../utils/analytics";
 import { playPageEntrance } from "../utils/animations";
 import { buildSnsShareLinks } from "../utils/snsShare";
 import {
+    buildToolShareUrl,
+    getCurrentSearchParams,
+    readQueryEnum,
+    readQueryNumberString,
+} from "../utils/urlState";
+import {
     calculateSplitBill,
     clampAmount,
     clampCount,
@@ -20,12 +26,24 @@ export default function SplitBillCalculator() {
             "飲み会や旅行の合計金額を均等割り・傾斜配分（多め/普通/少なめ）で即座に計算できる無料割り勘ツールです。100円・500円単位の切り上げや精算メッセージコピーにも対応。",
     });
 
-    const [totalInput, setTotalInput] = createSignal("24000");
-    const [highInput, setHighInput] = createSignal("1");
-    const [normalInput, setNormalInput] = createSignal("3");
-    const [lowInput, setLowInput] = createSignal("1");
-    const [rounding, setRounding] = createSignal<RoundingUnit>(100);
+    const initialParams = getCurrentSearchParams();
+    const [totalInput, setTotalInput] = createSignal(
+        readQueryNumberString(initialParams, "total", "24000", 0, 100000000),
+    );
+    const [highInput, setHighInput] = createSignal(
+        readQueryNumberString(initialParams, "high", "1", 0, 1000),
+    );
+    const [normalInput, setNormalInput] = createSignal(
+        readQueryNumberString(initialParams, "normal", "3", 0, 1000),
+    );
+    const [lowInput, setLowInput] = createSignal(
+        readQueryNumberString(initialParams, "low", "1", 0, 1000),
+    );
+    const [rounding, setRounding] = createSignal<RoundingUnit>(
+        Number(readQueryEnum(initialParams, "round", ["1", "10", "100", "500", "1000"] as const, "100")) as RoundingUnit,
+    );
     const [copied, setCopied] = createSignal(false);
+    const [urlCopied, setUrlCopied] = createSignal(false);
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef);
@@ -74,6 +92,24 @@ export default function SplitBillCalculator() {
             setCopied(true);
             trackEvent("tool_copy", { tool: "split-bill-calculator" });
             window.setTimeout(() => setCopied(false), 1800);
+        } catch {
+            // ignore clipboard errors
+        }
+    };
+
+    const handleCopyShareUrl = async () => {
+        const shareUrl = buildToolShareUrl("/split-bill-calculator/", {
+            total: totalYen(),
+            high: highCount(),
+            normal: normalCount(),
+            low: lowCount(),
+            round: rounding(),
+        });
+        try {
+            await navigator.clipboard.writeText(shareUrl);
+            setUrlCopied(true);
+            trackEvent("tool_share_url_copy", { tool: "split-bill-calculator" });
+            window.setTimeout(() => setUrlCopied(false), 1800);
         } catch {
             // ignore clipboard errors
         }
@@ -131,6 +167,13 @@ export default function SplitBillCalculator() {
                                 onClick={handleCopy}
                             >
                                 {copied() ? "コピーしました" : "精算メモをコピー"}
+                            </button>
+                            <button
+                                type="button"
+                                class="ba-btn ba-btn--outline ba-btn--sm"
+                                onClick={handleCopyShareUrl}
+                            >
+                                {urlCopied() ? "URLコピー済" : "条件URLをコピー"}
                             </button>
                             <SnsShareIconBar links={shareLinks()} />
                         </div>
