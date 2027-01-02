@@ -992,6 +992,70 @@ export default function Layout(props: LayoutProps) {
             <Show when={!isMizunaEmbed() && isPaletteOpen()}>
                 <CommandPalette isOpen={isPaletteOpen()} onClose={() => setIsPaletteOpen(false)} />
             </Show>
+
+            <Show when={!isMizunaEmbed() && !isObsMode()}>
+                <div role="region" aria-label="モバイルナビゲーション" class="ba-bnav">
+                    <a
+                        href={getLocalizedRouteHref("/")}
+                        class="ba-btn ba-btn--ghost ba-btn--xs"
+                        style={{
+                            "flex-direction": "column",
+                            gap: "0.1rem",
+                            "min-height": "44px",
+                            "font-size": "0.6875rem",
+                            color: internalPath() === "/" ? "var(--ba-primary)" : "var(--ba-text-muted)",
+                        }}
+                    >
+                        <ToolIcon name="home" class="ba-icon-sm" />
+                        <span>ホーム</span>
+                    </a>
+                    <button
+                        type="button"
+                        class="ba-btn ba-btn--ghost ba-btn--xs"
+                        style={{
+                            "flex-direction": "column",
+                            gap: "0.1rem",
+                            "min-height": "44px",
+                            "font-size": "0.6875rem",
+                            color: "var(--ba-text-muted)",
+                        }}
+                        onClick={() => setIsPaletteOpen(true)}
+                    >
+                        <ToolIcon name="search" class="ba-icon-sm" />
+                        <span>探す</span>
+                    </button>
+                    <button
+                        type="button"
+                        class="ba-btn ba-btn--ghost ba-btn--xs"
+                        style={{
+                            "flex-direction": "column",
+                            gap: "0.1rem",
+                            "min-height": "44px",
+                            "font-size": "0.6875rem",
+                            color: "var(--ba-text-muted)",
+                        }}
+                        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                    >
+                        <ToolIcon name="chevron-up" class="ba-icon-sm" />
+                        <span>上へ</span>
+                    </button>
+                    <button
+                        type="button"
+                        class="ba-btn ba-btn--ghost ba-btn--xs"
+                        style={{
+                            "flex-direction": "column",
+                            gap: "0.1rem",
+                            "min-height": "44px",
+                            "font-size": "0.6875rem",
+                            color: isMenuOpen() ? "var(--ba-primary)" : "var(--ba-text-muted)",
+                        }}
+                        onClick={() => setIsMenuOpen(!isMenuOpen())}
+                    >
+                        <ToolIcon name="menu" class="ba-icon-sm" />
+                        <span>カテゴリ</span>
+                    </button>
+                </div>
+            </Show>
         </div>
     );
 }

@@ -169,43 +169,6 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
                 <div style={{ "margin-top": "1.5rem" }}>{props.extra}</div>
             </Show>
 
-            <Show when={prLinks().length > 0}>
-                <aside
-                    aria-label="関連アイテム（PR）"
-                    style={{
-                        "margin-top": "1rem",
-                        padding: "0.75rem 1rem",
-                        "border-radius": "var(--ba-radius-sm)",
-                        "background-color": "var(--ba-surface-2)",
-                        border: "1px solid var(--ba-border)",
-                        display: "flex",
-                        "flex-direction": "column",
-                        gap: "0.45rem",
-                    }}
-                >
-                    <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
-                        <span class="ba-badge ba-badge--neutral" style={{ "font-size": "0.6875rem" }}>
-                            PR
-                        </span>
-                        <For each={prLinks()}>
-                            {(item) => (
-                                <a
-                                    href={item.href}
-                                    target="_blank"
-                                    rel="noopener noreferrer sponsored"
-                                    class="ba-btn ba-btn--xs ba-btn--outline"
-                                >
-                                    {item.label} ↗
-                                </a>
-                            )}
-                        </For>
-                    </div>
-                    <p class="ba-text-xs" style={{ margin: 0, color: "var(--ba-text-muted)" }}>
-                        Amazonのアソシエイトとして、BlossomsArchiveは適格販売により収入を得ています。
-                    </p>
-                </aside>
-            </Show>
-
             <Show when={recentLinks().length > 0}>
                 <nav
                     aria-label="最近使ったツール"
@@ -266,6 +229,42 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
                         </For>
                     </div>
                 </section>
+            </Show>
+
+            <Show when={prLinks().length > 0}>
+                <aside
+                    aria-label="関連アイテム（PR）"
+                    style={{
+                        "margin-top": "1rem",
+                        padding: "0.65rem 0.9rem",
+                        "border-radius": "var(--ba-radius-sm)",
+                        "background-color": "var(--ba-surface-2)",
+                        display: "flex",
+                        "flex-direction": "column",
+                        gap: "0.35rem",
+                    }}
+                >
+                    <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                        <span class="ba-badge ba-badge--neutral" style={{ "font-size": "0.6875rem" }}>
+                            PR
+                        </span>
+                        <For each={prLinks()}>
+                            {(item) => (
+                                <a
+                                    href={item.href}
+                                    target="_blank"
+                                    rel="noopener noreferrer sponsored"
+                                    class="ba-btn ba-btn--xs ba-btn--outline"
+                                >
+                                    {item.label} ↗
+                                </a>
+                            )}
+                        </For>
+                    </div>
+                    <p class="ba-text-xs" style={{ margin: 0, color: "var(--ba-text-muted)" }}>
+                        Amazonのアソシエイトとして、BlossomsArchiveは適格販売により収入を得ています。
+                    </p>
+                </aside>
             </Show>
 
             <section

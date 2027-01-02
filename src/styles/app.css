@@ -989,3 +989,12 @@ input[type="file"]::file-selector-button:hover {
 .ba-tool-card { transition: border-color 0.16s ease, box-shadow 0.16s ease; }
 .ba-tool-card:hover { border-color: var(--ba-primary); box-shadow: var(--ba-shadow-sm); }
 .ba-grid-pills-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
+a,button,input,select,textarea{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ba-home-cats-tabs{-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.ba-home-cats-tabs::-webkit-scrollbar{display:none}
+.ba-bnav{display:none}
+@media(max-width:767px){
+  input,select,textarea{font-size:16px}
+  .ba-main{padding-bottom:4.5rem}
+  .ba-bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);background:var(--ba-surface);border-top:1px solid var(--ba-border);padding:.2rem .2rem env(safe-area-inset-bottom,.2rem)}
+}
