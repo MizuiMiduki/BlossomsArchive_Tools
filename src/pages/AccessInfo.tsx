@@ -422,7 +422,6 @@ IPアドレス: ${data.ip}
                 </Show>
             </div>
             <AdSense />
-            <AdSense />
         </div>
     );
 }

@@ -1034,7 +1034,6 @@ export default function VideoCompressor() {
 
             {/* 広告エリア */}
             <AdSense />
-            <AdSense />
         </div>
     );
 }

@@ -743,22 +743,6 @@ export default function Home() {
                                             </For>
                                         </div>
                                     </section>
-                                    {idx() === 1 && (!isInitialMobileViewport || mobileVisibleCount() > MOBILE_INITIAL_ITEMS) && (
-                                        <div class="ba-grid-3" style={{ "grid-template-columns": "repeat(auto-fill, minmax(min(100%, 280px), 1fr))", gap: "0.75rem" }}>
-                                            <div class="ba-card ba-tool-card ba-sponsor-card" style={{ "grid-column": "1 / -1", height: "auto", padding: "0.75rem 1rem" }}>
-                                                <div class="ba-flex ba-items-center ba-justify-between" style={{ "margin-bottom": "0.35rem" }}>
-                                                    <span class="ba-badge ba-badge--neutral">{ui().sponsorBadge}</span>
-                                                    <span class="ba-text-xs ba-text-muted">ADVERTISEMENT</span>
-                                                </div>
-                                                <div class="ba-flex ba-items-center ba-justify-center ba-w-full" style={{ overflow: "hidden" }}>
-                                                    <AdSense />
-                                                </div>
-                                                <div class="ba-flex ba-justify-end" style={{ "padding-top": "0.35rem" }}>
-                                                    <span class="ba-text-xs ba-text-muted">{ui().supportFreeTools}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    )}
                                 </div>
                             )}
                         </For>
@@ -839,27 +823,27 @@ export default function Home() {
                                             </div>
                                         );
                                     })()
-                                ) : (
-                                    <div class="ba-card ba-tool-card ba-sponsor-card" style={{ "grid-column": "1 / -1", height: "auto", padding: "0.75rem 1rem" }}>
-                                        <div class="ba-flex ba-items-center ba-justify-between" style={{ "margin-bottom": "0.35rem" }}>
-                                            <span class="ba-badge ba-badge--neutral">{ui().sponsorBadge}</span>
-                                            <span class="ba-text-xs ba-text-muted">ADVERTISEMENT</span>
-                                        </div>
-                                        <div class="ba-flex ba-items-center ba-justify-center ba-w-full" style={{ overflow: "hidden" }}>
-                                            <AdSense />
-                                        </div>
-                                        <div class="ba-flex ba-justify-end" style={{ "padding-top": "0.35rem" }}>
-                                            <span class="ba-text-xs ba-text-muted">{ui().supportFreeTools}</span>
-                                        </div>
-                                    </div>
-                                )
+                                ) : null
                             }
                         </For>
                     </div>
                 )
             )}
 
-            <AdSense />
+            {(!isInitialMobileViewport || mobileVisibleCount() > MOBILE_INITIAL_ITEMS) && (
+                <div class="ba-card ba-tool-card ba-sponsor-card" style={{ "grid-column": "1 / -1", height: "auto", padding: "0.75rem 1rem" }}>
+                    <div class="ba-flex ba-items-center ba-justify-between" style={{ "margin-bottom": "0.35rem" }}>
+                        <span class="ba-badge ba-badge--neutral">{ui().sponsorBadge}</span>
+                        <span class="ba-text-xs ba-text-muted">ADVERTISEMENT</span>
+                    </div>
+                    <div class="ba-flex ba-items-center ba-justify-center ba-w-full" style={{ overflow: "hidden" }}>
+                        <AdSense />
+                    </div>
+                    <div class="ba-flex ba-justify-end" style={{ "padding-top": "0.35rem" }}>
+                        <span class="ba-text-xs ba-text-muted">{ui().supportFreeTools}</span>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

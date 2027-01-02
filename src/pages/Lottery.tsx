@@ -1243,7 +1243,6 @@ export default function Lottery() {
             </div>
 
             <AdSense />
-            <AdSense />
         </div>
     );
  }

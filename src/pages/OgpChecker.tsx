@@ -1505,7 +1505,6 @@ export default function OgpChecker() {
             </div>
 
             <AdSense />
-            <AdSense />
         </div>
     );
 }

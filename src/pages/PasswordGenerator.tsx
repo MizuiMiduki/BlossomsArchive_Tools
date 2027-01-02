@@ -496,8 +496,6 @@ export default function PasswordGenerator() {
                 </div>
             </div>
 
-            <AdSense />
-
             {/* 技術仕様 ＆ FAQセクション */}
             <div class="ba-grid-2">
                 {/* 暗号理論・乱数発生器の仕様 */}
@@ -567,7 +565,6 @@ export default function PasswordGenerator() {
                 </div>
             </div>
 
-            <AdSense />
             <AdSense />
         </div>
     );

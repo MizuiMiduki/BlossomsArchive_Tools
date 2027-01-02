@@ -955,7 +955,6 @@ export default function HyperfocalCalculator() {
                         </div>
                     </div>
                 </div>
-                <AdSense />
 
                 <div
                     class="ba-grid-2 ba-w-full"
@@ -1100,7 +1099,6 @@ export default function HyperfocalCalculator() {
                     </div>
                 </div>
             </div>
-            <AdSense />
             <AdSense />
         </div>
     );

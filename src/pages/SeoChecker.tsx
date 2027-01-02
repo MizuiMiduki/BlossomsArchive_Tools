@@ -2219,7 +2219,6 @@ export default function SeoChecker() {
             </div>
 
             <AdSense />
-            <AdSense />
         </div>
     );
 }

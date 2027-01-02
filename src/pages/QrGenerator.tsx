@@ -601,7 +601,6 @@ export default function QrGenerator() {
             </div>
 
             <AdSense />
-            <AdSense />
 
             {/* 拡大表示用モーダル */}
             <Show when={isLarge()}>

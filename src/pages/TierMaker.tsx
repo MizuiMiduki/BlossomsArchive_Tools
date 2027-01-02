@@ -1216,7 +1216,6 @@ export default function TierMaker() {
 
             {/* 広告エリア */}
             <AdSense />
-            <AdSense />
         </div>
     );
 }

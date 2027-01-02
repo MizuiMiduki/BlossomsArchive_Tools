@@ -5096,7 +5096,6 @@ export default function ExifFrame() {
                 </div>
             </Show>
             <AdSense />
-            <AdSense />
             {/* スマホ固定操作メニュー分の末尾スペーサー */}
             <div class="ba-exif-dock-spacer" aria-hidden="true" />
         </div>

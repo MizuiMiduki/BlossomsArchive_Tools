@@ -350,4 +350,28 @@ describe("Code Quality, Architecture & Stability Invariant Guards", () => {
         expect(urlSubstringRe.test(`if (!context.includes("schema.org")) {`)).toBe(true);
         expect(urlSubstringRe.test(`lower.includes("<script")`)).toBe(false);
     });
+
+    it("AdSense過剰配置ガード: 全ページ・共通レイアウトで <AdSense /> の配置が1ファイルあたり最大1箇所に抑えられていること", () => {
+        const pageFiles = fs
+            .readdirSync(path.join(ROOT_DIR, "src", "pages"))
+            .filter((f) => f.endsWith(".tsx"))
+            .map((f) => path.join(ROOT_DIR, "src", "pages", f));
+        const targets = [
+            ...pageFiles,
+            path.join(ROOT_DIR, "src", "components", "SimpleToolLayout.tsx"),
+        ];
+
+        const multiAdFiles: Array<{ file: string; count: number }> = [];
+        for (const filePath of targets) {
+            const src = fs.readFileSync(filePath, "utf8");
+            const matches = src.match(/<AdSense\b/g) ?? [];
+            if (matches.length > 1) {
+                multiAdFiles.push({
+                    file: path.relative(ROOT_DIR, filePath),
+                    count: matches.length,
+                });
+            }
+        }
+        expect(multiAdFiles).toEqual([]);
+    });
 });

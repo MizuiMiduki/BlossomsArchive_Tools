@@ -915,7 +915,6 @@ export default function TextConverter() {
 
             {/* 広告エリア */}
             <AdSense />
-            <AdSense />
         </div>
     );
 }

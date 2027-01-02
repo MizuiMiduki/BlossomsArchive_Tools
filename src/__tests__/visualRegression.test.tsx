@@ -791,9 +791,9 @@ describe("Visual Regression & UI Structure / Layout Invariant Tests", () => {
         const toolCards = Array.from(allCards).filter((c) => c.querySelector(".ba-section-title"));
         expect(toolCards.length).toBeGreaterThan(0);
 
-        // インフィード広告カード一覧 (.ba-section-title を持たないカード)
-        const adCards = Array.from(allCards).filter((c) => !c.querySelector(".ba-section-title"));
-        expect(adCards.length).toBeGreaterThan(0);
+        // 末尾のスポンサーカード (.ba-sponsor-card が1箇所のみ配置されていること)
+        const adCards = Array.from(container.querySelectorAll(".ba-sponsor-card"));
+        expect(adCards.length).toBe(1);
 
         // ツールカードと広告カードがデザイン共通クラス（ba-card, ba-tool-card）を共有していること
         for (const card of toolCards) {

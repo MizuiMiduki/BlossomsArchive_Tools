@@ -1624,7 +1624,6 @@ export default function CharsetConverter() {
             </div>
 
             <AdSense />
-            <AdSense />
         </div>
     );
 }

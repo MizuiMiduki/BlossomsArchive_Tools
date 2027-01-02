@@ -134,9 +134,6 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
                     style={{ flex: props.widePreview ? "2.2 1 500px" : "1 1 320px", "min-width": "0" }}
                 >
                     {props.preview}
-                    <aside aria-label="広告" style={{ "margin-top": "1rem" }}>
-                        <AdSense />
-                    </aside>
                 </div>
                 <div
                     class="ba-simple-controls"
@@ -329,6 +326,10 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
                     </div>
                 </details>
             </section>
+
+            <aside aria-label="広告" style={{ "margin-top": "1.25rem" }}>
+                <AdSense />
+            </aside>
         </div>
     );
 }
