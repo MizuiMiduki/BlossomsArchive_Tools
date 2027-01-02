@@ -100,11 +100,15 @@ export default function ThumbnailMaker() {
     const [statusMsg, setStatusMsg] = createSignal("");
 
     let dragState: { id: string; offsetX: number; offsetY: number } | null = null;
+    let previewRafId: number | null = null;
     const objectUrls: string[] = [];
 
     onSettled(() => {
         if (containerRef) playPageEntrance(containerRef);
         return () => {
+            if (previewRafId !== null && typeof cancelAnimationFrame === "function") {
+                cancelAnimationFrame(previewRafId);
+            }
             for (const url of objectUrls) URL.revokeObjectURL(url);
             for (const item of customFonts()) {
                 if (item.fontFace && typeof document !== "undefined" && document.fonts) {
@@ -124,6 +128,14 @@ export default function ThumbnailMaker() {
     const currentSize = createMemo(
         () => THUMBNAIL_SIZE_PRESETS.find((s) => s.id === sizeId()) ?? THUMBNAIL_SIZE_PRESETS[0],
     );
+    const previewSize = createMemo(() => {
+        const sz = currentSize();
+        const scale = sz.width > 640 ? 640 / sz.width : 1;
+        return {
+            width: Math.round(sz.width * scale),
+            height: Math.round(sz.height * scale),
+        };
+    });
     const selectedChar = createMemo(
         () => characters().find((c) => c.id === selectedCharId()) ?? null,
     );
@@ -216,42 +228,55 @@ export default function ThumbnailMaker() {
         }),
         (deps) => {
             if (!canvasRef) return;
-            const ctx = canvasRef.getContext("2d");
-            if (!ctx) return;
-            renderThumbnailToCanvas(ctx, {
-                width: deps.sz.width,
-                height: deps.sz.height,
-                bgColorA: deps.bgA,
-                bgColorB: deps.bgB,
-                accentColor: deps.accent,
-                bgImage: deps.bgImg,
-                bgBlurPx: deps.blur,
-                bgDimAlpha: deps.dim,
-                vignetteAlpha: deps.vig,
-                showSpeedLines: deps.speed,
-                speedLineAlpha: deps.speedA,
-                characters: deps.chars,
-                fontFamily: deps.font,
-                badgeText: deps.badge,
-                badgeBgColor: deps.badgeBg,
-                badgeTextColor: deps.badgeTxt,
-                titleText: deps.main,
-                subtitleText: deps.sub,
-                titleColor: deps.tc,
-                titleUseGradient: deps.tug,
-                titleGradientEnd: deps.tge,
-                titleOutlineColor: deps.toc,
-                titleOuterOutlineColor: deps.tooc,
-                titleOuterOutlinePx: deps.toop,
-                titleSizeRatio: deps.tsr,
-                titleWeight: deps.tw,
-                titleLineHeight: deps.tlh,
-                titleSkewDeg: deps.tsk,
-                textAlign: deps.ta,
-                textVertical: deps.tv,
-                textOffsetXPercent: deps.tox,
-                textOffsetYPercent: deps.toy,
-            });
+            const draw = () => {
+                if (!canvasRef) return;
+                const ctx = canvasRef.getContext("2d");
+                if (!ctx) return;
+                const pSize = previewSize();
+                renderThumbnailToCanvas(ctx, {
+                    width: pSize.width,
+                    height: pSize.height,
+                    bgColorA: deps.bgA,
+                    bgColorB: deps.bgB,
+                    accentColor: deps.accent,
+                    bgImage: deps.bgImg,
+                    bgBlurPx: deps.blur,
+                    bgDimAlpha: deps.dim,
+                    vignetteAlpha: deps.vig,
+                    showSpeedLines: deps.speed,
+                    speedLineAlpha: deps.speedA,
+                    characters: deps.chars,
+                    fontFamily: deps.font,
+                    badgeText: deps.badge,
+                    badgeBgColor: deps.badgeBg,
+                    badgeTextColor: deps.badgeTxt,
+                    titleText: deps.main,
+                    subtitleText: deps.sub,
+                    titleColor: deps.tc,
+                    titleUseGradient: deps.tug,
+                    titleGradientEnd: deps.tge,
+                    titleOutlineColor: deps.toc,
+                    titleOuterOutlineColor: deps.tooc,
+                    titleOuterOutlinePx: deps.toop,
+                    titleSizeRatio: deps.tsr,
+                    titleWeight: deps.tw,
+                    titleLineHeight: deps.tlh,
+                    titleSkewDeg: deps.tsk,
+                    textAlign: deps.ta,
+                    textVertical: deps.tv,
+                    textOffsetXPercent: deps.tox,
+                    textOffsetYPercent: deps.toy,
+                });
+            };
+            if (typeof requestAnimationFrame === "function") {
+                if (previewRafId !== null) cancelAnimationFrame(previewRafId);
+                previewRafId = requestAnimationFrame(() => {
+                    previewRafId = null;
+                    draw();
+                });
+            } else {
+                draw();
+            }
         },
     );
 
@@ -438,10 +463,49 @@ export default function ThumbnailMaker() {
     };
 
     const handleDownloadPng = () => {
-        if (!canvasRef) return;
-        canvasRef.toBlob((blob) => {
+        const sz = currentSize();
+        const exportCanvas = document.createElement("canvas");
+        exportCanvas.width = sz.width;
+        exportCanvas.height = sz.height;
+        const ctx = exportCanvas.getContext("2d");
+        if (!ctx) return;
+        renderThumbnailToCanvas(ctx, {
+            width: sz.width,
+            height: sz.height,
+            bgColorA: bgColorA(),
+            bgColorB: bgColorB(),
+            accentColor: accentColor(),
+            bgImage: bgImage(),
+            bgBlurPx: bgBlurPx(),
+            bgDimAlpha: bgDimAlpha(),
+            vignetteAlpha: vignetteAlpha(),
+            showSpeedLines: showSpeedLines(),
+            speedLineAlpha: speedLineAlpha(),
+            characters: characters(),
+            fontFamily: activeFont().fontFamily,
+            badgeText: badgeText(),
+            badgeBgColor: badgeBgColor(),
+            badgeTextColor: badgeTextColor(),
+            titleText: titleText(),
+            subtitleText: subtitleText(),
+            titleColor: titleColor(),
+            titleUseGradient: titleUseGradient(),
+            titleGradientEnd: titleGradientEnd(),
+            titleOutlineColor: titleOutlineColor(),
+            titleOuterOutlineColor: titleOuterOutlineColor(),
+            titleOuterOutlinePx: titleOuterOutlinePx(),
+            titleSizeRatio: titleSizeRatio(),
+            titleWeight: titleWeight(),
+            titleLineHeight: titleLineHeight(),
+            titleSkewDeg: titleSkewDeg(),
+            textAlign: textAlign(),
+            textVertical: textVertical(),
+            textOffsetXPercent: textOffsetXPercent(),
+            textOffsetYPercent: textOffsetYPercent(),
+        });
+        exportCanvas.toBlob((blob) => {
             if (!blob) return;
-            downloadBlobAsFile(blob, `thumbnail-${currentSize().width}x${currentSize().height}.png`);
+            downloadBlobAsFile(blob, `thumbnail-${sz.width}x${sz.height}.png`);
             trackEvent("tool_download", { tool: "thumbnail-maker" });
             setStatusMsg("PNG画像を保存しました。");
         }, "image/png");
@@ -473,8 +537,8 @@ export default function ThumbnailMaker() {
                         >
                             <canvas
                                 ref={canvasRef}
-                                width={currentSize().width}
-                                height={currentSize().height}
+                                width={previewSize().width}
+                                height={previewSize().height}
                                 aria-label="サムネイル編集キャンバス"
                                 style={{
                                     width: "100%",
