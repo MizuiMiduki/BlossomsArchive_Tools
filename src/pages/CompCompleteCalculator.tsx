@@ -48,9 +48,13 @@ export default function CompCompleteCalculator() {
         calculateCompComplete(totalTypes(), perPack(), unitPrice(), packMode()),
     );
 
-    const shareLinks = createMemo(() =>
-        buildSnsShareLinks(`${title()} | BlossomsArchive Tools`, "/complete-calculator/"),
-    );
+    const shareLinks = createMemo(() => {
+        const r = result();
+        return buildSnsShareLinks(
+            `全${totalTypes()}種（1個${perPack()}入り）コンプ期待値は${r.expectedPacks.toFixed(1)}個！ | ${title()}`,
+            "/complete-calculator/",
+        );
+    });
 
     const handleCopy = async () => {
         const r = result();

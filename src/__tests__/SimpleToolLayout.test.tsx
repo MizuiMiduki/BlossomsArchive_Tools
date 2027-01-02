@@ -1,12 +1,13 @@
-import { render, screen } from "@solidjs/testing-library";
+import { render, screen, fireEvent } from "@solidjs/testing-library";
 import { describe, it, expect } from "vitest";
 import { SimpleToolLayout, SnsShareIconBar } from "../components/SimpleToolLayout";
 import { buildSnsShareLinks } from "../utils/snsShare";
 
 describe("SimpleToolLayout & SnsShareIconBar", () => {
-    it("2カラムのプレビューとコントロール領域、見出しh1が描画されること", () => {
+    it("2カラムのプレビューとコントロール領域、見出しh1、お気に入りボタンが描画されること", () => {
         render(() => (
             <SimpleToolLayout
+                toolPath="/calculator"
                 title="テストツール"
                 description="テスト用の説明文です。"
                 preview={<div>プレビュー領域</div>}
@@ -17,6 +18,11 @@ describe("SimpleToolLayout & SnsShareIconBar", () => {
         expect(screen.getByRole("heading", { level: 1, name: "テストツール" })).toBeInTheDocument();
         expect(screen.getByText("プレビュー領域")).toBeInTheDocument();
         expect(screen.getByText("コントロール領域")).toBeInTheDocument();
+
+        const favBtn = screen.getByRole("button", { name: /お気に入り/ });
+        expect(favBtn).toHaveAttribute("aria-pressed", "false");
+        fireEvent.click(favBtn);
+        expect(favBtn).toHaveAttribute("aria-pressed", "true");
     });
 
     it("SnsShareIconBar がアイコンのみのリンク（aria-label・noopener noreferrer）を描画すること", () => {

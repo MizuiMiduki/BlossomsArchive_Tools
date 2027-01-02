@@ -7,6 +7,9 @@ import { getToolFaqs } from "../utils/toolFaqs";
 import type { ToolGuideSection } from "../utils/toolGuides";
 import { trackEvent } from "../utils/analytics";
 import type { SnsShareLink } from "../utils/snsShare";
+import { isFavorite, toggleFavorite } from "../utils/favorites";
+import { getRecentToolPaths } from "../utils/recentTools";
+import { routes } from "../routes";
 
 export interface SimpleToolLayoutProps {
     containerRef?: (el: HTMLDivElement) => void;
@@ -46,6 +49,25 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
             (typeof window !== "undefined" ? window.location.pathname : "/");
         return getToolFaqs(path);
     });
+    const [favState, setFavState] = createSignal(
+        props.toolPath ? isFavorite(props.toolPath) : false,
+    );
+    const handleToggleFav = () => {
+        if (!props.toolPath) return;
+        const next = toggleFavorite(props.toolPath);
+        setFavState(next);
+    };
+    const recentLinks = createMemo(() => {
+        const current = props.toolPath?.replace(/\/+$/, "") || "";
+        return getRecentToolPaths()
+            .filter((p) => p !== current)
+            .slice(0, 4)
+            .map((p) => {
+                const r = routes.find((rt) => rt.path === p && !rt.hidden);
+                return r ? { title: r.title, href: `${r.path}/` } : null;
+            })
+            .filter((item): item is { title: string; href: string } => item !== null);
+    });
     const [guide, setGuide] = createSignal<ToolGuideSection | null>(null);
     let guideLoaded = false;
     const ensureGuideLoaded = () => {
@@ -65,9 +87,21 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
     return (
         <div ref={props.containerRef} class="ba-page-container">
             <header class="ba-page-header" style={{ "margin-bottom": "0.75rem" }}>
-                <h1 class="ba-page-title" style={{ "font-size": "1.35rem", "line-height": "1.3" }}>
-                    <BudouX text={props.title} />
-                </h1>
+                <div class="ba-flex ba-flex-wrap ba-items-center ba-justify-between ba-gap-2">
+                    <h1 class="ba-page-title" style={{ "font-size": "1.35rem", "line-height": "1.3", margin: 0 }}>
+                        <BudouX text={props.title} />
+                    </h1>
+                    <Show when={props.toolPath}>
+                        <button
+                            type="button"
+                            class={`ba-btn ba-btn--xs ${favState() ? "ba-btn--primary" : "ba-btn--outline"}`}
+                            aria-pressed={favState() ? "true" : "false"}
+                            onClick={handleToggleFav}
+                        >
+                            {favState() ? "★ お気に入り済み" : "☆ お気に入り"}
+                        </button>
+                    </Show>
+                </div>
                 <p
                     class="ba-page-description"
                     style={{ "font-size": "0.8125rem", "line-height": "1.45", "margin-top": "0.2rem" }}
@@ -123,6 +157,28 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
             <aside aria-label="広告" style={{ "margin-top": "1.5rem" }}>
                 <AdSense />
             </aside>
+
+            <Show when={recentLinks().length > 0}>
+                <nav
+                    aria-label="最近使ったツール"
+                    class="ba-flex ba-flex-wrap ba-items-center ba-gap-2"
+                    style={{ "margin-top": "1.25rem" }}
+                >
+                    <span class="ba-text-xs ba-font-semibold" style={{ color: "var(--ba-text-muted)" }}>
+                        最近使ったツール:
+                    </span>
+                    <For each={recentLinks()}>
+                        {(item) => (
+                            <a href={item.href} class="ba-btn ba-btn--xs ba-btn--outline">
+                                {item.title}
+                            </a>
+                        )}
+                    </For>
+                    <a href="/" class="ba-btn ba-btn--xs ba-btn--ghost">
+                        すべてのツール一覧 →
+                    </a>
+                </nav>
+            </Show>
 
             <Show when={relatedTools().length > 0}>
                 <section

@@ -59,9 +59,13 @@ export default function MovingCostCalculator() {
         }),
     );
 
-    const shareLinks = createMemo(() =>
-        buildSnsShareLinks(`${title()} | BlossomsArchive Tools`, "/moving-cost-calculator/"),
-    );
+    const shareLinks = createMemo(() => {
+        const r = result();
+        return buildSnsShareLinks(
+            `引っ越し初期費用目安: ${r.totalCost.toLocaleString()}円（家賃${parseMoney(rentInput()).toLocaleString()}円） | ${title()}`,
+            "/moving-cost-calculator/",
+        );
+    });
 
     const judgmentLabel = createMemo(() => {
         const j = result().rentJudgment;

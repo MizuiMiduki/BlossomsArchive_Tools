@@ -62,7 +62,10 @@ export default function WarekiConverter() {
     const ageThisYear = createMemo(() => Math.max(0, currentYear - seirekiYear()));
     const timeline = createMemo(() => calculateEducationTimeline(seirekiYear(), isEarlyBorn()));
     const shareLinks = createMemo(() =>
-        buildSnsShareLinks(`${title()} | BlossomsArchive Tools`, "/wareki-converter/"),
+        buildSnsShareLinks(
+            `西暦${seirekiYear()}年は${warekiText()}（${etoText()}年） | ${title()}`,
+            "/wareki-converter/",
+        ),
     );
 
     const handleSeirekiChange = (raw: string) => {

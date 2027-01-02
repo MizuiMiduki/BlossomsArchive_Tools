@@ -46,9 +46,13 @@ export default function GachaProbability() {
         calculateGachaProbability(rate(), draws(), copies()),
     );
 
-    const shareLinks = createMemo(() =>
-        buildSnsShareLinks(`${title()} | BlossomsArchive Tools`, "/gacha-probability/"),
-    );
+    const shareLinks = createMemo(() => {
+        const r = result();
+        return buildSnsShareLinks(
+            `排出率${rate()}%を${draws()}回引くと${copies()}枚以上当たる確率は${r.atLeastTargetPercent.toFixed(1)}%！ | ${title()}`,
+            "/gacha-probability/",
+        );
+    });
 
     const handleCopy = async () => {
         const r = result();
