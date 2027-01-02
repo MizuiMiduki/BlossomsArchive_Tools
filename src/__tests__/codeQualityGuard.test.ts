@@ -172,6 +172,11 @@ describe("Code Quality, Architecture & Stability Invariant Guards", () => {
         expect(routesSrc).not.toContain("blossomsarchive.com/wp-content");
         expect(fs.existsSync(path.join(ROOT_DIR, "public", "icon-32.png"))).toBe(true);
         expect(fs.existsSync(path.join(ROOT_DIR, "public", "icon-192.png"))).toBe(true);
+        expect(fs.existsSync(path.join(ROOT_DIR, "public", "icon-512.png"))).toBe(true);
+        expect(fs.existsSync(path.join(ROOT_DIR, "public", "icon-maskable-512.png"))).toBe(true);
+        expect(fs.existsSync(path.join(ROOT_DIR, "public", "apple-touch-icon.png"))).toBe(true);
+        expect(fs.existsSync(path.join(ROOT_DIR, "public", "favicon.ico"))).toBe(true);
+        expect(fs.existsSync(path.join(ROOT_DIR, "public", "manifest.webmanifest"))).toBe(true);
     });
 
     it("ダークモード視認性 & 自作ピュアCSSガード: critical.css / app.css に見出し純白化・非活性ボタン・サイドバーリンク明瞭化ルールが存在し、外部CSSフレームワークに依存していないこと", () => {
