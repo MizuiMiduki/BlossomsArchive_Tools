@@ -217,6 +217,8 @@ export default function ColorPicker() {
                                     class="ba-surface-muted ba-flex-col ba-items-center ba-justify-center ba-text-center ba-w-full"
                                     style={{
                                         "min-height": "220px",
+                                        "background-color": "var(--ba-surface-2)",
+                                        color: "var(--ba-text)",
                                         border: "2px dashed var(--ba-border-strong)",
                                         "border-radius": "var(--ba-radius)",
                                         padding: "1.5rem",
