@@ -113,13 +113,16 @@ export default function SnsAccountYearConnector(props: SnsAccountYearConnectorPr
     const handleFetchYearData = async () => {
         setIsBusy(true);
         setErrorMsg("");
-        setInfoMsg("");
+        setInfoMsg("サーバーへの負荷を抑えるため、間隔を空けてゆっくり取得しています…");
         try {
             const result = await fetchSnsPostsForYear({
                 platform: platform(),
                 targetYear: props.targetYear,
                 session: session(),
                 publicHandleOrUrl: publicInput(),
+                onProgress: ({ page, maxPages, fetchedCount }) => {
+                    setInfoMsg(`サーバー負荷を抑えながら取得中…（${page}/${maxPages}ページ・現在${fetchedCount}件）`);
+                },
             });
             setSession(result.session);
             props.onFetched(result);

@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import {
     clearSnsAuthSession,
+    DEFAULT_SNS_REQUEST_DELAY_MS,
+    fetchSnsPostsForYear,
     filterPostsByYear,
     getAvailableTargetYears,
     loadSnsAuthSession,
@@ -90,5 +92,106 @@ describe("snsAccountClient, snsWrapped & bestShotsCollage", () => {
 
         const monthly2025 = selectMonthlyBestShots(shots2025, 2025);
         expect(monthly2025[8]?.id).toBe("2");
+    });
+
+    it("fetchSnsPostsForYear はページ間に待機時間を挟みつつ進捗を通知すること", async () => {
+        vi.useFakeTimers();
+        try {
+            expect(DEFAULT_SNS_REQUEST_DELAY_MS).toBeGreaterThanOrEqual(1000);
+            const page1 = Array.from({ length: 100 }, (_, i) => ({
+                id: `n1-${i}`,
+                text: `post ${i}`,
+                createdAt: "2026-06-01T12:00:00Z",
+            }));
+            const page2 = [
+                {
+                    id: "n2-0",
+                    text: "last post",
+                    createdAt: "2026-05-01T12:00:00Z",
+                },
+            ];
+
+            const fetchMock = vi
+                .fn()
+                .mockResolvedValueOnce(
+                    new Response(JSON.stringify(page1), { status: 200 }),
+                )
+                .mockResolvedValueOnce(
+                    new Response(JSON.stringify(page2), { status: 200 }),
+                );
+            vi.stubGlobal("fetch", fetchMock);
+
+            const progressEvents: Array<{ page: number; maxPages: number; fetchedCount: number }> = [];
+            const promise = fetchSnsPostsForYear({
+                platform: "misskey",
+                targetYear: 2026,
+                session: {
+                    platform: "misskey",
+                    host: "misskey.io",
+                    handle: "@alice@misskey.io",
+                    displayName: "Alice",
+                    avatarUrl: null,
+                    accountCreatedAt: null,
+                    userId: "u1",
+                    connectedAt: "2026-12-04T00:00:00Z",
+                },
+                maxPages: 3,
+                requestDelayMs: 1200,
+                onProgress: (p) => progressEvents.push(p),
+            });
+
+            await vi.advanceTimersByTimeAsync(10);
+            expect(fetchMock).toHaveBeenCalledTimes(1);
+
+            await vi.advanceTimersByTimeAsync(1200);
+            const res = await promise;
+            expect(fetchMock).toHaveBeenCalledTimes(2);
+            expect(res.posts.length).toBe(101);
+            expect(progressEvents).toEqual([
+                { page: 1, maxPages: 3, fetchedCount: 100 },
+                { page: 2, maxPages: 3, fetchedCount: 101 },
+            ]);
+        } finally {
+            vi.useRealTimers();
+            vi.unstubAllGlobals();
+        }
+    });
+
+    it("HTTP 429 発生時は待機後に1回リトライし、解消しない場合は分かりやすいエラーを返すこと", async () => {
+        vi.useFakeTimers();
+        try {
+            const fetchMock = vi
+                .fn()
+                .mockResolvedValueOnce(
+                    new Response("rate limited", { status: 429, headers: { "Retry-After": "2" } }),
+                )
+                .mockResolvedValueOnce(
+                    new Response("still limited", { status: 429 }),
+                );
+            vi.stubGlobal("fetch", fetchMock);
+
+            const promise = fetchSnsPostsForYear({
+                platform: "bluesky",
+                targetYear: 2026,
+                session: {
+                    platform: "bluesky",
+                    host: "bsky.social",
+                    handle: "@alice.bsky.social",
+                    displayName: "Alice",
+                    avatarUrl: null,
+                    accountCreatedAt: null,
+                    connectedAt: "2026-12-04T00:00:00Z",
+                },
+                requestDelayMs: 0,
+            });
+            const assertion = expect(promise).rejects.toThrow("HTTP 429");
+
+            await vi.advanceTimersByTimeAsync(2500);
+            await assertion;
+            expect(fetchMock).toHaveBeenCalledTimes(2);
+        } finally {
+            vi.useRealTimers();
+            vi.unstubAllGlobals();
+        }
     });
 });

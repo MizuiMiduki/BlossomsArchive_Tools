@@ -331,8 +331,44 @@ export async function connectMastodonWithToken(
     return session;
 }
 
+export const DEFAULT_SNS_REQUEST_DELAY_MS = 1200;
+
+export interface SnsFetchProgress {
+    page: number;
+    maxPages: number;
+    fetchedCount: number;
+}
+
+function waitMs(ms: number): Promise<void> {
+    if (!Number.isFinite(ms) || ms <= 0) return Promise.resolve();
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function parseRetryAfterMs(res: Response, fallbackMs = 4000): number {
+    const raw = res.headers?.get?.("Retry-After");
+    if (!raw) return fallbackMs;
+    const sec = Number(raw);
+    if (Number.isFinite(sec) && sec > 0) {
+        return Math.min(Math.max(sec * 1000, 1500), 15000);
+    }
+    return fallbackMs;
+}
+
+async function fetchRespectingRateLimit(
+    url: string,
+    init?: RequestInit,
+    rateLimitWaitMs = 4000,
+): Promise<Response> {
+    const res = await fetch(url, init);
+    if (res.status !== 429) return res;
+    const waitDuration = parseRetryAfterMs(res, rateLimitWaitMs);
+    await waitMs(waitDuration);
+    return fetch(url, init);
+}
+
 /**
  * 連携済みセッション、または公開ハンドル入力から、アカウント開設年と対象年の投稿データを取得する
+ * 相手先サーバーへの負荷を抑えるため、ページ間・リクエスト間に待機時間（既定 1200ms）を入れる。
  */
 export async function fetchSnsPostsForYear(options: {
     platform: AuthSnsPlatform;
@@ -340,8 +376,21 @@ export async function fetchSnsPostsForYear(options: {
     session?: SnsAuthSession | null;
     publicHandleOrUrl?: string;
     maxPages?: number;
+    requestDelayMs?: number;
+    onProgress?: (progress: SnsFetchProgress) => void;
 }): Promise<SnsAccountFetchResult> {
-    const { platform, targetYear, session, publicHandleOrUrl, maxPages = 3 } = options;
+    const {
+        platform,
+        targetYear,
+        session,
+        publicHandleOrUrl,
+        maxPages = 3,
+        requestDelayMs = DEFAULT_SNS_REQUEST_DELAY_MS,
+        onProgress,
+    } = options;
+    const safeDelayMs = Number.isFinite(requestDelayMs) && requestDelayMs >= 0
+        ? requestDelayMs
+        : DEFAULT_SNS_REQUEST_DELAY_MS;
     const yearStartMs = new Date(targetYear, 0, 1, 0, 0, 0, 0).getTime();
     const yearEndMs = new Date(targetYear, 11, 31, 23, 59, 59, 999).getTime();
 
@@ -356,11 +405,14 @@ export async function fetchSnsPostsForYear(options: {
                 throw new Error("Misskeyのハンドル（@user@misskey.io）またはプロフィールURLを入力するか、MiAuthで連携してください。");
             }
             host = parsed.host;
-            const userRes = await fetch(`https://${host}/api/users/show`, {
+            const userRes = await fetchRespectingRateLimit(`https://${host}/api/users/show`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ username: parsed.username }),
             });
+            if (userRes.status === 429) {
+                throw new Error("相手先サーバーが混雑しているため取得を中断しました（HTTP 429）。少し時間を置いて再度お試しください。");
+            }
             if (!userRes.ok) throw new Error(`Misskeyユーザーを取得できませんでした (HTTP ${userRes.status})`);
             const user = (await userRes.json()) as {
                 id?: string;
@@ -381,6 +433,7 @@ export async function fetchSnsPostsForYear(options: {
                 userId: user.id,
                 connectedAt: new Date().toISOString(),
             };
+            await waitMs(safeDelayMs);
         }
 
         const collected: SnsYearPostItem[] = [];
@@ -388,6 +441,9 @@ export async function fetchSnsPostsForYear(options: {
         let fetchedTotal = 0;
 
         for (let page = 0; page < maxPages; page++) {
+            if (page > 0) {
+                await waitMs(safeDelayMs);
+            }
             const body: Record<string, unknown> = {
                 userId,
                 limit: 100,
@@ -399,11 +455,14 @@ export async function fetchSnsPostsForYear(options: {
             if (resolvedSession.token) body.i = resolvedSession.token;
             if (untilId) body.untilId = untilId;
 
-            const notesRes = await fetch(`https://${host}/api/users/notes`, {
+            const notesRes = await fetchRespectingRateLimit(`https://${host}/api/users/notes`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(body),
             });
+            if (notesRes.status === 429) {
+                throw new Error("相手先サーバーが混雑しているため取得を中断しました（HTTP 429）。少し時間を置いて再度お試しください。");
+            }
             if (!notesRes.ok) {
                 throw new Error(`Misskeyノート取得に失敗しました (HTTP ${notesRes.status})`);
             }
@@ -418,6 +477,7 @@ export async function fetchSnsPostsForYear(options: {
             }>;
             if (!Array.isArray(notes) || notes.length === 0) break;
             fetchedTotal += notes.length;
+            onProgress?.({ page: page + 1, maxPages, fetchedCount: fetchedTotal });
 
             for (const n of notes) {
                 const dt = new Date(n.createdAt);
@@ -463,9 +523,12 @@ export async function fetchSnsPostsForYear(options: {
                 throw new Error("Mastodonのハンドル（@user@mastodon.social）またはURLを入力するか、トークン連携してください。");
             }
             host = parsed.host;
-            const lookupRes = await fetch(
+            const lookupRes = await fetchRespectingRateLimit(
                 `https://${host}/api/v1/accounts/lookup?acct=${encodeURIComponent(parsed.username)}`,
             );
+            if (lookupRes.status === 429) {
+                throw new Error("相手先サーバーが混雑しているため取得を中断しました（HTTP 429）。少し時間を置いて再度お試しください。");
+            }
             if (!lookupRes.ok) throw new Error(`Mastodonアカウントを取得できませんでした (HTTP ${lookupRes.status})`);
             const acc = (await lookupRes.json()) as {
                 id?: string;
@@ -486,6 +549,7 @@ export async function fetchSnsPostsForYear(options: {
                 userId: acc.id,
                 connectedAt: new Date().toISOString(),
             };
+            await waitMs(safeDelayMs);
         }
 
         const collected: SnsYearPostItem[] = [];
@@ -493,6 +557,9 @@ export async function fetchSnsPostsForYear(options: {
         let fetchedTotal = 0;
 
         for (let page = 0; page < maxPages; page++) {
+            if (page > 0) {
+                await waitMs(safeDelayMs);
+            }
             const url = new URL(`https://${host}/api/v1/accounts/${encodeURIComponent(userId)}/statuses`);
             url.searchParams.set("limit", "40");
             url.searchParams.set("exclude_reblogs", "true");
@@ -503,7 +570,10 @@ export async function fetchSnsPostsForYear(options: {
                 headers.Authorization = `Bearer ${resolvedSession.token}`;
             }
 
-            const res = await fetch(url.toString(), { headers });
+            const res = await fetchRespectingRateLimit(url.toString(), { headers });
+            if (res.status === 429) {
+                throw new Error("相手先サーバーが混雑しているため取得を中断しました（HTTP 429）。少し時間を置いて再度お試しください。");
+            }
             if (!res.ok) throw new Error(`Mastodon投稿の取得に失敗しました (HTTP ${res.status})`);
             const list = (await res.json()) as Array<{
                 id: string;
@@ -517,6 +587,7 @@ export async function fetchSnsPostsForYear(options: {
             }>;
             if (!Array.isArray(list) || list.length === 0) break;
             fetchedTotal += list.length;
+            onProgress?.({ page: page + 1, maxPages, fetchedCount: fetchedTotal });
 
             let reachedBeforeTargetYear = false;
             for (const st of list) {
@@ -567,9 +638,12 @@ export async function fetchSnsPostsForYear(options: {
             throw new Error("Blueskyハンドル（user.bsky.social）またはプロフィールURLを入力するか、アプリパスワードで連携してください。");
         }
         actor = parsed.actor;
-        const profRes = await fetch(
+        const profRes = await fetchRespectingRateLimit(
             `${baseApi}/xrpc/app.bsky.actor.getProfile?actor=${encodeURIComponent(actor)}`,
         );
+        if (profRes.status === 429) {
+            throw new Error("相手先サーバーが混雑しているため取得を中断しました（HTTP 429）。少し時間を置いて再度お試しください。");
+        }
         if (!profRes.ok) throw new Error(`Blueskyプロフィールを取得できませんでした (HTTP ${profRes.status})`);
         const prof = (await profRes.json()) as {
             did?: string;
@@ -588,6 +662,7 @@ export async function fetchSnsPostsForYear(options: {
             userId: prof.did,
             connectedAt: new Date().toISOString(),
         };
+        await waitMs(safeDelayMs);
     }
 
     const collected: SnsYearPostItem[] = [];
@@ -595,13 +670,19 @@ export async function fetchSnsPostsForYear(options: {
     let fetchedTotal = 0;
 
     for (let page = 0; page < maxPages; page++) {
+        if (page > 0) {
+            await waitMs(safeDelayMs);
+        }
         const url = new URL(`${baseApi}/xrpc/app.bsky.feed.getAuthorFeed`);
         url.searchParams.set("actor", actor);
         url.searchParams.set("limit", "50");
         url.searchParams.set("filter", "posts_no_replies");
         if (cursor) url.searchParams.set("cursor", cursor);
 
-        const res = await fetch(url.toString(), { headers });
+        const res = await fetchRespectingRateLimit(url.toString(), { headers });
+        if (res.status === 429) {
+            throw new Error("相手先サーバーが混雑しているため取得を中断しました（HTTP 429）。少し時間を置いて再度お試しください。");
+        }
         if (!res.ok) throw new Error(`Bluesky投稿の取得に失敗しました (HTTP ${res.status})`);
         const data = (await res.json()) as {
             cursor?: string;
@@ -622,6 +703,7 @@ export async function fetchSnsPostsForYear(options: {
         const feed = data.feed ?? [];
         if (feed.length === 0) break;
         fetchedTotal += feed.length;
+        onProgress?.({ page: page + 1, maxPages, fetchedCount: fetchedTotal });
 
         let reachedBeforeTargetYear = false;
         for (const item of feed) {
