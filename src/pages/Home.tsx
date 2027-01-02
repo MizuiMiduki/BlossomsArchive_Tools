@@ -184,7 +184,7 @@ export default function Home() {
 
         const newest = routes
             .filter((r) => r.path !== "/" && !r.hidden && !used.has(r.path))
-            .slice(-6)
+            .slice(-4)
             .reverse();
         for (const r of newest) used.add(r.path);
 
@@ -215,7 +215,7 @@ export default function Home() {
                     title: "",
                     catId: c.id,
                     totalInCat: catAll.length,
-                    routes: remaining,
+                    routes: remaining.slice(0, 6),
                 });
             }
         }
@@ -698,10 +698,23 @@ export default function Home() {
                                                                     <ToolIcon name={getToolIcon(route.path)} class="ba-icon-md" />
                                                                 </span>
                                                                 <div class="ba-min-w-0 ba-flex-1">
-                                                                    <h2 class="ba-section-title" style={{ "font-size": "0.9375rem", "line-height": "1.35", display: "-webkit-box", "-webkit-line-clamp": "2", "-webkit-box-orient": "vertical", overflow: "hidden" }}>
+                                                                    <h2 class="ba-section-title" style={{ "font-size": "0.9375rem", "line-height": "1.35", display: "-webkit-box", "-webkit-line-clamp": "1", "-webkit-box-orient": "vertical", overflow: "hidden" }}>
                                                                         {meta().title}
                                                                     </h2>
-                                                                    <span class={catInfo().badgeClass} style={{ "margin-top": "0.2rem", "font-size": "0.6875rem" }}>
+                                                                    <p
+                                                                        class="ba-text-xs"
+                                                                        style={{
+                                                                            margin: "0.15rem 0 0",
+                                                                            color: "var(--ba-text-muted)",
+                                                                            display: "-webkit-box",
+                                                                            "-webkit-line-clamp": "1",
+                                                                            "-webkit-box-orient": "vertical",
+                                                                            overflow: "hidden",
+                                                                        }}
+                                                                    >
+                                                                        {meta().description}
+                                                                    </p>
+                                                                    <span class={catInfo().badgeClass} style={{ "margin-top": "0.25rem", "font-size": "0.6875rem" }}>
                                                                         {getLocalizedCategoryName(catInfo().id)}
                                                                     </span>
                                                                 </div>
