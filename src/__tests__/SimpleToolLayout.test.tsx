@@ -25,6 +25,21 @@ describe("SimpleToolLayout & SnsShareIconBar", () => {
         expect(favBtn).toHaveAttribute("aria-pressed", "true");
     });
 
+    it("日本語環境で対象ツールの場合のみ Amazon PR リンクが sponsored 属性付きで表示されること", () => {
+        render(() => (
+            <SimpleToolLayout
+                toolPath="/thumbnail-maker"
+                title="サムネ作成"
+                description="テスト用の説明文です。"
+                preview={<div>プレビュー</div>}
+                controls={<div>操作</div>}
+            />
+        ));
+        const prLink = screen.getByRole("link", { name: /モニターライト/ });
+        expect(prLink).toHaveAttribute("rel", "noopener noreferrer sponsored");
+        expect(prLink.getAttribute("href")).toContain("tag=blossomsarchi-22");
+    });
+
     it("SnsShareIconBar がアイコンのみのリンク（aria-label・noopener noreferrer）を描画すること", () => {
         const links = buildSnsShareLinks("シェアテスト", "/emoji-generator");
         render(() => <SnsShareIconBar links={links} />);

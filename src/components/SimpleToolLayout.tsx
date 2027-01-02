@@ -10,6 +10,8 @@ import type { SnsShareLink } from "../utils/snsShare";
 import { isFavorite, toggleFavorite } from "../utils/favorites";
 import { getRecentToolPaths } from "../utils/recentTools";
 import { routes } from "../routes";
+import { getLocaleFromPath } from "../i18n/index";
+import { getToolPrRecommendations } from "../utils/amazonAffiliate";
 
 export interface SimpleToolLayoutProps {
     containerRef?: (el: HTMLDivElement) => void;
@@ -67,6 +69,16 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
                 return r ? { title: r.title, href: `${r.path}/` } : null;
             })
             .filter((item): item is { title: string; href: string } => item !== null);
+    });
+    const prLinks = createMemo(() => {
+        const path =
+            props.toolPath ||
+            (typeof window !== "undefined" ? window.location.pathname : "/");
+        const loc =
+            typeof window !== "undefined"
+                ? getLocaleFromPath(window.location.pathname)
+                : "ja";
+        return getToolPrRecommendations(path, loc);
     });
     const [guide, setGuide] = createSignal<ToolGuideSection | null>(null);
     let guideLoaded = false;
@@ -155,6 +167,43 @@ export function SimpleToolLayout(props: SimpleToolLayoutProps) {
 
             <Show when={props.extra}>
                 <div style={{ "margin-top": "1.5rem" }}>{props.extra}</div>
+            </Show>
+
+            <Show when={prLinks().length > 0}>
+                <aside
+                    aria-label="関連アイテム（PR）"
+                    style={{
+                        "margin-top": "1rem",
+                        padding: "0.75rem 1rem",
+                        "border-radius": "var(--ba-radius-sm)",
+                        "background-color": "var(--ba-surface-2)",
+                        border: "1px solid var(--ba-border)",
+                        display: "flex",
+                        "flex-direction": "column",
+                        gap: "0.45rem",
+                    }}
+                >
+                    <div class="ba-flex ba-flex-wrap ba-items-center ba-gap-2">
+                        <span class="ba-badge ba-badge--neutral" style={{ "font-size": "0.6875rem" }}>
+                            PR
+                        </span>
+                        <For each={prLinks()}>
+                            {(item) => (
+                                <a
+                                    href={item.href}
+                                    target="_blank"
+                                    rel="noopener noreferrer sponsored"
+                                    class="ba-btn ba-btn--xs ba-btn--outline"
+                                >
+                                    {item.label} ↗
+                                </a>
+                            )}
+                        </For>
+                    </div>
+                    <p class="ba-text-xs" style={{ margin: 0, color: "var(--ba-text-muted)" }}>
+                        Amazonのアソシエイトとして、BlossomsArchiveは適格販売により収入を得ています。
+                    </p>
+                </aside>
             </Show>
 
             <Show when={recentLinks().length > 0}>

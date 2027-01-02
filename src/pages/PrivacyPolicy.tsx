@@ -67,7 +67,14 @@ export default function PrivacyPolicy() {
             </section>
 
             <section class="ba-stack-3">
-                <h2 class="ba-section-title">5. お問い合わせ</h2>
+                <h2 class="ba-section-title">5. アフィリエイトプログラムについて</h2>
+                <p style={{ margin: 0 }}>
+                    Amazonのアソシエイトとして、BlossomsArchiveは適格販売により収入を得ています。
+                </p>
+            </section>
+
+            <section class="ba-stack-3">
+                <h2 class="ba-section-title">6. お問い合わせ</h2>
                 <p style={{ margin: 0 }}>
                     本ポリシーに関するお問い合わせは、BlossomsArchive
                     公式ウェブサイトよりご連絡ください。
