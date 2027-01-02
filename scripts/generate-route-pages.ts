@@ -278,6 +278,10 @@ const ROUTE_CHUNK_PREFIX: Record<string, string> = {
     "/thumbnail-maker": "ThumbnailMaker",
     "/wareki-converter": "WarekiConverter",
     "/schedule-text": "ScheduleText",
+    "/watermark-maker": "WatermarkMaker",
+    "/pii-masker": "PiiMasker",
+    "/days-calculator": "DaysCalculator",
+    "/color-picker": "ColorPicker",
 };
 
 function findRouteChunk(routePath: string): string | undefined {

@@ -2212,6 +2212,54 @@
       "version": "1.0.0",
       "updatedAt": "2027-01-02T00:00:00Z",
       "representativeQueries": ["来週の候補日を曜日付きでビジネスメール用の日程調整文面にしたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:watermark-maker",
+      "displayName": "画像透かし（ウォーターマーク）一括入れ | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/watermark-maker/",
+      "description": "画像に「無断転載禁止」「SAMPLE」「提出専用」などの透かし文字を斜めタイルや角配置でブラウザ完結で追加し、PNG/JPEGまたはZIPで一括保存できる無料ツールです。",
+      "capabilities": ["AddImageWatermarkBatch"],
+      "tags": ["画像 透かし", "ウォーターマーク", "ZIP保存"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["イラストや提出書類にサーバー送信なしで無断転載禁止の透かしを一括で入れたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:pii-masker",
+      "displayName": "個人情報マスク・匿名化ツール | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/pii-masker/",
+      "description": "AIやチャットに文章・ログを貼り付ける前に、メールアドレス・電話番号・IPアドレス・郵便番号・URLをブラウザ内で自動検出し、安全に伏せ字・匿名化できる無料ツールです。",
+      "capabilities": ["MaskPersonalInformation"],
+      "tags": ["個人情報 マスク", "匿名化", "AI プライバシー"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["ChatGPTに貼る前にメールや電話番号を自動で伏せ字にしたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:days-calculator",
+      "displayName": "日数カウントダウン・営業日計算 | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/days-calculator/",
+      "description": "目標日までの残り日数や2つの日付間の総日数・週数・土日祝を除いた営業日数を即座に計算。条件URL共有にも対応した無料日数計算ツールです。",
+      "capabilities": ["CalculateDaysAndBusinessDays"],
+      "tags": ["日数 計算", "カウントダウン", "営業日"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["目標日までの残り日数と土日祝を除いた営業日数を知りたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:color-picker",
+      "displayName": "画像スポイト・配色抽出ツール | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/color-picker/",
+      "description": "手元の画像をクリックしてHEX・RGB・HSLカラーコードを瞬時に取得し、画像内の主要カラーパレットも自動抽出できる無料スポイトツールです。",
+      "capabilities": ["PickAndExtractImageColors"],
+      "tags": ["画像 スポイト", "色 抽出", "HEX"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["手元の画像からHEXカラーコードとメイン配色を抽出したい"]
     }
   ]
 }

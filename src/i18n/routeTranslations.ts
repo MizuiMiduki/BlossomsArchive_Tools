@@ -4616,6 +4616,158 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["согласование даты", "шаблон встречи", "расписание"],
         },
     },
+    "/watermark-maker": {
+        ja: {
+            title: "画像透かし（ウォーターマーク）一括入れ",
+            description:
+                "画像に「無断転載禁止」「SAMPLE」「提出専用」などの透かし文字を斜めタイルや角配置でブラウザ完結で追加し、PNG/JPEGまたはZIPで一括保存できる無料ツールです。",
+            keywords: ["画像 透かし", "ウォーターマーク 一括", "無断転載禁止 透かし"],
+        },
+        en: {
+            title: "Batch Image Watermark Maker",
+            description:
+                "Add diagonal tiled or corner text watermarks to multiple PNG, JPEG, and WebP images privately in your browser and download individually or as ZIP.",
+            keywords: ["image watermark", "batch watermark", "add watermark online"],
+        },
+        ko: {
+            title: "이미지 워터마크 일괄 삽입기",
+            description:
+                "여러 PNG·JPEG·WebP 이미지에 대각선 타일이나 모서리 텍스트 워터마크를 브라우저에서 안전하게 추가하고 ZIP으로 일괄 저장합니다.",
+            keywords: ["이미지 워터마크", "워터마크 일괄", "불펌 방지"],
+        },
+        "zh-hans": {
+            title: "图片批量加水印工具",
+            description:
+                "在浏览器本地为多张PNG、JPEG、WebP图片添加斜向平铺或角落文字水印，支持批量处理并打包为ZIP安全下载。",
+            keywords: ["图片加水印", "批量水印", "防盗图水印"],
+        },
+        "zh-hant": {
+            title: "圖片批次加浮水印工具",
+            description:
+                "在瀏覽器本機為多張PNG、JPEG、WebP圖片加上斜向平鋪或角落文字浮水印，支援批次處理並打包為ZIP安全下載。",
+            keywords: ["圖片浮水印", "批次浮水印", "防盜圖浮水印"],
+        },
+        ru: {
+            title: "Пакетное добавление водяных знаков",
+            description:
+                "Добавляйте текстовые водяные знаки плиткой или в угол сразу на несколько изображений локально в браузере и скачивайте ZIP-архивом.",
+            keywords: ["водяной знак", "водяные знаки на фото", "защита фото"],
+        },
+    },
+    "/pii-masker": {
+        ja: {
+            title: "個人情報マスク・匿名化ツール",
+            description:
+                "AIやチャットに文章・ログを貼り付ける前に、メールアドレス・電話番号・IPアドレス・郵便番号・URLをブラウザ内で自動検出し、安全に伏せ字・匿名化できる無料ツールです。",
+            keywords: ["個人情報 マスク", "匿名化 ツール", "AI 個人情報 伏せ字"],
+        },
+        en: {
+            title: "PII Masker & Text Anonymizer",
+            description:
+                "Automatically detect and mask emails, phone numbers, IP addresses, postal codes, and URLs locally in your browser before pasting into AI or chats.",
+            keywords: ["pii masker", "text anonymizer", "redact personal info"],
+        },
+        ko: {
+            title: "개인정보 마스킹·익명화 도구",
+            description:
+                "AI나 채팅에 붙여넣기 전 이메일·전화번호·IP 주소·우편번호·URL을 브라우저에서 자동 감지해 안전하게 가려주는 무료 익명화 도구입니다.",
+            keywords: ["개인정보 마스킹", "텍스트 익명화", "AI 개인정보 보호"],
+        },
+        "zh-hans": {
+            title: "个人信息脱敏与匿名化工具",
+            description:
+                "在粘贴到AI或聊天窗口前，于浏览器本地自动检测邮箱、电话、IP地址、邮编和URL并一键脱敏替换为占位符或星号。",
+            keywords: ["信息脱敏", "文本匿名化", "AI隐私保护"],
+        },
+        "zh-hant": {
+            title: "個人資訊去識別化與遮罩工具",
+            description:
+                "在貼到AI或聊天視窗前，於瀏覽器本機自動偵測電子郵件、電話、IP位址、郵遞區號與URL並一鍵遮罩為星號或標籤。",
+            keywords: ["個資遮罩", "去識別化", "AI隱私保護"],
+        },
+        ru: {
+            title: "Маскировка персональных данных",
+            description:
+                "Автоматически скрывайте email, телефоны, IP-адреса и URL локально в браузере перед отправкой текста в ИИ или чат.",
+            keywords: ["маскировка данных", "анонимизация текста", "защита ПДн"],
+        },
+    },
+    "/days-calculator": {
+        ja: {
+            title: "日数カウントダウン・営業日計算",
+            description:
+                "目標日までの残り日数や2つの日付間の総日数・週数・土日祝を除いた営業日数を即座に計算。条件URL共有にも対応した無料日数計算ツールです。",
+            keywords: ["日数 計算", "あと何日 カウントダウン", "営業日 計算"],
+        },
+        en: {
+            title: "Days Countdown & Business Days",
+            description:
+                "Calculate total days, weeks, and business days excluding weekends and holidays between two dates, with shareable URL links.",
+            keywords: ["days calculator", "days countdown", "business days calculator"],
+        },
+        ko: {
+            title: "날짜 디데이·영업일 계산기",
+            description:
+                "목표일까지 남은 일수나 두 날짜 사이의 총 일수·주수·주말과 공휴일을 제외한 영업일수를 즉시 계산하고 URL로 공유합니다.",
+            keywords: ["디데이 계산기", "날짜 계산", "영업일 계산"],
+        },
+        "zh-hans": {
+            title: "天数倒计时与工作日计算器",
+            description:
+                "即时计算两个日期之间的总天数、周数以及排除周末和节假日后的工作日天数，并支持通过链接分享当前计算条件。",
+            keywords: ["天数计算", "倒计时", "工作日计算"],
+        },
+        "zh-hant": {
+            title: "天數倒數與工作日計算機",
+            description:
+                "即時計算兩個日期之間的總天數、週數以及排除週末與國定假日後的工作日天數，並支援透過網址分享計算條件。",
+            keywords: ["天數計算", "倒數計時", "工作日計算"],
+        },
+        ru: {
+            title: "Калькулятор дней и рабочих дней",
+            description:
+                "Мгновенно рассчитайте количество календарных дней, недель и рабочих дней между двумя датами и поделитесь ссылкой.",
+            keywords: ["калькулятор дней", "рабочие дни", "обратный отсчет"],
+        },
+    },
+    "/color-picker": {
+        ja: {
+            title: "画像スポイト・配色抽出ツール",
+            description:
+                "手元の画像をクリックしてHEX・RGB・HSLカラーコードを瞬時に取得し、画像内の主要カラーパレットも自動抽出できる無料スポイトツールです。",
+            keywords: ["画像 スポイト", "色 抽出", "カラーコード 取得"],
+        },
+        en: {
+            title: "Image Color Picker & Extractor",
+            description:
+                "Click any pixel on an uploaded image to get HEX, RGB, and HSL codes and automatically extract a dominant color palette locally in your browser.",
+            keywords: ["image color picker", "eyedropper online", "extract palette from image"],
+        },
+        ko: {
+            title: "이미지 스포이드·색상 추출기",
+            description:
+                "이미지를 클릭해 HEX·RGB·HSL 색상 코드를 즉시 확인하고 이미지의 주요 색상 팔레트도 자동으로 추출하는 무료 스포이드 도구입니다.",
+            keywords: ["이미지 색상 추출", "스포이드 도구", "컬러 코드"],
+        },
+        "zh-hans": {
+            title: "图片取色器与主色调提取工具",
+            description:
+                "点击图片任意位置即可获取HEX、RGB、HSL颜色代码，并在浏览器本地自动提取图片的主要配色方案，一键复制即可使用。",
+            keywords: ["图片取色器", "提取配色", "颜色代码"],
+        },
+        "zh-hant": {
+            title: "圖片吸管取色與配色提取工具",
+            description:
+                "點擊圖片任意位置即可取得HEX、RGB、HSL色碼，並在瀏覽器本機自動提取圖片的主要配色方案，一鍵複製即可使用。",
+            keywords: ["圖片取色器", "配色提取", "色碼查詢"],
+        },
+        ru: {
+            title: "Пипетка и палитра из изображения",
+            description:
+                "Нажмите на любую точку изображения, чтобы получить HEX, RGB и HSL коды цвета и автоматически извлечь основную палитру.",
+            keywords: ["пипетка цвета", "палитра из фото", "hex код цвета"],
+        },
+    },
 };
 export function getLocalizedRouteMeta(
     path: string,

@@ -128,6 +128,10 @@ const SnsPostChecker = lazy(() => import("./pages/SnsPostChecker"));
 const ThumbnailMaker = lazy(() => import("./pages/ThumbnailMaker"));
 const WarekiConverter = lazy(() => import("./pages/WarekiConverter"));
 const ScheduleText = lazy(() => import("./pages/ScheduleText"));
+const WatermarkMaker = lazy(() => import("./pages/WatermarkMaker"));
+const PiiMasker = lazy(() => import("./pages/PiiMasker"));
+const DaysCalculator = lazy(() => import("./pages/DaysCalculator"));
+const ColorPicker = lazy(() => import("./pages/ColorPicker"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const baseRoutes = [
@@ -251,6 +255,10 @@ const baseRoutes = [
     { path: "/thumbnail-maker", component: ThumbnailMaker },
     { path: "/wareki-converter", component: WarekiConverter },
     { path: "/schedule-text", component: ScheduleText },
+    { path: "/watermark-maker", component: WatermarkMaker },
+    { path: "/pii-masker", component: PiiMasker },
+    { path: "/days-calculator", component: DaysCalculator },
+    { path: "/color-picker", component: ColorPicker },
 ];
 
 const allRoutes = [...baseRoutes];

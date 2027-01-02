@@ -1172,5 +1172,41 @@
       "meeting dates",
       "availability message"
     ]
+  },
+  "/watermark-maker": {
+    "title": "Batch Image Watermark Maker",
+    "description": "Add diagonal tiled or corner text watermarks to multiple PNG, JPEG, and WebP images privately in your browser and download individually or as ZIP.",
+    "keywords": [
+      "image watermark",
+      "batch watermark",
+      "add watermark online"
+    ]
+  },
+  "/pii-masker": {
+    "title": "PII Masker & Text Anonymizer",
+    "description": "Automatically detect and mask emails, phone numbers, IP addresses, postal codes, and URLs locally in your browser before pasting into AI or chats.",
+    "keywords": [
+      "pii masker",
+      "text anonymizer",
+      "redact personal info"
+    ]
+  },
+  "/days-calculator": {
+    "title": "Days Countdown & Business Days",
+    "description": "Calculate total days, weeks, and business days excluding weekends and holidays between two dates, with shareable URL links.",
+    "keywords": [
+      "days calculator",
+      "days countdown",
+      "business days calculator"
+    ]
+  },
+  "/color-picker": {
+    "title": "Image Color Picker & Extractor",
+    "description": "Click any pixel on an uploaded image to get HEX, RGB, and HSL codes and automatically extract a dominant color palette locally in your browser.",
+    "keywords": [
+      "image color picker",
+      "eyedropper online",
+      "extract palette from image"
+    ]
   }
 }

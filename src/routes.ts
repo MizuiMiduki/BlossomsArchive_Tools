@@ -1124,6 +1124,38 @@ export const routes: Route[] = [
         keywords: ["日程調整 テンプレート", "候補日 作成", "スケジュール 調整 文面"],
     },
     {
+        path: "/watermark-maker",
+        title: "画像透かし（ウォーターマーク）一括入れ",
+        description:
+            "画像に「無断転載禁止」「SAMPLE」「提出専用」などの透かし文字を斜めタイルや角配置でブラウザ完結で追加し、PNG/JPEGまたはZIPで一括保存できる無料ツールです。",
+        applicationCategory: "MultimediaApplication",
+        keywords: ["画像 透かし", "ウォーターマーク 一括", "無断転載禁止 透かし"],
+    },
+    {
+        path: "/pii-masker",
+        title: "個人情報マスク・匿名化ツール",
+        description:
+            "AIやチャットに文章・ログを貼り付ける前に、メールアドレス・電話番号・IPアドレス・郵便番号・URLをブラウザ内で自動検出し、安全に伏せ字・匿名化できる無料ツールです。",
+        applicationCategory: "DeveloperApplication",
+        keywords: ["個人情報 マスク", "匿名化 ツール", "AI 個人情報 伏せ字"],
+    },
+    {
+        path: "/days-calculator",
+        title: "日数カウントダウン・営業日計算",
+        description:
+            "目標日までの残り日数や2つの日付間の総日数・週数・土日祝を除いた営業日数を即座に計算。条件URL共有にも対応した無料日数計算ツールです。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["日数 計算", "あと何日 カウントダウン", "営業日 計算"],
+    },
+    {
+        path: "/color-picker",
+        title: "画像スポイト・配色抽出ツール",
+        description:
+            "手元の画像をクリックしてHEX・RGB・HSLカラーコードを瞬時に取得し、画像内の主要カラーパレットも自動抽出できる無料スポイトツールです。",
+        applicationCategory: "DesignApplication",
+        keywords: ["画像 スポイト", "色 抽出", "カラーコード 取得"],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

@@ -119,6 +119,10 @@ import SnsPostChecker from "../pages/SnsPostChecker";
 import ThumbnailMaker from "../pages/ThumbnailMaker";
 import WarekiConverter from "../pages/WarekiConverter";
 import ScheduleText from "../pages/ScheduleText";
+import WatermarkMaker from "../pages/WatermarkMaker";
+import PiiMasker from "../pages/PiiMasker";
+import DaysCalculator from "../pages/DaysCalculator";
+import ColorPicker from "../pages/ColorPicker";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -662,6 +666,26 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/schedule-text",
         name: "ScheduleText",
         component: ScheduleText,
+    },
+    {
+        path: "/watermark-maker",
+        name: "WatermarkMaker",
+        component: WatermarkMaker,
+    },
+    {
+        path: "/pii-masker",
+        name: "PiiMasker",
+        component: PiiMasker,
+    },
+    {
+        path: "/days-calculator",
+        name: "DaysCalculator",
+        component: DaysCalculator,
+    },
+    {
+        path: "/color-picker",
+        name: "ColorPicker",
+        component: ColorPicker,
     },
     { path: "/privacy", name: "PrivacyPolicy", component: PrivacyPolicy },
     { path: "/credits", name: "Credits", component: Credits },
