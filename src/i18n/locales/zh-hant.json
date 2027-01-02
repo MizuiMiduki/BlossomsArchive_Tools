@@ -1196,5 +1196,32 @@
       "配色提取",
       "色碼查詢"
     ]
+  },
+  "/serp-preview": {
+    "title": "Google搜尋結果 (SERP) 預覽工具",
+    "description": "即時預覽網頁標題與Meta描述在桌機與手機版Google搜尋結果中的顯示效果，快速檢查是否超過截斷長度並一鍵複製標籤。",
+    "keywords": [
+      "SERP預覽",
+      "搜尋結果預覽",
+      "SEO標題長度"
+    ]
+  },
+  "/team-divider": {
+    "title": "隨機分組與順序抽籤工具",
+    "description": "輸入成員名單即可一鍵均勻分配至多個組別，或使用瀏覽器加密隨機數公平打亂發言與出場順序並免費複製結果。",
+    "keywords": [
+      "隨機分組",
+      "團隊分配",
+      "順序抽籤"
+    ]
+  },
+  "/data-uri": {
+    "title": "圖片與 Base64 Data URI 互轉工具",
+    "description": "在瀏覽器本機將PNG、JPEG、SVG圖片轉換為HTML/CSS嵌入用Base64 Data URI並複製程式碼，或將Data URI還原為圖片預覽保存。",
+    "keywords": [
+      "Data URI轉換",
+      "圖片轉Base64",
+      "SVG Data URI"
+    ]
   }
 }

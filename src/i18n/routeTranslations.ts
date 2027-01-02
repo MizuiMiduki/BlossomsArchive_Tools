@@ -4768,6 +4768,120 @@ export const ROUTE_TRANSLATIONS: RouteTranslationsMap = {
             keywords: ["пипетка цвета", "палитра из фото", "hex код цвета"],
         },
     },
+    "/serp-preview": {
+        ja: {
+            title: "Google検索結果 (SERP) プレビュー",
+            description:
+                "記事タイトルとメタディスクリプションがPC・スマホのGoogle検索結果でどう表示・省略されるかをリアルタイムで確認できる無料SEOスニペットチェッカーです。",
+            keywords: ["Google検索結果 プレビュー", "SERP チェッカー", "タイトル 文字数"],
+        },
+        en: {
+            title: "Google SERP Snippet Preview Tool",
+            description:
+                "Preview how your page title and meta description appear in desktop and mobile Google search results and check truncation limits in real time.",
+            keywords: ["serp preview", "google snippet simulator", "meta title length"],
+        },
+        ko: {
+            title: "구글 검색결과 (SERP) 미리보기",
+            description:
+                "페이지 제목과 메타 설명이 PC·모바일 구글 검색 결과에서 어떻게 표시되고 생략되는지 실시간으로 확인하는 무료 SEO 스니펫 도구입니다.",
+            keywords: ["구글 검색결과 미리보기", "SERP 미리보기", "메타 태그 길이"],
+        },
+        "zh-hans": {
+            title: "Google搜索结果 (SERP) 预览工具",
+            description:
+                "实时预览网页标题与Meta描述在桌面端和手机端Google搜索结果中的展示效果，快速检查是否超出截断长度并一键复制标签。",
+            keywords: ["SERP预览", "搜索结果预览", "SEO标题长度"],
+        },
+        "zh-hant": {
+            title: "Google搜尋結果 (SERP) 預覽工具",
+            description:
+                "即時預覽網頁標題與Meta描述在桌機與手機版Google搜尋結果中的顯示效果，快速檢查是否超過截斷長度並一鍵複製標籤。",
+            keywords: ["SERP預覽", "搜尋結果預覽", "SEO標題長度"],
+        },
+        ru: {
+            title: "Предпросмотр сниппета Google (SERP)",
+            description:
+                "Проверяйте в реальном времени, как заголовок и meta description отображаются и обрезаются в поиске Google на ПК и смартфонах.",
+            keywords: ["serp предпросмотр", "сниппет google", "длина title"],
+        },
+    },
+    "/team-divider": {
+        ja: {
+            title: "チーム分け・順番シャッフルツール",
+            description:
+                "メンバー名を入力してワンタップで均等なチーム分けやランダムな発表順を決定できる無料ツールです。暗号学的乱数で公平にシャッフルします。",
+            keywords: ["チーム分け ツール", "グループ分け ルーレット", "順番 シャッフル"],
+        },
+        en: {
+            title: "Random Team Generator & Shuffler",
+            description:
+                "Split a list of names into balanced random teams or shuffle presentation order fairly in one click using browser cryptographic randomness.",
+            keywords: ["team generator", "random team divider", "list shuffler"],
+        },
+        ko: {
+            title: "팀 나누기·순서 셔플 도구",
+            description:
+                "참여자 이름을 입력해 원클릭으로 균등한 팀 배정이나 무작위 발표 순서를 결정할 수 있는 무료 암호학적 난수 셔플 도구입니다.",
+            keywords: ["팀 나누기", "조 편성", "순서 정하기"],
+        },
+        "zh-hans": {
+            title: "随机分组与顺序打乱工具",
+            description:
+                "输入成员名单即可一键均匀分配至多个小组，或使用浏览器加密随机数公平打乱发言与出场顺序并免费复制结果。",
+            keywords: ["随机分组", "团队分配", "顺序打乱"],
+        },
+        "zh-hant": {
+            title: "隨機分組與順序抽籤工具",
+            description:
+                "輸入成員名單即可一鍵均勻分配至多個組別，或使用瀏覽器加密隨機數公平打亂發言與出場順序並免費複製結果。",
+            keywords: ["隨機分組", "團隊分配", "順序抽籤"],
+        },
+        ru: {
+            title: "Генератор команд и порядка",
+            description:
+                "Разделите список участников на равные случайные команды или перемешайте порядок выступлений в один клик с криптографической случайностью.",
+            keywords: ["разделить на команды", "случайный порядок", "генератор команд"],
+        },
+    },
+    "/data-uri": {
+        ja: {
+            title: "画像 Base64 Data URI 変換ツール",
+            description:
+                "PNG・JPEG・SVG画像をHTML/CSS埋め込み用のBase64 Data URIへ相互変換し、CSSコードコピーやData URIからの画像プレビュー・保存ができる無料開発ツールです。",
+            keywords: ["Data URI 変換", "画像 Base64 変換", "SVG Data URI"],
+        },
+        en: {
+            title: "Image to Base64 Data URI Converter",
+            description:
+                "Convert PNG, JPEG, and SVG images to Base64 Data URIs for HTML/CSS embedding, copy snippets, or decode Data URIs back to downloadable images.",
+            keywords: ["image to data uri", "base64 image converter", "svg data uri"],
+        },
+        ko: {
+            title: "이미지 Base64 Data URI 변환기",
+            description:
+                "PNG·JPEG·SVG 이미지를 HTML/CSS 삽입용 Base64 Data URI로 변환하거나, Data URI 문자열을 이미지로 미리보고 저장할 수 있는 무료 도구입니다.",
+            keywords: ["Data URI 변환", "이미지 Base64", "SVG Data URI"],
+        },
+        "zh-hans": {
+            title: "图片与 Base64 Data URI 互转工具",
+            description:
+                "在浏览器本地将PNG、JPEG、SVG图片转换为HTML/CSS嵌入用Base64 Data URI并复制代码，或将Data URI还原为图片预览保存。",
+            keywords: ["Data URI转换", "图片转Base64", "SVG Data URI"],
+        },
+        "zh-hant": {
+            title: "圖片與 Base64 Data URI 互轉工具",
+            description:
+                "在瀏覽器本機將PNG、JPEG、SVG圖片轉換為HTML/CSS嵌入用Base64 Data URI並複製程式碼，或將Data URI還原為圖片預覽保存。",
+            keywords: ["Data URI轉換", "圖片轉Base64", "SVG Data URI"],
+        },
+        ru: {
+            title: "Конвертер в Base64 Data URI",
+            description:
+                "Преобразуйте PNG, JPEG и SVG в Base64 Data URI для HTML и CSS в один клик или декодируйте Data URI обратно в изображение для скачивания.",
+            keywords: ["data uri конвертер", "картинка в base64", "svg data uri"],
+        },
+    },
 };
 export function getLocalizedRouteMeta(
     path: string,

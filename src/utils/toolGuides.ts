@@ -1086,6 +1086,33 @@ export const TOOL_GUIDES: Record<string, ToolGuideSection> = {
             "取得した色は下の「色見本・カラーパレット作成」や「コントラスト比チェッカー」ですぐに配色検証できます。",
         ],
     },
+    "/serp-preview": {
+        steps: [
+            "記事のタイトル・メタディスクリプション・URLを入力すると、Google検索結果の見た目が即座に反映されます。",
+            "PC表示とスマホ表示を切り替えて、重要なキーワードが「…」で切れていないか確認できます。",
+        ],
+        tips: [
+            "「metaタグをコピー」ボタンでHTML用のtitle・descriptionタグをそのまま取得できます。",
+        ],
+    },
+    "/team-divider": {
+        steps: [
+            "メンバー名を1行に1人ずつ入力し、チーム分け（2〜8チーム）または順番シャッフルを選びます。",
+            "「もう一度シャッフル」で何度でも再抽選でき、「結果をコピー」でチャットへそのまま共有できます。",
+        ],
+        tips: [
+            "人数が割り切れない場合は先頭のチームから1名ずつ均等に配分されます。",
+        ],
+    },
+    "/data-uri": {
+        steps: [
+            "「画像ファイルを選択してData URI化」からPNG・JPEG・SVG画像を選ぶか、Data URI文字列を直接貼り付けます。",
+            "「CSS url()コピー」や「imgタグコピー」でコードを取得、または画像として保存できます。",
+        ],
+        tips: [
+            "小さなアイコンやSVGをData URI化するとHTTPリクエスト数を減らせます。",
+        ],
+    },
 };
 
 export function getToolGuide(pathname: string): ToolGuideSection | null {

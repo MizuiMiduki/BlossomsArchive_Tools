@@ -1193,5 +1193,32 @@
       "스포이드 도구",
       "컬러 코드"
     ]
+  },
+  "/serp-preview": {
+    "title": "구글 검색결과 (SERP) 미리보기",
+    "description": "페이지 제목과 메타 설명이 PC·모바일 구글 검색 결과에서 어떻게 표시되고 생략되는지 실시간으로 확인하는 무료 SEO 스니펫 도구입니다.",
+    "keywords": [
+      "구글 검색결과 미리보기",
+      "SERP 미리보기",
+      "메타 태그 길이"
+    ]
+  },
+  "/team-divider": {
+    "title": "팀 나누기·순서 셔플 도구",
+    "description": "참여자 이름을 입력해 원클릭으로 균등한 팀 배정이나 무작위 발표 순서를 결정할 수 있는 무료 암호학적 난수 셔플 도구입니다.",
+    "keywords": [
+      "팀 나누기",
+      "조 편성",
+      "순서 정하기"
+    ]
+  },
+  "/data-uri": {
+    "title": "이미지 Base64 Data URI 변환기",
+    "description": "PNG·JPEG·SVG 이미지를 HTML/CSS 삽입용 Base64 Data URI로 변환하거나, Data URI 문자열을 이미지로 미리보고 저장할 수 있는 무료 도구입니다.",
+    "keywords": [
+      "Data URI 변환",
+      "이미지 Base64",
+      "SVG Data URI"
+    ]
   }
 }

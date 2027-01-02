@@ -1156,6 +1156,30 @@ export const routes: Route[] = [
         keywords: ["画像 スポイト", "色 抽出", "カラーコード 取得"],
     },
     {
+        path: "/serp-preview",
+        title: "Google検索結果 (SERP) プレビュー",
+        description:
+            "記事タイトルとメタディスクリプションがPC・スマホのGoogle検索結果でどう表示・省略されるかをリアルタイムで確認できる無料SEOスニペットチェッカーです。",
+        applicationCategory: "DeveloperApplication",
+        keywords: ["Google検索結果 プレビュー", "SERP チェッカー", "タイトル 文字数"],
+    },
+    {
+        path: "/team-divider",
+        title: "チーム分け・順番シャッフルツール",
+        description:
+            "メンバー名を入力してワンタップで均等なチーム分けやランダムな発表順を決定できる無料ツールです。暗号学的乱数で公平にシャッフルします。",
+        applicationCategory: "UtilityApplication",
+        keywords: ["チーム分け ツール", "グループ分け ルーレット", "順番 シャッフル"],
+    },
+    {
+        path: "/data-uri",
+        title: "画像 Base64 Data URI 変換ツール",
+        description:
+            "PNG・JPEG・SVG画像をHTML/CSS埋め込み用のBase64 Data URIへ相互変換し、CSSコードコピーやData URIからの画像プレビュー・保存ができる無料開発ツールです。",
+        applicationCategory: "DeveloperApplication",
+        keywords: ["Data URI 変換", "画像 Base64 変換", "SVG Data URI"],
+    },
+    {
         path: "/privacy",
         title: "プライバシーポリシー",
         description: "BlossomsArchive Toolsのプライバシーポリシーです。ユーザーの入力データやファイルの完全クライアントサイド処理および個人情報保護に関する基本方針を掲載しています。",

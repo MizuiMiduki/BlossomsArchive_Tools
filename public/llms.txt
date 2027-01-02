@@ -130,6 +130,9 @@
 - [個人情報マスク・匿名化ツール](https://tools.blossomsarchive.com/pii-masker/): AIやチャットに文章・ログを貼り付ける前に、メールアドレス・電話番号・IPアドレス・郵便番号・URLをブラウザ内で自動検出し、安全に伏せ字・匿名化できる無料ツールです。
 - [日数カウントダウン・営業日計算](https://tools.blossomsarchive.com/days-calculator/): 目標日までの残り日数や2つの日付間の総日数・週数・土日祝を除いた営業日数を即座に計算。条件URL共有にも対応した無料日数計算ツールです。
 - [画像スポイト・配色抽出ツール](https://tools.blossomsarchive.com/color-picker/): 手元の画像をクリックしてHEX・RGB・HSLカラーコードを瞬時に取得し、画像内の主要カラーパレットも自動抽出できる無料スポイトツールです。
+- [Google検索結果 (SERP) プレビュー](https://tools.blossomsarchive.com/serp-preview/): 記事タイトルとメタディスクリプションがPC・スマホのGoogle検索結果でどう表示・省略されるかをリアルタイムで確認できる無料SEOスニペットチェッカーです。
+- [チーム分け・順番シャッフルツール](https://tools.blossomsarchive.com/team-divider/): メンバー名を入力してワンタップで均等なチーム分けやランダムな発表順を決定できる無料ツールです。暗号学的乱数で公平にシャッフルします。
+- [画像 Base64 Data URI 変換ツール](https://tools.blossomsarchive.com/data-uri/): PNG・JPEG・SVG画像をHTML/CSS埋め込み用のBase64 Data URIへ相互変換し、CSSコードコピーやData URIからの画像プレビュー・保存ができる無料開発ツールです。
 
 ## 開発・運営情報
 - 運営元: BlossomsArchive (https://blossomsarchive.com)

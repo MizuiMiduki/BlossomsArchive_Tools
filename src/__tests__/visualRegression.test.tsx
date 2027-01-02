@@ -123,6 +123,9 @@ import WatermarkMaker from "../pages/WatermarkMaker";
 import PiiMasker from "../pages/PiiMasker";
 import DaysCalculator from "../pages/DaysCalculator";
 import ColorPicker from "../pages/ColorPicker";
+import SerpPreview from "../pages/SerpPreview";
+import TeamDivider from "../pages/TeamDivider";
+import DataUriConverter from "../pages/DataUriConverter";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import Credits from "../pages/Credits";
 import NotFound from "../pages/NotFound";
@@ -686,6 +689,21 @@ const PAGE_ENTRIES: Array<{ path: string; name: string; component: Component }> 
         path: "/color-picker",
         name: "ColorPicker",
         component: ColorPicker,
+    },
+    {
+        path: "/serp-preview",
+        name: "SerpPreview",
+        component: SerpPreview,
+    },
+    {
+        path: "/team-divider",
+        name: "TeamDivider",
+        component: TeamDivider,
+    },
+    {
+        path: "/data-uri",
+        name: "DataUriConverter",
+        component: DataUriConverter,
     },
     { path: "/privacy", name: "PrivacyPolicy", component: PrivacyPolicy },
     { path: "/credits", name: "Credits", component: Credits },

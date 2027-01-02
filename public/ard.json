@@ -2260,6 +2260,42 @@
       "version": "1.0.0",
       "updatedAt": "2027-01-02T00:00:00Z",
       "representativeQueries": ["手元の画像からHEXカラーコードとメイン配色を抽出したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:serp-preview",
+      "displayName": "Google検索結果 (SERP) プレビュー | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/serp-preview/",
+      "description": "記事タイトルとメタディスクリプションがPC・スマホのGoogle検索結果でどう表示・省略されるかをリアルタイムで確認できる無料SEOスニペットチェッカーです。",
+      "capabilities": ["PreviewGoogleSerpSnippet"],
+      "tags": ["Google検索結果", "SERPプレビュー", "SEO"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["記事のタイトルとディスクリプションがGoogle検索結果で省略されないか確認したい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:team-divider",
+      "displayName": "チーム分け・順番シャッフルツール | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/team-divider/",
+      "description": "メンバー名を入力してワンタップで均等なチーム分けやランダムな発表順を決定できる無料ツールです。暗号学的乱数で公平にシャッフルします。",
+      "capabilities": ["DivideRandomTeams"],
+      "tags": ["チーム分け", "順番シャッフル", "グループ分け"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["メンバーを公平に3チームに分けたり発表順をシャッフルしたい"]
+    },
+    {
+      "identifier": "urn:air:tools.blossomsarchive.com:webtools:data-uri",
+      "displayName": "画像 Base64 Data URI 変換ツール | BlossomsArchive Tools",
+      "type": "application/agent-skills+md",
+      "url": "https://tools.blossomsarchive.com/data-uri/",
+      "description": "PNG・JPEG・SVG画像をHTML/CSS埋め込み用のBase64 Data URIへ相互変換し、CSSコードコピーやData URIからの画像プレビュー・保存ができる無料開発ツールです。",
+      "capabilities": ["ConvertImageAndDataUri"],
+      "tags": ["Data URI", "Base64", "SVG"],
+      "version": "1.0.0",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "representativeQueries": ["PNGやSVG画像をCSS埋め込み用のBase64 Data URIに変換したい"]
     }
   ]
 }

@@ -1208,5 +1208,32 @@
       "eyedropper online",
       "extract palette from image"
     ]
+  },
+  "/serp-preview": {
+    "title": "Google SERP Snippet Preview Tool",
+    "description": "Preview how your page title and meta description appear in desktop and mobile Google search results and check truncation limits in real time.",
+    "keywords": [
+      "serp preview",
+      "google snippet simulator",
+      "meta title length"
+    ]
+  },
+  "/team-divider": {
+    "title": "Random Team Generator & Shuffler",
+    "description": "Split a list of names into balanced random teams or shuffle presentation order fairly in one click using browser cryptographic randomness.",
+    "keywords": [
+      "team generator",
+      "random team divider",
+      "list shuffler"
+    ]
+  },
+  "/data-uri": {
+    "title": "Image to Base64 Data URI Converter",
+    "description": "Convert PNG, JPEG, and SVG images to Base64 Data URIs for HTML/CSS embedding, copy snippets, or decode Data URIs back to downloadable images.",
+    "keywords": [
+      "image to data uri",
+      "base64 image converter",
+      "svg data uri"
+    ]
   }
 }

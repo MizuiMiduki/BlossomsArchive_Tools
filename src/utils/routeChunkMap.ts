@@ -119,4 +119,7 @@ export const ROUTE_CHUNK_PREFIX: Record<string, string> = {
     "/pii-masker": "PiiMasker",
     "/days-calculator": "DaysCalculator",
     "/color-picker": "ColorPicker",
+    "/serp-preview": "SerpPreview",
+    "/team-divider": "TeamDivider",
+    "/data-uri": "DataUriConverter",
 };

@@ -1516,6 +1516,42 @@ export const TOOL_FAQS: Record<string, ReadonlyArray<ToolFaqItem>> = {
                 "はい。画像を読み込むと同時に使用頻度の高い主要カラーパレットも自動抽出し、ワンタップで選択・コピーできます。",
         },
     ],
+    "/serp-preview": [
+        {
+            question: "タイトルやディスクリプションは何文字まで表示されますか？",
+            answer:
+                "日本語では全角換算でタイトル約28〜32文字、ディスクリプションはスマホで約80文字・PCで約120文字を超えると省略されやすくなります。",
+        },
+        {
+            question: "作成したHTMLのmetaタグをそのままコピーできますか？",
+            answer:
+                "はい。「metaタグをコピー」ボタンで <title> と <meta name=\"description\"> タグをまとめてコピーできます。",
+        },
+    ],
+    "/team-divider": [
+        {
+            question: "チーム分けは公平なランダムで決まりますか？",
+            answer:
+                "はい。ブラウザ標準の暗号学的乱数（crypto.getRandomValues）を用いて偏りなくシャッフルし、各チームへ均等に振り分けます。",
+        },
+        {
+            question: "チーム分けだけでなく発表順の決定にも使えますか？",
+            answer:
+                "はい。「順番シャッフル」モードへワンタップで切り替えることで、1番目からのランダムな発表順リストを作成・コピーできます。",
+        },
+    ],
+    "/data-uri": [
+        {
+            question: "PNGやSVG画像をCSSのbackground-image用コードに変換できますか？",
+            answer:
+                "はい。画像を読み込むだけでData URIが生成され、「CSS url()コピー」または「imgタグコピー」でそのまま貼り付けできます。",
+        },
+        {
+            question: "既存のData URI文字列から元の画像へ戻せますか？",
+            answer:
+                "はい。入力欄に data:image/...;base64,... の文字列を貼り付けるとプレビューが表示され、「画像として保存」からダウンロードできます。",
+        },
+    ],
 };
 
 export function getToolFaqs(path: string): ReadonlyArray<ToolFaqItem> {
